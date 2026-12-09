@@ -28,7 +28,7 @@ import { DATABASE_URL, selectedAdapter } from './harness';
 const isApp = selectedAdapter().name === 'app';
 const AUTHENTICATOR_URL =
   process.env.TEST_AUTHENTICATOR_DATABASE_URL ??
-  'postgresql://wacrm_authenticator:authpw@127.0.0.1:54330/wacrm';
+  'postgresql://wacrm_authenticator:authpw@127.0.0.1:54340/wacrm';
 const POSTGREST_URL = process.env.TEST_POSTGREST_URL ?? '';
 const POSTGREST_SECRET = process.env.TEST_POSTGREST_JWT_SECRET ?? '';
 

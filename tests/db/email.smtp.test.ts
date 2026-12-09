@@ -22,7 +22,7 @@ const SMTP_PORT = process.env.TEST_SMTP_PORT ?? '1025';
 const MAILPIT = (process.env.TEST_MAILPIT_URL ?? '').replace(/\/+$/, '');
 const AUTHENTICATOR_URL =
   process.env.TEST_AUTHENTICATOR_DATABASE_URL ??
-  'postgresql://wacrm_authenticator:authpw@127.0.0.1:54330/wacrm';
+  'postgresql://wacrm_authenticator:authpw@127.0.0.1:54340/wacrm';
 const ORIGIN = 'http://localhost:3000';
 
 interface MailpitMessage {

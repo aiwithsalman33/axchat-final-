@@ -19,7 +19,7 @@ import { DATABASE_URL, selectedAdapter } from './harness';
 
 const AUTHENTICATOR_URL =
   process.env.TEST_AUTHENTICATOR_DATABASE_URL ??
-  'postgresql://wacrm_authenticator:authpw@127.0.0.1:54330/wacrm';
+  'postgresql://wacrm_authenticator:authpw@127.0.0.1:54340/wacrm';
 const ORIGIN = 'http://localhost:3000';
 
 describe.runIf(selectedAdapter().name === 'app')('first-start accounts', () => {

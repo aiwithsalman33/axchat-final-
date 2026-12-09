@@ -1,4 +1,4 @@
-name: axchat-local
+name: axchat
 
 # =====================================================================
 # LOCAL DEVELOPMENT stack. Production is docker-compose.prod.yml.
@@ -15,6 +15,9 @@ name: axchat-local
 #   redis      rate limits / caches        127.0.0.1:63790
 #   minio      S3 storage                  127.0.0.1:9000 (console :9001)
 #   mailpit    catches every email         SMTP 127.0.0.1:1025, inbox http://localhost:8025
+#
+# Database tests use their own services (profile "test", ports 54340/54341/
+# 54325/54326) in the same "axchat" project: see the end of this file.
 #
 # Credentials below are FIXED, LOCAL-ONLY values (ports bind to 127.0.0.1)
 # and match .env.example's "local development" block. Never reuse them in
@@ -120,6 +123,46 @@ services:
     restart: unless-stopped
     logging: *logging
     ports: ['127.0.0.1:1025:1025', '127.0.0.1:8025:8025']
+
+  # --- Database tests (tests/db) -------------------------------------
+  # Profile "test": not started by a plain `docker compose up`. Throwaway
+  # (no named volume) and on its own ports, so it runs beside the stack
+  # above. See tests/db/README.md:
+  #   docker compose up -d testdb testdb-postgrest testdb-mailpit
+  testdb:
+    image: pgvector/pgvector:0.8.1-pg17
+    profiles: [test]
+    logging: *logging
+    environment:
+      POSTGRES_DB: wacrm
+      POSTGRES_PASSWORD: admin
+    ports: ['127.0.0.1:54340:5432']
+    healthcheck:
+      test: ['CMD-SHELL', 'pg_isready -U postgres -d wacrm']
+      interval: 5s
+      timeout: 5s
+      retries: 20
+
+  testdb-postgrest:
+    image: postgrest/postgrest:v12.2.12
+    profiles: [test]
+    restart: unless-stopped
+    logging: *logging
+    environment:
+      PGRST_DB_URI: postgresql://wacrm_authenticator:authpw@testdb:5432/wacrm
+      PGRST_DB_SCHEMAS: public
+      PGRST_DB_ANON_ROLE: wacrm_anon
+      PGRST_JWT_SECRET: local-postgrest-jwt-secret-0123456789abcdef
+      PGRST_SERVER_PORT: 3000
+    ports: ['127.0.0.1:54341:3000']
+    depends_on:
+      testdb: { condition: service_healthy }
+
+  testdb-mailpit:
+    image: axllent/mailpit:v1.27.0
+    profiles: [test]
+    logging: *logging
+    ports: ['127.0.0.1:54325:1025', '127.0.0.1:54326:8025']
 
 volumes:
   db-data:

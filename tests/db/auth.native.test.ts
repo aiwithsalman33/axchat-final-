@@ -23,7 +23,7 @@ const isApp = selectedAdapter().name === 'app';
 const ORIGIN = 'http://localhost:3000';
 const AUTHENTICATOR_URL =
   process.env.TEST_AUTHENTICATOR_DATABASE_URL ??
-  'postgresql://wacrm_authenticator:authpw@127.0.0.1:54330/wacrm';
+  'postgresql://wacrm_authenticator:authpw@127.0.0.1:54340/wacrm';
 
 /** Real GoTrue v2.195.0 hash (see src/lib/auth/native/password.test.ts). */
 const GOTRUE_PASSWORD = 'Correct-Horse-9!';
