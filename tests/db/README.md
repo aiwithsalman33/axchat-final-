@@ -7,27 +7,27 @@ them with `npm run test:db`.
 ## Run locally
 
 ```sh
-# A throwaway Postgres + pgvector, migrated:
-docker run -d --name axchat-testdb -e POSTGRES_PASSWORD=admin -e POSTGRES_DB=wacrm \
-  -p 54330:5432 pgvector/pgvector:0.8.1-pg17
-DATABASE_ADMIN_URL=postgresql://postgres:admin@127.0.0.1:54330/wacrm \
-DATABASE_URL=postgresql://wacrm_owner:ownerpw@127.0.0.1:54330/wacrm \
+# Everything runs in the "axchat" Docker project (docker-compose.yml,
+# profile "test"), beside the dev stack. A throwaway Postgres + pgvector,
+# PostgREST and Mailpit:
+docker compose up -d testdb testdb-postgrest testdb-mailpit
+
+# Migrate it (PostgREST waits for the roles this creates; restart it once
+# after the first migration: docker compose restart testdb-postgrest):
+DATABASE_ADMIN_URL=postgresql://postgres:admin@127.0.0.1:54340/wacrm \
+DATABASE_URL=postgresql://wacrm_owner:ownerpw@127.0.0.1:54340/wacrm \
 WACRM_OWNER_PASSWORD=ownerpw WACRM_AUTHENTICATOR_PASSWORD=authpw \
 npm run db:migrate
 
-# Optional, for the PostgREST and email tests:
-docker run -d --name wacrm-postgrest-test -p 54331:3000 \
-  -e PGRST_DB_URI=postgresql://wacrm_authenticator:authpw@host.docker.internal:54330/wacrm \
-  -e PGRST_DB_SCHEMAS=public -e PGRST_DB_ANON_ROLE=wacrm_anon \
-  -e PGRST_JWT_SECRET=local-postgrest-jwt-secret-0123456789abcdef postgrest/postgrest:v12.2.12
-docker run -d --name wacrm-mailpit-test -p 54325:1025 -p 54326:8025 axllent/mailpit:v1.27.0
-
-TEST_DATABASE_URL=postgresql://postgres:admin@127.0.0.1:54330/wacrm \
-TEST_AUTHENTICATOR_DATABASE_URL=postgresql://wacrm_authenticator:authpw@127.0.0.1:54330/wacrm \
-TEST_POSTGREST_URL=http://localhost:54331 \
+TEST_DATABASE_URL=postgresql://postgres:admin@127.0.0.1:54340/wacrm \
+TEST_AUTHENTICATOR_DATABASE_URL=postgresql://wacrm_authenticator:authpw@127.0.0.1:54340/wacrm \
+TEST_POSTGREST_URL=http://localhost:54341 \
 TEST_POSTGREST_JWT_SECRET=local-postgrest-jwt-secret-0123456789abcdef \
 TEST_SMTP_HOST=127.0.0.1 TEST_SMTP_PORT=54325 TEST_MAILPIT_URL=http://127.0.0.1:54326 \
 npm run test:db
+
+# Throw it away (only the test services):
+docker compose rm -sf testdb testdb-postgrest testdb-mailpit
 ```
 
 On Windows, run from the canonical path (`D:\…`, not `d:\…`).

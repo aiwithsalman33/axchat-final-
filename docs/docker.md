@@ -78,6 +78,11 @@ docker compose down               # stop (data kept)
 docker compose down -v            # stop and DELETE local data
 ```
 
+All of it shows up as one `axchat` project in Docker Desktop. The
+database tests' own Postgres, PostgREST and Mailpit live in the same
+project under the `test` profile (ports 54340, 54341, 54325/54326), so a
+plain `docker compose up` doesn't start them: see `tests/db/README.md`.
+
 ## Try the production stack on a PC
 
 ```bash

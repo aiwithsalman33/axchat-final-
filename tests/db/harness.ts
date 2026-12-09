@@ -73,7 +73,7 @@ export function selectedAdapter(): TenantContextAdapter {
 
 export const DATABASE_URL =
   process.env.TEST_DATABASE_URL ??
-  'postgresql://postgres:admin@127.0.0.1:54330/wacrm';
+  'postgresql://postgres:admin@127.0.0.1:54340/wacrm';
 
 export async function openTestTransaction(): Promise<Client> {
   const c = new Client({ connectionString: DATABASE_URL });
