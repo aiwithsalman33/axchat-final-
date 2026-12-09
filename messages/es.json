@@ -5060,8 +5060,7 @@
     "securityCheck": "Comprobación de seguridad",
     "ctaDefaultText": "¡Hola! Acabo de rellenar «{form}».",
     "ctaReferenceLine": "Referencia: {reference}",
-    "privacyNotice": "Tus respuestas llegan a {business}. Puedes pedirles que eliminen tus datos en cualquier momento.",
-    "privacyNoticeGeneric": "Tus respuestas llegan a la empresa que compartió este formulario. Puedes pedirles que eliminen tus datos en cualquier momento."
+    "privacyNotice": "Tus respuestas llegan a la empresa que compartió este formulario. Puedes pedirles que eliminen tus datos en cualquier momento."
   },
   "FormEmails": {
     "subject": "Nueva respuesta a {form}: {name}",

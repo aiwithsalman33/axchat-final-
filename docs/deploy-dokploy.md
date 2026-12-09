@@ -82,14 +82,14 @@ Meta for Developers → your app → **App settings → Basic → App secret**.
 Every push to `main` runs **Actions → Docker images**
 (`.github/workflows/docker-images.yml`, about 5–8 minutes). It pushes:
 
-- `ghcr.io/aiwithsalman33/automatepanu-app:latest` (and `:sha-<commit>`)
-- `ghcr.io/aiwithsalman33/automatepanu-migrate:latest` (and `:sha-<commit>`)
+- `ghcr.io/aiwithsalman33/axchat-app:latest` (and `:sha-<commit>`)
+- `ghcr.io/aiwithsalman33/axchat-migrate:latest` (and `:sha-<commit>`)
 
 One-time setup after the first run (green tick in the **Actions** tab):
 
-1. GitHub → your profile → **Packages** → `automatepanu-app` →
+1. GitHub → your profile → **Packages** → `axchat-app` →
    **Package settings → Change visibility → Public**. Same for
-   `automatepanu-migrate`. (Or keep them private and add a registry in
+   `axchat-migrate`. (Or keep them private and add a registry in
    Dokploy → Settings → Registry: `ghcr.io`, your GitHub username and a
    token with `read:packages`.)
 2. Optional, automatic deploys: Dokploy → the compose app → **Deployments**
@@ -105,9 +105,9 @@ to `https://chat.axxeler.in`. To change them, set repository **variables**
 
 ## 6. Create the app in Dokploy
 
-1. **Projects → Create project**, e.g. `automatepanu`.
+1. **Projects → Create project**, e.g. `axchat`.
 2. **Create service → Compose.**
-3. **General → Provider:** GitHub → `aiwithsalman33/Automatepanu-ai`,
+3. **General → Provider:** GitHub → `aiwithsalman33/axchat-final-`,
    branch **`main`**, compose path **`./docker-compose.prod.yml`**, type
    **Docker Compose**.
 4. **Environment:** paste the whole of your `.env.dokploy` (in the repo
@@ -209,7 +209,7 @@ click **Deploy** (or let the `DOKPLOY_DEPLOY_WEBHOOK` secret do it).
 
 ## 13. Rollback
 
-- **Code:** set `APP_IMAGE=ghcr.io/aiwithsalman33/automatepanu-app:sha-<good commit>`
+- **Code:** set `APP_IMAGE=ghcr.io/aiwithsalman33/axchat-app:sha-<good commit>`
   (and `MIGRATE_IMAGE` likewise) in Environment and redeploy; remove them
   to return to `latest`. Or `git revert` on `main`.
 - **Data:** only if a migration damaged something. Restore the pre-upgrade

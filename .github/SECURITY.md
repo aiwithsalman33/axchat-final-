@@ -10,7 +10,7 @@ lands.
 
 Instead, please report privately via one of:
 
-- [GitHub Security Advisories](https://github.com/aiwithsalman33/Automatepanu-ai/security/advisories/new)
+- [GitHub Security Advisories](https://github.com/aiwithsalman33/axchat-final-/security/advisories/new)
   (preferred — keeps the disclosure, fix, and CVE all in one place).
 - Email: `security@axxeler.in`, with `[Ax Chat security]` in the subject.
 
@@ -34,7 +34,7 @@ Include, if you can:
 ## Scope
 
 In scope:
-- Anything in this repository (`aiwithsalman33/Automatepanu-ai`), including webhook and auth
+- Anything in this repository (`aiwithsalman33/axchat-final-`), including webhook and auth
   flows, token encryption, RLS policies, and the built-in cron endpoints.
 - Default configurations shipped in `docs/` — e.g. if the setup guide leaves
   an unsafe default.

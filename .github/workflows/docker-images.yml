@@ -3,8 +3,8 @@ name: Docker images
 # Builds the production images on GitHub's runners and pushes them to
 # GitHub Container Registry, so the VPS never runs `next build` (it is
 # too memory-hungry for a small server). Dokploy only pulls:
-#   ghcr.io/<owner>/automatepanu-app:latest
-#   ghcr.io/<owner>/automatepanu-migrate:latest
+#   ghcr.io/<owner>/axchat-app:latest
+#   ghcr.io/<owner>/axchat-migrate:latest
 # (plus an immutable :sha-<commit> tag for rollbacks).
 #
 # Optional: set the repository secret DOKPLOY_DEPLOY_WEBHOOK (Dokploy →
@@ -49,8 +49,8 @@ jobs:
           target: runner
           push: true
           tags: |
-            ${{ env.REGISTRY }}/automatepanu-app:latest
-            ${{ env.REGISTRY }}/automatepanu-app:sha-${{ github.sha }}
+            ${{ env.REGISTRY }}/axchat-app:latest
+            ${{ env.REGISTRY }}/axchat-app:sha-${{ github.sha }}
           labels: |
             org.opencontainers.image.source=https://github.com/${{ github.repository }}
             org.opencontainers.image.revision=${{ github.sha }}
@@ -72,8 +72,8 @@ jobs:
           target: migrate
           push: true
           tags: |
-            ${{ env.REGISTRY }}/automatepanu-migrate:latest
-            ${{ env.REGISTRY }}/automatepanu-migrate:sha-${{ github.sha }}
+            ${{ env.REGISTRY }}/axchat-migrate:latest
+            ${{ env.REGISTRY }}/axchat-migrate:sha-${{ github.sha }}
           labels: |
             org.opencontainers.image.source=https://github.com/${{ github.repository }}
             org.opencontainers.image.revision=${{ github.sha }}

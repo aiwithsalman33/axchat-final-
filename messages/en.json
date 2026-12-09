@@ -5060,8 +5060,7 @@
     "securityCheck": "Security check",
     "ctaDefaultText": "Hi! I just filled in “{form}”.",
     "ctaReferenceLine": "Reference: {reference}",
-    "privacyNotice": "Your answers go to {business}. You can ask them to delete your data at any time.",
-    "privacyNoticeGeneric": "Your answers go to the business that shared this form. You can ask them to delete your data at any time."
+    "privacyNotice": "Your answers go to the business that shared this form. You can ask them to delete your data at any time."
   },
   "FormEmails": {
     "subject": "New response to {form}: {name}",

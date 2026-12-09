@@ -80,14 +80,19 @@ export async function loadPublicForm(db: DbClient, publicId: string, now: Date =
   }
 }
 
-/** The business's name and default phone country, for the page header and phone fields. */
-export async function loadPublicAccount(db: DbClient, accountId: string): Promise<{ name: string; countryCode: string }> {
+/**
+ * The workspace's default phone country, for phone fields. Nothing else
+ * about the workspace is read for the public page: its name is often the
+ * owner's own name, and people opening a shared link don't see it (a
+ * business shows itself with the form's logo, title and description).
+ */
+export async function loadPublicAccount(db: DbClient, accountId: string): Promise<{ countryCode: string }> {
   const { data } = await db
     .from('accounts')
-    .select('name, lead_phone_country_code')
+    .select('lead_phone_country_code')
     .eq('id', accountId)
-    .maybeSingle<{ name: string | null; lead_phone_country_code: string | null }>()
-  return { name: data?.name?.trim() ?? '', countryCode: countryCodeOr(data?.lead_phone_country_code) }
+    .maybeSingle<{ lead_phone_country_code: string | null }>()
+  return { countryCode: countryCodeOr(data?.lead_phone_country_code) }
 }
 
 /**

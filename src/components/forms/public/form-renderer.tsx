@@ -48,7 +48,6 @@ export interface FormRendererProps {
   theme?: FormTheme
   settings: Pick<FormSettings, 'privacy_url' | 'purpose_text'>
   /** Business name and logo above the form. */
-  businessName?: string | null
   /** Country code for phone fields without their own. */
   defaultCountry: string
   /** Values for hidden fields, by field id (from URL parameters). */
@@ -204,13 +203,10 @@ export function FormRenderer(props: FormRendererProps) {
 
   const header = (
     <div className="space-y-2">
-      {theme?.logo_url || props.businessName ? (
+      {theme?.logo_url ? (
         <div className="flex items-center gap-2.5">
-          {theme?.logo_url ? (
-            // eslint-disable-next-line @next/next/no-img-element -- any https logo the business set
-            <img src={theme.logo_url} alt="" className="size-9 rounded-md object-contain" />
-          ) : null}
-          {props.businessName ? <span className="text-sm font-medium text-muted-foreground">{props.businessName}</span> : null}
+          {/* eslint-disable-next-line @next/next/no-img-element -- any https logo the business set */}
+          <img src={theme.logo_url} alt="" className="size-9 rounded-md object-contain" />
         </div>
       ) : null}
       <h1 className="text-2xl font-semibold tracking-tight text-foreground">{props.title}</h1>
@@ -351,7 +347,7 @@ export function FormRenderer(props: FormRendererProps) {
               right to have them deleted, and the policy when there is one. */}
           {isLast ? (
             <p className="text-center text-xs text-muted-foreground">
-              {props.businessName ? t('privacyNotice', { business: props.businessName }) : t('privacyNoticeGeneric')}
+              {t('privacyNotice')}
               {props.settings.privacy_url ? (
                 <>
                   {' '}

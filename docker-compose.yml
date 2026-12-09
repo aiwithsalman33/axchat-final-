@@ -1,4 +1,4 @@
-name: automatepanu-local
+name: axchat-local
 
 # =====================================================================
 # LOCAL DEVELOPMENT stack. Production is docker-compose.prod.yml.
@@ -45,7 +45,7 @@ services:
 
   migrate:
     build: { context: ., target: migrate }
-    image: automatepanu-migrate:local
+    image: axchat-migrate:local
     restart: 'no'
     logging: *logging
     environment:
