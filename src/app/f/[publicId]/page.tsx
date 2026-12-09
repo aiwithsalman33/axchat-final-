@@ -115,7 +115,6 @@ export default async function PublicFormPage({ params, searchParams }: Props) {
             schema={publicSchema(form.schema)}
             theme={form.theme}
             settings={publicSettings(form.settings)}
-            businessName={account.name}
             defaultCountry={account.countryCode}
             hiddenValues={hiddenValues}
             utm={readUtm(q)}

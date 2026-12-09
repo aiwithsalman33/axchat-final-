@@ -5060,8 +5060,7 @@
     "securityCheck": "보안 확인",
     "ctaDefaultText": "안녕하세요! 방금 “{form}” 양식을 작성했습니다.",
     "ctaReferenceLine": "참조 번호: {reference}",
-    "privacyNotice": "답변은 {business}에 전달됩니다. 언제든지 내 데이터 삭제를 요청할 수 있습니다.",
-    "privacyNoticeGeneric": "답변은 이 양식을 공유한 업체에 전달됩니다. 언제든지 내 데이터 삭제를 요청할 수 있습니다."
+    "privacyNotice": "답변은 이 양식을 공유한 업체에 전달됩니다. 언제든지 내 데이터 삭제를 요청할 수 있습니다."
   },
   "FormEmails": {
     "subject": "{form} 새 응답: {name}",

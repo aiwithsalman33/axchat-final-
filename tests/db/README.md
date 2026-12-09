@@ -8,7 +8,7 @@ them with `npm run test:db`.
 
 ```sh
 # A throwaway Postgres + pgvector, migrated:
-docker run -d --name wacrm-testdb -e POSTGRES_PASSWORD=admin -e POSTGRES_DB=wacrm \
+docker run -d --name axchat-testdb -e POSTGRES_PASSWORD=admin -e POSTGRES_DB=wacrm \
   -p 54330:5432 pgvector/pgvector:0.8.1-pg17
 DATABASE_ADMIN_URL=postgresql://postgres:admin@127.0.0.1:54330/wacrm \
 DATABASE_URL=postgresql://wacrm_owner:ownerpw@127.0.0.1:54330/wacrm \

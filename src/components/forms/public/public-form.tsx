@@ -19,7 +19,6 @@ export interface PublicFormProps {
   schema: FormSchema
   theme: FormTheme
   settings: PublicSettings
-  businessName: string
   defaultCountry: string
   hiddenValues: Record<string, string>
   utm: Partial<Record<UtmKey, string>>
@@ -180,7 +179,6 @@ export function PublicForm(props: PublicFormProps) {
       description={props.description}
       theme={props.theme}
       settings={props.settings}
-      businessName={props.businessName || null}
       defaultCountry={props.defaultCountry}
       hiddenValues={props.hiddenValues}
       onSubmit={onSubmit}

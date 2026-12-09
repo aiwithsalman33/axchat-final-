@@ -79,6 +79,7 @@ describe('what the browser gets', () => {
   })
 
   it('the business name and phone country', async () => {
-    expect(await loadPublicAccount(db(), 'A')).toEqual({ name: 'Acme Kitchens', countryCode: '44' })
+    // Only the phone country: the workspace name never reaches the public page.
+    expect(await loadPublicAccount(db(), 'A')).toEqual({ countryCode: '44' })
   })
 })
