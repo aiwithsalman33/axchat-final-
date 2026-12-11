@@ -5,8 +5,7 @@ import { usePathname } from "next/navigation";
 import { useTranslations } from "next-intl";
 import { ChevronsLeft, ChevronsRight } from "lucide-react";
 
-import { BrandMark } from "@/components/brand-logo";
-import { brand } from "@/config/brand";
+import { WorkspaceMark, useWorkspaceTitle } from "@/components/workspace-logo";
 import { useRailCollapsed } from "@/hooks/use-rail-collapsed";
 import { cn } from "@/lib/utils";
 import { NAV_GROUPS, PRIMARY_NAV, SETTINGS_NAV, isActive, type NavEntry } from "./nav-config";
@@ -65,6 +64,7 @@ export function Rail({ unread }: { unread: number }) {
   const t = useTranslations("Shell");
   const pathname = usePathname();
   const [collapsed, toggleCollapsed] = useRailCollapsed();
+  const title = useWorkspaceTitle();
   const top = PRIMARY_NAV.filter((e) => !e.group);
 
   const renderEntry = (entry: NavEntry) => (
@@ -81,8 +81,8 @@ export function Rail({ unread }: { unread: number }) {
           aria-label={t("homeLink")}
           className="flex items-center gap-2.5 rounded-md p-1 text-foreground"
         >
-          <BrandMark className="size-7" />
-          <span className={cn("text-base font-semibold tracking-tight", LABEL)}>{brand.shortName}</span>
+          <WorkspaceMark className="size-7" />
+          <span className={cn("min-w-0 truncate text-base font-semibold tracking-tight", LABEL)}>{title}</span>
         </Link>
       </div>
       <nav aria-label={t("primaryNav")} className="flex min-h-0 flex-1 flex-col">

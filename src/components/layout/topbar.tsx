@@ -6,7 +6,7 @@ import { usePathname } from "next/navigation";
 import { Search } from "lucide-react";
 import { useTranslations } from "next-intl";
 
-import { BrandMark } from "@/components/brand-logo";
+import { WorkspaceMark } from "@/components/workspace-logo";
 import { IconButton } from "@/components/ui/icon-button";
 import { CommandPalette } from "./command-palette";
 import { entryFor } from "./nav-config";
@@ -44,7 +44,7 @@ export function Topbar({ unreadNotifications }: { unreadNotifications: number })
         aria-label={t("homeLink")}
         className="-ml-1 flex size-10 shrink-0 items-center justify-center rounded-md lg:hidden"
       >
-        <BrandMark className="size-7" />
+        <WorkspaceMark className="size-7" />
       </Link>
       <h1 className="min-w-0 flex-1 truncate text-base font-semibold tracking-tight text-foreground md:w-40 md:flex-none">
         {entry ? t(`title.${entry.title}`) : ""}

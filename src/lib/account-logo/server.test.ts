@@ -1,0 +1,83 @@
+import { describe, expect, it } from 'vitest';
+
+import { readLogoUpload, sniffLogoMime } from './server';
+import { adminLogoUrl, LOGO_MAX_BYTES, ownLogoUrl } from './shared';
+
+const PNG = new Uint8Array([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a, 0, 0, 0, 0]);
+const JPEG = new Uint8Array([0xff, 0xd8, 0xff, 0xe0, 0, 0]);
+const WEBP = new Uint8Array([0x52, 0x49, 0x46, 0x46, 1, 2, 3, 4, 0x57, 0x45, 0x42, 0x50]);
+const SVG = new TextEncoder().encode('<svg xmlns="http://www.w3.org/2000/svg"><script>alert(1)</script></svg>');
+
+function upload(bytes: Uint8Array<ArrayBuffer>, type = 'image/png', name = 'logo.png'): Request {
+  const body = new FormData();
+  body.append('file', new File([bytes], name, { type }));
+  return new Request('http://localhost/api/account/logo', { method: 'POST', body });
+}
+
+describe('sniffLogoMime', () => {
+  it('recognises PNG, JPEG and WebP by their bytes', () => {
+    expect(sniffLogoMime(PNG)).toBe('image/png');
+    expect(sniffLogoMime(JPEG)).toBe('image/jpeg');
+    expect(sniffLogoMime(WEBP)).toBe('image/webp');
+  });
+
+  it('refuses SVG, other formats and truncated files', () => {
+    expect(sniffLogoMime(SVG)).toBeNull();
+    expect(sniffLogoMime(new Uint8Array([0x47, 0x49, 0x46, 0x38]))).toBeNull(); // GIF
+    expect(sniffLogoMime(PNG.slice(0, 4))).toBeNull();
+    expect(sniffLogoMime(new Uint8Array())).toBeNull();
+  });
+});
+
+describe('readLogoUpload', () => {
+  it('accepts a PNG and takes the type from its bytes, not the declared one', async () => {
+    const r = await readLogoUpload(upload(PNG, 'image/jpeg', 'logo.jpg'));
+    expect(r.ok).toBe(true);
+    if (r.ok) {
+      expect(r.mime).toBe('image/png');
+      expect(r.bytes.length).toBe(PNG.length);
+    }
+  });
+
+  it('refuses an SVG declared as PNG', async () => {
+    const r = await readLogoUpload(upload(SVG, 'image/png'));
+    expect(r.ok).toBe(false);
+    if (!r.ok) expect(r.response.status).toBe(415);
+  });
+
+  it('refuses an empty file', async () => {
+    const r = await readLogoUpload(upload(new Uint8Array()));
+    expect(r.ok).toBe(false);
+    if (!r.ok) expect(r.response.status).toBe(400);
+  });
+
+  it('refuses a file over the size limit', async () => {
+    const big = new Uint8Array(LOGO_MAX_BYTES + 1);
+    big.set(PNG);
+    const r = await readLogoUpload(upload(big));
+    expect(r.ok).toBe(false);
+    if (!r.ok) expect(r.response.status).toBe(413);
+  });
+
+  it('refuses a body that is not multipart', async () => {
+    const req = new Request('http://localhost/api/account/logo', {
+      method: 'POST',
+      headers: { 'content-type': 'application/json' },
+      body: '{}',
+    });
+    const r = await readLogoUpload(req);
+    expect(r.ok).toBe(false);
+    if (!r.ok) expect(r.response.status).toBe(400);
+  });
+});
+
+describe('logo URLs', () => {
+  it('are null without a logo and versioned with one', () => {
+    expect(ownLogoUrl(null)).toBeNull();
+    expect(adminLogoUrl('a', undefined)).toBeNull();
+    const at = '2026-12-11T10:00:00.000Z';
+    const v = new Date(at).getTime();
+    expect(ownLogoUrl(at)).toBe(`/api/account/logo?v=${v}`);
+    expect(adminLogoUrl('acc-1', at)).toBe(`/api/admin/workspaces/acc-1/logo?v=${v}`);
+  });
+});
