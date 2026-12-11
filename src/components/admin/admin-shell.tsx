@@ -6,6 +6,7 @@ import type { ReactNode } from 'react';
 import {
   ArrowUpRight,
   BadgeCheck,
+  ImageIcon,
   LayoutDashboard,
   LogOut,
   Settings,
@@ -15,6 +16,7 @@ import {
 
 import { BrandLogo } from '@/components/brand-logo';
 import { ModeToggle } from '@/components/layout/mode-toggle';
+import { MadeByAxxeler } from '@/components/made-by-axxeler';
 import { authClient } from '@/lib/auth/client';
 import { initials } from '@/lib/admin/format';
 import { cn } from '@/lib/utils';
@@ -23,6 +25,7 @@ const NAV = [
   { href: '/admin', label: 'Dashboard', icon: LayoutDashboard, exact: true },
   { href: '/admin/users', label: 'Users', icon: Users },
   { href: '/admin/verification', label: 'Verification', icon: BadgeCheck, badge: 'pending' as const },
+  { href: '/admin/logos', label: 'Logo approvals', icon: ImageIcon, badge: 'logos' as const },
   { href: '/admin/settings', label: 'Settings', icon: Settings },
 ];
 
@@ -35,21 +38,28 @@ async function signOut() {
   window.location.href = '/login';
 }
 
+type BadgeKey = 'pending' | 'logos';
+
 export function AdminShell({
   user,
   pendingCount,
+  pendingLogos = 0,
   children,
 }: {
   user: { name: string; email: string };
+  /** Users waiting for email verification. */
   pendingCount: number;
+  /** Workspace logos waiting for approval. */
+  pendingLogos?: number;
   children: ReactNode;
 }) {
   const pathname = usePathname();
+  const counts: Record<BadgeKey, number> = { pending: pendingCount, logos: pendingLogos };
 
-  const badge = (key?: 'pending') =>
-    key === 'pending' && pendingCount > 0 ? (
+  const badge = (key?: BadgeKey) =>
+    key && counts[key] > 0 ? (
       <span className="ml-auto flex h-5 min-w-5 items-center justify-center rounded-full bg-status-warning/15 px-1.5 text-[10px] font-semibold text-status-warning tabular-nums">
-        {pendingCount > 99 ? '99+' : pendingCount}
+        {counts[key] > 99 ? '99+' : counts[key]}
       </span>
     ) : null;
 
@@ -179,9 +189,9 @@ export function AdminShell({
                 >
                   <item.icon className="size-4" />
                   {item.label}
-                  {item.badge === 'pending' && pendingCount > 0 ? (
+                  {item.badge && counts[item.badge] > 0 ? (
                     <span className="rounded-full bg-status-warning/15 px-1.5 text-[10px] font-semibold text-status-warning tabular-nums">
-                      {pendingCount}
+                      {counts[item.badge]}
                     </span>
                   ) : null}
                 </Link>
@@ -193,6 +203,9 @@ export function AdminShell({
         <main className="mx-auto w-full max-w-7xl flex-1 space-y-6 px-4 py-6 sm:px-6 lg:py-8">
           {children}
         </main>
+        <footer className="border-t border-border px-4 py-4 sm:px-6">
+          <MadeByAxxeler />
+        </footer>
       </div>
     </div>
   );

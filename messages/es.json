@@ -46,6 +46,7 @@
     "defaultAvatar": "Avatar",
     "menuProfile": "Perfil",
     "menuSettings": "Configuración",
+    "menuSupport": "Contactar soporte",
     "menuSignOut": "Cerrar sesión"
   },
   "Header": {
@@ -2216,6 +2217,7 @@
       "inbox": "Bandeja de entrada",
       "members": "Miembros del equipo",
       "api": "Claves de API",
+      "support": "Ayuda y soporte",
       "meta": "Meta Ads y clientes potenciales",
       "assignment": "Asignación automática",
       "ai-model": "Modelo de IA"
@@ -2223,7 +2225,8 @@
     "groups": {
       "account": "Cuenta",
       "workspace": "Espacio de trabajo",
-      "developer": "Desarrolladores"
+      "developer": "Desarrolladores",
+      "help": "Ayuda"
     },
     "profile": {
       "title": "Tu perfil",
@@ -2622,7 +2625,7 @@
     },
     "logo": {
       "title": "Logo del espacio de trabajo",
-      "description": "El logo de tu empresa. Sustituye la marca de Ax Chat en la barra lateral y la barra superior para todos los miembros de este espacio de trabajo.",
+      "description": "El logo de tu empresa. Una vez aprobado por el equipo de Axxeler, sustituye la marca de Ax Chat en la barra lateral y la barra superior para todos los miembros de este espacio de trabajo.",
       "cardTitle": "Logo",
       "cardDesc": "Lo ven todos los miembros de este espacio de trabajo.",
       "upload": "Subir logo",
@@ -2630,8 +2633,6 @@
       "remove": "Quitar",
       "uploading": "Subiendo…",
       "removing": "Quitando…",
-      "hint": "PNG, JPG o WebP, hasta 1 MB. Funciona mejor una imagen cuadrada.",
-      "uploaded": "Logo actualizado",
       "removed": "Logo quitado",
       "adminOnlyHint": "Solo los administradores del espacio de trabajo pueden cambiar el logo.",
       "errors": {
@@ -2642,6 +2643,47 @@
         "rateLimited": "Demasiados cambios. Inténtalo de nuevo en un minuto.",
         "network": "Error de red. Revisa tu conexión e inténtalo de nuevo.",
         "unexpected": "No se pudo actualizar el logo. Inténtalo de nuevo."
+      },
+      "hintApproval": "PNG, JPG o WebP, hasta 1 MB. Funciona mejor una imagen cuadrada. Los logos nuevos se revisan antes de publicarse.",
+      "sentForApproval": "Logo enviado para aprobación",
+      "pendingTitle": "Pendiente de aprobación",
+      "pendingDesc": "Enviado el {time}. Tu logo actual se mantiene hasta que se apruebe.",
+      "cancelRequest": "Cancelar solicitud",
+      "requestCancelled": "Solicitud cancelada",
+      "rejectedTitle": "Tu nuevo logo no fue aprobado",
+      "rejectedNoNote": "Puedes subir otra imagen.",
+      "dismiss": "Descartar"
+    },
+    "support": {
+      "title": "Ayuda y soporte",
+      "description": "Cuéntanos qué necesitas. Tu mensaje llega directamente a nuestro equipo de soporte por WhatsApp.",
+      "formTitle": "Contactar al equipo de soporte",
+      "formDesc": "Añade tus datos y describe el problema. Te responderemos por WhatsApp o por correo.",
+      "name": "Tu nombre",
+      "email": "Correo electrónico",
+      "phone": "WhatsApp / teléfono (opcional)",
+      "phonePlaceholder": "+91 98765 43210",
+      "category": "Tema",
+      "categories": {
+        "problem": "Algo no funciona",
+        "whatsapp": "Conexión de WhatsApp",
+        "billing": "Facturación y planes",
+        "feature": "Solicitud de función",
+        "other": "Otro"
+      },
+      "subject": "Asunto",
+      "subjectPlaceholder": "Un breve resumen del problema",
+      "message": "Describe el problema",
+      "messagePlaceholder": "Qué pasó, qué esperabas y los pasos para reproducirlo.",
+      "includes": "Tu espacio de trabajo ({workspace}) se añade al mensaje para que podamos encontrar tu cuenta.",
+      "sendsTo": "Se envía a nuestro WhatsApp de soporte: {number}",
+      "send": "Enviar por WhatsApp",
+      "opened": "WhatsApp abierto. Pulsa enviar para contactar al equipo de soporte.",
+      "emailAlt": "¿Prefieres el correo? Escribe a",
+      "errors": {
+        "details": "Añade tu nombre y correo electrónico.",
+        "subject": "Añade un asunto.",
+        "message": "Describe el problema con al menos {min} caracteres."
       }
     }
   },

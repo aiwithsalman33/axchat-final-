@@ -84,8 +84,10 @@ export function LogoUploader({
         toast.error(await errorFor(res));
         return;
       }
-      const data = (await res.json()) as { logo_updated_at: string | null };
-      await onChanged(data.logo_updated_at);
+      // Direct uploads answer with the new logo_updated_at; uploads that
+      // need approval answer { pending: true } and change nothing yet.
+      const data = (await res.json()) as { logo_updated_at?: string | null };
+      await onChanged(data.logo_updated_at ?? null);
       toast.success(labels.uploaded);
     } catch {
       toast.error(labels.errors.network);

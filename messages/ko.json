@@ -46,6 +46,7 @@
     "defaultAvatar": "아바타",
     "menuProfile": "프로필",
     "menuSettings": "설정",
+    "menuSupport": "지원팀 문의",
     "menuSignOut": "로그아웃"
   },
   "Header": {
@@ -2216,6 +2217,7 @@
       "inbox": "인박스",
       "members": "팀원",
       "api": "API 키",
+      "support": "도움말 및 지원",
       "meta": "Meta 광고 및 잠재 고객",
       "assignment": "자동 배정",
       "ai-model": "AI 모델"
@@ -2223,7 +2225,8 @@
     "groups": {
       "account": "계정",
       "workspace": "워크스페이스",
-      "developer": "개발자"
+      "developer": "개발자",
+      "help": "도움말"
     },
     "profile": {
       "title": "내 프로필",
@@ -2622,7 +2625,7 @@
     },
     "logo": {
       "title": "워크스페이스 로고",
-      "description": "회사 로고입니다. 이 워크스페이스의 모든 구성원에게 사이드바와 상단 바의 Ax Chat 마크 대신 표시됩니다.",
+      "description": "회사 로고입니다. Axxeler 팀의 승인 후 이 워크스페이스의 모든 구성원에게 사이드바와 상단 바의 Ax Chat 마크 대신 표시됩니다.",
       "cardTitle": "로고",
       "cardDesc": "이 워크스페이스의 모든 구성원에게 표시됩니다.",
       "upload": "로고 업로드",
@@ -2630,8 +2633,6 @@
       "remove": "삭제",
       "uploading": "업로드 중…",
       "removing": "삭제 중…",
-      "hint": "PNG, JPG 또는 WebP, 최대 1MB. 정사각형 이미지가 가장 잘 어울립니다.",
-      "uploaded": "로고가 업데이트되었습니다",
       "removed": "로고가 삭제되었습니다",
       "adminOnlyHint": "워크스페이스 관리자만 로고를 변경할 수 있습니다.",
       "errors": {
@@ -2642,6 +2643,47 @@
         "rateLimited": "변경 요청이 너무 많습니다. 1분 후에 다시 시도하세요.",
         "network": "네트워크 오류입니다. 연결을 확인하고 다시 시도하세요.",
         "unexpected": "로고를 업데이트하지 못했습니다. 다시 시도하세요."
+      },
+      "hintApproval": "PNG, JPG 또는 WebP, 최대 1MB. 정사각형 이미지가 가장 잘 어울립니다. 새 로고는 적용 전에 검토됩니다.",
+      "sentForApproval": "로고 승인 요청을 보냈습니다",
+      "pendingTitle": "승인 대기 중",
+      "pendingDesc": "{time}에 보냄. 승인될 때까지 현재 로고가 유지됩니다.",
+      "cancelRequest": "요청 취소",
+      "requestCancelled": "요청이 취소되었습니다",
+      "rejectedTitle": "새 로고가 승인되지 않았습니다",
+      "rejectedNoNote": "다른 이미지를 업로드할 수 있습니다.",
+      "dismiss": "닫기"
+    },
+    "support": {
+      "title": "도움말 및 지원",
+      "description": "필요한 내용을 알려 주세요. 메시지는 WhatsApp으로 지원팀에 바로 전달됩니다.",
+      "formTitle": "지원팀에 문의",
+      "formDesc": "정보를 입력하고 문제를 설명해 주세요. WhatsApp 또는 이메일로 답변드립니다.",
+      "name": "이름",
+      "email": "이메일",
+      "phone": "WhatsApp / 전화번호 (선택)",
+      "phonePlaceholder": "+91 98765 43210",
+      "category": "주제",
+      "categories": {
+        "problem": "작동하지 않는 기능",
+        "whatsapp": "WhatsApp 연결",
+        "billing": "결제 및 요금제",
+        "feature": "기능 요청",
+        "other": "기타"
+      },
+      "subject": "제목",
+      "subjectPlaceholder": "문제를 간단히 요약해 주세요",
+      "message": "문제 설명",
+      "messagePlaceholder": "무슨 일이 있었는지, 기대한 결과, 재현 단계를 적어 주세요.",
+      "includes": "계정을 찾을 수 있도록 워크스페이스({workspace})가 메시지에 포함됩니다.",
+      "sendsTo": "지원팀 WhatsApp으로 전송: {number}",
+      "send": "WhatsApp으로 보내기",
+      "opened": "WhatsApp이 열렸습니다. 보내기를 눌러 지원팀에 연락하세요.",
+      "emailAlt": "이메일이 편하신가요? 보낼 주소:",
+      "errors": {
+        "details": "이름과 이메일을 입력하세요.",
+        "subject": "제목을 입력하세요.",
+        "message": "문제를 {min}자 이상으로 설명해 주세요."
       }
     }
   },

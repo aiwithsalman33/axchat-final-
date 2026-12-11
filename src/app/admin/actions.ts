@@ -18,6 +18,7 @@ import { revalidatePath } from 'next/cache';
 import { headers } from 'next/headers';
 import type { PoolClient } from 'pg';
 
+import { approveLogoRequest, rejectLogoRequest } from '@/lib/account-logo/server';
 import { AdminForbiddenError, requireAdminAction } from '@/lib/admin/guard';
 import { isUuid, loadDeletePlan } from '@/lib/admin/queries';
 import {
@@ -327,5 +328,56 @@ export async function changeOwnPassword(
     }
     await audit(authPool(), admin, 'password.change_own', admin);
     return 'Your password was changed. Other devices were signed out.';
+  });
+}
+
+// ---------------------------------------------------- workspace logos
+
+interface LogoWorkspace {
+  id: string;
+  name: string;
+  owner_user_id: string;
+  owner_email: string | null;
+}
+
+async function loadLogoWorkspace(accountId: unknown): Promise<LogoWorkspace> {
+  if (typeof accountId !== 'string' || !isUuid(accountId)) fail('Unknown workspace.');
+  const { rows } = await authPool().query<LogoWorkspace>(
+    `SELECT a.id, a.name, a.owner_user_id, u.email AS owner_email
+       FROM public.accounts a
+       LEFT JOIN auth.users u ON u.id = a.owner_user_id
+      WHERE a.id = $1`,
+    [accountId]
+  );
+  return rows[0] ?? fail('This workspace no longer exists.');
+}
+
+/** Approve a workspace's pending logo: it replaces the live one. */
+export async function approveWorkspaceLogo(accountId: string): Promise<ActionResult> {
+  return run('approveWorkspaceLogo', async (admin) => {
+    const ws = await loadLogoWorkspace(accountId);
+    const at = await approveLogoRequest(authPool(), ws.id, admin.id);
+    if (!at) fail('There is no logo waiting for approval in this workspace.');
+    await audit(authPool(), admin, 'workspace.logo_approve', { id: ws.owner_user_id, email: ws.owner_email }, {
+      workspace_id: ws.id,
+      workspace_name: ws.name,
+    });
+    return `The new logo for ${ws.name} is live.`;
+  });
+}
+
+/** Reject a workspace's pending logo, with an optional note for them. */
+export async function rejectWorkspaceLogo(accountId: string, note: string): Promise<ActionResult> {
+  return run('rejectWorkspaceLogo', async (admin) => {
+    const ws = await loadLogoWorkspace(accountId);
+    const clean = typeof note === 'string' ? note.trim().slice(0, 500) : '';
+    const done = await rejectLogoRequest(authPool(), ws.id, admin.id, clean || null);
+    if (!done) fail('There is no logo waiting for approval in this workspace.');
+    await audit(authPool(), admin, 'workspace.logo_reject', { id: ws.owner_user_id, email: ws.owner_email }, {
+      workspace_id: ws.id,
+      workspace_name: ws.name,
+      note: clean || null,
+    });
+    return `The logo for ${ws.name} was rejected.`;
   });
 }

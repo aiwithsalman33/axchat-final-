@@ -38,6 +38,7 @@ import {
   fmtRelative,
 } from '@/lib/admin/format';
 import { loadUserDetail } from '@/lib/admin/queries';
+import { loadLogoRequest } from '@/lib/account-logo/server';
 import { authPool } from '@/lib/auth/native/db';
 
 export const dynamic = 'force-dynamic';
@@ -49,6 +50,7 @@ export default async function AdminUserPage({ params }: { params: Promise<{ id: 
   const d = await loadUserDetail(authPool(), id);
   if (!d) notFound();
   const u = d.user;
+  const logoRequest = d.workspace ? await loadLogoRequest(authPool(), d.workspace.id) : null;
   const msgs30 = d.messages.reduce((s, x) => s + x.incoming + x.outgoing, 0);
 
   return (
@@ -133,6 +135,12 @@ export default async function AdminUserPage({ params }: { params: Promise<{ id: 
               {d.workspace ? (
                 <div className="mt-4 border-t border-border pt-4">
                   <h3 className="mb-3 text-sm font-semibold text-foreground">Workspace logo</h3>
+                  {logoRequest?.status === 'pending' ? (
+                    <p className="mb-3 rounded-md border border-status-warning/30 bg-status-warning-bg px-3 py-2 text-xs text-status-warning">
+                      A new logo is waiting for approval.{' '}
+                      <Link href="/admin/logos" className="font-medium underline">Review it</Link>
+                    </p>
+                  ) : null}
                   <WorkspaceLogoManager
                     accountId={d.workspace.id}
                     logoUpdatedAt={d.workspace.logo_updated_at}

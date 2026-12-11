@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { ChevronsUpDown, LogOut, Settings, ShieldCheck, User } from "lucide-react";
+import { ChevronsUpDown, LifeBuoy, LogOut, Settings, ShieldCheck, User } from "lucide-react";
 import { useTranslations } from "next-intl";
 
 import { useAuth } from "@/hooks/use-auth";
@@ -87,6 +87,10 @@ export function ProfileMenu() {
         <DropdownMenuItem render={<Link href="/settings" />}>
           <Settings className="size-4" aria-hidden />
           {t("menuSettings")}
+        </DropdownMenuItem>
+        <DropdownMenuItem render={<Link href="/settings?tab=support" />}>
+          <LifeBuoy className="size-4" aria-hidden />
+          {t("menuSupport")}
         </DropdownMenuItem>
         {user?.platform_admin ? (
           <DropdownMenuItem render={<Link href="/admin" />}>

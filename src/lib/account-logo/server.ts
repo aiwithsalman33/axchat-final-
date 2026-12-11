@@ -87,9 +87,51 @@ export async function loadLogo(db: Db, accountId: string): Promise<StoredLogo | 
   return rows[0] ?? null;
 }
 
+/** Run `fn` in one transaction on a pooled connection. */
+async function inTransaction<T>(pool: Pool, fn: (client: PoolClient) => Promise<T>): Promise<T> {
+  const client = await pool.connect();
+  try {
+    await client.query('BEGIN');
+    const out = await fn(client);
+    await client.query('COMMIT');
+    return out;
+  } catch (err) {
+    await client.query('ROLLBACK').catch(() => {});
+    throw err;
+  } finally {
+    client.release();
+  }
+}
+
+/** Write the live logo inside an open transaction. Null: no such workspace. */
+async function writeLogo(
+  client: PoolClient,
+  accountId: string,
+  bytes: Buffer,
+  mime: string,
+  userId: string,
+): Promise<string | null> {
+  const { rows } = await client.query<{ logo_updated_at: string }>(
+    `UPDATE public.accounts SET logo_updated_at = now(), updated_at = now()
+      WHERE id = $1 RETURNING logo_updated_at`,
+    [accountId],
+  );
+  if (!rows[0]) return null;
+  await client.query(
+    `INSERT INTO public.account_logos (account_id, data, mime, updated_by, updated_at)
+     VALUES ($1, $2, $3, $4, now())
+     ON CONFLICT (account_id) DO UPDATE
+       SET data = EXCLUDED.data, mime = EXCLUDED.mime,
+           updated_by = EXCLUDED.updated_by, updated_at = EXCLUDED.updated_at`,
+    [accountId, bytes, mime, userId],
+  );
+  return rows[0].logo_updated_at;
+}
+
 /**
- * Store (or replace) a workspace's logo. Returns the new
- * logo_updated_at, or null when the workspace doesn't exist.
+ * Store (or replace) a workspace's live logo right away (platform
+ * admins). Returns the new logo_updated_at, or null when the workspace
+ * doesn't exist. Any open request is left alone.
  */
 export async function saveLogo(
   pool: Pool,
@@ -98,34 +140,155 @@ export async function saveLogo(
   mime: LogoMime,
   userId: string,
 ): Promise<string | null> {
-  const client = await pool.connect();
-  try {
-    await client.query('BEGIN');
-    const { rows } = await client.query<{ logo_updated_at: string }>(
-      `UPDATE public.accounts SET logo_updated_at = now(), updated_at = now()
-        WHERE id = $1 RETURNING logo_updated_at`,
+  // No such workspace: writeLogo changes nothing and returns null.
+  return inTransaction(pool, (client) => writeLogo(client, accountId, bytes, mime, userId));
+}
+
+// ------------------------------------------------- approval requests
+
+export type LogoRequestStatus = 'pending' | 'rejected';
+
+/** What the workspace may see about its latest request (no bytes). */
+export interface LogoRequestInfo {
+  status: LogoRequestStatus;
+  requested_at: string;
+  reviewed_at: string | null;
+  review_note: string | null;
+}
+
+export async function loadLogoRequest(db: Db, accountId: string): Promise<LogoRequestInfo | null> {
+  const { rows } = await db.query<LogoRequestInfo>(
+    `SELECT status, requested_at, reviewed_at, review_note
+       FROM public.account_logo_requests WHERE account_id = $1`,
+    [accountId],
+  );
+  return rows[0] ?? null;
+}
+
+/** The image of a pending request, for previews. */
+export async function loadPendingLogo(db: Db, accountId: string): Promise<StoredLogo | null> {
+  const { rows } = await db.query<StoredLogo>(
+    `SELECT data, mime, requested_at AS updated_at
+       FROM public.account_logo_requests
+      WHERE account_id = $1 AND status = 'pending'`,
+    [accountId],
+  );
+  return rows[0] ?? null;
+}
+
+/**
+ * Ask for a new logo (workspace admins). Replaces any earlier request.
+ * Returns the request, or null when the workspace doesn't exist.
+ */
+export async function submitLogoRequest(
+  db: Db,
+  accountId: string,
+  bytes: Buffer,
+  mime: LogoMime,
+  userId: string,
+): Promise<LogoRequestInfo | null> {
+  const { rows } = await db.query<LogoRequestInfo>(
+    `INSERT INTO public.account_logo_requests
+            (account_id, status, data, mime, requested_by, requested_at,
+             reviewed_by, reviewed_at, review_note)
+     SELECT a.id, 'pending', $2, $3, $4, now(), NULL, NULL, NULL
+       FROM public.accounts a WHERE a.id = $1
+     ON CONFLICT (account_id) DO UPDATE
+       SET status = 'pending', data = EXCLUDED.data, mime = EXCLUDED.mime,
+           requested_by = EXCLUDED.requested_by, requested_at = EXCLUDED.requested_at,
+           reviewed_by = NULL, reviewed_at = NULL, review_note = NULL
+     RETURNING status, requested_at, reviewed_at, review_note`,
+    [accountId, bytes, mime, userId],
+  );
+  return rows[0] ?? null;
+}
+
+/** Withdraw a pending request, or clear a rejection notice. */
+export async function clearLogoRequest(db: Db, accountId: string): Promise<boolean> {
+  const { rowCount } = await db.query(
+    'DELETE FROM public.account_logo_requests WHERE account_id = $1',
+    [accountId],
+  );
+  return (rowCount ?? 0) > 0;
+}
+
+/**
+ * Approve the pending request: it becomes the live logo. Returns the new
+ * logo_updated_at, or null when there is no pending request.
+ */
+export async function approveLogoRequest(
+  pool: Pool,
+  accountId: string,
+  adminId: string,
+): Promise<string | null> {
+  return inTransaction(pool, async (client) => {
+    const { rows } = await client.query<{ data: Buffer; mime: string; requested_by: string | null }>(
+      `SELECT data, mime, requested_by FROM public.account_logo_requests
+        WHERE account_id = $1 AND status = 'pending'
+        FOR UPDATE`,
       [accountId],
     );
-    if (!rows[0]) {
-      await client.query('ROLLBACK');
-      return null;
-    }
-    await client.query(
-      `INSERT INTO public.account_logos (account_id, data, mime, updated_by, updated_at)
-       VALUES ($1, $2, $3, $4, now())
-       ON CONFLICT (account_id) DO UPDATE
-         SET data = EXCLUDED.data, mime = EXCLUDED.mime,
-             updated_by = EXCLUDED.updated_by, updated_at = EXCLUDED.updated_at`,
-      [accountId, bytes, mime, userId],
-    );
-    await client.query('COMMIT');
-    return rows[0].logo_updated_at;
-  } catch (err) {
-    await client.query('ROLLBACK').catch(() => {});
-    throw err;
-  } finally {
-    client.release();
-  }
+    const req = rows[0];
+    if (!req) return null;
+    const at = await writeLogo(client, accountId, req.data, req.mime, req.requested_by ?? adminId);
+    if (!at) return null;
+    await client.query('DELETE FROM public.account_logo_requests WHERE account_id = $1', [accountId]);
+    return at;
+  });
+}
+
+/** Reject the pending request. Returns whether there was one. */
+export async function rejectLogoRequest(
+  db: Db,
+  accountId: string,
+  adminId: string,
+  note: string | null,
+): Promise<boolean> {
+  const { rowCount } = await db.query(
+    `UPDATE public.account_logo_requests
+        SET status = 'rejected', data = NULL, mime = NULL,
+            reviewed_by = $2, reviewed_at = now(), review_note = $3
+      WHERE account_id = $1 AND status = 'pending'`,
+    [accountId, adminId, note],
+  );
+  return (rowCount ?? 0) > 0;
+}
+
+export interface PendingLogoRow {
+  account_id: string;
+  workspace_name: string;
+  owner_user_id: string;
+  owner_email: string | null;
+  requested_by: string | null;
+  requester_email: string | null;
+  requester_name: string | null;
+  requested_at: string;
+  size: number;
+  logo_updated_at: string | null;
+}
+
+/** Every pending request, oldest first (admin console). */
+export async function listPendingLogoRequests(db: Db): Promise<PendingLogoRow[]> {
+  const { rows } = await db.query<PendingLogoRow>(
+    `SELECT r.account_id, a.name AS workspace_name, a.owner_user_id,
+            o.email AS owner_email, r.requested_by,
+            q.email AS requester_email, q.name AS requester_name,
+            r.requested_at, octet_length(r.data)::int AS size, a.logo_updated_at
+       FROM public.account_logo_requests r
+       JOIN public.accounts a ON a.id = r.account_id
+       LEFT JOIN auth.users o ON o.id = a.owner_user_id
+       LEFT JOIN auth.users q ON q.id = r.requested_by
+      WHERE r.status = 'pending'
+      ORDER BY r.requested_at`,
+  );
+  return rows;
+}
+
+export async function countPendingLogoRequests(db: Db): Promise<number> {
+  const { rows } = await db.query<{ n: number }>(
+    `SELECT count(*)::int AS n FROM public.account_logo_requests WHERE status = 'pending'`,
+  );
+  return rows[0]?.n ?? 0;
 }
 
 /** Remove a workspace's logo. Returns whether there was one. */

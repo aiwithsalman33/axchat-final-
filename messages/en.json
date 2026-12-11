@@ -46,6 +46,7 @@
     "defaultAvatar": "Avatar",
     "menuProfile": "Profile",
     "menuSettings": "Settings",
+    "menuSupport": "Contact support",
     "menuSignOut": "Sign out"
   },
   "Header": {
@@ -2216,6 +2217,7 @@
       "inbox": "Inbox",
       "members": "Team members",
       "api": "API keys",
+      "support": "Help & support",
       "meta": "Meta Ads & Leads",
       "assignment": "Auto-assign",
       "ai-model": "AI model"
@@ -2223,7 +2225,8 @@
     "groups": {
       "account": "Account",
       "workspace": "Workspace",
-      "developer": "Developer"
+      "developer": "Developer",
+      "help": "Help"
     },
     "profile": {
       "title": "Your profile",
@@ -2622,7 +2625,7 @@
     },
     "logo": {
       "title": "Workspace logo",
-      "description": "Your company logo. It replaces the Ax Chat mark in the sidebar and top bar for everyone in this workspace.",
+      "description": "Your company logo. Once approved by the Axxeler team, it replaces the Ax Chat mark in the sidebar and top bar for everyone in this workspace.",
       "cardTitle": "Logo",
       "cardDesc": "Shown to every member of this workspace.",
       "upload": "Upload logo",
@@ -2630,8 +2633,6 @@
       "remove": "Remove",
       "uploading": "Uploading…",
       "removing": "Removing…",
-      "hint": "PNG, JPG or WebP, up to 1 MB. A square image works best.",
-      "uploaded": "Logo updated",
       "removed": "Logo removed",
       "adminOnlyHint": "Only workspace admins can change the logo.",
       "errors": {
@@ -2642,6 +2643,47 @@
         "rateLimited": "Too many changes. Try again in a minute.",
         "network": "Network error. Check your connection and try again.",
         "unexpected": "Couldn't update the logo. Please try again."
+      },
+      "hintApproval": "PNG, JPG or WebP, up to 1 MB. A square image works best. New logos are reviewed before they go live.",
+      "sentForApproval": "Logo sent for approval",
+      "pendingTitle": "Waiting for approval",
+      "pendingDesc": "Sent {time}. Your current logo stays until it is approved.",
+      "cancelRequest": "Cancel request",
+      "requestCancelled": "Request cancelled",
+      "rejectedTitle": "Your new logo was not approved",
+      "rejectedNoNote": "You can upload a different image.",
+      "dismiss": "Dismiss"
+    },
+    "support": {
+      "title": "Help & support",
+      "description": "Tell us what you need. Your message goes straight to our support team on WhatsApp.",
+      "formTitle": "Contact the support team",
+      "formDesc": "Add your details and describe the issue. We will reply on WhatsApp or by email.",
+      "name": "Your name",
+      "email": "Email",
+      "phone": "WhatsApp / phone (optional)",
+      "phonePlaceholder": "+91 98765 43210",
+      "category": "Topic",
+      "categories": {
+        "problem": "Something is not working",
+        "whatsapp": "WhatsApp connection",
+        "billing": "Billing & plans",
+        "feature": "Feature request",
+        "other": "Other"
+      },
+      "subject": "Subject",
+      "subjectPlaceholder": "A short summary of the issue",
+      "message": "Describe the issue",
+      "messagePlaceholder": "What happened, what you expected, and the steps to see it again.",
+      "includes": "Your workspace ({workspace}) is added to the message so we can find your account.",
+      "sendsTo": "Sends to our support WhatsApp: {number}",
+      "send": "Send on WhatsApp",
+      "opened": "WhatsApp opened. Tap send to reach the support team.",
+      "emailAlt": "Prefer email? Write to",
+      "errors": {
+        "details": "Add your name and email.",
+        "subject": "Add a subject.",
+        "message": "Describe the issue in at least {min} characters."
       }
     }
   },

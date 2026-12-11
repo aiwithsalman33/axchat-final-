@@ -1,5 +1,7 @@
 import { getRequestConfig } from 'next-intl/server';
 
+import { defaultTimeZone } from '@/lib/i18n/time-zone';
+
 export default getRequestConfig(async () => {
   // Read the locale from the environment, defaulting to 'en'
   const locale = process.env.NEXT_PUBLIC_APP_LOCALE || 'en';
@@ -14,6 +16,8 @@ export default getRequestConfig(async () => {
 
   return {
     locale,
-    messages
+    messages,
+    // Never the server's own zone (UTC in Docker): see lib/i18n/time-zone.ts.
+    timeZone: defaultTimeZone(),
   };
 });
