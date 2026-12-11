@@ -2656,7 +2656,7 @@
     },
     "support": {
       "title": "Ajuda e suporte",
-      "description": "Conte o que você precisa. Sua mensagem vai direto para nossa equipe de suporte no WhatsApp.",
+      "description": "Conte o que você precisa. Seu pedido fica salvo para nossa equipe de suporte e é enviado a ela pelo WhatsApp.",
       "formTitle": "Falar com a equipe de suporte",
       "formDesc": "Adicione seus dados e descreva o problema. Responderemos pelo WhatsApp ou por e-mail.",
       "name": "Seu nome",
@@ -2678,12 +2678,23 @@
       "includes": "Seu espaço de trabalho ({workspace}) é incluído na mensagem para encontrarmos sua conta.",
       "sendsTo": "Enviado para nosso WhatsApp de suporte: {number}",
       "send": "Enviar pelo WhatsApp",
-      "opened": "WhatsApp aberto. Toque em enviar para falar com o suporte.",
       "emailAlt": "Prefere e-mail? Escreva para",
       "errors": {
         "details": "Adicione seu nome e e-mail.",
         "subject": "Adicione um assunto.",
-        "message": "Descreva o problema com pelo menos {min} caracteres."
+        "message": "Descreva o problema com pelo menos {min} caracteres.",
+        "email": "Digite um e-mail válido."
+      },
+      "sending": "Enviando…",
+      "saved": "Pedido #{number} salvo. Toque em enviar no WhatsApp para falar com a equipe.",
+      "saveFailed": "Não conseguimos salvar seu pedido no app, mas o WhatsApp está abrindo com ele. Toque em enviar lá.",
+      "history": {
+        "title": "Seus pedidos",
+        "status": {
+          "open": "Aberto",
+          "in_progress": "Em andamento",
+          "resolved": "Resolvido"
+        }
       }
     }
   },

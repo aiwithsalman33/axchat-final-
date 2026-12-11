@@ -38,6 +38,8 @@ export interface SupportRequest {
   message: string;
   /** Where the user was, e.g. https://chat.axxeler.in/settings. */
   page?: string | null;
+  /** The saved ticket's number (#1001…), when saving it worked. */
+  ticketNumber?: number | null;
 }
 
 const clean = (v: string | null | undefined, max = 200) =>
@@ -46,7 +48,9 @@ const clean = (v: string | null | undefined, max = 200) =>
 /** The text sent to the support team. */
 export function buildSupportMessage(r: SupportRequest): string {
   const lines = [
-    `*Support request · ${brand.name}*`,
+    r.ticketNumber
+      ? `*Support request #${r.ticketNumber} · ${brand.name}*`
+      : `*Support request · ${brand.name}*`,
     '',
     `*Topic:* ${CATEGORY_EN[r.category] ?? CATEGORY_EN.other}`,
     `*Subject:* ${clean(r.subject, 150) || '—'}`,

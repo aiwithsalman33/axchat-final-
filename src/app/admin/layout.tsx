@@ -13,6 +13,7 @@ import { AdminShell } from '@/components/admin/admin-shell';
 import { IntlProvider } from '@/components/intl-provider';
 import { countPendingLogoRequests } from '@/lib/account-logo/server';
 import { requireAdminPage } from '@/lib/admin/guard';
+import { countOpenTickets } from '@/lib/support/tickets';
 import { authPool } from '@/lib/auth/native/db';
 import { brand } from '@/config/brand';
 
@@ -25,15 +26,16 @@ export const metadata: Metadata = {
 
 export default async function AdminLayout({ children }: { children: ReactNode }) {
   const user = await requireAdminPage();
-  const [{ rows }, pendingLogos] = await Promise.all([
+  const [{ rows }, pendingLogos, openTickets] = await Promise.all([
     authPool().query<{ n: number }>(
       'SELECT count(*)::int AS n FROM auth.users WHERE NOT email_verified AND disabled_at IS NULL'
     ),
     countPendingLogoRequests(authPool()),
+    countOpenTickets(authPool()),
   ]);
   return (
     <IntlProvider>
-      <AdminShell user={{ name: user.name, email: user.email }} pendingCount={rows[0]?.n ?? 0} pendingLogos={pendingLogos}>
+      <AdminShell user={{ name: user.name, email: user.email }} pendingCount={rows[0]?.n ?? 0} pendingLogos={pendingLogos} openTickets={openTickets}>
         {children}
       </AdminShell>
     </IntlProvider>

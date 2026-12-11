@@ -2656,7 +2656,7 @@
     },
     "support": {
       "title": "도움말 및 지원",
-      "description": "필요한 내용을 알려 주세요. 메시지는 WhatsApp으로 지원팀에 바로 전달됩니다.",
+      "description": "필요한 내용을 알려 주세요. 요청은 지원팀을 위해 저장되고 WhatsApp으로도 전달됩니다.",
       "formTitle": "지원팀에 문의",
       "formDesc": "정보를 입력하고 문제를 설명해 주세요. WhatsApp 또는 이메일로 답변드립니다.",
       "name": "이름",
@@ -2678,12 +2678,23 @@
       "includes": "계정을 찾을 수 있도록 워크스페이스({workspace})가 메시지에 포함됩니다.",
       "sendsTo": "지원팀 WhatsApp으로 전송: {number}",
       "send": "WhatsApp으로 보내기",
-      "opened": "WhatsApp이 열렸습니다. 보내기를 눌러 지원팀에 연락하세요.",
       "emailAlt": "이메일이 편하신가요? 보낼 주소:",
       "errors": {
         "details": "이름과 이메일을 입력하세요.",
         "subject": "제목을 입력하세요.",
-        "message": "문제를 {min}자 이상으로 설명해 주세요."
+        "message": "문제를 {min}자 이상으로 설명해 주세요.",
+        "email": "올바른 이메일 주소를 입력하세요."
+      },
+      "sending": "보내는 중…",
+      "saved": "요청 #{number}이(가) 저장되었습니다. WhatsApp에서 보내기를 눌러 지원팀에 연락하세요.",
+      "saveFailed": "앱에 요청을 저장하지 못했지만 WhatsApp이 요청 내용과 함께 열립니다. 그곳에서 보내기를 누르세요.",
+      "history": {
+        "title": "내 요청",
+        "status": {
+          "open": "접수됨",
+          "in_progress": "처리 중",
+          "resolved": "해결됨"
+        }
       }
     }
   },

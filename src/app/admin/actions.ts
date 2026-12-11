@@ -19,6 +19,7 @@ import { headers } from 'next/headers';
 import type { PoolClient } from 'pg';
 
 import { approveLogoRequest, rejectLogoRequest } from '@/lib/account-logo/server';
+import { isTicketStatus, setTicketStatus, type TicketStatus } from '@/lib/support/tickets';
 import { AdminForbiddenError, requireAdminAction } from '@/lib/admin/guard';
 import { isUuid, loadDeletePlan } from '@/lib/admin/queries';
 import {
@@ -379,5 +380,28 @@ export async function rejectWorkspaceLogo(accountId: string, note: string): Prom
       note: clean || null,
     });
     return `The logo for ${ws.name} was rejected.`;
+  });
+}
+
+// ---------------------------------------------------- support tickets
+
+const TICKET_STATUS_LABEL: Record<TicketStatus, string> = {
+  open: 'open',
+  in_progress: 'in progress',
+  resolved: 'resolved',
+};
+
+/** Move a support ticket to open / in progress / resolved. */
+export async function setSupportTicketStatus(ticketId: string, status: TicketStatus): Promise<ActionResult> {
+  return run('setSupportTicketStatus', async (admin) => {
+    if (typeof ticketId !== 'string' || !isUuid(ticketId)) fail('Unknown ticket.');
+    if (!isTicketStatus(status)) fail('Unknown status.');
+    const t = await setTicketStatus(authPool(), ticketId, status, admin.id);
+    if (!t) fail('This ticket no longer exists.');
+    await audit(authPool(), admin, 'support.status', { id: t.user_id, email: t.email }, {
+      ticket: t.number,
+      status,
+    });
+    return `Ticket #${t.number} is ${TICKET_STATUS_LABEL[status]}.`;
   });
 }

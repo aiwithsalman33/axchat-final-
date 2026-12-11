@@ -8,6 +8,7 @@ import {
   BadgeCheck,
   ImageIcon,
   LayoutDashboard,
+  LifeBuoy,
   LogOut,
   Settings,
   ShieldCheck,
@@ -26,6 +27,7 @@ const NAV = [
   { href: '/admin/users', label: 'Users', icon: Users },
   { href: '/admin/verification', label: 'Verification', icon: BadgeCheck, badge: 'pending' as const },
   { href: '/admin/logos', label: 'Logo approvals', icon: ImageIcon, badge: 'logos' as const },
+  { href: '/admin/support', label: 'Support', icon: LifeBuoy, badge: 'support' as const },
   { href: '/admin/settings', label: 'Settings', icon: Settings },
 ];
 
@@ -38,12 +40,13 @@ async function signOut() {
   window.location.href = '/login';
 }
 
-type BadgeKey = 'pending' | 'logos';
+type BadgeKey = 'pending' | 'logos' | 'support';
 
 export function AdminShell({
   user,
   pendingCount,
   pendingLogos = 0,
+  openTickets = 0,
   children,
 }: {
   user: { name: string; email: string };
@@ -51,10 +54,12 @@ export function AdminShell({
   pendingCount: number;
   /** Workspace logos waiting for approval. */
   pendingLogos?: number;
+  /** Support tickets nobody has picked up yet. */
+  openTickets?: number;
   children: ReactNode;
 }) {
   const pathname = usePathname();
-  const counts: Record<BadgeKey, number> = { pending: pendingCount, logos: pendingLogos };
+  const counts: Record<BadgeKey, number> = { pending: pendingCount, logos: pendingLogos, support: openTickets };
 
   const badge = (key?: BadgeKey) =>
     key && counts[key] > 0 ? (

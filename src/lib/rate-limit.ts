@@ -220,6 +220,9 @@ export const RATE_LIMITS = {
   formSubmitDaily: { limit: 50, windowMs: 24 * 60 * 60_000 },
   /** Public file uploads, per IP + form (one call per file). */
   formUpload: { limit: 20, windowMs: 60_000 },
+  /** Support tickets (Settings → Help & support), per user: plenty for
+   *  a real problem, bounds a script or a stuck button. */
+  supportTicket: { limit: 5, windowMs: 10 * 60_000 },
 } as const;
 
 /** Test-only helper. Clears the in-memory state so unit tests don't
