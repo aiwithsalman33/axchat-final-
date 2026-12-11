@@ -18,6 +18,7 @@ import {
 import { BrandLogo } from '@/components/brand-logo';
 import { ModeToggle } from '@/components/layout/mode-toggle';
 import { MadeByAxxeler } from '@/components/made-by-axxeler';
+import { useLiveRefresh } from '@/components/admin/use-live-refresh';
 import { authClient } from '@/lib/auth/client';
 import { initials } from '@/lib/admin/format';
 import { cn } from '@/lib/utils';
@@ -59,6 +60,8 @@ export function AdminShell({
   children: ReactNode;
 }) {
   const pathname = usePathname();
+  // Badges and lists follow new verifications, logos and tickets.
+  useLiveRefresh();
   const counts: Record<BadgeKey, number> = { pending: pendingCount, logos: pendingLogos, support: openTickets };
 
   const badge = (key?: BadgeKey) =>
