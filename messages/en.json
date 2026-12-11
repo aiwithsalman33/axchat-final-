@@ -2656,7 +2656,7 @@
     },
     "support": {
       "title": "Help & support",
-      "description": "Tell us what you need. Your message goes straight to our support team on WhatsApp.",
+      "description": "Tell us what you need. Your request is saved for our support team and sent to them on WhatsApp.",
       "formTitle": "Contact the support team",
       "formDesc": "Add your details and describe the issue. We will reply on WhatsApp or by email.",
       "name": "Your name",
@@ -2678,12 +2678,23 @@
       "includes": "Your workspace ({workspace}) is added to the message so we can find your account.",
       "sendsTo": "Sends to our support WhatsApp: {number}",
       "send": "Send on WhatsApp",
-      "opened": "WhatsApp opened. Tap send to reach the support team.",
       "emailAlt": "Prefer email? Write to",
       "errors": {
         "details": "Add your name and email.",
         "subject": "Add a subject.",
-        "message": "Describe the issue in at least {min} characters."
+        "message": "Describe the issue in at least {min} characters.",
+        "email": "Enter a valid email address."
+      },
+      "sending": "Sending…",
+      "saved": "Request #{number} saved. Tap send in WhatsApp to reach the team.",
+      "saveFailed": "We couldn't save your request in the app, but WhatsApp is opening with it. Tap send there.",
+      "history": {
+        "title": "Your requests",
+        "status": {
+          "open": "Open",
+          "in_progress": "In progress",
+          "resolved": "Resolved"
+        }
       }
     }
   },

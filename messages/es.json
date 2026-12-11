@@ -2656,7 +2656,7 @@
     },
     "support": {
       "title": "Ayuda y soporte",
-      "description": "Cuéntanos qué necesitas. Tu mensaje llega directamente a nuestro equipo de soporte por WhatsApp.",
+      "description": "Cuéntanos qué necesitas. Tu solicitud se guarda para nuestro equipo de soporte y se les envía por WhatsApp.",
       "formTitle": "Contactar al equipo de soporte",
       "formDesc": "Añade tus datos y describe el problema. Te responderemos por WhatsApp o por correo.",
       "name": "Tu nombre",
@@ -2678,12 +2678,23 @@
       "includes": "Tu espacio de trabajo ({workspace}) se añade al mensaje para que podamos encontrar tu cuenta.",
       "sendsTo": "Se envía a nuestro WhatsApp de soporte: {number}",
       "send": "Enviar por WhatsApp",
-      "opened": "WhatsApp abierto. Pulsa enviar para contactar al equipo de soporte.",
       "emailAlt": "¿Prefieres el correo? Escribe a",
       "errors": {
         "details": "Añade tu nombre y correo electrónico.",
         "subject": "Añade un asunto.",
-        "message": "Describe el problema con al menos {min} caracteres."
+        "message": "Describe el problema con al menos {min} caracteres.",
+        "email": "Introduce un correo electrónico válido."
+      },
+      "sending": "Enviando…",
+      "saved": "Solicitud #{number} guardada. Pulsa enviar en WhatsApp para contactar al equipo.",
+      "saveFailed": "No pudimos guardar tu solicitud en la app, pero WhatsApp se está abriendo con ella. Pulsa enviar allí.",
+      "history": {
+        "title": "Tus solicitudes",
+        "status": {
+          "open": "Abierta",
+          "in_progress": "En curso",
+          "resolved": "Resuelta"
+        }
       }
     }
   },

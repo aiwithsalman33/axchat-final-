@@ -101,6 +101,7 @@ export const AUDIT_LABELS: Record<string, string> = {
   'workspace.logo_remove': 'Removed workspace logo',
   'workspace.logo_approve': 'Approved workspace logo',
   'workspace.logo_reject': 'Rejected workspace logo',
+  'support.status': 'Updated support ticket',
 };
 
 export function initials(name: string | null | undefined, email: string): string {
