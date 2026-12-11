@@ -46,6 +46,7 @@
     "defaultAvatar": "Avatar",
     "menuProfile": "Perfil",
     "menuSettings": "Configurações",
+    "menuSupport": "Falar com o suporte",
     "menuSignOut": "Sair"
   },
   "Header": {
@@ -2216,6 +2217,7 @@
       "inbox": "Caixa de entrada",
       "members": "Membros da equipe",
       "api": "Chaves de API",
+      "support": "Ajuda e suporte",
       "meta": "Meta Ads e leads",
       "assignment": "Atribuição automática",
       "ai-model": "Modelo de IA"
@@ -2223,7 +2225,8 @@
     "groups": {
       "account": "Conta",
       "workspace": "Espaço de trabalho",
-      "developer": "Desenvolvedor"
+      "developer": "Desenvolvedor",
+      "help": "Ajuda"
     },
     "profile": {
       "title": "Seu perfil",
@@ -2622,7 +2625,7 @@
     },
     "logo": {
       "title": "Logo do espaço de trabalho",
-      "description": "O logo da sua empresa. Ele substitui a marca do Ax Chat na barra lateral e na barra superior para todos neste espaço de trabalho.",
+      "description": "O logo da sua empresa. Depois de aprovado pela equipe da Axxeler, ele substitui a marca do Ax Chat na barra lateral e na barra superior para todos neste espaço de trabalho.",
       "cardTitle": "Logo",
       "cardDesc": "Exibido para todos os membros deste espaço de trabalho.",
       "upload": "Enviar logo",
@@ -2630,8 +2633,6 @@
       "remove": "Remover",
       "uploading": "Enviando…",
       "removing": "Removendo…",
-      "hint": "PNG, JPG ou WebP, até 1 MB. Uma imagem quadrada funciona melhor.",
-      "uploaded": "Logo atualizado",
       "removed": "Logo removido",
       "adminOnlyHint": "Somente administradores do espaço de trabalho podem alterar o logo.",
       "errors": {
@@ -2642,6 +2643,47 @@
         "rateLimited": "Muitas alterações. Tente novamente em um minuto.",
         "network": "Erro de rede. Verifique sua conexão e tente novamente.",
         "unexpected": "Não foi possível atualizar o logo. Tente novamente."
+      },
+      "hintApproval": "PNG, JPG ou WebP, até 1 MB. Uma imagem quadrada funciona melhor. Novos logos são revisados antes de entrar no ar.",
+      "sentForApproval": "Logo enviado para aprovação",
+      "pendingTitle": "Aguardando aprovação",
+      "pendingDesc": "Enviado em {time}. Seu logo atual continua até a aprovação.",
+      "cancelRequest": "Cancelar pedido",
+      "requestCancelled": "Pedido cancelado",
+      "rejectedTitle": "Seu novo logo não foi aprovado",
+      "rejectedNoNote": "Você pode enviar outra imagem.",
+      "dismiss": "Dispensar"
+    },
+    "support": {
+      "title": "Ajuda e suporte",
+      "description": "Conte o que você precisa. Sua mensagem vai direto para nossa equipe de suporte no WhatsApp.",
+      "formTitle": "Falar com a equipe de suporte",
+      "formDesc": "Adicione seus dados e descreva o problema. Responderemos pelo WhatsApp ou por e-mail.",
+      "name": "Seu nome",
+      "email": "E-mail",
+      "phone": "WhatsApp / telefone (opcional)",
+      "phonePlaceholder": "+91 98765 43210",
+      "category": "Assunto geral",
+      "categories": {
+        "problem": "Algo não está funcionando",
+        "whatsapp": "Conexão do WhatsApp",
+        "billing": "Cobrança e planos",
+        "feature": "Pedido de recurso",
+        "other": "Outro"
+      },
+      "subject": "Assunto",
+      "subjectPlaceholder": "Um breve resumo do problema",
+      "message": "Descreva o problema",
+      "messagePlaceholder": "O que aconteceu, o que você esperava e os passos para ver de novo.",
+      "includes": "Seu espaço de trabalho ({workspace}) é incluído na mensagem para encontrarmos sua conta.",
+      "sendsTo": "Enviado para nosso WhatsApp de suporte: {number}",
+      "send": "Enviar pelo WhatsApp",
+      "opened": "WhatsApp aberto. Toque em enviar para falar com o suporte.",
+      "emailAlt": "Prefere e-mail? Escreva para",
+      "errors": {
+        "details": "Adicione seu nome e e-mail.",
+        "subject": "Adicione um assunto.",
+        "message": "Descreva o problema com pelo menos {min} caracteres."
       }
     }
   },

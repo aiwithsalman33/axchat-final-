@@ -1,6 +1,7 @@
-import { NextIntlClientProvider } from 'next-intl';
-import { getLocale, getMessages } from 'next-intl/server';
+import { getLocale, getMessages, getTimeZone } from 'next-intl/server';
 import type { ReactNode } from 'react';
+
+import { ClientIntlProvider } from '@/components/client-intl-provider';
 
 /**
  * Supplies next-intl messages to the client components of ONE route group.
@@ -13,6 +14,9 @@ import type { ReactNode } from 'react';
  *   (marketing): namespaces={['Marketing']}
  * Server components are unaffected (getTranslations reads the request
  * config directly).
+ *
+ * Dates and times on the client follow the viewer's own time zone
+ * (ClientIntlProvider); the server renders in the deployment's.
  */
 export async function IntlProvider({
   children,
@@ -21,15 +25,15 @@ export async function IntlProvider({
   children: ReactNode;
   namespaces?: string[];
 }) {
-  const [locale, all] = await Promise.all([getLocale(), getMessages()]);
+  const [locale, all, timeZone] = await Promise.all([getLocale(), getMessages(), getTimeZone()]);
   const messages = namespaces
     ? Object.fromEntries(
         namespaces.filter((n) => n in all).map((n) => [n, all[n]])
       )
     : all;
   return (
-    <NextIntlClientProvider locale={locale} messages={messages}>
+    <ClientIntlProvider locale={locale} messages={messages} serverTimeZone={timeZone}>
       {children}
-    </NextIntlClientProvider>
+    </ClientIntlProvider>
   );
 }

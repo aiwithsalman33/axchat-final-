@@ -6,6 +6,7 @@ import {
   Inbox,
   KeyRound,
   LayoutGrid,
+  LifeBuoy,
   Megaphone,
   PlugZap,
   Shield,
@@ -41,6 +42,7 @@ export const SETTINGS_SECTIONS = [
   'members',
   'assignment',
   'api',
+  'support',
 ] as const;
 
 export type SettingsSection = (typeof SETTINGS_SECTIONS)[number];
@@ -52,7 +54,7 @@ export interface SectionMeta {
   id: SettingsSection;
   label: string;
   icon: LucideIcon;
-  group: 'top' | 'account' | 'workspace' | 'developer';
+  group: 'top' | 'account' | 'workspace' | 'developer' | 'help';
 }
 
 export const SECTION_META: Record<SettingsSection, SectionMeta> = {
@@ -71,6 +73,7 @@ export const SECTION_META: Record<SettingsSection, SectionMeta> = {
   members: { id: 'members', label: 'Team members', icon: UsersRound, group: 'workspace' },
   assignment: { id: 'assignment', label: 'Auto-assign', icon: Shuffle, group: 'workspace' },
   api: { id: 'api', label: 'API keys', icon: KeyRound, group: 'developer' },
+  support: { id: 'support', label: 'Help & support', icon: LifeBuoy, group: 'help' },
 };
 
 export const RAIL_GROUPS: { label: string | null; group: SectionMeta['group'] }[] = [
@@ -78,6 +81,7 @@ export const RAIL_GROUPS: { label: string | null; group: SectionMeta['group'] }[
   { label: 'Account', group: 'account' },
   { label: 'Workspace', group: 'workspace' },
   { label: 'Developer', group: 'developer' },
+  { label: 'Help', group: 'help' },
   // Billing joins here when it exists.
 ];
 

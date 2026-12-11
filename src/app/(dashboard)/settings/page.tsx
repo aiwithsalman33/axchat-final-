@@ -24,6 +24,7 @@ import { AutoAssignSettings } from '@/components/settings/auto-assign-settings';
 import { ApiKeysSettings } from '@/components/settings/api-keys-settings';
 import { AiModelSettings } from '@/components/settings/ai-model-settings';
 import { WorkspaceLogoSettings } from '@/components/settings/workspace-logo-settings';
+import { SupportContact } from '@/components/settings/support-contact';
 import {
   resolveSection,
   type SettingsSection,
@@ -91,6 +92,7 @@ function SettingsPageInner() {
     members: <MembersTab />,
     assignment: <AutoAssignSettings />,
     api: <ApiKeysSettings />,
+    support: <SupportContact />,
   };
 
   return (

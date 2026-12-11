@@ -15,6 +15,7 @@ import { AccountAccessAlert } from "@/components/layout/account-access-alert";
 import { PresenceHeartbeat } from "@/components/presence/presence-heartbeat";
 import { BrowserNotificationsListener } from "@/components/notifications/browser-notifications-listener";
 import { cn } from "@/lib/utils";
+import { MadeByAxxeler } from "@/components/made-by-axxeler";
 
 // Auth-gated dashboard shell. Extracted from the layout so the layout
 // itself can stay a server component and export metadata (noindex) —
@@ -94,6 +95,8 @@ function ShellFrame({ children }: { children: React.ReactNode }) {
               <AccountAccessAlert />
             </div>
             {children}
+            {/* Fill routes (inbox, …) own the whole viewport: no footer. */}
+            {fill ? null : <MadeByAxxeler className="mt-10" />}
           </main>
         </div>
         <MobileTabs unreadChats={unreadChats} unreadNotifications={unreadNotifications} />

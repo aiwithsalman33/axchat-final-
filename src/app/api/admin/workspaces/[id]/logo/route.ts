@@ -2,7 +2,7 @@
 // /api/admin/workspaces/<accountId>/logo — any workspace's logo, for
 // platform admins (the /admin console).
 //
-//   GET    — the image.
+//   GET    — the live image; ?pending=1 for the one awaiting approval.
 //   POST   — upload/replace (multipart, field `file`).
 //   DELETE — remove it.
 //
@@ -19,6 +19,7 @@ import { isSameOrigin } from '@/lib/api/same-origin';
 import { checkRateLimit, rateLimitResponse, RATE_LIMITS } from '@/lib/rate-limit';
 import {
   loadLogo,
+  loadPendingLogo,
   logoError,
   logoResponse,
   readLogoUpload,
@@ -76,8 +77,13 @@ export async function GET(request: Request, { params }: Ctx) {
   const { id } = await params;
   if (!isUuid(id)) return logoError('not_found', 404);
   try {
-    const versioned = new URL(request.url).searchParams.has('v');
-    return logoResponse(await loadLogo(authPool(), id), versioned);
+    const params = new URL(request.url).searchParams;
+    const versioned = params.has('v');
+    // ?pending=1: the image waiting for approval (/admin/logos).
+    const logo = params.has('pending')
+      ? await loadPendingLogo(authPool(), id)
+      : await loadLogo(authPool(), id);
+    return logoResponse(logo, versioned);
   } catch (err) {
     console.error('[admin] workspace logo read failed:', err);
     return logoError('unexpected', 500);

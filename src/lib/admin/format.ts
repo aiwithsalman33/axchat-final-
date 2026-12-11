@@ -99,6 +99,8 @@ export const AUDIT_LABELS: Record<string, string> = {
   'admin.revoke': 'Revoked admin',
   'workspace.logo_set': 'Changed workspace logo',
   'workspace.logo_remove': 'Removed workspace logo',
+  'workspace.logo_approve': 'Approved workspace logo',
+  'workspace.logo_reject': 'Rejected workspace logo',
 };
 
 export function initials(name: string | null | undefined, email: string): string {

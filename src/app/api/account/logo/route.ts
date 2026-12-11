@@ -1,12 +1,14 @@
 // ============================================================
 // /api/account/logo — the caller's own workspace logo.
 //
-//   GET    — the image. Any member of the workspace.
-//   POST   — upload/replace (multipart, field `file`). Admin+.
-//   DELETE — remove it. Admin+.
+//   GET    — the live image. Any member of the workspace.
+//   POST   — ask for a new logo (multipart, field `file`). Admin+.
+//            Nothing changes until a platform admin approves it in
+//            /admin/logos; see /api/account/logo/request for its state.
+//   DELETE — remove the live logo (no approval needed). Admin+.
 //
-// Platform admins manage any workspace's logo through
-// /api/admin/workspaces/<id>/logo instead.
+// Platform admins manage any workspace's logo directly through
+// /api/admin/workspaces/<id>/logo.
 // ============================================================
 
 import { NextResponse } from 'next/server';
@@ -21,7 +23,7 @@ import {
   logoResponse,
   readLogoUpload,
   removeLogo,
-  saveLogo,
+  submitLogoRequest,
 } from '@/lib/account-logo/server';
 
 export const runtime = 'nodejs';
@@ -47,9 +49,9 @@ export async function POST(request: Request) {
     const parsed = await readLogoUpload(request);
     if (!parsed.ok) return parsed.response;
 
-    const logoUpdatedAt = await saveLogo(authPool(), ctx.accountId, parsed.bytes, parsed.mime, ctx.userId);
-    if (!logoUpdatedAt) return logoError('not_found', 404);
-    return NextResponse.json({ ok: true, logo_updated_at: logoUpdatedAt });
+    const req = await submitLogoRequest(authPool(), ctx.accountId, parsed.bytes, parsed.mime, ctx.userId);
+    if (!req) return logoError('not_found', 404);
+    return NextResponse.json({ ok: true, pending: true, request: req });
   } catch (err) {
     return toErrorResponse(err);
   }
