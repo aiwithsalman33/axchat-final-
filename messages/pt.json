@@ -2206,6 +2206,7 @@
       "overview": "Visão geral",
       "profile": "Seu perfil",
       "security": "Login e segurança",
+      "logo": "Logo do espaço de trabalho",
       "appearance": "Aparência",
       "whatsapp": "WhatsApp",
       "templates": "Modelos",
@@ -2617,6 +2618,30 @@
       "contacts": {
         "title": "Contatos",
         "description": "Todo contato novo: WhatsApp, importações, a API e leads. Quando um lead cria um contato novo, o contato fica com o responsável do lead."
+      }
+    },
+    "logo": {
+      "title": "Logo do espaço de trabalho",
+      "description": "O logo da sua empresa. Ele substitui a marca do Ax Chat na barra lateral e na barra superior para todos neste espaço de trabalho.",
+      "cardTitle": "Logo",
+      "cardDesc": "Exibido para todos os membros deste espaço de trabalho.",
+      "upload": "Enviar logo",
+      "replace": "Trocar logo",
+      "remove": "Remover",
+      "uploading": "Enviando…",
+      "removing": "Removendo…",
+      "hint": "PNG, JPG ou WebP, até 1 MB. Uma imagem quadrada funciona melhor.",
+      "uploaded": "Logo atualizado",
+      "removed": "Logo removido",
+      "adminOnlyHint": "Somente administradores do espaço de trabalho podem alterar o logo.",
+      "errors": {
+        "empty": "O arquivo está vazio.",
+        "tooLarge": "O logo deve ter no máximo 1 MB.",
+        "fileType": "Use uma imagem PNG, JPG ou WebP.",
+        "forbidden": "Você não tem permissão para alterar o logo.",
+        "rateLimited": "Muitas alterações. Tente novamente em um minuto.",
+        "network": "Erro de rede. Verifique sua conexão e tente novamente.",
+        "unexpected": "Não foi possível atualizar o logo. Tente novamente."
       }
     }
   },

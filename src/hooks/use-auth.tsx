@@ -54,6 +54,9 @@ interface AccountSummary {
   /** Default deal currency (ISO-4217). NOT NULL DEFAULT 'USD' in the
    *  DB (migration 021); narrowed to DEFAULT_CURRENCY when absent. */
   default_currency: string;
+  /** When the workspace logo last changed; null when it has none
+   *  (migration 0024). See ownLogoUrl() in @/lib/account-logo/shared. */
+  logo_updated_at: string | null;
 }
 
 /**
@@ -250,7 +253,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
             .from("accounts")
             // default_currency added in migration 021; narrowed to the
             // USD fallback below for older schemas where it reads null.
-            .select("id, name, default_currency")
+            .select("id, name, default_currency, logo_updated_at")
             .eq("id", data.account_id)
             .maybeSingle();
           if (accountErr) {
@@ -265,6 +268,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
               id: account.id,
               name: account.name,
               default_currency: account.default_currency ?? DEFAULT_CURRENCY,
+              logo_updated_at: account.logo_updated_at ?? null,
             };
           }
         }

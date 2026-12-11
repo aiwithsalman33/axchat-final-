@@ -126,6 +126,8 @@ export interface UserDetail {
     owner_email: string | null;
     default_currency: string;
     created_at: string;
+    /** Null when the workspace has no logo (migration 0024). */
+    logo_updated_at: string | null;
   } | null;
   stats: {
     contacts: number;
@@ -429,7 +431,7 @@ export async function loadUserDetail(
     accountId
       ? pool.query(
           `SELECT a.id, a.name, a.owner_user_id, u.email AS owner_email,
-                  a.default_currency, a.created_at
+                  a.default_currency, a.created_at, a.logo_updated_at
              FROM public.accounts a
              LEFT JOIN auth.users u ON u.id = a.owner_user_id
             WHERE a.id = $1`,

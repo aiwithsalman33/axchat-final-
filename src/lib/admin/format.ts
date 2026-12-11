@@ -97,6 +97,8 @@ export const AUDIT_LABELS: Record<string, string> = {
   'user.delete': 'Deleted user',
   'admin.grant': 'Granted admin',
   'admin.revoke': 'Revoked admin',
+  'workspace.logo_set': 'Changed workspace logo',
+  'workspace.logo_remove': 'Removed workspace logo',
 };
 
 export function initials(name: string | null | undefined, email: string): string {

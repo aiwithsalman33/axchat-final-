@@ -23,6 +23,7 @@ import { MembersTab } from '@/components/settings/members-tab';
 import { AutoAssignSettings } from '@/components/settings/auto-assign-settings';
 import { ApiKeysSettings } from '@/components/settings/api-keys-settings';
 import { AiModelSettings } from '@/components/settings/ai-model-settings';
+import { WorkspaceLogoSettings } from '@/components/settings/workspace-logo-settings';
 import {
   resolveSection,
   type SettingsSection,
@@ -78,6 +79,7 @@ function SettingsPageInner() {
     overview: <SettingsOverview onSelect={go} />,
     profile: <ProfileForm />,
     security: <SecurityPanel />,
+    logo: <WorkspaceLogoSettings />,
     whatsapp: <WhatsAppConfig />,
     meta: <MetaAdsConfig />,
     'ai-model': <AiModelSettings />,

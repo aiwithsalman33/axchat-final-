@@ -2206,6 +2206,7 @@
       "overview": "Overview",
       "profile": "Your profile",
       "security": "Login & security",
+      "logo": "Workspace logo",
       "appearance": "Appearance",
       "whatsapp": "WhatsApp",
       "templates": "Templates",
@@ -2617,6 +2618,30 @@
       "contacts": {
         "title": "Contacts",
         "description": "Every new contact: WhatsApp, imports, the API and leads. When a lead creates a new contact, the contact gets the lead’s owner."
+      }
+    },
+    "logo": {
+      "title": "Workspace logo",
+      "description": "Your company logo. It replaces the Ax Chat mark in the sidebar and top bar for everyone in this workspace.",
+      "cardTitle": "Logo",
+      "cardDesc": "Shown to every member of this workspace.",
+      "upload": "Upload logo",
+      "replace": "Replace logo",
+      "remove": "Remove",
+      "uploading": "Uploading…",
+      "removing": "Removing…",
+      "hint": "PNG, JPG or WebP, up to 1 MB. A square image works best.",
+      "uploaded": "Logo updated",
+      "removed": "Logo removed",
+      "adminOnlyHint": "Only workspace admins can change the logo.",
+      "errors": {
+        "empty": "That file is empty.",
+        "tooLarge": "The logo must be 1 MB or smaller.",
+        "fileType": "Use a PNG, JPG or WebP image.",
+        "forbidden": "You don't have permission to change the logo.",
+        "rateLimited": "Too many changes. Try again in a minute.",
+        "network": "Network error. Check your connection and try again.",
+        "unexpected": "Couldn't update the logo. Please try again."
       }
     }
   },

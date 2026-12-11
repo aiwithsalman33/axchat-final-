@@ -27,6 +27,7 @@ import {
   UserAvatar,
 } from '@/components/admin/ui';
 import { UserActions } from '@/components/admin/user-actions';
+import { WorkspaceLogoManager } from '@/components/admin/workspace-logo-manager';
 import { requireAdminPage } from '@/lib/admin/guard';
 import {
   AUDIT_LABELS,
@@ -129,6 +130,15 @@ export default async function AdminUserPage({ params }: { params: Promise<{ id: 
               ) : (
                 <EmptyState>Not a member of any workspace.</EmptyState>
               )}
+              {d.workspace ? (
+                <div className="mt-4 border-t border-border pt-4">
+                  <h3 className="mb-3 text-sm font-semibold text-foreground">Workspace logo</h3>
+                  <WorkspaceLogoManager
+                    accountId={d.workspace.id}
+                    logoUpdatedAt={d.workspace.logo_updated_at}
+                  />
+                </div>
+              ) : null}
             </Panel>
           </div>
 
