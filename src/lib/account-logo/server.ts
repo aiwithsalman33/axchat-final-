@@ -20,6 +20,21 @@ export function logoError(code: LogoErrorCode, status: number): NextResponse {
   return NextResponse.json({ ok: false, code }, { status, headers: { 'Cache-Control': 'no-store' } });
 }
 
+export type ImageMime = LogoMime | 'image/gif';
+
+/**
+ * The image type from the file's first bytes, or null when it is not a
+ * PNG, JPEG, WebP or GIF. The declared Content-Type is never trusted.
+ * SVG is never recognised (it can carry script).
+ */
+export function sniffImageMime(b: Uint8Array): ImageMime | null {
+  if (b.length >= 6 && b[0] === 0x47 && b[1] === 0x49 && b[2] === 0x46 && b[3] === 0x38 &&
+      (b[4] === 0x37 || b[4] === 0x39) && b[5] === 0x61) { // GIF87a / GIF89a
+    return 'image/gif';
+  }
+  return sniffLogoMime(b);
+}
+
 /**
  * The image type from the file's first bytes, or null when it is not a
  * PNG, JPEG or WebP. The declared Content-Type is never trusted.
@@ -42,13 +57,28 @@ export type ParsedLogo =
   | { ok: true; bytes: Buffer; mime: LogoMime }
   | { ok: false; response: NextResponse };
 
-/** Read and check a multipart upload with one `file` field. */
-export async function readLogoUpload(request: Request): Promise<ParsedLogo> {
+export type ParsedImage<M extends ImageMime> =
+  | { ok: true; bytes: Buffer; mime: M }
+  | { ok: false; response: NextResponse };
+
+/** Read and check a workspace logo upload (PNG/JPEG/WebP, ≤ 1 MB). */
+export function readLogoUpload(request: Request): Promise<ParsedLogo> {
+  return readImageUpload(request, { maxBytes: LOGO_MAX_BYTES, sniff: sniffLogoMime });
+}
+
+/**
+ * Read and check a multipart upload with one `file` field: at most
+ * `maxBytes`, and an image type `sniff` recognises from its bytes.
+ */
+export async function readImageUpload<M extends ImageMime>(
+  request: Request,
+  opts: { maxBytes: number; sniff: (b: Uint8Array) => M | null },
+): Promise<ParsedImage<M>> {
   const contentType = request.headers.get('content-type') ?? '';
   if (!contentType.startsWith('multipart/form-data')) {
     return { ok: false, response: logoError('invalid_body', 400) };
   }
-  const raw = await readCappedBytes(request, LOGO_MAX_BYTES + ENVELOPE_BYTES);
+  const raw = await readCappedBytes(request, opts.maxBytes + ENVELOPE_BYTES);
   if (raw === null) return { ok: false, response: logoError('too_large', 413) };
 
   let file: File;
@@ -64,9 +94,9 @@ export async function readLogoUpload(request: Request): Promise<ParsedLogo> {
   }
 
   if (file.size === 0) return { ok: false, response: logoError('empty', 400) };
-  if (file.size > LOGO_MAX_BYTES) return { ok: false, response: logoError('too_large', 413) };
+  if (file.size > opts.maxBytes) return { ok: false, response: logoError('too_large', 413) };
   const bytes = Buffer.from(await file.arrayBuffer());
-  const mime = sniffLogoMime(bytes);
+  const mime = opts.sniff(bytes);
   if (!mime) return { ok: false, response: logoError('file_type', 415) };
   return { ok: true, bytes, mime };
 }

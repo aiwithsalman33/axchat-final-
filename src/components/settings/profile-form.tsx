@@ -5,7 +5,6 @@ import { toast } from 'sonner';
 import { Loader2, Upload, Trash2, Mail, CircleAlert } from 'lucide-react';
 
 import { createClient as createDataClient } from '@/lib/data/client';
-import { browserBucket } from '@/lib/storage/browser-bucket';
 import { authClient } from '@/lib/auth/client';
 import { useAuth } from '@/hooks/use-auth';
 import { Button } from '@/components/ui/button';
@@ -116,34 +115,29 @@ export function ProfileForm() {
 
     setSaving(true);
     try {
-      let nextAvatarUrl: string | null = profile.avatar_url ?? null;
-
-      // Upload a newly-staged image, if any.
-      if (pendingAvatar) {
-        const ext =
-          pendingAvatar.name.split('.').pop()?.toLowerCase() || 'png';
-        const path = `${user.id}/avatar-${Date.now()}.${ext}`;
-        const avatars = browserBucket('avatars');
-        const { error: uploadError } = await avatars.upload(path, pendingAvatar, {
-          cacheControl: '3600',
-          upsert: true,
-          contentType: pendingAvatar.type,
-        });
-        if (uploadError) {
-          throw new Error(t('uploadFailed', { message: uploadError.message }));
+      // Photo first: /api/profile/avatar stores it and sets avatar_url
+      // itself (the old object-store bucket was never wired up).
+      if (pendingAvatar || removeAvatar) {
+        let res: Response;
+        if (pendingAvatar) {
+          const body = new FormData();
+          body.append('file', pendingAvatar);
+          res = await fetch('/api/profile/avatar', { method: 'POST', body });
+        } else {
+          res = await fetch('/api/profile/avatar', { method: 'DELETE' });
         }
-        nextAvatarUrl = avatars.publicUrl(path);
-      } else if (removeAvatar) {
-        nextAvatarUrl = null;
+        if (!res.ok) {
+          const code = ((await res.json().catch(() => null)) as { code?: string } | null)?.code;
+          if (code === 'too_large') throw new Error(t('imageTooLargeDesc'));
+          if (code === 'file_type') throw new Error(t('unsupportedImageDesc'));
+          throw new Error(t('uploadFailed', { message: `HTTP ${res.status}` }));
+        }
       }
 
-      // Persist name + avatar to profiles.
+      // Persist the name (the photo URL was set above).
       const { error: updateError } = await createDataClient()
         .from('profiles')
-        .update({
-          full_name: trimmedName,
-          avatar_url: nextAvatarUrl,
-        })
+        .update({ full_name: trimmedName })
         .eq('user_id', user.id);
       if (updateError) {
         throw new Error(t('saveFailed', { message: updateError.message }));
