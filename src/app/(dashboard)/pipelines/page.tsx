@@ -1,6 +1,6 @@
 "use client";
 
-import { Suspense, useState, useEffect, useRef, useCallback } from "react";
+import { Suspense, useState, useEffect, useRef, useCallback, useMemo } from "react";
 import { UrlIntent } from "@/components/layout/url-intent";
 import { createClient } from "@/lib/data/client";
 import { getCurrentUser } from "@/lib/auth/client";
@@ -9,6 +9,8 @@ import { PipelineBoard } from "@/components/pipelines/pipeline-board";
 import { PipelineSettings } from "@/components/pipelines/pipeline-settings";
 import { DealForm } from "@/components/pipelines/deal-form";
 import { PipelineAnalytics } from "@/components/pipelines/pipeline-analytics";
+import { DealFormTitlesContext } from "@/components/pipelines/deal-card";
+import { ExportDealsDialog } from "@/components/pipelines/export-deals-dialog";
 import { Button } from "@/components/ui/button";
 import {
   Dialog,
@@ -19,7 +21,7 @@ import {
 } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { GitBranch, Plus, Settings } from "lucide-react";
+import { Download, FileInput, GitBranch, Loader2, Plus, Search, Settings } from "lucide-react";
 import { SegmentedControl } from "@/components/ui/segmented-control";
 import { EmptyState } from "@/components/ui/empty-state";
 import {
@@ -50,6 +52,39 @@ const SPEC_DEFAULT_STAGES = [
   { nameKey: "won", color: "#22c55e", position: 4 }, // green
 ] as const;
 
+/** How many form leads have no deal yet; null when it couldn't be read (only the import button needs it). */
+async function fetchPendingFormLeads(): Promise<number | null> {
+  try {
+    const res = await fetch("/api/deals/form-leads", { cache: "no-store" });
+    if (!res.ok) return null;
+    const body = (await res.json()) as { pending?: number };
+    return body.pending ?? 0;
+  } catch {
+    return null;
+  }
+}
+
+/**
+ * POST /api/deals/form-leads. Outside the component: the React Compiler
+ * doesn't handle a throw inside try/catch.
+ */
+async function requestFormLeadsImport(
+  pipelineId: string,
+): Promise<{ ok: true; created: number; more: boolean } | { ok: false; error: string }> {
+  try {
+    const res = await fetch("/api/deals/form-leads", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ pipelineId }),
+    });
+    const body = (await res.json().catch(() => ({}))) as { created?: number; more?: boolean; error?: string };
+    if (!res.ok) return { ok: false, error: body.error ?? "" };
+    return { ok: true, created: body.created ?? 0, more: Boolean(body.more) };
+  } catch {
+    return { ok: false, error: "" };
+  }
+}
+
 export default function PipelinesPage() {
   const t = useTranslations("Pipelines.page");
   const tForm = useTranslations("Pipelines.form");
@@ -79,6 +114,16 @@ export default function PipelinesPage() {
   const [dealFormOpen, setDealFormOpen] = useState(false);
   const [editingDeal, setEditingDeal] = useState<Deal | null>(null);
   const [defaultStageId, setDefaultStageId] = useState<string>("");
+
+  // Form leads: the website forms (for the badge and the filter), the
+  // board's filters, and how many form leads have no deal yet.
+  const [forms, setForms] = useState<{ id: string; title: string }[]>([]);
+  const [sourceFilter, setSourceFilter] = useState<"all" | "form" | "other">("all");
+  const [formFilter, setFormFilter] = useState("");
+  const [search, setSearch] = useState("");
+  const [exportOpen, setExportOpen] = useState(false);
+  const [pendingFormLeads, setPendingFormLeads] = useState(0);
+  const [importing, setImporting] = useState(false);
 
   // Guard against double-seeding (React StrictMode double-effect in dev).
   const seedAttempted = useRef(false);
@@ -178,6 +223,36 @@ export default function PipelinesPage() {
     };
   }, [loadPipelines, seedDefaultPipeline, accountId]);
 
+  useEffect(() => {
+    let cancelled = false;
+    fetch("/api/forms", { cache: "no-store" })
+      .then((res) => (res.ok ? res.json() : null))
+      .then((body: { forms?: { id: string; title: string }[] } | null) => {
+        if (!cancelled && body?.forms) setForms(body.forms.map((f) => ({ id: f.id, title: f.title })));
+      })
+      .catch(() => {
+        // The badge falls back to "Website form"; the filter just lists no forms.
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, []);
+
+  const loadPendingFormLeads = useCallback(async () => {
+    const n = await fetchPendingFormLeads();
+    if (n !== null) setPendingFormLeads(n);
+  }, []);
+
+  useEffect(() => {
+    let cancelled = false;
+    void fetchPendingFormLeads().then((n) => {
+      if (!cancelled && n !== null) setPendingFormLeads(n);
+    });
+    return () => {
+      cancelled = true;
+    };
+  }, []);
+
   // Load stages + deals whenever selected pipeline changes.
   // Clearing on no-selection is a legitimate sync with URL/prop
   // state; the load completion uses async setters inside promise
@@ -245,6 +320,40 @@ export default function PipelinesPage() {
     },
     [db, refreshDeals, t, tForm],
   );
+
+  // Open a deal for every form lead that has none, in this pipeline's
+  // first stage (/api/deals/form-leads).
+  async function importFormLeads() {
+    if (!selectedPipelineId) return;
+    setImporting(true);
+    const r = await requestFormLeadsImport(selectedPipelineId);
+    if (r.ok) {
+      toast.success(t("formLeads.imported", { count: r.created }));
+      if (r.more) toast.info(t("formLeads.more"));
+      await Promise.all([refreshDeals(), loadPendingFormLeads()]);
+    } else {
+      toast.error(r.error || t("formLeads.importFailed"));
+    }
+    setImporting(false);
+  }
+
+  const formTitles = useMemo(() => new Map(forms.map((f) => [f.id, f.title])), [forms]);
+
+  // The board's filters: where the deal came from, which form, and a
+  // search on the title and the contact.
+  const visibleDeals = useMemo(() => {
+    const term = search.trim().toLowerCase();
+    return deals.filter((d) => {
+      const fromForm = Boolean(d.form_id || d.lead_id);
+      if (sourceFilter === "form" && !fromForm) return false;
+      if (sourceFilter === "other" && fromForm) return false;
+      if (sourceFilter !== "other" && formFilter && d.form_id !== formFilter) return false;
+      if (!term) return true;
+      return [d.title, d.contact?.name, d.contact?.phone, d.contact?.email]
+        .filter(Boolean)
+        .some((v) => String(v).toLowerCase().includes(term));
+    });
+  }, [deals, sourceFilter, formFilter, search]);
 
   const handleAddDeal = useCallback(
     (stageId?: string) => {
@@ -420,16 +529,80 @@ export default function PipelinesPage() {
           }
         />
       ) : (
-        <>
-          <PipelineAnalytics stages={stages} deals={deals} />
+        <DealFormTitlesContext.Provider value={formTitles}>
+          {/* Filters (all deals · form leads · other), form, search;
+              import form leads and export on the right. */}
+          <div className="flex flex-wrap items-center gap-2">
+            <SegmentedControl
+              size="sm"
+              aria-label={t("filters.label")}
+              value={sourceFilter}
+              onValueChange={(v) => setSourceFilter(v as "all" | "form" | "other")}
+              options={[
+                { value: "all", label: t("filters.all") },
+                { value: "form", label: t("filters.formLeads") },
+                { value: "other", label: t("filters.other") },
+              ]}
+            />
+            {sourceFilter !== "other" && forms.length > 0 ? (
+              <select
+                aria-label={t("filters.form")}
+                value={formFilter}
+                onChange={(e) => setFormFilter(e.target.value)}
+                className="h-8 max-w-52 min-w-0 rounded-lg border border-input bg-background px-2 text-sm text-foreground outline-none focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/25"
+              >
+                <option value="">{t("filters.anyForm")}</option>
+                {forms.map((f) => (
+                  <option key={f.id} value={f.id}>
+                    {f.title}
+                  </option>
+                ))}
+              </select>
+            ) : null}
+            <div className="relative w-full sm:w-56">
+              <Search className="pointer-events-none absolute top-1/2 left-2.5 size-4 -translate-y-1/2 text-muted-foreground" aria-hidden />
+              <Input
+                value={search}
+                onChange={(e) => setSearch(e.target.value)}
+                placeholder={t("filters.search")}
+                aria-label={t("filters.search")}
+                className="h-8 pl-8"
+              />
+            </div>
+            <div className="flex w-full flex-wrap items-center gap-2 sm:ml-auto sm:w-auto">
+              {pendingFormLeads > 0 && canCreateDeals ? (
+                <Button
+                  variant="soft"
+                  size="sm"
+                  disabled={importing || !selectedPipelineId || stages.length === 0}
+                  onClick={() => void importFormLeads()}
+                  title={t("formLeads.importHint", { pipeline: selectedPipeline?.name ?? "" })}
+                >
+                  {importing ? <Loader2 className="animate-spin" aria-hidden /> : <FileInput aria-hidden />}
+                  {t("formLeads.importButton", { count: pendingFormLeads })}
+                </Button>
+              ) : null}
+              <GatedButton
+                variant="outline"
+                size="sm"
+                canAct={canCreateDeals}
+                gateReason={tGate("reasons.exportDeals")}
+                onClick={() => setExportOpen(true)}
+              >
+                <Download aria-hidden />
+                {t("export")}
+              </GatedButton>
+            </div>
+          </div>
+          <PipelineAnalytics stages={stages} deals={visibleDeals} />
           <PipelineBoard
             stages={stages}
-            deals={deals}
+            deals={visibleDeals}
             onDrop={handleDrop}
             onAddDeal={handleAddDeal}
             onEditDeal={handleEditDeal}
           />
-        </>
+        </DealFormTitlesContext.Provider>
       )}
 
       {/* New Pipeline Dialog */}
@@ -487,6 +660,19 @@ export default function PipelinesPage() {
           }}
         />
       )}
+
+      <ExportDealsDialog
+        open={exportOpen}
+        onOpenChange={setExportOpen}
+        pipelines={pipelines}
+        forms={forms}
+        defaults={{
+          pipelineId: selectedPipelineId,
+          source: sourceFilter === "all" ? "" : sourceFilter,
+          formId: sourceFilter === "other" ? "" : formFilter,
+          q: search,
+        }}
+      />
 
       {/* Deal Form (Sheet) */}
       <DealForm

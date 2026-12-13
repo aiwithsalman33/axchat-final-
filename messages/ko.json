@@ -686,7 +686,8 @@
         "label": "보기",
         "all": "전체",
         "contacts": "연락처",
-        "leads": "리드"
+        "leads": "리드",
+        "form_leads": "폼 리드"
       },
       "leadBadge": "리드",
       "noLeadContactsYet": "아직 리드에서 온 연락처가 없습니다. 리드가 연결되면 여기에 표시됩니다.",
@@ -696,7 +697,8 @@
       "unassigned": "미배정",
       "assignTo": "배정",
       "toastAssigned": "연락처 {count}개를 배정했습니다",
-      "toastAssignFailed": "연락처를 배정하지 못했습니다."
+      "toastAssignFailed": "연락처를 배정하지 못했습니다.",
+      "noFormLeadContactsYet": "아직 웹사이트 폼에서 온 연락처가 없습니다. 누군가 전화번호와 함께 폼을 제출하면 여기에 표시됩니다."
     },
     "form": {
       "addTitle": "연락처 추가",
@@ -906,7 +908,24 @@
       "pipelinesLabel": "파이프라인",
       "pipelineChip": "파이프라인",
       "stageSettings": "단계 설정",
-      "dealShort": "딜"
+      "dealShort": "딜",
+      "export": "내보내기",
+      "filters": {
+        "label": "거래 표시",
+        "all": "모든 거래",
+        "formLeads": "폼 리드",
+        "other": "기타",
+        "form": "폼",
+        "anyForm": "모든 폼",
+        "search": "거래 검색"
+      },
+      "formLeads": {
+        "importButton": "폼 리드 {count}개 추가",
+        "importHint": "아직 거래가 없는 웹사이트 폼 리드마다 {pipeline}의 첫 단계에 거래를 만듭니다.",
+        "imported": "{count, plural, =0 {추가할 새 폼 리드가 없습니다} other {폼 리드 #개를 거래에 추가했습니다}}",
+        "more": "폼 리드가 더 남아 있습니다. 나머지를 추가하려면 다시 클릭하세요.",
+        "importFailed": "폼 리드를 추가하지 못했습니다. 다시 시도하세요."
+      }
     },
     "board": {
       "dropDealHere": "여기에 딜을 놓으세요",
@@ -925,7 +944,8 @@
       "noContact": "연락처 없음",
       "won": "성사",
       "lost": "실패",
-      "closedWon": "종료"
+      "closedWon": "종료",
+      "fromForm": "웹사이트 폼"
     },
     "form": {
       "editDeal": "딜 수정",
@@ -1010,6 +1030,72 @@
       "lostThisMonthTooltip": "이번 달 1일 이후 실패로 표시된 딜입니다.",
       "howCalculated": "{label} 계산 방법",
       "wonLost": "성사 / 실패"
+    },
+    "formLeads": {
+      "untitled": "폼 리드",
+      "aForm": "폼",
+      "notesHeader": "웹사이트 폼: {form}",
+      "errors": {
+        "noPipeline": "단계가 하나 이상 있는 파이프라인을 선택하세요."
+      }
+    },
+    "export": {
+      "sheetName": "거래",
+      "invalidQuery": "일부 필터가 올바르지 않습니다. 확인 후 다시 시도하세요.",
+      "sourceForm": "웹사이트 폼",
+      "sourceOther": "직접 또는 자동화로 추가",
+      "status": {
+        "open": "진행 중",
+        "won": "성사",
+        "lost": "실패"
+      },
+      "columns": {
+        "title": "거래",
+        "pipeline": "파이프라인",
+        "stage": "단계",
+        "status": "상태",
+        "value": "금액",
+        "currency": "통화",
+        "contact": "연락처",
+        "phone": "전화",
+        "email": "이메일",
+        "company": "회사",
+        "assignedTo": "담당자",
+        "source": "출처",
+        "form": "폼",
+        "expectedClose": "예상 마감일",
+        "createdAt": "생성일",
+        "closedAt": "마감일",
+        "notes": "메모"
+      }
+    },
+    "exportDialog": {
+      "title": "거래 내보내기",
+      "description": "거래를 Excel 또는 CSV로 다운로드합니다. 필터를 선택하거나 비워 두면 전체가 포함됩니다.",
+      "pipeline": "파이프라인",
+      "allPipelines": "모든 파이프라인",
+      "stage": "단계",
+      "anyStage": "모든 단계",
+      "status": "상태",
+      "anyStatus": "모든 상태",
+      "statusOpen": "진행 중",
+      "statusWon": "성사",
+      "statusLost": "실패",
+      "source": "출처",
+      "anySource": "모든 출처",
+      "sourceForm": "폼 리드",
+      "sourceOther": "기타 거래",
+      "form": "폼",
+      "anyForm": "모든 폼",
+      "assigned": "담당자",
+      "anyone": "모두",
+      "me": "나",
+      "unassigned": "미배정",
+      "createdFrom": "생성 시작일",
+      "createdTo": "생성 종료일",
+      "search": "거래 제목 포함",
+      "searchPlaceholder": "예: Asha",
+      "done": "거래 {count}개를 내보냈습니다"
     }
   },
   "Broadcasts": {
@@ -2207,7 +2293,7 @@
       "overview": "개요",
       "profile": "내 프로필",
       "security": "로그인 & 보안",
-      "logo": "워크스페이스 로고",
+      "logo": "로고 및 테마",
       "appearance": "화면 설정",
       "whatsapp": "WhatsApp",
       "templates": "템플릿",
@@ -2624,8 +2710,8 @@
       }
     },
     "logo": {
-      "title": "워크스페이스 로고",
-      "description": "회사 로고입니다. Axxeler 팀의 승인 후 이 워크스페이스의 모든 구성원에게 사이드바와 상단 바의 Ax Chat 마크 대신 표시됩니다.",
+      "title": "로고 및 테마",
+      "description": "워크스페이스 전체에 적용되는 회사 로고와 브랜드 색상입니다. 새 로고는 Axxeler 팀의 승인 후 사이드바와 상단 바의 Ax Chat 마크를 대체하고, 새 색상은 바로 적용됩니다.",
       "cardTitle": "로고",
       "cardDesc": "이 워크스페이스의 모든 구성원에게 표시됩니다.",
       "upload": "로고 업로드",
@@ -2652,7 +2738,29 @@
       "requestCancelled": "요청이 취소되었습니다",
       "rejectedTitle": "새 로고가 승인되지 않았습니다",
       "rejectedNoNote": "다른 이미지를 업로드할 수 있습니다.",
-      "dismiss": "닫기"
+      "dismiss": "닫기",
+      "theme": {
+        "cardTitle": "테마 색상",
+        "cardDesc": "브랜드 색상이 앱 전체의 버튼, 링크, 강조 표시, 차트의 보라색을 대체합니다. 워크스페이스의 모든 구성원에게 적용되며 배경은 흰색으로 유지됩니다.",
+        "hexLabel": "색상 코드",
+        "pickerLabel": "색상 선택",
+        "invalidHex": "#4F46E5 같은 색상 코드를 입력하세요.",
+        "presets": "또는 하나 선택",
+        "default": "기본값",
+        "preview": "미리보기",
+        "sampleButton": "버튼",
+        "sampleBadge": "배지",
+        "sampleLink": "링크",
+        "lowContrast": "밝은 색상이라 흰 배경에서 이 색의 텍스트와 링크가 잘 안 보일 수 있습니다. 더 진한 색을 권장합니다.",
+        "save": "색상 저장",
+        "saving": "저장 중…",
+        "saved": "테마 색상을 저장했습니다",
+        "saveFailed": "색상을 저장하지 못했습니다. 다시 시도하세요.",
+        "discard": "취소",
+        "reset": "기본값으로 재설정",
+        "resetDone": "기본 색상으로 되돌렸습니다",
+        "adminOnlyHint": "워크스페이스 관리자만 테마 색상을 변경할 수 있습니다."
+      }
     },
     "support": {
       "title": "도움말 및 지원",
@@ -2963,7 +3071,8 @@
       "createFlows": "플로우를 만들",
       "createPipelines": "파이프라인을 만들",
       "createDeals": "거래를 만들",
-      "sendMessages": "메시지를 보낼"
+      "sendMessages": "메시지를 보낼",
+      "exportDeals": "거래 내보내기"
     }
   },
   "Metadata": {
@@ -4165,7 +4274,8 @@
       "allAutoMessages": "모든 자동 메시지",
       "assignee": "담당자",
       "anyAssignee": "모든 담당자",
-      "assignedToMe": "나에게 배정됨"
+      "assignedToMe": "나에게 배정됨",
+      "websiteFormOption": "{title} (웹사이트 폼)"
     },
     "lastChecked": "Meta 확인 {time}",
     "syncError": "{page}에서 리드를 읽지 못했습니다: {reason}",
@@ -4957,7 +5067,14 @@
         "assign": "새 리드 담당자",
         "assignHint": "자동은 설정 → 자동 배정의 순환 배정을 사용합니다.",
         "assignAuto": "자동 배정 (순환)",
-        "assignNone": "없음"
+        "assignNone": "없음",
+        "createDeal": "거래에 추가",
+        "createDealHint": "새 리드마다 거래 보드에 거래를 만들어 팀이 파이프라인에서 진행할 수 있게 합니다.",
+        "dealPipeline": "파이프라인",
+        "dealPipelineDefault": "첫 번째 파이프라인",
+        "dealStage": "단계",
+        "dealStageDefault": "첫 번째 단계",
+        "noPipelines": "거래는 첫 번째 파이프라인에 추가됩니다. 만들려면 거래 페이지를 한 번 여세요."
       },
       "limits": {
         "title": "응답",
@@ -5081,8 +5198,26 @@
         "whatsappConsent": "WhatsApp 동의",
         "utmSource": "UTM 소스",
         "utmMedium": "UTM 매체",
-        "utmCampaign": "UTM 캠페인"
+        "utmCampaign": "UTM 캠페인",
+        "form": "폼",
+        "otherAnswers": "기타 응답"
       }
+    },
+    "downloadResponses": "응답 다운로드",
+    "exportAll": {
+      "title": "응답 다운로드",
+      "description": "모든 폼 또는 한 폼의 응답을 하나의 Excel 또는 CSV 파일로 받습니다.",
+      "form": "폼",
+      "allForms": "모든 폼",
+      "status": "응답",
+      "statusNew": "스팸 제외",
+      "statusSpam": "스팸만",
+      "statusAll": "전체",
+      "submittedFrom": "제출 시작일",
+      "submittedTo": "제출 종료일",
+      "search": "검색",
+      "searchPlaceholder": "이름, 전화, 이메일 또는 참조 번호",
+      "done": "응답 {count}개를 내보냈습니다"
     }
   },
   "FormPublic": {
@@ -5145,5 +5280,15 @@
     "intro": "{name}님이 방금 “{form}” 양식에 응답했습니다.",
     "open": "응답 열기",
     "footer": "이 양식이 새 응답을 알리도록 설정되어 있어 이 이메일을 받았습니다. {app}의 양식 설정에서 끌 수 있습니다."
+  },
+  "Export": {
+    "format": "형식",
+    "xlsx": "Excel (.xlsx)",
+    "csv": "CSV (.csv)",
+    "download": "다운로드",
+    "downloading": "다운로드 중…",
+    "cancel": "취소",
+    "truncated": "최근 {count}개 행을 내보냈습니다. 나머지를 내보내려면 필터를 좁히세요.",
+    "failed": "내보내지 못했습니다. 다시 시도하세요."
   }
 }

@@ -1,0 +1,204 @@
+/**
+ * Form leads on the Deals board (migration 0028).
+ *
+ * A website-form lead also gets a deal, so the sales team works it in a
+ * pipeline next to every other deal: new responses as they are ingested
+ * (src/lib/forms/ingest-response.ts, the form's "Add to Deals" setting),
+ * and existing ones with "Import form leads" on the Deals page
+ * (/api/pipelines/form-leads).
+ *
+ * One deal per lead (deals.lead_id is unique): a retry, a replaced
+ * answer or a second import never doubles it. The deal starts with no
+ * value, in the form's chosen pipeline and stage (else the workspace's
+ * first pipeline and its first stage), assigned to the lead's assignee,
+ * linked to the lead's contact, with the answers in its notes.
+ *
+ * Every query is scoped by account_id: the ingest runs as the service
+ * role, the import as the signed-in member (RLS on top).
+ */
+
+import type { DbClient } from '@/lib/db/types'
+import { isUniqueViolation } from '@/lib/contacts/dedupe'
+import { getT } from '@/lib/i18n/translate'
+import { WEBSITE_FORM_SOURCE } from '@/lib/meta/leads-query'
+
+/** The lead's columns a deal is made from. */
+export const FORM_LEAD_DEAL_COLUMNS =
+  'id, website_form_id, contact_id, assigned_to, full_name, phone, email, answers, created_time, status'
+
+export interface FormLeadForDeal {
+  id: string
+  website_form_id: string | null
+  contact_id: string | null
+  /** auth user id (meta_leads.assigned_to). */
+  assigned_to: string | null
+  full_name: string | null
+  phone: string | null
+  email: string | null
+  answers: { key: string; label: string; value: string }[] | null
+  created_time: string
+  status: string
+}
+
+export interface DealTarget {
+  pipelineId: string
+  stageId: string
+}
+
+/** Longest notes kept on a deal made from a form. */
+export const MAX_DEAL_NOTES = 4000
+
+/**
+ * Where a form's deals go: the preferred pipeline and stage when they
+ * still exist in this workspace, else the first pipeline (oldest) and
+ * its first stage. Null when the workspace has no pipeline with a stage
+ * yet (the Deals page creates one on first visit).
+ */
+export async function dealTarget(
+  db: DbClient,
+  accountId: string,
+  pref: { pipelineId?: string | null; stageId?: string | null } = {},
+): Promise<DealTarget | null> {
+  let pipelineId: string | null = null
+  if (pref.pipelineId) {
+    const { data } = await db
+      .from('pipelines')
+      .select('id')
+      .eq('account_id', accountId)
+      .eq('id', pref.pipelineId)
+      .maybeSingle<{ id: string }>()
+    pipelineId = data?.id ?? null
+  }
+  if (!pipelineId) {
+    const { data } = await db
+      .from('pipelines')
+      .select('id')
+      .eq('account_id', accountId)
+      .order('created_at', { ascending: true })
+      .limit(1)
+    pipelineId = ((data as { id: string }[] | null) ?? [])[0]?.id ?? null
+  }
+  if (!pipelineId) return null
+
+  const { data: stageRows } = await db
+    .from('pipeline_stages')
+    .select('id, position')
+    .eq('pipeline_id', pipelineId)
+    .order('position', { ascending: true })
+  const stages = (stageRows as { id: string; position: number }[] | null) ?? []
+  if (!stages.length) return null
+  const stage = (pref.stageId && stages.find((s) => s.id === pref.stageId)) || stages[0]
+  return { pipelineId, stageId: stage.id }
+}
+
+/** profiles.id for each auth user id (deals.assigned_to points at profiles). */
+export async function profileIdsByUser(db: DbClient, accountId: string, userIds: (string | null)[]): Promise<Map<string, string>> {
+  const ids = [...new Set(userIds.filter((x): x is string => Boolean(x)))]
+  if (!ids.length) return new Map()
+  const { data } = await db.from('profiles').select('id, user_id').eq('account_id', accountId).in('user_id', ids)
+  return new Map(((data as { id: string; user_id: string }[] | null) ?? []).map((p) => [p.user_id, p.id]))
+}
+
+/** The workspace's deal currency. */
+export async function accountCurrency(db: DbClient, accountId: string): Promise<string> {
+  const { data } = await db.from('accounts').select('default_currency').eq('id', accountId).maybeSingle<{ default_currency: string | null }>()
+  return data?.default_currency || 'USD'
+}
+
+/** The deal's title: the person's name, else phone, else email. */
+export function formDealTitle(lead: Pick<FormLeadForDeal, 'full_name' | 'phone' | 'email'>, fallback: string): string {
+  return (lead.full_name?.trim() || lead.phone || lead.email?.trim() || fallback).slice(0, 200)
+}
+
+/** "Website form: Course enquiry" then one "Label: answer" line per answer, capped. */
+export function formDealNotes(header: string, answers: FormLeadForDeal['answers']): string {
+  const lines = [header]
+  for (const a of answers ?? []) {
+    const value = (a?.value ?? '').toString().trim()
+    if (!value) continue
+    lines.push(`${(a.label || a.key).trim()}: ${value}`)
+  }
+  const text = lines.join('\n')
+  return text.length > MAX_DEAL_NOTES ? `${text.slice(0, MAX_DEAL_NOTES - 1)}…` : text
+}
+
+/** A closed lead opens a closed deal; everything else starts open. */
+export function dealStatusForLead(status: string): 'open' | 'won' | 'lost' {
+  return status === 'won' ? 'won' : status === 'lost' ? 'lost' : 'open'
+}
+
+export interface OpenDealContext {
+  target: DealTarget
+  /** Audit owner of the row (deals.user_id): who imported it, or the form's creator. */
+  userId: string
+  currency: string
+  /** The form's title, for the notes. */
+  formTitle: string | null
+  /** auth user id → profiles.id, for the assignee. */
+  profileIds: Map<string, string>
+}
+
+/**
+ * Open the deal for one form lead. 'exists' when it already has one
+ * (checked first, and again by the unique index on a race).
+ */
+export async function openFormLeadDeal(
+  db: DbClient,
+  accountId: string,
+  lead: FormLeadForDeal,
+  ctx: OpenDealContext,
+): Promise<{ status: 'created'; id: string } | { status: 'exists' }> {
+  const { data: existing } = await db
+    .from('deals')
+    .select('id')
+    .eq('account_id', accountId)
+    .eq('lead_id', lead.id)
+    .limit(1)
+  if (((existing as unknown[] | null) ?? []).length) return { status: 'exists' }
+
+  const t = getT('Pipelines.formLeads')
+  const { data, error } = await db
+    .from('deals')
+    .insert({
+      account_id: accountId,
+      user_id: ctx.userId,
+      pipeline_id: ctx.target.pipelineId,
+      stage_id: ctx.target.stageId,
+      contact_id: lead.contact_id,
+      lead_id: lead.id,
+      form_id: lead.website_form_id,
+      title: formDealTitle(lead, t('untitled')),
+      value: 0,
+      currency: ctx.currency,
+      notes: formDealNotes(t('notesHeader', { form: ctx.formTitle ?? t('aForm') }), lead.answers),
+      status: dealStatusForLead(lead.status),
+      assigned_to: (lead.assigned_to && ctx.profileIds.get(lead.assigned_to)) || null,
+      created_at: lead.created_time,
+    })
+    .select('id')
+    .single<{ id: string }>()
+  if (error || !data) {
+    if (isUniqueViolation(error)) return { status: 'exists' }
+    throw new Error(error?.message ?? 'deal insert failed')
+  }
+  return { status: 'created', id: data.id }
+}
+
+/** Website-form leads (not marked invalid) that have no deal yet, oldest first, at most `limit`. */
+export async function formLeadsWithoutDeal(db: DbClient, accountId: string, limit: number): Promise<FormLeadForDeal[]> {
+  const [leadsRes, dealsRes] = await Promise.all([
+    db
+      .from('meta_leads')
+      .select(FORM_LEAD_DEAL_COLUMNS)
+      .eq('account_id', accountId)
+      .eq('source', WEBSITE_FORM_SOURCE)
+      .neq('status', 'invalid')
+      .order('created_time', { ascending: true })
+      .limit(10_000),
+    db.from('deals').select('lead_id').eq('account_id', accountId).not('lead_id', 'is', null).limit(10_000),
+  ])
+  if (leadsRes.error) throw new Error(leadsRes.error.message)
+  if (dealsRes.error) throw new Error(dealsRes.error.message)
+  const done = new Set(((dealsRes.data as { lead_id: string }[] | null) ?? []).map((d) => d.lead_id))
+  return ((leadsRes.data as unknown as FormLeadForDeal[] | null) ?? []).filter((l) => !done.has(l.id)).slice(0, limit)
+}

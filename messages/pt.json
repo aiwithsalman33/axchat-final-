@@ -686,7 +686,8 @@
         "label": "Mostrar",
         "all": "Todos",
         "contacts": "Contatos",
-        "leads": "Leads"
+        "leads": "Leads",
+        "form_leads": "Leads de formulários"
       },
       "leadBadge": "Lead",
       "noLeadContactsYet": "Ainda não há contatos vindos de leads. Os contatos aparecem aqui quando um lead é vinculado a eles.",
@@ -696,7 +697,8 @@
       "unassigned": "Sem responsável",
       "assignTo": "Atribuir a",
       "toastAssigned": "{count, plural, one {# contato atribuído} other {# contatos atribuídos}}",
-      "toastAssignFailed": "Não foi possível atribuir os contatos."
+      "toastAssignFailed": "Não foi possível atribuir os contatos.",
+      "noFormLeadContactsYet": "Ainda não há contatos de formulários do site. Eles aparecem aqui quando alguém preenche um dos seus formulários com um número de telefone."
     },
     "form": {
       "addTitle": "Adicionar contato",
@@ -906,7 +908,24 @@
       "pipelinesLabel": "Pipelines",
       "pipelineChip": "Pipeline",
       "stageSettings": "Configurar etapas",
-      "dealShort": "Negócio"
+      "dealShort": "Negócio",
+      "export": "Exportar",
+      "filters": {
+        "label": "Mostrar negócios",
+        "all": "Todos os negócios",
+        "formLeads": "Leads de formulários",
+        "other": "Outros",
+        "form": "Formulário",
+        "anyForm": "Todos os formulários",
+        "search": "Buscar negócios"
+      },
+      "formLeads": {
+        "importButton": "{count, plural, one {Adicionar # lead de formulário} other {Adicionar # leads de formulários}}",
+        "importHint": "Cria um negócio para cada lead de formulário do site que ainda não tem um, na primeira etapa de {pipeline}.",
+        "imported": "{count, plural, =0 {Nenhum lead de formulário novo} one {# lead de formulário adicionado a Negócios} other {# leads de formulários adicionados a Negócios}}",
+        "more": "Há mais leads de formulários. Clique de novo para adicionar o restante.",
+        "importFailed": "Não foi possível adicionar os leads de formulários. Tente novamente."
+      }
     },
     "board": {
       "dropDealHere": "Solte um negócio aqui",
@@ -925,7 +944,8 @@
       "noContact": "Sem contato",
       "won": "Ganho",
       "lost": "Perdido",
-      "closedWon": "Fechado"
+      "closedWon": "Fechado",
+      "fromForm": "Formulário do site"
     },
     "form": {
       "editDeal": "Editar negócio",
@@ -1010,6 +1030,72 @@
       "lostThisMonthTooltip": "Negócios marcados como perdidos desde o primeiro dia do mês atual.",
       "howCalculated": "Como {label} é calculado",
       "wonLost": "Ganhos / perdidos"
+    },
+    "formLeads": {
+      "untitled": "Lead de formulário",
+      "aForm": "um formulário",
+      "notesHeader": "Formulário do site: {form}",
+      "errors": {
+        "noPipeline": "Escolha um funil com pelo menos uma etapa."
+      }
+    },
+    "export": {
+      "sheetName": "Negócios",
+      "invalidQuery": "Alguns filtros não são válidos. Confira e tente novamente.",
+      "sourceForm": "Formulário do site",
+      "sourceOther": "Adicionado manualmente ou por automação",
+      "status": {
+        "open": "Aberto",
+        "won": "Ganho",
+        "lost": "Perdido"
+      },
+      "columns": {
+        "title": "Negócio",
+        "pipeline": "Funil",
+        "stage": "Etapa",
+        "status": "Status",
+        "value": "Valor",
+        "currency": "Moeda",
+        "contact": "Contato",
+        "phone": "Telefone",
+        "email": "E-mail",
+        "company": "Empresa",
+        "assignedTo": "Atribuído a",
+        "source": "Origem",
+        "form": "Formulário",
+        "expectedClose": "Fechamento previsto",
+        "createdAt": "Criado",
+        "closedAt": "Fechado",
+        "notes": "Notas"
+      }
+    },
+    "exportDialog": {
+      "title": "Exportar negócios",
+      "description": "Baixe os negócios em Excel ou CSV. Escolha filtros ou deixe-os vazios para incluir tudo.",
+      "pipeline": "Funil",
+      "allPipelines": "Todos os funis",
+      "stage": "Etapa",
+      "anyStage": "Qualquer etapa",
+      "status": "Status",
+      "anyStatus": "Qualquer status",
+      "statusOpen": "Aberto",
+      "statusWon": "Ganho",
+      "statusLost": "Perdido",
+      "source": "Origem",
+      "anySource": "Qualquer origem",
+      "sourceForm": "Leads de formulários",
+      "sourceOther": "Outros negócios",
+      "form": "Formulário",
+      "anyForm": "Todos os formulários",
+      "assigned": "Atribuído a",
+      "anyone": "Qualquer pessoa",
+      "me": "Eu",
+      "unassigned": "Sem atribuição",
+      "createdFrom": "Criado de",
+      "createdTo": "Criado até",
+      "search": "O título contém",
+      "searchPlaceholder": "ex.: Asha",
+      "done": "{count, plural, one {# negócio exportado} other {# negócios exportados}}"
     }
   },
   "Broadcasts": {
@@ -2207,7 +2293,7 @@
       "overview": "Visão geral",
       "profile": "Seu perfil",
       "security": "Login e segurança",
-      "logo": "Logo do espaço de trabalho",
+      "logo": "Logo e tema",
       "appearance": "Aparência",
       "whatsapp": "WhatsApp",
       "templates": "Modelos",
@@ -2624,8 +2710,8 @@
       }
     },
     "logo": {
-      "title": "Logo do espaço de trabalho",
-      "description": "O logo da sua empresa. Depois de aprovado pela equipe da Axxeler, ele substitui a marca do Ax Chat na barra lateral e na barra superior para todos neste espaço de trabalho.",
+      "title": "Logo e tema",
+      "description": "O logo e a cor da sua marca, para todo o espaço de trabalho. Um novo logo substitui a marca do Ax Chat na barra lateral e na barra superior depois que a equipe da Axxeler aprova; uma nova cor vale na hora.",
       "cardTitle": "Logo",
       "cardDesc": "Exibido para todos os membros deste espaço de trabalho.",
       "upload": "Enviar logo",
@@ -2652,7 +2738,29 @@
       "requestCancelled": "Pedido cancelado",
       "rejectedTitle": "Seu novo logo não foi aprovado",
       "rejectedNoNote": "Você pode enviar outra imagem.",
-      "dismiss": "Dispensar"
+      "dismiss": "Dispensar",
+      "theme": {
+        "cardTitle": "Cor do tema",
+        "cardDesc": "A cor da sua marca substitui o roxo em botões, links, destaques e gráficos em todo o app, para todo o espaço de trabalho. Os fundos continuam brancos.",
+        "hexLabel": "Código da cor",
+        "pickerLabel": "Escolher uma cor",
+        "invalidHex": "Digite um código de cor como #4F46E5.",
+        "presets": "Ou escolha uma",
+        "default": "padrão",
+        "preview": "Prévia",
+        "sampleButton": "Botão",
+        "sampleBadge": "Etiqueta",
+        "sampleLink": "Link",
+        "lowContrast": "Esta cor é clara, então textos e links nela podem ficar difíceis de ler no branco. Um tom mais escuro funciona melhor.",
+        "save": "Salvar cor",
+        "saving": "Salvando…",
+        "saved": "Cor do tema salva",
+        "saveFailed": "Não foi possível salvar a cor. Tente novamente.",
+        "discard": "Descartar",
+        "reset": "Restaurar padrão",
+        "resetDone": "Cor padrão restaurada",
+        "adminOnlyHint": "Somente administradores podem mudar a cor do tema."
+      }
     },
     "support": {
       "title": "Ajuda e suporte",
@@ -2963,7 +3071,8 @@
       "createFlows": "criar fluxos",
       "createPipelines": "criar pipelines",
       "createDeals": "criar negócios",
-      "sendMessages": "enviar mensagens"
+      "sendMessages": "enviar mensagens",
+      "exportDeals": "exportar negócios"
     }
   },
   "Metadata": {
@@ -4165,7 +4274,8 @@
       "allAutoMessages": "Qualquer mensagem automática",
       "assignee": "Atribuído a",
       "anyAssignee": "Qualquer responsável",
-      "assignedToMe": "Atribuídos a mim"
+      "assignedToMe": "Atribuídos a mim",
+      "websiteFormOption": "{title} (formulário do site)"
     },
     "lastChecked": "Verificado com o Meta {time}",
     "syncError": "Não foi possível ler os leads de {page}: {reason}",
@@ -4957,7 +5067,14 @@
         "assign": "Atribuir novos leads a",
         "assignHint": "Automático usa o rodízio de Configurações → Atribuição automática.",
         "assignAuto": "Atribuição automática (rodízio)",
-        "assignNone": "Ninguém"
+        "assignNone": "Ninguém",
+        "createDeal": "Adicionar a Negócios",
+        "createDealHint": "Cria um negócio no quadro de Negócios para cada novo lead, para sua equipe avançar com ele no funil.",
+        "dealPipeline": "Funil",
+        "dealPipelineDefault": "Primeiro funil",
+        "dealStage": "Etapa",
+        "dealStageDefault": "Primeira etapa",
+        "noPipelines": "Os negócios vão para o seu primeiro funil. Abra Negócios uma vez para criá-lo."
       },
       "limits": {
         "title": "Respostas",
@@ -5081,8 +5198,26 @@
         "whatsappConsent": "Consentimento do WhatsApp",
         "utmSource": "Origem UTM",
         "utmMedium": "Mídia UTM",
-        "utmCampaign": "Campanha UTM"
+        "utmCampaign": "Campanha UTM",
+        "form": "Formulário",
+        "otherAnswers": "Outras respostas"
       }
+    },
+    "downloadResponses": "Baixar respostas",
+    "exportAll": {
+      "title": "Baixar respostas",
+      "description": "As respostas de todos os seus formulários, ou de um, em um único arquivo Excel ou CSV.",
+      "form": "Formulário",
+      "allForms": "Todos os formulários",
+      "status": "Respostas",
+      "statusNew": "Sem spam",
+      "statusSpam": "Só spam",
+      "statusAll": "Tudo",
+      "submittedFrom": "Enviado de",
+      "submittedTo": "Enviado até",
+      "search": "Buscar",
+      "searchPlaceholder": "Nome, telefone, e-mail ou referência",
+      "done": "{count, plural, one {# resposta exportada} other {# respostas exportadas}}"
     }
   },
   "FormPublic": {
@@ -5145,5 +5280,15 @@
     "intro": "{name} acabou de responder ao seu formulário “{form}”.",
     "open": "Abrir a resposta",
     "footer": "Você recebe este email porque o formulário avisa sobre novas respostas. Desative nas Configurações do formulário em {app}."
+  },
+  "Export": {
+    "format": "Formato",
+    "xlsx": "Excel (.xlsx)",
+    "csv": "CSV (.csv)",
+    "download": "Baixar",
+    "downloading": "Baixando…",
+    "cancel": "Cancelar",
+    "truncated": "Exportadas as {count} linhas mais recentes. Ajuste os filtros para exportar o restante.",
+    "failed": "Não foi possível exportar. Tente novamente."
   }
 }

@@ -85,6 +85,8 @@ export interface LeadsQuery {
   q: string | null
   statuses: LeadStatus[]
   formId: string | null
+  /** A website form (forms.id): the same `form` parameter, given a UUID. */
+  websiteFormId?: string | null
   campaignId: string | null
   pageId: string | null
   autoMessage: AutoMessageFilter | null
@@ -140,7 +142,10 @@ export function parseLeadsQuery(params: URLSearchParams, opts: { userId?: string
   const statuses = rawStatus ? rawStatus.split(',').filter(Boolean) : []
   if (!statuses.every(isLeadStatus)) return null
 
-  const formId = params.get('form') || params.get('form_id') || null
+  const rawForm = params.get('form') || params.get('form_id') || null
+  // A Meta form id is digits; a website form id is a UUID.
+  const websiteFormId = rawForm && UUID.test(rawForm) ? rawForm : null
+  const formId = websiteFormId ? null : rawForm
   const campaignId = params.get('campaign') || params.get('campaign_id') || null
   if (formId && !META_ID.test(formId)) return null
   if (campaignId && !META_ID.test(campaignId)) return null
@@ -174,6 +179,7 @@ export function parseLeadsQuery(params: URLSearchParams, opts: { userId?: string
     q,
     statuses: [...new Set(statuses)] as LeadStatus[],
     formId,
+    websiteFormId,
     campaignId,
     pageId,
     autoMessage: autoMessage as AutoMessageFilter | null,
@@ -230,6 +236,7 @@ export function applyLeadFilters(query: Builder, accountId: string, f: LeadsQuer
   let q = query.eq('account_id', accountId)
   if (f.statuses.length) q = q.in('status', f.statuses)
   if (f.formId) q = q.eq('form_id', f.formId)
+  if (f.websiteFormId) q = q.eq('website_form_id', f.websiteFormId)
   if (f.campaignId) q = q.eq('campaign_id', f.campaignId)
   if (f.pageId) q = q.eq('page_id', f.pageId)
   if (f.autoMessage === 'none') q = q.is('auto_message_status', null)

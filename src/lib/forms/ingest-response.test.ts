@@ -18,6 +18,7 @@ vi.mock('@/lib/email/mailer', async (importActual) => ({
 
 import type { FormSchema } from './schema'
 import { formTagName, ingestFormResponse, MAX_INGEST_ATTEMPTS } from './ingest-response'
+import { openFormLeadDeal, type FormLeadForDeal } from './form-deal'
 
 let tables: Tables
 let db: DbClient
@@ -283,6 +284,85 @@ describe('ingestFormResponse', () => {
     tables.forms.length = 0
     expect(await run()).toEqual({ status: 'failed', error: 'form_missing' })
     expect(tables.form_responses[0]).toMatchObject({ ingested_at: null, ingest_attempts: 1, ingest_error: 'form_missing' })
+  })
+})
+
+describe('ingestFormResponse → Deals', () => {
+  const P1 = '66666666-6666-4666-8666-666666666661'
+  const P2 = '66666666-6666-4666-8666-666666666662'
+  const S1 = '88888888-8888-4888-8888-888888888881'
+  const S2 = '88888888-8888-4888-8888-888888888882'
+  const S3 = '88888888-8888-4888-8888-888888888883'
+
+  beforeEach(() => {
+    tables.accounts[0].default_currency = 'INR'
+    tables.pipelines = [
+      { id: P1, account_id: 'A', created_at: '2026-01-01T00:00:00Z' },
+      { id: P2, account_id: 'A', created_at: '2026-02-01T00:00:00Z' },
+    ]
+    tables.pipeline_stages = [
+      { id: S2, pipeline_id: P1, position: 1 },
+      { id: S1, pipeline_id: P1, position: 0 },
+      { id: S3, pipeline_id: P2, position: 0 },
+    ]
+    tables.profiles = [{ id: 'profile-agent', user_id: AGENT, account_id: 'A' }]
+    tables.deals = []
+  })
+
+  it('opens a deal for the lead in the first pipeline and stage, with the answers as notes', async () => {
+    await run()
+    const [lead] = tables.meta_leads
+    expect(tables.deals).toHaveLength(1)
+    expect(tables.deals[0]).toMatchObject({
+      account_id: 'A',
+      user_id: AGENT,
+      pipeline_id: P1,
+      stage_id: S1,
+      contact_id: tables.contacts[0].id,
+      lead_id: lead.id,
+      form_id: FORM,
+      title: 'Asha',
+      value: 0,
+      currency: 'INR',
+      status: 'open',
+      assigned_to: null,
+    })
+    expect(tables.deals[0].notes).toContain('Website form: Course enquiry')
+    expect(tables.deals[0].notes).toContain('Course: Python')
+  })
+
+  it("uses the form's pipeline and stage, and the lead's assignee", async () => {
+    tables.forms[0].settings = settings({ deal_pipeline_id: P2, deal_stage_id: S3, assign_to: AGENT })
+    await run()
+    expect(tables.deals[0]).toMatchObject({ pipeline_id: P2, stage_id: S3, assigned_to: 'profile-agent' })
+  })
+
+  it('never opens a second deal for the same lead', async () => {
+    await run()
+    const lead = tables.meta_leads[0] as unknown as FormLeadForDeal
+    const again = await openFormLeadDeal(db, 'A', lead, {
+      target: { pipelineId: P2, stageId: S3 },
+      userId: OWNER,
+      currency: 'INR',
+      formTitle: 'Course enquiry',
+      profileIds: new Map(),
+    })
+    expect(again).toEqual({ status: 'exists' })
+    expect(tables.deals).toHaveLength(1)
+  })
+
+  it('opens none when the form says so, or without a pipeline', async () => {
+    tables.forms[0].settings = settings({ create_deal: false })
+    await run()
+    expect(tables.deals).toHaveLength(0)
+
+    tables.forms[0].settings = settings()
+    tables.pipelines = []
+    tables.form_responses[0].ingested_at = null
+    tables.meta_leads = []
+    const r = await run()
+    expect(r).toMatchObject({ status: 'done', leadCreated: true })
+    expect(tables.deals).toHaveLength(0)
   })
 })
 

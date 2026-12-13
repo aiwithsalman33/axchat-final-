@@ -414,6 +414,10 @@ export interface Deal {
   status?: DealStatus;
   /** Set by the deals trigger when the deal is won or lost; NULL while open. */
   closed_at?: string | null;
+  /** The website-form lead this deal was opened for (migration 0028). */
+  lead_id?: string | null;
+  /** The website form that lead came from. */
+  form_id?: string | null;
   created_at: string;
   updated_at?: string;
   contact?: Contact;

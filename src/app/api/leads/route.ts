@@ -79,6 +79,14 @@ export async function GET(request: Request) {
       // Settings → Auto-assign: new leads go to the next teammate in turn.
       db.from('assignment_rules').select('enabled').eq('account_id', accountId).eq('scope', 'leads').maybeSingle(),
     ])
+    // Website forms, for the Form filter next to Meta's lead forms.
+    const { data: websiteFormRows } = await db
+      .from('forms')
+      .select('id, title')
+      .eq('account_id', accountId)
+      .is('deleted_at', null)
+      .order('title')
+      .limit(500)
     if (leadsRes.error) throw new Error(leadsRes.error.message)
 
     const rows = (leadsRes.data ?? []) as LeadRow[]
@@ -113,6 +121,7 @@ export async function GET(request: Request) {
         })),
         nextCursor: rows.length > query.limit ? encodeLeadCursor(page[page.length - 1]) : null,
         forms,
+        websiteForms: ((websiteFormRows ?? []) as { id: string; title: string }[]).map((f) => ({ id: f.id, title: f.title })),
         campaigns: campaignList,
         members: ((membersRes.data ?? []) as { user_id: string; full_name: string | null; account_role: string }[])
           .filter((m) => m.account_role !== 'viewer')

@@ -16,6 +16,7 @@ import { PresenceHeartbeat } from "@/components/presence/presence-heartbeat";
 import { BrowserNotificationsListener } from "@/components/notifications/browser-notifications-listener";
 import { cn } from "@/lib/utils";
 import { MadeByAxxeler } from "@/components/made-by-axxeler";
+import { BrandTheme } from "@/components/layout/brand-theme";
 
 // Auth-gated dashboard shell. Extracted from the layout so the layout
 // itself can stay a server component and export metadata (noindex) —
@@ -72,6 +73,8 @@ function ShellFrame({ children }: { children: React.ReactNode }) {
         {/* Headless: presence heartbeat and opt-in desktop alerts. */}
         <PresenceHeartbeat />
         <BrowserNotificationsListener />
+        {/* The workspace's theme colour, if it set one. */}
+        <BrandTheme />
         <Rail unread={unreadChats} />
         <div className="flex min-h-dvh flex-col">
           <Topbar unreadNotifications={unreadNotifications} />

@@ -22,15 +22,26 @@ export async function GET(_request: Request, { params }: Ctx) {
     if (!limit.success) return rateLimitResponse(limit)
     if (!UUID.test(id)) return formsError('notFound', 404)
 
-    const [formRes, fieldsRes, tagsRes, membersRes] = await Promise.all([
+    const [formRes, fieldsRes, tagsRes, membersRes, pipelinesRes] = await Promise.all([
       db.from('forms').select(FORM_COLUMNS).eq('account_id', accountId).eq('id', id).is('deleted_at', null).maybeSingle(),
       // For the builder's pickers: "Save to contact field", default tags, assign to, notify.
       db.from('custom_fields').select('id, field_name').eq('account_id', accountId).order('field_name').limit(200),
       db.from('tags').select('id, name, color').eq('account_id', accountId).order('name').limit(500),
       db.from('account_members').select('user_id, full_name, account_role').eq('account_id', accountId),
+      // "Add to Deals": which pipeline and stage.
+      db.from('pipelines').select('id, name').eq('account_id', accountId).order('created_at').limit(100),
     ])
     if (formRes.error) throw new Error(formRes.error.message)
     if (!formRes.data) return formsError('notFound', 404)
+    const pipelines = (pipelinesRes.data ?? []) as { id: string; name: string }[]
+    const { data: stageRows } = pipelines.length
+      ? await db
+          .from('pipeline_stages')
+          .select('id, name, pipeline_id, position')
+          .in('pipeline_id', pipelines.map((p) => p.id))
+          .order('position')
+      : { data: [] }
+    const stages = (stageRows ?? []) as { id: string; name: string; pipeline_id: string }[]
     return NextResponse.json(
       {
         form: toFormView(formRes.data as unknown as FormRow),
@@ -41,6 +52,11 @@ export async function GET(_request: Request, { params }: Ctx) {
         members: ((membersRes.data ?? []) as { user_id: string; full_name: string | null; account_role: string }[])
           .filter((m) => m.account_role !== 'viewer')
           .map((m) => ({ userId: m.user_id, name: m.full_name, role: m.account_role })),
+        pipelines: pipelines.map((p) => ({
+          id: p.id,
+          name: p.name,
+          stages: stages.filter((s) => s.pipeline_id === p.id).map((s) => ({ id: s.id, name: s.name })),
+        })),
       },
       { headers: { 'Cache-Control': 'private, no-store' } },
     )
