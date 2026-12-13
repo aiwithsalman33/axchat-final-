@@ -5,6 +5,7 @@ import { crossOriginRefused } from '@/lib/meta/route-helpers'
 import { checkRateLimit, rateLimitResponse, RATE_LIMITS } from '@/lib/rate-limit'
 import { FORM_COLUMNS, toFormView, type FormRow } from '@/lib/forms/forms-api'
 import { formsError, formsErrorResponse, readJson, UUID } from '@/lib/forms/route-helpers'
+import { auditFormEvent } from '@/lib/forms/form-audit'
 
 /**
  * POST /api/forms/:id/status {action: 'close' | 'reopen'} — stop or
@@ -38,6 +39,7 @@ export async function POST(request: Request, { params }: { params: Promise<{ id:
       .maybeSingle()
     if (error) throw new Error(error.message)
     if (!data) return formsError(action === 'close' ? 'notPublished' : 'notClosed', 409)
+    await auditFormEvent({ accountId, formId: id, actorId: userId, action: action === 'close' ? 'pause' : 'resume' })
     return NextResponse.json({ form: toFormView(data as unknown as FormRow) })
   } catch (err) {
     return formsErrorResponse(err, 'status')

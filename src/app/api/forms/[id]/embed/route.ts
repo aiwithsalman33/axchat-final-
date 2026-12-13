@@ -1,14 +1,15 @@
 import { after, NextResponse } from 'next/server'
 import { getCurrentAccount, requireRole } from '@/lib/auth/account'
+import { canEditSettings } from '@/lib/auth/roles'
 import { isSameOrigin } from '@/lib/api/same-origin'
 import { crossOriginRefused } from '@/lib/meta/route-helpers'
 import { serviceDb } from '@/lib/db/server'
 import { checkRateLimit, getClientIp, rateLimitResponse, RATE_LIMITS } from '@/lib/rate-limit'
 import { loadPublicForm } from '@/lib/forms/public-form'
-import { storeEmbedSubmission } from '@/lib/forms/embed-submit'
-import { ingestFormResponse } from '@/lib/forms/ingest-response'
-import { CONTACT_US_EXAMPLE, parseEmbedBody } from '@/lib/forms/website-embed'
-import { formsError, formsErrorResponse, readJson, UUID } from '@/lib/forms/route-helpers'
+import { monthlyEmbedQuota, storeEmbedSubmission } from '@/lib/forms/embed-submit'
+import { ingestFormResponse, MAX_INGEST_ATTEMPTS } from '@/lib/forms/ingest-response'
+import { detectedFields, parseEmbedBody, testSubmissionFields } from '@/lib/forms/website-embed'
+import { formsError, formsErrorResponse, UUID } from '@/lib/forms/route-helpers'
 
 export const runtime = 'nodejs'
 
@@ -19,6 +20,15 @@ interface LastRow {
   page_url: string | null
   status: string
   spam_reason: string | null
+  is_test: boolean | null
+}
+
+interface FailedRow {
+  id: string
+  reference: string | null
+  ingest_error: string | null
+  ingest_attempts: number
+  submitted_at: string
 }
 
 function siteOf(url: string | null): string | null {
@@ -30,34 +40,108 @@ function siteOf(url: string | null): string | null {
   }
 }
 
+/** Responses read for the field mapping table. */
+const MAPPING_SAMPLE = 50
+
 /**
- * GET /api/forms/:id/embed — the "last received" indicator of a website
- * embed form: when the latest submission arrived, from which site, and
- * whether it was held as spam. Any member (RLS).
+ * GET /api/forms/:id/embed — the website form's live status for the
+ * "Embed on website" tab. Any member (RLS):
+ *   - detected: when and on which site the script last pinged
+ *   - last: the latest submission (when, site, spam, test)
+ *   - fields: the fields recent real submissions carried (mapping table)
+ *   - failures: responses whose CRM step failed or is overdue
+ *   - quota: this month's website-form submissions of the workspace
+ *   - events: the form's audit log (admins and owners only)
  */
 export async function GET(_request: Request, { params }: Ctx) {
   try {
     const { id } = await params
-    const { db, accountId, userId } = await getCurrentAccount()
+    const { db, accountId, userId, role } = await getCurrentAccount()
     const limit = checkRateLimit(`forms-read:${userId}`, RATE_LIMITS.formsRead)
     if (!limit.success) return rateLimitResponse(limit)
     if (!UUID.test(id)) return formsError('notFound', 404)
 
-    const { data, error } = await db
-      .from('form_responses')
-      .select('submitted_at, page_url, status, spam_reason')
-      .eq('account_id', accountId)
-      .eq('form_id', id)
-      .eq('origin', 'embed')
-      .order('submitted_at', { ascending: false })
-      .limit(1)
-    if (error) throw new Error(error.message)
-    const last = ((data ?? []) as LastRow[])[0] ?? null
+    const monthStart = `${new Date().toISOString().slice(0, 7)}-01T00:00:00.000Z`
+    const [formRes, lastRes, sampleRes, failedRes, usedRes, eventsRes] = await Promise.all([
+      db
+        .from('forms')
+        .select('embed_last_seen_at, embed_last_seen_origin')
+        .eq('account_id', accountId)
+        .eq('id', id)
+        .is('deleted_at', null)
+        .maybeSingle<{ embed_last_seen_at: string | null; embed_last_seen_origin: string | null }>(),
+      db
+        .from('form_responses')
+        .select('submitted_at, page_url, status, spam_reason, is_test')
+        .eq('account_id', accountId)
+        .eq('form_id', id)
+        .eq('origin', 'embed')
+        .order('submitted_at', { ascending: false })
+        .limit(1),
+      db
+        .from('form_responses')
+        .select('schema_snapshot')
+        .eq('account_id', accountId)
+        .eq('form_id', id)
+        .eq('origin', 'embed')
+        .eq('status', 'new')
+        .eq('is_test', false)
+        .order('submitted_at', { ascending: false })
+        .limit(MAPPING_SAMPLE),
+      db
+        .from('form_responses')
+        .select('id, reference, ingest_error, ingest_attempts, submitted_at')
+        .eq('account_id', accountId)
+        .eq('form_id', id)
+        .eq('status', 'new')
+        .is('ingested_at', null)
+        .not('ingest_error', 'is', null)
+        .order('submitted_at', { ascending: false })
+        .limit(20),
+      db
+        .from('form_responses')
+        .select('id', { count: 'exact', head: true })
+        .eq('account_id', accountId)
+        .eq('origin', 'embed')
+        .gte('submitted_at', monthStart),
+      canEditSettings(role)
+        ? db
+            .from('form_audit_events')
+            .select('action, actor_id, details, created_at')
+            .eq('account_id', accountId)
+            .eq('form_id', id)
+            .order('created_at', { ascending: false })
+            .limit(20)
+        : Promise.resolve({ data: [] }),
+    ])
+    if (formRes.error) throw new Error(formRes.error.message)
+    if (!formRes.data) return formsError('notFound', 404)
+    const last = ((lastRes.data ?? []) as LastRow[])[0] ?? null
+    const failed = (failedRes.data ?? []) as FailedRow[]
     return NextResponse.json(
       {
-        last: last
-          ? { at: last.submitted_at, site: siteOf(last.page_url), spam: last.status === 'spam', spam_reason: last.spam_reason }
+        detected: formRes.data.embed_last_seen_at
+          ? { at: formRes.data.embed_last_seen_at, origin: formRes.data.embed_last_seen_origin }
           : null,
+        last: last
+          ? {
+              at: last.submitted_at,
+              site: siteOf(last.page_url),
+              spam: last.status === 'spam',
+              spam_reason: last.spam_reason,
+              test: Boolean(last.is_test),
+            }
+          : null,
+        fields: detectedFields(((sampleRes.data ?? []) as { schema_snapshot: unknown }[]).map((r) => r.schema_snapshot)),
+        failures: failed.map((r) => ({
+          id: r.id,
+          reference: r.reference,
+          error: r.ingest_error,
+          gaveUp: r.ingest_attempts >= MAX_INGEST_ATTEMPTS,
+          at: r.submitted_at,
+        })),
+        quota: { used: usedRes.count ?? 0, limit: monthlyEmbedQuota() },
+        events: (eventsRes.data ?? []) as unknown[],
       },
       { headers: { 'Cache-Control': 'private, no-store' } },
     )
@@ -67,10 +151,11 @@ export async function GET(_request: Request, { params }: Ctx) {
 }
 
 /**
- * POST /api/forms/:id/embed {fields?} — "Send test submission": stores a
- * submission exactly as the website would (same mapping, lead, contact,
- * deal, automations), without the origin and spam checks. Admins and
- * owners; the form must be a live embed form of this workspace.
+ * POST /api/forms/:id/embed — "Send test submission": stores a clearly
+ * marked test submission (is_test, a test name and example.com address,
+ * no phone so no contact is made) exactly as the website would: same
+ * mapping, lead, deal, automations. Admins and owners; the form must be
+ * a live website form of this workspace.
  */
 export async function POST(request: Request, { params }: Ctx) {
   if (!isSameOrigin(request)) return crossOriginRefused()
@@ -97,18 +182,11 @@ export async function POST(request: Request, { params }: Ctx) {
     if (!form || form.accountId !== accountId) return formsError('notFound', 404)
     if (form.state !== 'open') return formsError('embedClosed', 409)
 
-    const body = (await readJson(request)) as { fields?: unknown } | undefined
-    const fields =
-      body?.fields && typeof body.fields === 'object' && !Array.isArray(body.fields)
-        ? (body.fields as Record<string, unknown>)
-        : CONTACT_US_EXAMPLE
-    const input = parseEmbedBody({ fields, utm: { utm_source: 'crm-test' } })
-    if (!input.fields.length) return formsError('invalidBody', 400)
-
+    const input = parseEmbedBody({ fields: testSubmissionFields(form.settings.embed_preset), utm: { utm_source: 'crm-test' } })
     const stored = await storeEmbedSubmission(service, form, input, {
       ip: getClientIp(request),
       userAgent: request.headers.get('user-agent'),
-      trusted: true,
+      test: true,
     })
     const responseId = stored.id
     after(async () => {

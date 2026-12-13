@@ -7,9 +7,12 @@ import { checkRateLimit, rateLimitResponse, RATE_LIMITS } from '@/lib/rate-limit
 import { sanitizeContactSearch } from '@/lib/contacts/search-filter'
 import { FORM_LIST_COLUMNS, isFormStatus, parseCreateBody, type FormListRow } from '@/lib/forms/forms-api'
 import { newPublicId } from '@/lib/forms/schema'
+import { auditFormEvent } from '@/lib/forms/form-audit'
 import { formsError, formsErrorResponse, isUniqueViolation, readJson } from '@/lib/forms/route-helpers'
 
 const MAX_FORMS = 500
+/** Website forms whose spam count the list reads (one small count each). */
+const MAX_SPAM_COUNTS = 50
 
 /**
  * GET /api/forms?q=&status= — the Forms list: every live (not deleted)
@@ -45,9 +48,26 @@ export async function GET(request: Request) {
     const names = new Map(
       ((membersRes.data ?? []) as { user_id: string; full_name: string | null }[]).map((m) => [m.user_id, m.full_name]),
     )
-    const forms = ((formsRes.data ?? []) as unknown as FormListRow[]).map((f) => ({
+    const rows = (formsRes.data ?? []) as unknown as FormListRow[]
+    // Website forms: how many submissions were held as spam (the list shows it).
+    const embedIds = rows.filter((f) => f.kind === 'embed').map((f) => f.id).slice(0, MAX_SPAM_COUNTS)
+    const spamCounts = new Map(
+      await Promise.all(
+        embedIds.map(async (formId) => {
+          const { count } = await db
+            .from('form_responses')
+            .select('id', { count: 'exact', head: true })
+            .eq('account_id', accountId)
+            .eq('form_id', formId)
+            .eq('status', 'spam')
+          return [formId, count ?? 0] as const
+        }),
+      ),
+    )
+    const forms = rows.map((f) => ({
       ...f,
       created_by_name: f.created_by ? (names.get(f.created_by) ?? null) : null,
+      ...(f.kind === 'embed' ? { spam_count: spamCounts.get(f.id) ?? null } : {}),
     }))
     return NextResponse.json(
       { forms, canEdit: hasMinRole(role, 'admin'), canExport: hasMinRole(role, 'agent') },
@@ -94,7 +114,10 @@ export async function POST(request: Request) {
         })
         .select('id, public_id')
         .single<{ id: string; public_id: string }>()
-      if (!error && data) return NextResponse.json({ id: data.id, public_id: data.public_id }, { status: 201 })
+      if (!error && data) {
+        await auditFormEvent({ accountId, formId: data.id, actorId: userId, action: 'create', details: { kind: input.kind ?? 'hosted' } })
+        return NextResponse.json({ id: data.id, public_id: data.public_id }, { status: 201 })
+      }
       if (!isUniqueViolation(error)) throw new Error(error?.message ?? 'insert failed')
     }
     throw new Error('public id clash')

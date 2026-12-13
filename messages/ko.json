@@ -3282,7 +3282,8 @@
       "noContactForConversation": "대화를 확인할 수 없습니다: 연락처 없음",
       "noConversation": "전송할 수 없습니다: 연락처에 기존 대화가 없습니다",
       "tagAddedNoConversation": "tag_added 자동화가 전송할 수 없습니다: 연락처에 기존 대화가 없습니다",
-      "formNoLead": "이 양식은 리드를 만들지 않으므로 WhatsApp 메시지를 보내지 않았습니다 (확인할 동의 기록이 없음)."
+      "formNoLead": "이 양식은 리드를 만들지 않으므로 WhatsApp 메시지를 보내지 않았습니다 (확인할 동의 기록이 없음).",
+      "skippedNoContact": "건너뜀 (연락처 없음)"
     }
   },
   "Validation": {
@@ -4274,7 +4275,8 @@
       "reconcile": "누락 확인",
       "backfill": "가져오기",
       "manual": "직접 추가",
-      "website_form": "웹사이트 양식"
+      "website_form": "웹사이트 양식",
+      "websiteFormNamed": "웹사이트 폼 · {name}"
     },
     "platform": {
       "fb": "Facebook",
@@ -4551,7 +4553,8 @@
       "stillNew": "아직 신규 상태",
       "replied": "WhatsApp 답장 (7일)"
     },
-    "noPhone": "전화번호 없음"
+    "noPhone": "전화번호 없음",
+    "testLead": "테스트"
   },
   "WhatsAppSendErrors": {
     "notOnWhatsApp": "이 번호는 WhatsApp을 사용하지 않거나 지금은 이 메시지를 받을 수 없습니다.",
@@ -4899,7 +4902,13 @@
         "consentText": "동의한 문구",
         "yes": "예",
         "no": "아니요",
-        "version": "양식 버전 {version}에 응답했습니다."
+        "version": "양식 버전 {version}에 응답했습니다.",
+        "openDeal": "거래 열기",
+        "test": "CRM에서 보낸 테스트 제출입니다.",
+        "ingestFailed": "이 응답을 CRM에 추가하지 못했습니다: {error}",
+        "retry": "다시 시도",
+        "retried": "다시 시도하는 중입니다. 잠시 후 새로고침하세요.",
+        "retryFailed": "다시 시도하지 못했습니다. 다시 시도하세요."
       }
     },
     "publishIssues": {
@@ -5255,34 +5264,18 @@
       "otherDetails": "기타 정보",
       "copy": "복사",
       "copied": "복사됨",
-      "setupTitle": "네 단계로 설정하기",
-      "setupDescription": "웹사이트는 자체 양식을 그대로 사용합니다. 작은 스크립트가 각 제출을 리드, 연락처, 거래로 이곳에 보냅니다.",
-      "steps": {
-        "domains": "아래에 웹사이트 주소를 추가하세요(사이트가 www.를 함께 쓰면 둘 다).",
-        "copy": "코드 A(계산기나 직접 만든 코드라면 B)를 복사하세요.",
-        "paste": "양식이 있는 페이지의 맨 끝(닫는 body 태그 바로 앞)에 붙여 넣으세요.",
-        "test": "테스트 제출을 보낸 다음 실제 양식을 한 번 제출하고 “마지막 수신”을 확인하세요."
-      },
       "siteTitle": "웹사이트",
       "name": "양식 이름",
       "origins": "허용된 웹사이트",
-      "originsHint": "정확히 이 주소에서만 제출할 수 있습니다. http://localhost는 추가한 경우에만 작동합니다.",
+      "originsHint": "이 주소만 제출을 보낼 수 있습니다. 모든 하위 도메인에는 https://*.example.com을 쓰세요(example.com 자체는 제외). http://localhost는 추가한 경우에만 작동합니다.",
       "originsEmpty": "아직 웹사이트가 없습니다. 주소를 추가할 때까지 사이트의 제출은 거부됩니다.",
       "originAdd": "추가",
       "originRemove": "{origin} 삭제",
-      "originInvalid": "https://www.example.com 같은 웹사이트 주소를 입력하세요.",
+      "originInvalid": "https://www.example.com 또는 https://*.example.com 같은 주소를 입력하세요.",
       "originDuplicate": "이미 목록에 있는 웹사이트입니다.",
       "originTooMany": "웹사이트는 최대 {max}개입니다.",
       "captcha": "캡차 요구",
       "captchaHint": "양식에 이미 이 워크스페이스의 사이트 키로 Cloudflare Turnstile 위젯이 있을 때만 켜세요.",
-      "snippetTitle": "코드",
-      "whereToPaste": "양식이 있는 모든 페이지의 맨 끝(닫는 body 태그 바로 앞)에 코드를 붙여 넣으세요. WordPress: “사용자 정의 HTML” 블록 또는 테마의 푸터 스크립트. 양식을 막거나 바꾸지 않습니다.",
-      "selector": "수집할 양식(CSS 선택자)",
-      "selectorHint": "form = 페이지의 모든 양식, #contact-form = 해당 양식만.",
-      "snippetA": "A · 양식을 자동으로 수집",
-      "snippetB": "B · 직접 만든 코드에서 보내기(계산기, 단계별 양식)",
-      "fieldsNote": "이름, 이메일, 전화번호는 흔히 쓰는 이름(name, full_name, email, phone, mobile, whatsapp …)으로 찾습니다. 그 밖의 필드는 원래 이름 그대로 “기타 정보”에 저장됩니다.",
-      "testTitle": "테스트",
       "sendTest": "테스트 제출 보내기",
       "testSent": "테스트를 보냈습니다. 몇 초 후 응답, 리드, 거래에 표시됩니다.",
       "testFailed": "테스트를 보내지 못했습니다. 다시 시도하세요.",
@@ -5291,22 +5284,179 @@
       "lastReceivedSpam": "마지막 수신 {when} · {site} (스팸으로 보류)",
       "unknownSite": "알 수 없는 페이지",
       "new": {
-        "title": "새 웹사이트 양식",
-        "description": "내 웹사이트의 양식(문의, 견적 계산기 …)에서 받은 제출을 리드, 연락처, 거래로 바로 가져옵니다.",
-        "name": "양식 이름",
+        "title": "새 웹사이트 폼",
+        "stepOf": "{total}단계 중 {step}단계",
+        "steps": {
+          "basics": "기본 정보",
+          "crm": "CRM 처리",
+          "capture": "캡처",
+          "install": "설치"
+        },
+        "description": "내 웹사이트의 폼(문의 폼, 견적 계산기 …) 제출을 리드, 연락처, 거래로 바로 받으세요.",
+        "name": "폼 이름",
         "namePlaceholder": "문의하기",
-        "site": "내 웹사이트(선택)",
-        "siteHint": "나중에 양식의 웹사이트에 삽입 탭에서 추가할 수 있습니다.",
-        "siteWillBe": "{origin}의 제출을 받습니다.",
-        "siteInvalid": "https://www.example.com 같은 웹사이트 주소를 입력하세요.",
-        "seedTitle": "GameOn 예시 양식",
-        "seedHint": "“GameOn – Contact Us”와 “GameOn – Turf Calculator”(예상 금액을 거래 금액으로)를 만듭니다.",
-        "seed": "GameOn 양식 만들기",
-        "seeded": "GameOn 양식을 만들었습니다",
+        "preset": "폼 종류",
+        "presets": {
+          "contact": "문의 폼",
+          "quote": "견적 또는 계산기",
+          "other": "기타"
+        },
+        "captcha": "캡차 요구",
+        "captchaHint": "폼에 이 워크스페이스의 사이트 키로 Cloudflare Turnstile 위젯이 이미 있을 때만 켜세요.",
+        "consentText": "WhatsApp 동의 문구",
+        "consentPlaceholder": "WhatsApp으로 연락받는 데 동의합니다.",
+        "consentHint": "폼의 동의 체크박스 옆 문구로, 동의할 때마다 저장됩니다.",
+        "retention": "응답 보관",
+        "keepForever": "삭제할 때까지",
+        "days": "{days}일",
+        "captureIntro": "스크립트가 폼을 어떻게 찾을까요?",
+        "installIntro": "폼이 준비됐습니다. 사이트에 맞는 코드를 복사한 다음 테스트를 보내거나 실제 폼을 한 번 제출하세요.",
+        "verify": "설치 확인",
+        "sendTest": "테스트 제출 보내기",
+        "testHint": "테스트는 명확히 표시되고 전화번호가 없어 실제 연락처가 만들어지지 않습니다.",
+        "testSent": "테스트를 보냈습니다. 몇 초 후 응답과 리드에 표시됩니다.",
+        "testFailed": "테스트를 보내지 못했습니다. 다시 시도하세요.",
+        "done": "완료",
+        "openForm": "폼 열기",
+        "back": "이전",
+        "next": "다음",
+        "cancel": "취소",
+        "create": "폼 만들기",
+        "failed": "폼을 만들지 못했습니다. 다시 시도하세요."
+      },
+      "notesSection": "메모",
+      "statusTitle": "상태",
+      "statusActive": "활성",
+      "statusPaused": "일시 중지됨",
+      "pausedNote": "일시 중지됨: 웹사이트는 정상 응답을 받지만 아무것도 저장되지 않습니다. 다시 받으려면 다시 시작하세요.",
+      "quota": "이번 달 웹사이트 제출 {used}/{limit}건(워크스페이스 전체).",
+      "pause": "일시 중지",
+      "resume": "다시 시작",
+      "paused": "폼을 일시 중지했습니다.",
+      "resumed": "폼을 다시 시작했습니다.",
+      "statusFailed": "폼 상태를 바꾸지 못했습니다. 다시 시도하세요.",
+      "testHint": "테스트는 명확히 표시되며(“Test lead (CRM test)”, test@example.com, 전화번호 없음) 실제 연락처를 만들지 않습니다.",
+      "detected": "{site}에서 스크립트 감지됨 {when}",
+      "notDetected": "아직 사이트에서 스크립트가 감지되지 않았습니다.",
+      "lastReceivedTest": "마지막 수신 {when}: CRM 테스트",
+      "preset": "폼 종류",
+      "presets": {
+        "contact": "문의 폼",
+        "quote": "견적 또는 계산기",
+        "other": "기타"
+      },
+      "consentText": "WhatsApp 동의 문구",
+      "consentPlaceholder": "WhatsApp으로 연락받는 데 동의합니다.",
+      "consentHint": "폼의 동의 체크박스 옆 문구입니다. 아래에서 그 체크박스를 “WhatsApp 동의”에 연결하면 동의할 때마다 이 문구가 저장됩니다.",
+      "installTitle": "설치",
+      "installDescription": "스크립트가 폼을 찾는 방법을 고른 다음 사이트에 맞는 코드를 복사하세요. 폼을 막거나 바꾸지 않습니다.",
+      "capture": {
+        "label": "폼 캡처 방법",
+        "modes": {
+          "attribute": "속성(권장)",
+          "selector": "CSS 선택자",
+          "manual": "직접 코드로"
+        },
+        "hints": {
+          "attribute": "원하는 폼 하나에 data-axchat을 추가하세요. 페이지의 다른 폼은 그대로 둡니다.",
+          "selector": "수정할 수 없는 폼용: 이 선택자와 일치하는 폼을 캡처합니다.",
+          "manual": "계산기, 여러 단계 폼, 앱용: window.axchat.submit을 직접 호출하세요."
+        },
+        "selector": "CSS 선택자",
+        "broadWarning": "이 선택자는 둘 이상의 폼(예: 뉴스레터, 검색창)과 일치할 수 있습니다. #contact-form 같은 id나 class를 쓰세요."
+      },
+      "platforms": {
+        "label": "웹사이트 제작 도구",
+        "names": {
+          "html": "HTML",
+          "react": "React / Vite",
+          "nextjs": "Next.js",
+          "wordpress": "WordPress",
+          "builder": "Webflow, Wix, Shopify"
+        },
+        "where": {
+          "html": "폼이 있는 모든 페이지의 body 닫는 태그 바로 앞에 붙여 넣으세요.",
+          "react": "index.html에 스크립트를 추가하고, 속성이나 호출은 폼 컴포넌트에 넣으세요.",
+          "nextjs": "레이아웃이나 폼이 있는 페이지에서 next/script를 사용하세요.",
+          "wordpress": "페이지의 “사용자 정의 HTML” 블록이나 테마의 푸터 스크립트를 사용하세요.",
+          "builder": "사이트의 사용자 정의 코드(푸터 또는 body 끝)에 붙여 넣고, 빌더가 허용하면 폼에 속성을 추가하세요."
+        },
+        "snippet": "코드",
+        "multiStep": "여러 단계 폼: 단계마다 같은 submission_id를 세 번째 인수로 넘기세요. CRM이 단계를 하나의 응답으로 합칩니다."
+      },
+      "rotate": {
+        "button": "새 공개 ID",
+        "title": "이 폼에 새 공개 ID를 만들까요?",
+        "description": "현재 ID를 쓰는 모든 코드가 즉시 작동을 멈춥니다. 웹사이트에 새 코드를 붙여 넣어야 합니다.",
+        "cancel": "취소",
+        "confirm": "새 ID 만들기",
+        "done": "새 ID를 만들었습니다. 웹사이트에 새 코드를 붙여 넣으세요.",
+        "failed": "새 ID를 만들지 못했습니다. 다시 시도하세요."
+      },
+      "mapping": {
+        "title": "필드 매핑",
+        "description": "웹사이트가 보내는 각 필드의 처리 방법입니다. “자동”은 필드 이름과 유형을 사용합니다.",
+        "empty": "웹사이트에서 첫 실제 제출이 오면 필드가 여기에 표시됩니다.",
+        "field": "필드",
+        "detected": "감지된 항목",
+        "goesTo": "저장 위치",
+        "goesToFor": "{field} 저장 위치",
+        "auto": "자동",
+        "customFields": "사용자 정의 필드",
+        "newField": "+ 새 사용자 정의 필드…",
+        "newFieldName": "새 사용자 정의 필드 이름",
         "create": "만들기",
         "cancel": "취소",
-        "failed": "양식을 만들지 못했습니다. 다시 시도하세요."
+        "createFailed": "필드를 만들지 못했습니다. 다시 시도하세요.",
+        "customField": "사용자 정의 필드",
+        "tooMany": "매핑된 필드는 최대 {max}개입니다.",
+        "hint": "변경 사항은 새 제출부터 적용됩니다. 카드 번호, 비밀번호, 파일은 받지 않습니다.",
+        "targets": {
+          "name": "전체 이름",
+          "first_name": "이름",
+          "last_name": "성",
+          "email": "이메일",
+          "phone": "전화번호",
+          "company": "회사",
+          "city": "도시",
+          "notes": "연락처 메모",
+          "consent": "WhatsApp 동의",
+          "ignore": "무시",
+          "other": "기타 정보"
+        }
+      },
+      "failures": {
+        "title": "CRM에 추가되지 않음",
+        "description": "이 응답들은 저장됐지만 연락처, 리드 또는 거래를 만들지 못했습니다.",
+        "retry": "다시 시도",
+        "retried": "{count, plural, other {응답 #건을 다시 시도하는 중}}",
+        "retryFailed": "다시 시도하지 못했습니다. 다시 시도하세요.",
+        "gaveUp": "중단됨"
+      },
+      "activity": {
+        "title": "활동",
+        "someone": "누군가",
+        "actions": {
+          "create": "{who}님이 폼을 만들었습니다",
+          "edit": "{who}님이 폼을 수정했습니다",
+          "publish": "{who}님이 폼을 게시했습니다",
+          "pause": "{who}님이 폼을 일시 중지했습니다",
+          "resume": "{who}님이 폼을 다시 시작했습니다",
+          "rotate": "{who}님이 새 공개 ID를 만들었습니다",
+          "delete": "{who}님이 폼을 삭제했습니다",
+          "retry": "{who}님이 실패한 응답을 다시 시도했습니다"
+        }
       }
+    },
+    "pause": "일시 중지",
+    "resume": "다시 시작",
+    "paused": "폼을 일시 중지했습니다. 웹사이트 제출 내용이 더 이상 저장되지 않습니다.",
+    "resumed": "폼을 다시 시작했습니다.",
+    "spamCount": "{count, plural, other {스팸 #건 보류}}",
+    "embedStatus": {
+      "active": "활성",
+      "paused": "일시 중지됨",
+      "noScript": "스크립트 미감지"
     }
   },
   "FormPublic": {

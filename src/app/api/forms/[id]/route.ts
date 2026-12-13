@@ -5,6 +5,8 @@ import { isSameOrigin } from '@/lib/api/same-origin'
 import { crossOriginRefused } from '@/lib/meta/route-helpers'
 import { checkRateLimit, rateLimitResponse, RATE_LIMITS } from '@/lib/rate-limit'
 import { FORM_COLUMNS, parsePatchBody, toFormView, type FormRow } from '@/lib/forms/forms-api'
+import { auditFormEvent, changedKeys } from '@/lib/forms/form-audit'
+import { loadEditorOptions } from '@/lib/forms/editor-options'
 import { formsError, formsErrorResponse, readJson, UUID } from '@/lib/forms/route-helpers'
 
 type Ctx = { params: Promise<{ id: string }> }
@@ -22,41 +24,18 @@ export async function GET(_request: Request, { params }: Ctx) {
     if (!limit.success) return rateLimitResponse(limit)
     if (!UUID.test(id)) return formsError('notFound', 404)
 
-    const [formRes, fieldsRes, tagsRes, membersRes, pipelinesRes] = await Promise.all([
+    const [formRes, options] = await Promise.all([
       db.from('forms').select(FORM_COLUMNS).eq('account_id', accountId).eq('id', id).is('deleted_at', null).maybeSingle(),
-      // For the builder's pickers: "Save to contact field", default tags, assign to, notify.
-      db.from('custom_fields').select('id, field_name').eq('account_id', accountId).order('field_name').limit(200),
-      db.from('tags').select('id, name, color').eq('account_id', accountId).order('name').limit(500),
-      db.from('account_members').select('user_id, full_name, account_role').eq('account_id', accountId),
-      // "Add to Deals": which pipeline and stage.
-      db.from('pipelines').select('id, name').eq('account_id', accountId).order('created_at').limit(100),
+      loadEditorOptions(db, accountId),
     ])
     if (formRes.error) throw new Error(formRes.error.message)
     if (!formRes.data) return formsError('notFound', 404)
-    const pipelines = (pipelinesRes.data ?? []) as { id: string; name: string }[]
-    const { data: stageRows } = pipelines.length
-      ? await db
-          .from('pipeline_stages')
-          .select('id, name, pipeline_id, position')
-          .in('pipeline_id', pipelines.map((p) => p.id))
-          .order('position')
-      : { data: [] }
-    const stages = (stageRows ?? []) as { id: string; name: string; pipeline_id: string }[]
     return NextResponse.json(
       {
         form: toFormView(formRes.data as unknown as FormRow),
         canEdit: hasMinRole(role, 'admin'),
         canExport: hasMinRole(role, 'agent'),
-        customFields: ((fieldsRes.data ?? []) as { id: string; field_name: string }[]).map((f) => ({ id: f.id, name: f.field_name })),
-        tags: (tagsRes.data ?? []) as { id: string; name: string; color: string | null }[],
-        members: ((membersRes.data ?? []) as { user_id: string; full_name: string | null; account_role: string }[])
-          .filter((m) => m.account_role !== 'viewer')
-          .map((m) => ({ userId: m.user_id, name: m.full_name, role: m.account_role })),
-        pipelines: pipelines.map((p) => ({
-          id: p.id,
-          name: p.name,
-          stages: stages.filter((s) => s.pipeline_id === p.id).map((s) => ({ id: s.id, name: s.name })),
-        })),
+        ...options,
       },
       { headers: { 'Cache-Control': 'private, no-store' } },
     )
@@ -92,6 +71,7 @@ export async function PATCH(request: Request, { params }: Ctx) {
       .maybeSingle()
     if (error) throw new Error(error.message)
     if (!data) return formsError('notFound', 404)
+    await auditFormEvent({ accountId, formId: id, actorId: userId, action: 'edit', details: { changed: changedKeys(patch) } })
     return NextResponse.json({ form: toFormView(data as unknown as FormRow) })
   } catch (err) {
     return formsErrorResponse(err, 'update')
@@ -142,6 +122,7 @@ export async function DELETE(request: Request, { params }: Ctx) {
       .select('id')
     if (error) throw new Error(error.message)
     if (!data?.length) return formsError('notFound', 404)
+    await auditFormEvent({ accountId, formId: id, actorId: userId, action: 'delete' })
     return NextResponse.json({ deleted: 'soft' })
   } catch (err) {
     return formsErrorResponse(err, 'delete')

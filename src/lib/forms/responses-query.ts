@@ -17,7 +17,7 @@ export const RESPONSE_PAGE_MAX = 100
 export const RESPONSE_COLUMNS =
   'id, form_id, form_version, reference, submitted_at, name, email, phone, phone_raw, status, spam_reason, answers, ' +
   'schema_snapshot, utm, page_url, referrer, contact_id, lead_id, conversation_id, whatsapp_consent, consent_text, ' +
-  'ingested_at, ingest_error'
+  'ingested_at, ingest_error, is_test'
 
 export type ResponseStatusFilter = 'new' | 'spam' | 'all'
 
@@ -56,6 +56,8 @@ export interface ResponseRow {
   consent_text: string | null
   ingested_at: string | null
   ingest_error: string | null
+  /** A "Send test submission" from the CRM (migration 0031). */
+  is_test?: boolean | null
 }
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i

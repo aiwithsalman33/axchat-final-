@@ -33,7 +33,8 @@ import { WEBSITE_FORM_SOURCE } from '@/lib/meta/leads-query'
 import { isUniqueViolation } from '@/lib/contacts/dedupe'
 import { labelledAnswers, mappedDetails } from './answers'
 import { formResponseEmail } from './emails'
-import { openDealForLead } from './form-deal'
+import { openDealForLead, refreshLeadDeal } from './form-deal'
+import { embedNotes } from './website-embed'
 import { emptySchema, parseFormSchema, parseFormSettings, type AnswerValue, type FormSettings } from './schema'
 import { logText } from './log'
 
@@ -64,6 +65,9 @@ interface ResponseRow {
   utm: Record<string, string>
   reference: string | null
   submitted_at: string
+  is_test: boolean | null
+  contact_id: string | null
+  lead_id: string | null
 }
 
 interface FormRow {
@@ -74,7 +78,7 @@ interface FormRow {
 }
 
 const RESPONSE_COLUMNS =
-  'id, form_id, status, ingested_at, ingest_attempts, answers, schema_snapshot, name, email, phone, phone_raw, whatsapp_consent, consent_text, utm, reference, submitted_at'
+  'id, form_id, status, ingested_at, ingest_attempts, answers, schema_snapshot, name, email, phone, phone_raw, whatsapp_consent, consent_text, utm, reference, submitted_at, is_test, contact_id, lead_id'
 
 /** The tag naming the form, cut to the tag length limit. */
 export function formTagName(title: string): string {
@@ -166,6 +170,7 @@ export async function ingestFormResponse(
         answers.filter((a) => a.fieldId).map((a) => ({ fieldId: a.fieldId!, value: a.value })),
         '[forms]',
       )
+      await addNotes(db, accountId, auditUserId, contact.id, embedNotes(schema, response.answers))
     }
     if (leadId && settings.create_deal) await openDeal(db, accountId, formData, settings, leadId, auditUserId)
     await announce(db, {
@@ -188,6 +193,119 @@ export async function ingestFormResponse(
       .update({ ingest_error: key })
       .eq('account_id', accountId)
       .eq('id', responseId)
+    return { status: 'failed', error: key }
+  }
+}
+
+/** Fields mapped to "Notes" (website forms) as a note on the contact. Best effort. */
+async function addNotes(db: DbClient, accountId: string, userId: string, contactId: string, text: string | null) {
+  if (!text) return
+  const { error } = await db.from('contact_notes').insert({ account_id: accountId, user_id: userId, contact_id: contactId, note_text: text })
+  if (error) console.warn('[forms] contact note failed:', logText(error))
+}
+
+export type RefreshResponseResult =
+  | { status: 'ingested'; result: IngestResponseResult }
+  | { status: 'refreshed'; contactId: string | null; leadId: string | null }
+  | { status: 'skipped'; reason: 'missing' | 'spam' }
+  | { status: 'failed'; error: string }
+
+/**
+ * After a later call merged new values into a website-form response (a
+ * multi-step form, a calculator updating its estimate): bring the CRM up
+ * to date without announcing it again. Not ingested yet: ingest it. Else
+ * link the contact if one can be found or made now, refresh the lead's
+ * answers and details, tag the newly linked contact, and fill the deal's
+ * missing contact and value. No automations, notifications or webhooks:
+ * those fired for the first call.
+ */
+export async function refreshMergedResponse(db: DbClient, accountId: string, responseId: string): Promise<RefreshResponseResult> {
+  const { data: found, error: readError } = await db
+    .from('form_responses')
+    .select(RESPONSE_COLUMNS)
+    .eq('account_id', accountId)
+    .eq('id', responseId)
+    .maybeSingle()
+  if (readError) return { status: 'failed', error: 'read_failed' }
+  const response = found as unknown as ResponseRow | null
+  if (!response) return { status: 'skipped', reason: 'missing' }
+  if (response.status !== 'new') return { status: 'skipped', reason: 'spam' }
+  if (!response.ingested_at) return { status: 'ingested', result: await ingestFormResponse(db, accountId, responseId) }
+
+  try {
+    const { data: formData } = await db
+      .from('forms')
+      .select('id, title, settings, created_by')
+      .eq('account_id', accountId)
+      .eq('id', response.form_id)
+      .maybeSingle<FormRow>()
+    if (!formData) throw new LeadError('form_missing')
+    const settings = parseFormSettings(formData.settings)
+    const schema = parseFormSchema(response.schema_snapshot) ?? emptySchema()
+    const answers = labelledAnswers(schema, response.answers, getT('Forms')('answerYes'))
+    const details = mappedDetails(schema, response.answers)
+    const auditUserId = formData.created_by ?? (await accountOwner(db, accountId))
+
+    const contact = await linkContact(db, accountId, auditUserId, {
+      fullName: response.name,
+      phone: response.phone,
+      email: response.email,
+      company: details.company,
+    })
+    const newlyLinked = Boolean(contact && contact.id !== response.contact_id)
+
+    let leadId = response.lead_id
+    if (leadId) {
+      const { error } = await db
+        .from('meta_leads')
+        .update({
+          full_name: response.name,
+          email: response.email,
+          phone: response.phone,
+          phone_raw: response.phone_raw,
+          city: details.city,
+          company: details.company,
+          answers,
+          contact_id: contact?.id ?? null,
+          whatsapp_consent: response.whatsapp_consent,
+        })
+        .eq('account_id', accountId)
+        .eq('id', leadId)
+      if (error) throw new LeadError('lead_failed', error.message)
+    } else if (settings.create_lead) {
+      leadId = (await storeLead(db, accountId, formData, settings, response, answers, details, contact)).id
+    }
+    if (newlyLinked || leadId !== response.lead_id) {
+      await db
+        .from('form_responses')
+        .update({ contact_id: contact?.id ?? null, lead_id: leadId })
+        .eq('account_id', accountId)
+        .eq('id', responseId)
+    }
+
+    if (contact && newlyLinked) {
+      await tagContactByName(db, accountId, auditUserId, contact.id, [WEBSITE_FORM_TAG, formTagName(formData.title)], '[forms]')
+      await addDefaultTags(db, accountId, contact.id, settings.default_tags)
+    }
+    if (contact) {
+      await fillCustomFields(
+        db,
+        accountId,
+        contact.id,
+        answers.filter((a) => a.fieldId).map((a) => ({ fieldId: a.fieldId!, value: a.value })),
+        '[forms]',
+      )
+    }
+    if (leadId && settings.create_deal) {
+      await openDeal(db, accountId, formData, settings, leadId, auditUserId)
+      await refreshLeadDeal(db, accountId, { id: leadId, contact_id: contact?.id ?? null, answers }, settings.deal_value_field).catch(
+        (err) => console.warn('[forms] deal refresh failed:', logText(err)),
+      )
+    }
+    return { status: 'refreshed', contactId: contact?.id ?? null, leadId }
+  } catch (err) {
+    const key = err instanceof LeadError ? err.key : 'unexpected'
+    console.error(`[forms] response ${responseId} (account ${accountId}) refresh failed: ${key}`, logText(err))
     return { status: 'failed', error: key }
   }
 }
@@ -238,6 +356,7 @@ async function storeLead(
       account_id: accountId,
       leadgen_id: null,
       source: WEBSITE_FORM_SOURCE,
+      is_test: Boolean(response.is_test),
       website_form_id: form.id,
       form_response_id: response.id,
       created_time: response.submitted_at,

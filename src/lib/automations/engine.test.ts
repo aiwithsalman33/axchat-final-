@@ -185,7 +185,7 @@ vi.mock("@/lib/meta/lead-auto-message", () => ({
 vi.mock("@/lib/forms/form-automation", () => ({
   responseAnswersForTrigger: vi.fn(async () => ({ course: "py", topics: ["ai", "web"] })),
   formTextVarsForRun: vi.fn(async () => ({
-    "form.title": "GameOn – Turf Calculator",
+    "form.title": "Quote calculator",
     "lead.name": "Ravi Kumar",
     "lead.phone": "+919876543210",
     "lead.email": "",
@@ -1495,10 +1495,38 @@ describe("form run variables", () => {
         contact_id: null,
         pipeline_id: "p1",
         stage_id: "st1",
-        title: "Ravi Kumar – Premium (GameOn – Turf Calculator)",
+        title: "Ravi Kumar – Premium (Quote calculator)",
       }),
     ]);
     expect(h.state.logUpdates.at(-1)!.status).toBe("success");
+  });
+
+  it("add_tag and remove_tag skip a lead without a contact, and the run carries on", async () => {
+    h.state.automations = [
+      { id: "a1", account_id: ACCOUNT, user_id: "u1", trigger_type: "form_submitted", trigger_config: { form_ids: [FORM] }, is_active: true },
+    ];
+    const step = (id: string, step_type: string, position: number, step_config: Record<string, unknown>) => ({
+      id, automation_id: "a1", step_type, position, parent_step_id: null, step_config,
+    });
+    h.state.steps = [
+      step("s1", "add_tag", 0, { tag_id: "t1" }),
+      step("s2", "remove_tag", 1, { tag_id: "t2" }),
+      step("s3", "create_deal", 2, { pipeline_id: "p1", stage_id: "st1", title: "{{lead.name}}", value: 0 }),
+    ];
+    await runAutomationsForTrigger({
+      accountId: ACCOUNT,
+      triggerType: "form_submitted",
+      contactId: null,
+      context: { website_form_id: FORM, form_response_id: "resp-1", lead_id: "lead-1" },
+    });
+    const last = h.state.logUpdates.at(-1)!;
+    expect(last.status).toBe("success");
+    expect(last.steps_executed).toEqual([
+      expect.objectContaining({ step_id: "s1", status: "skipped", detail: expect.stringContaining("no contact") }),
+      expect.objectContaining({ step_id: "s2", status: "skipped" }),
+      expect.objectContaining({ step_id: "s3", status: "success" }),
+    ]);
+    expect(h.state.dealInserts).toHaveLength(1);
   });
 
   it("reads no form variables for a step without tokens", async () => {

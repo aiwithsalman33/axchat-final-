@@ -4,6 +4,7 @@ import { makeFakeDb, type FakeDb } from '@/lib/meta/testing/fake-db'
 const h = vi.hoisted(() => ({
   verify: vi.fn(async () => true),
   ingest: vi.fn(async () => ({ status: 'done' })),
+  refresh: vi.fn(async () => ({ status: 'refreshed' })),
   afterTasks: [] as (() => Promise<void>)[],
 }))
 vi.mock('next/server', async (importActual) => ({
@@ -12,14 +13,15 @@ vi.mock('next/server', async (importActual) => ({
     h.afterTasks.push(fn)
   },
 }))
-vi.mock('@/lib/forms/ingest-response', () => ({ ingestFormResponse: h.ingest }))
+vi.mock('@/lib/forms/ingest-response', () => ({ ingestFormResponse: h.ingest, refreshMergedResponse: h.refresh }))
 vi.mock('@/lib/db/server', () => ({ serviceDb: () => fake.db }))
 vi.mock('@/lib/forms/turnstile', async (importActual) => ({
   ...(await importActual<typeof import('@/lib/forms/turnstile')>()),
   verifyTurnstile: h.verify,
 }))
 
-import { __resetRateLimitForTests } from '@/lib/rate-limit'
+import { __resetRateLimitForTests, checkRateLimit, RATE_LIMITS } from '@/lib/rate-limit'
+import { resetQuotaCache } from '@/lib/forms/embed-submit'
 import { embedBaseSchema } from '@/lib/forms/website-embed'
 import { OPTIONS, POST } from './route'
 
@@ -28,14 +30,14 @@ const PUB = 'EmBeDfOrM1234567'
 const HOSTED_PUB = 'HoStEdFoRm123456'
 const OTHER_PUB = 'OtHeRfOrM1234567'
 const FORM = '11111111-1111-4111-8111-111111111111'
-const SITE = 'https://www.gameon.in'
+const SITE = 'https://www.example-site.com'
 
 const formRow = (extra: Record<string, unknown> = {}) => ({
   id: FORM,
   account_id: 'A',
   public_id: PUB,
   kind: 'embed',
-  title: 'GameOn – Turf Calculator',
+  title: 'Quote calculator',
   description: null,
   status: 'published',
   version: 1,
@@ -53,6 +55,9 @@ beforeEach(() => {
   delete process.env.TURNSTILE_SECRET_KEY
   delete process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY
   __resetRateLimitForTests()
+  resetQuotaCache()
+  delete process.env.EMBED_MONTHLY_QUOTA
+  h.refresh.mockClear()
   h.verify.mockReset().mockResolvedValue(true)
   h.ingest.mockClear()
   h.afterTasks.length = 0
@@ -65,7 +70,7 @@ beforeEach(() => {
       formRow({ id: '33333333-3333-4333-8333-333333333333', public_id: OTHER_PUB, account_id: 'B' }),
     ],
     accounts: [
-      { id: 'A', name: 'GameOn', lead_phone_country_code: '91' },
+      { id: 'A', name: 'Acme', lead_phone_country_code: '91' },
       { id: 'B', name: 'Other', lead_phone_country_code: '1' },
     ],
     form_responses: [],
@@ -154,7 +159,7 @@ describe('POST /api/embed/:publicId/submit', () => {
   })
 
   it('refuses a site that is not listed, a missing Origin, and never sends "*"', async () => {
-    for (const origin of ['https://evil.example', 'https://gameon.in', 'http://www.gameon.in', null]) {
+    for (const origin of ['https://evil.example', 'https://example-site.com', 'http://www.example-site.com', null]) {
       const res = await POST(req(good(), { origin }), ctx())
       expect(res.status).toBe(403)
       expect(res.headers.get('access-control-allow-origin')).toBeNull()
@@ -187,11 +192,24 @@ describe('POST /api/embed/:publicId/submit', () => {
     expect(responses()[1].phone).toBe('+19876543210')
   })
 
-  it('is idempotent by submission_id: a repeat returns the same response', async () => {
+  it('a repeat of the submission_id merges into the same response (latest value per key), then refreshes the CRM', async () => {
     const first = await (await POST(req(good()), ctx())).json()
-    const again = await (await POST(req(good({ fields: { name: 'Changed' } })), ctx())).json()
+    const again = await (await POST(req(good({ fields: { name: 'Changed', delivery: 'Yes' } })), ctx())).json()
     expect(again).toEqual(first)
     expect(responses()).toHaveLength(1)
+    expect(responses()[0]).toMatchObject({ name: 'Changed', phone: '+919876543210' })
+    expect(responses()[0].answers).toMatchObject({ name: 'Changed', area_sqft: '1200', delivery: 'Yes' })
+    expect(responses()[0].merged_at).toEqual(expect.any(String))
+    expect(h.afterTasks).toHaveLength(2)
+    await Promise.all(h.afterTasks.map((fn) => fn()))
+    expect(h.ingest).toHaveBeenCalledTimes(1)
+    expect(h.refresh).toHaveBeenCalledWith(fake.db, 'A', responses()[0].id)
+  })
+
+  it('a repeat that trips the spam checks never changes what was stored', async () => {
+    await POST(req(good()), ctx())
+    const res = await POST(req(good({ fields: { name: 'Bot' }, website: 'http://spam.biz' })), ctx())
+    expect(await res.json()).toEqual({ ok: true, reference: null })
     expect(responses()[0].name).toBe('Ravi Kumar')
     expect(h.afterTasks).toHaveLength(1)
   })
@@ -214,11 +232,11 @@ describe('POST /api/embed/:publicId/submit', () => {
 
   it('rate limits per IP and form', async () => {
     const statuses: number[] = []
-    for (let i = 0; i < 6; i++) {
-      const res = await POST(req(good({ submission_id: `sub_rate000${i}` }), { ip: '10.9.9.9' }), ctx())
+    for (let i = 0; i < 11; i++) {
+      const res = await POST(req(good({ submission_id: `sub_rate00${String(i).padStart(2, '0')}` }), { ip: '10.9.9.9' }), ctx())
       statuses.push(res.status)
     }
-    expect(statuses).toEqual([200, 200, 200, 200, 200, 429])
+    expect(statuses).toEqual([...Array(10).fill(200), 429])
     // Another IP is not affected.
     expect((await POST(req(good({ submission_id: 'sub_rate0099' }), { ip: '10.9.9.8' }), ctx())).status).toBe(200)
   })
@@ -235,9 +253,52 @@ describe('POST /api/embed/:publicId/submit', () => {
     expect((await POST(req(null, { raw: 'a', contentType: 'multipart/form-data; boundary=x' }), ctx())).status).toBe(400)
   })
 
-  it('a closed form is 410', async () => {
+  it('a paused form answers a neutral 200 and stores nothing', async () => {
     fake.tables.forms[0].status = 'closed'
-    expect((await POST(req(good()), ctx())).status).toBe(410)
+    const res = await POST(req(good()), ctx())
+    expect(res.status).toBe(200)
+    expect(await res.json()).toEqual({ ok: true, reference: null })
+    expect(res.headers.get('access-control-allow-origin')).toBe(SITE)
+    expect(responses()).toHaveLength(0)
+    expect(h.afterTasks).toHaveLength(0)
+  })
+
+  it('caps one form across every IP', async () => {
+    for (let i = 0; i < RATE_LIMITS.embedFormBurst.limit; i++) checkRateLimit(`embed-form:${PUB}`, RATE_LIMITS.embedFormBurst)
+    expect((await POST(req(good()), ctx())).status).toBe(429)
+    // Another form (another workspace) is not affected.
+    expect((await POST(req(good(), { publicId: OTHER_PUB }), ctx(OTHER_PUB))).status).toBe(200)
+  })
+
+  it("stops at the workspace's monthly quota", async () => {
+    process.env.EMBED_MONTHLY_QUOTA = '2'
+    const codes: unknown[] = []
+    for (let i = 0; i < 3; i++) {
+      const res = await POST(req(good({ submission_id: `sub_quota00${i}` })), ctx())
+      codes.push(res.status === 200 ? 200 : (await res.json()).code)
+    }
+    expect(codes).toEqual([200, 200, 'quota_exceeded'])
+    expect(responses()).toHaveLength(2)
+    // Another workspace has its own quota.
+    expect((await POST(req(good(), { publicId: OTHER_PUB }), ctx(OTHER_PUB))).status).toBe(200)
+  })
+
+  it('accepts a subdomain of a "*." site', async () => {
+    fake.tables.forms[0].settings = { allowed_origins: ['https://*.example-site.com'] }
+    const res = await POST(req(good(), { origin: 'https://shop.example-site.com' }), ctx())
+    expect(res.status).toBe(200)
+    expect(res.headers.get('access-control-allow-origin')).toBe('https://shop.example-site.com')
+    expect((await POST(req(good({ submission_id: 'sub_apex0001' }), { origin: 'https://example-site.com' }), ctx())).status).toBe(403)
+  })
+
+  it('uses the form mapping and the field hints the script sends', async () => {
+    fake.tables.forms[0].settings = { allowed_origins: [SITE], embed_mapping: { ref: 'ignore' } }
+    await POST(
+      req(good({ fields: { m1: '98765 43210', ref: 'X1', area: '1200' }, meta: { m1: { label: 'Your mobile', type: 'tel' } } })),
+      ctx(),
+    )
+    expect(responses()[0]).toMatchObject({ phone: '+919876543210' })
+    expect(responses()[0].answers).toEqual({ m1: '98765 43210', area: '1200' })
   })
 
   it('checks Turnstile when the form asks for it', async () => {

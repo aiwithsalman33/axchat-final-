@@ -6,7 +6,8 @@ import { JSDOM } from 'jsdom'
 /**
  * public/embed.js in a real DOM (jsdom): what it reads from a site's form,
  * that it never gets in the way of the site's own submit, the manual API,
- * the queue, and failing quietly.
+ * the queue, forms rendered later (SPAs), several forms, the install
+ * ping, and failing quietly.
  */
 
 const CODE = readFileSync(join(process.cwd(), 'public', 'embed.js'), 'utf8')
@@ -23,7 +24,7 @@ interface Setup {
 
 function load({ attrs = {}, html = '', fetchImpl, beacon, before }: Setup = {}) {
   const dom = new JSDOM(`<!doctype html><body>${html}</body>`, {
-    url: 'https://www.gameon.in/contact?utm_source=google&utm_campaign=summer',
+    url: 'https://www.example-site.com/contact?utm_source=google&utm_campaign=summer',
     referrer: 'https://www.google.com/',
     runScripts: 'outside-only',
   })
@@ -78,8 +79,8 @@ function submit(w: Window & typeof globalThis, selector: string) {
 }
 
 describe('embed.js', () => {
-  it('stays under 4 KB with no dependencies', () => {
-    expect(Buffer.byteLength(CODE)).toBeLessThan(4096)
+  it('stays under 5 KB with no dependencies', () => {
+    expect(Buffer.byteLength(CODE)).toBeLessThan(5120)
     expect(CODE).not.toMatch(/\bimport\b|\brequire\(/)
   })
 
@@ -112,7 +113,7 @@ describe('embed.js', () => {
     })
     expect(body.website).toBe('')
     expect(body.submission_id).toMatch(/^[0-9a-f]{24}$/)
-    expect(body.page_url).toBe('https://www.gameon.in/contact?utm_source=google&utm_campaign=summer')
+    expect(body.page_url).toBe('https://www.example-site.com/contact?utm_source=google&utm_campaign=summer')
     expect(body.referrer).toBe('https://www.google.com/')
     expect(body.utm).toEqual({ utm_source: 'google', utm_campaign: 'summer' })
     expect(typeof body.ts).toBe('number')
@@ -120,26 +121,26 @@ describe('embed.js', () => {
   })
 
   it('sends the honeypot value when a bot fills it', () => {
-    const { w, sentBody } = load({ html: FORM, attrs: { 'data-form': ID } })
+    const { w, sentBody } = load({ html: FORM, attrs: { 'data-form': ID, 'data-selector': '#contact-form' } })
     ;(w.document.querySelector('[name=website]') as HTMLInputElement).value = 'http://spam.biz'
     submit(w, '#contact-form')
     expect(sentBody().website).toBe('http://spam.biz')
     expect(sentBody().fields.website).toBeUndefined()
   })
 
-  it('only the forms the selector matches; every form without one', () => {
+  it('only the forms the selector matches; none without a selector (no capture-everything default)', () => {
     const one = load({ html: FORM, attrs: { 'data-form': ID, 'data-selector': '#contact-form' } })
     submit(one.w, '#newsletter')
     expect(one.fetch).not.toHaveBeenCalled()
 
-    const all = load({ html: FORM, attrs: { 'data-form': ID } })
-    submit(all.w, '#newsletter')
-    submit(all.w, '#contact-form')
-    expect(all.fetch).toHaveBeenCalledTimes(2)
+    const none = load({ html: FORM, attrs: { 'data-form': ID } })
+    submit(none.w, '#newsletter')
+    submit(none.w, '#contact-form')
+    expect(none.fetch).not.toHaveBeenCalled()
   })
 
   it('ignores the same answers sent twice in a row, but not changed answers', () => {
-    const { w, fetch } = load({ html: FORM, attrs: { 'data-form': ID } })
+    const { w, fetch } = load({ html: FORM, attrs: { 'data-form': ID, 'data-selector': 'form' } })
     submit(w, '#contact-form')
     submit(w, '#contact-form')
     expect(fetch).toHaveBeenCalledTimes(1)
@@ -151,7 +152,7 @@ describe('embed.js', () => {
   it('never breaks the site when sending fails', () => {
     const { w } = load({
       html: FORM,
-      attrs: { 'data-form': ID },
+      attrs: { 'data-form': ID, 'data-selector': '#contact-form' },
       fetchImpl: () => {
         throw new Error('blocked by an extension')
       },
@@ -198,7 +199,7 @@ describe('embed.js', () => {
   })
 
   it('loading the script twice listens once', () => {
-    const { w, fetch, run } = load({ html: FORM, attrs: { 'data-form': ID } })
+    const { w, fetch, run } = load({ html: FORM, attrs: { 'data-form': ID, 'data-selector': '#contact-form' } })
     run()
     submit(w, '#contact-form')
     expect(fetch).toHaveBeenCalledTimes(1)
@@ -211,5 +212,61 @@ describe('embed.js', () => {
     load({ attrs: { 'data-debug': 'true' }, before: (w) => ((w.console as unknown as { log: unknown }).log = loud) })
     expect(quiet).not.toHaveBeenCalled()
     expect(loud).toHaveBeenCalledWith('[axchat]', 'ready', CRM)
+  })
+  it('captures <form data-axchat="ID"> with no selector, each form to its own id', () => {
+    const { w, fetch } = load({
+      html: `<form id="a" data-axchat="${ID}"><input name="email" value="a@example.com"></form>
+             <form id="b" data-axchat="OtHeRfOrM7654321"><input name="email" value="b@example.com"></form>
+             <form id="c"><input name="email" value="c@example.com"></form>`,
+    })
+    submit(w, '#a')
+    submit(w, '#b')
+    submit(w, '#c')
+    expect(fetch.mock.calls.map((c) => c[0])).toEqual([`${CRM}/api/embed/${ID}/submit`, `${CRM}/api/embed/OtHeRfOrM7654321/submit`])
+  })
+
+  it('captures forms a single-page app renders after the script loaded, and several matching forms', () => {
+    const { w, fetch, sentBody } = load({ attrs: { 'data-form': ID, 'data-selector': '.lead-form' } })
+    w.document.body.insertAdjacentHTML(
+      'beforeend',
+      '<form id="late1" class="lead-form"><input name="name" value="One"></form><form id="late2" class="lead-form"><input name="name" value="Two"></form>',
+    )
+    const event = submit(w, '#late1')
+    submit(w, '#late2')
+    expect(event.defaultPrevented).toBe(false)
+    expect(fetch).toHaveBeenCalledTimes(2)
+    expect([sentBody(0).fields.name, sentBody(1).fields.name]).toEqual(['One', 'Two'])
+  })
+
+  it('sends what it saw about each field (label, type, autocomplete), never card fields, and the Turnstile token as captcha', () => {
+    const { w, sentBody } = load({
+      html: `<form id="f" data-axchat="${ID}">
+        <label for="m">Your mobile</label><input id="m" name="m1" type="tel" autocomplete="tel" value="98765 43210">
+        <input name="ccnum" autocomplete="cc-number" value="4111111111111111">
+        <input name="card_number" value="4111111111111111">
+        <input name="cf-turnstile-response" type="hidden" value="TOKEN">
+      </form>`,
+    })
+    submit(w, '#f')
+    const body = sentBody()
+    expect(body.fields).toEqual({ m1: '98765 43210' })
+    expect(body.meta).toEqual({ m1: { label: 'Your mobile', type: 'tel', autocomplete: 'tel' } })
+    expect(body.captcha).toBe('TOKEN')
+  })
+
+  it('pings once per page view for each form on the page (page URL only, no answers)', () => {
+    const { sendBeacon } = load({ html: `<form data-axchat="${ID}"><input name="email" value="x@example.com"></form>`, attrs: { 'data-form': 'OtHeRfOrM7654321' } })
+    const urls = sendBeacon.mock.calls.map((c) => c[0])
+    expect(urls.sort()).toEqual([`${CRM}/api/embed/${ID}/ping`, `${CRM}/api/embed/OtHeRfOrM7654321/ping`].sort())
+  })
+
+  it('a multi-step caller can reuse its submission id', async () => {
+    const { w, sentBody } = load()
+    const api = (w as unknown as { axchat: { submit: (id: string, f: unknown, o?: unknown) => Promise<unknown>; id: () => string } }).axchat
+    const sid = api.id()
+    await api.submit(ID, { step: 1 }, { submission_id: sid })
+    await api.submit(ID, { estimate_total: 5 }, { submission_id: sid })
+    expect(sentBody(0).submission_id).toBe(sid)
+    expect(sentBody(1).submission_id).toBe(sid)
   })
 })

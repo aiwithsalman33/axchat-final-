@@ -255,6 +255,36 @@ export async function openFormLeadDeal(
   return { status: 'created', id: data.id }
 }
 
+/**
+ * A merged submission (a later step of a multi-step form or calculator)
+ * may bring what the deal lacked when it opened: its contact, and the
+ * value from the form's "Deal value from" field. Fills only those, and
+ * only on an open deal that has none yet; never overwrites what someone
+ * set by hand. Returns whether anything changed.
+ */
+export async function refreshLeadDeal(
+  db: DbClient,
+  accountId: string,
+  lead: Pick<FormLeadForDeal, 'id' | 'contact_id' | 'answers'>,
+  valueField: string,
+): Promise<boolean> {
+  const { data } = await db
+    .from('deals')
+    .select('id, value, contact_id, status')
+    .eq('account_id', accountId)
+    .eq('lead_id', lead.id)
+    .maybeSingle<{ id: string; value: number | string | null; contact_id: string | null; status: string }>()
+  if (!data || data.status !== 'open') return false
+  const patch: Record<string, unknown> = {}
+  if (!data.contact_id && lead.contact_id) patch.contact_id = lead.contact_id
+  const value = valueField ? parseAmount(leadAnswer(lead.answers, valueField)) : null
+  if (value && !Number(data.value)) patch.value = value
+  if (!Object.keys(patch).length) return false
+  const { error } = await db.from('deals').update(patch).eq('account_id', accountId).eq('id', data.id)
+  if (error) throw new Error(error.message)
+  return true
+}
+
 /** "Website form: Contact us" / "Meta lead form: Summer offer". */
 export function notesHeaderFor(lead: Pick<FormLeadForDeal, 'source'>, formTitle: string | null): string {
   const t = getT('Pipelines.formLeads')

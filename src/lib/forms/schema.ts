@@ -256,6 +256,40 @@ export type FormKind = (typeof FORM_KINDS)[number]
 /** A website origin as browsers send it: scheme://host[:port], lower case, no path. */
 export const ORIGIN = /^https?:\/\/[a-z0-9](?:[a-z0-9.-]{0,251}[a-z0-9])?(?::\d{1,5})?$/
 export const MAX_ALLOWED_ORIGINS = 20
+/**
+ * An allowed site for a website form: an exact origin, or "every
+ * subdomain of" (scheme://*.example.com[:port], which does not include
+ * example.com itself).
+ */
+export const ALLOWED_ORIGIN = /^https?:\/\/(?:\*\.)?[a-z0-9](?:[a-z0-9.-]{0,251}[a-z0-9])?(?::\d{1,5})?$/
+
+/** How the embed script finds the site's form. */
+export const EMBED_CAPTURE_MODES = ['attribute', 'selector', 'manual'] as const
+export type EmbedCaptureMode = (typeof EMBED_CAPTURE_MODES)[number]
+/** What kind of form a website form is (sets the examples and suggested deal settings). */
+export const EMBED_PRESETS = ['contact', 'quote', 'other'] as const
+export type EmbedPreset = (typeof EMBED_PRESETS)[number]
+/** Where a website field goes, set by hand in the form's field mapping. */
+export const EMBED_MAPPING_TARGETS = [
+  'name',
+  'first_name',
+  'last_name',
+  'email',
+  'phone',
+  'company',
+  'city',
+  'notes',
+  'consent',
+  'ignore',
+] as const
+export type EmbedMappingTarget = (typeof EMBED_MAPPING_TARGETS)[number] | `field:${string}`
+export const EMBED_MAPPING_TARGET = new RegExp(
+  `^(?:${EMBED_MAPPING_TARGETS.join('|')}|field:[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12})$`,
+  'i',
+)
+export const MAX_EMBED_MAPPING = 100
+/** A CSS selector the site's form matches: no markup characters. */
+export const EMBED_SELECTOR = /^[^<>"`{};]{0,200}$/
 
 const httpUrl = z
   .string()
@@ -281,7 +315,19 @@ export const formSettingsSchema = z
     /** The answer (field key) holding the deal's value, e.g. estimate_total; '' = no value. */
     deal_value_field: z.string().regex(/^[A-Za-z0-9_-]{0,64}$/).default(''),
     /** Website embed forms: the sites (scheme://host[:port]) allowed to submit. */
-    allowed_origins: z.array(z.string().regex(ORIGIN)).max(MAX_ALLOWED_ORIGINS).default([]),
+    allowed_origins: z.array(z.string().regex(ALLOWED_ORIGIN)).max(MAX_ALLOWED_ORIGINS).default([]),
+    /** Website embed forms: how the script finds the form (see docs/website-embed.md). */
+    embed_capture: z.enum(EMBED_CAPTURE_MODES).default('attribute'),
+    /** With embed_capture 'selector': the CSS selector of the site's form. */
+    embed_selector: z.string().trim().regex(EMBED_SELECTOR).default(''),
+    embed_preset: z.enum(EMBED_PRESETS).default('other'),
+    /** Website field key → where it goes; keys not listed are detected automatically. */
+    embed_mapping: z
+      .record(z.string().min(1).max(100), z.string().regex(EMBED_MAPPING_TARGET))
+      .refine((m) => Object.keys(m).length <= MAX_EMBED_MAPPING, { message: 'too_many' })
+      .default({}),
+    /** Website embed forms: the consent wording the site shows, stored with each response that ticks it. */
+    consent_text: text(500).default(''),
     default_tags: z.array(z.string().regex(UUID)).max(20).default([]),
     /** 'auto' = the Leads auto-assign rotation; 'none'; or a member's user id. */
     assign_to: z.union([z.literal('auto'), z.literal('none'), z.string().regex(UUID)]).default('auto'),

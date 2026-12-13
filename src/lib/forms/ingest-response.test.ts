@@ -17,11 +17,11 @@ vi.mock('@/lib/email/mailer', async (importActual) => ({
 }))
 
 import type { FormSchema } from './schema'
-import { formTagName, ingestFormResponse, MAX_INGEST_ATTEMPTS } from './ingest-response'
+import { formTagName, ingestFormResponse, MAX_INGEST_ATTEMPTS, refreshMergedResponse } from './ingest-response'
 import { openFormLeadDeal, type FormLeadForDeal } from './form-deal'
 import { defaultSettings } from './schema'
 import { contactFromAnswers } from './submission'
-import { embedAnswers } from './website-embed'
+import { embedAnswers, embedEntries, entriesFromSnapshot, mergeEntries, type EmbedAnswerOptions } from './website-embed'
 
 let tables: Tables
 let db: DbClient
@@ -381,8 +381,8 @@ describe('ingestFormResponse ← website embed', () => {
   const S1 = '88888888-8888-4888-8888-888888888881'
 
   /** A response exactly as the embed endpoint stores it. */
-  function embedResponse(fields: [string, string][], extra: Row = {}): Row {
-    const { schema, answers } = embedAnswers(fields)
+  function embedResponse(fields: [string, string][], extra: Row = {}, opts: EmbedAnswerOptions = {}): Row {
+    const { schema, answers } = embedAnswers(embedEntries({ fields, hints: {} }), opts)
     const contact = contactFromAnswers(schema, defaultSettings(), answers, '91')
     return response({
       answers,
@@ -400,7 +400,7 @@ describe('ingestFormResponse ← website embed', () => {
   }
 
   beforeEach(() => {
-    tables.forms[0].title = 'GameOn – Turf Calculator'
+    tables.forms[0].title = 'Quote calculator'
     tables.forms[0].settings = settings({
       deal_title_template: '{{name}} – {{answers.turf_type}} turf, {{answers.area_sqft}} sq ft',
       deal_value_field: 'estimate_total',
@@ -427,7 +427,7 @@ describe('ingestFormResponse ← website embed', () => {
 
     expect(tables.contacts).toEqual([expect.objectContaining({ phone: '+919876543210', name: 'Ravi Kumar' })])
     const names = tables.tags.filter((t) => t.account_id === 'A').map((t) => t.name)
-    expect(names).toEqual(expect.arrayContaining(['website-form', 'form: GameOn – Turf Calculator', 'vip']))
+    expect(names).toEqual(expect.arrayContaining(['website-form', 'form: Quote calculator', 'vip']))
 
     const [lead] = tables.meta_leads
     expect(lead).toMatchObject({ source: 'website_form', full_name: 'Ravi Kumar', phone: '+919876543210', contact_id: tables.contacts[0].id })
@@ -485,5 +485,74 @@ describe('ingestFormResponse ← website embed', () => {
     expect(tables.contacts).toHaveLength(0)
     expect(tables.meta_leads[0]).toMatchObject({ phone: null, email: 'new@example.com', contact_id: null })
     expect(tables.deals).toEqual([expect.objectContaining({ contact_id: null, title: 'new@example.com' })])
+  })
+  it('a test submission makes a lead marked as a test', async () => {
+    tables.forms[0].settings = settings()
+    tables.form_responses = [embedResponse([['name', 'Test lead (CRM test)'], ['email', 'test@example.com']], { is_test: true })]
+    await run()
+    expect(tables.meta_leads[0]).toMatchObject({ is_test: true, contact_id: null })
+    expect(tables.contacts).toHaveLength(0)
+  })
+
+  it('fields mapped to Notes become a note on the contact', async () => {
+    tables.forms[0].settings = settings()
+    tables.contact_notes = []
+    tables.form_responses = [
+      embedResponse(
+        [
+          ['name', 'Ravi'],
+          ['phone', '98765 43210'],
+          ['comments', 'Call after 6pm'],
+        ],
+        {},
+        { mapping: { comments: 'notes' } },
+      ),
+    ]
+    await run()
+    expect(tables.contact_notes).toEqual([
+      expect.objectContaining({ account_id: 'A', contact_id: tables.contacts[0].id, note_text: 'comments: Call after 6pm' }),
+    ])
+  })
+
+  it('a later step of the same submission fills the contact and the deal value, without announcing again', async () => {
+    tables.form_responses = [
+      embedResponse([
+        ['name', 'Ravi Kumar'],
+        ['turf_type', 'Premium'],
+      ]),
+    ]
+    await run()
+    expect(tables.contacts).toHaveLength(0)
+    expect(tables.deals).toEqual([expect.objectContaining({ contact_id: null, value: 0 })])
+    const announced = h.runAutomations.mock.calls.length
+
+    // The calculator's last step: what embed-submit stores on a merge.
+    const stored = tables.form_responses[0]
+    const prev = embedAnswers(entriesFromSnapshot(stored.schema_snapshot as FormSchema, stored.answers as Record<string, string>))
+    const merged = embedAnswers(
+      mergeEntries(
+        entriesFromSnapshot(prev.schema, prev.answers),
+        embedEntries({ fields: [['phone', '98765 43210'], ['area_sqft', '1200'], ['estimate_total', '96000']], hints: {} }),
+      ),
+    )
+    const contact = contactFromAnswers(merged.schema, defaultSettings(), merged.answers, '91')
+    Object.assign(stored, { answers: merged.answers, schema_snapshot: merged.schema, phone: contact.phone, name: contact.name })
+
+    const r = await refreshMergedResponse(db, 'A', 'resp-1')
+    expect(r).toMatchObject({ status: 'refreshed' })
+    expect(tables.contacts).toEqual([expect.objectContaining({ phone: '+919876543210', name: 'Ravi Kumar' })])
+    const contactId = tables.contacts[0].id
+    expect(tables.meta_leads).toHaveLength(1)
+    expect(tables.meta_leads[0]).toMatchObject({ phone: '+919876543210', contact_id: contactId })
+    expect(tables.meta_leads[0].answers).toEqual(expect.arrayContaining([{ key: 'estimate_total', label: 'estimate_total', value: '96000' }]))
+    expect(tables.deals).toEqual([expect.objectContaining({ contact_id: contactId, value: 96000 })])
+    expect(tables.form_responses[0].contact_id).toBe(contactId)
+    expect(h.runAutomations.mock.calls.length).toBe(announced)
+  })
+
+  it('a merge before the first ingest just ingests', async () => {
+    tables.form_responses = [embedResponse([['name', 'Ravi'], ['phone', '98765 43210']])]
+    const r = await refreshMergedResponse(db, 'A', 'resp-1')
+    expect(r).toMatchObject({ status: 'ingested', result: { status: 'done', leadCreated: true } })
   })
 })

@@ -8,6 +8,7 @@ import { useFormatter, useNow, useTranslations } from 'next-intl'
 import { toast } from 'sonner'
 import { CircleAlert, ClipboardList, History, Loader2, Magnet, Megaphone, Plug, Plus, Search, Trash2, X } from 'lucide-react'
 
+import { Badge } from '@/components/ui/badge'
 import { Button, buttonVariants } from '@/components/ui/button'
 import { Card } from '@/components/ui/card'
 import { Checkbox } from '@/components/ui/checkbox'
@@ -786,9 +787,13 @@ export function LeadsView() {
                       <span className="text-muted-foreground">{t('source.manual')}</span>
                     ) : (
                       <>
-                        <span className="block truncate">{l.form_name ?? '—'}</span>
-                        {l.source === 'website_form' ? (
-                          <span className="block truncate text-xs text-muted-foreground">{t('source.website_form')}</span>
+                        <span className="block truncate">
+                          {l.source === 'website_form' ? t('source.websiteFormNamed', { name: l.form_name ?? '—' }) : (l.form_name ?? '—')}
+                        </span>
+                        {l.is_test ? (
+                          <Badge variant="outline" className="mt-0.5">
+                            {t('testLead')}
+                          </Badge>
                         ) : null}
                       </>
                     )}

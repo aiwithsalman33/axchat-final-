@@ -3,7 +3,8 @@
 import { useCallback, useEffect, useState } from 'react'
 import Link from 'next/link'
 import { useFormatter, useTranslations } from 'next-intl'
-import { Download, MessageSquare, ShieldAlert, ShieldCheck, Trash2, User } from 'lucide-react'
+import { toast } from 'sonner'
+import { Download, Loader2, MessageSquare, RefreshCw, ShieldAlert, ShieldCheck, Trash2, User } from 'lucide-react'
 
 import { AutoMessageStatusIcon } from '@/components/leads/auto-message-status'
 import { LeadStatusBadge } from '@/components/leads/lead-status'
@@ -30,6 +31,7 @@ export interface ResponseDetail extends Omit<ResponseRow, 'schema_snapshot'> {
     auto_message_error: string | null
   } | null
   contact: { id: string; name: string | null; phone: string | null } | null
+  deal: { id: string; pipeline_id: string; title: string } | null
 }
 
 function fileSize(bytes: number): string {
@@ -98,6 +100,21 @@ export function ResponseDrawer({
     setBusy(false)
   }
 
+  const retry = async () => {
+    if (!r) return
+    setBusy(true)
+    const res = await fetch(`/api/forms/${formId}/retry`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ response_id: r.id }),
+    }).catch(() => null)
+    setBusy(false)
+    if (res?.ok) {
+      toast.success(t('drawer.retried'))
+      setTimeout(() => void load(r.id), 2000)
+    } else toast.error(t('drawer.retryFailed'))
+  }
+
   const remove = async () => {
     if (!r) return
     setBusy(true)
@@ -143,6 +160,19 @@ export function ResponseDrawer({
                 <div className="flex items-start gap-2 rounded-lg bg-status-warning-bg px-3 py-2 text-sm text-status-warning">
                   <ShieldAlert className="mt-0.5 size-4 shrink-0" aria-hidden />
                   <span>{r.spam_reason ? t('drawer.spamWithReason', { reason: r.spam_reason }) : t('drawer.spam')}</span>
+                </div>
+              ) : null}
+              {r.is_test ? (
+                <p className="rounded-lg bg-muted px-3 py-2 text-sm text-muted-foreground">{t('drawer.test')}</p>
+              ) : null}
+              {r.status === 'new' && !r.ingested_at && r.ingest_error ? (
+                <div className="space-y-2 rounded-lg bg-status-warning-bg px-3 py-2 text-sm text-status-warning">
+                  <p>{t('drawer.ingestFailed', { error: r.ingest_error })}</p>
+                  {canMarkSpam ? (
+                    <Button variant="outline" size="sm" onClick={() => void retry()} disabled={busy}>
+                      {busy ? <Loader2 className="animate-spin" aria-hidden /> : <RefreshCw aria-hidden />} {t('drawer.retry')}
+                    </Button>
+                  ) : null}
                 </div>
               ) : null}
 
@@ -242,10 +272,18 @@ export function ResponseDrawer({
                       />
                     </dd>
                   </div>
-                  <div className="pt-1">
+                  <div className="flex flex-wrap gap-4 pt-1">
                     <Link href={`/leads?lead=${r.lead.id}`} className="text-sm font-medium text-primary hover:underline">
                       {t('drawer.openLead')}
                     </Link>
+                    {r.deal ? (
+                      <Link
+                        href={`/pipelines?pipeline=${r.deal.pipeline_id}&deal=${r.deal.id}`}
+                        className="text-sm font-medium text-primary hover:underline"
+                      >
+                        {t('drawer.openDeal')}
+                      </Link>
+                    ) : null}
                   </div>
                 </Section>
               ) : null}

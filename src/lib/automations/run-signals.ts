@@ -18,6 +18,18 @@ export class StopRun extends Error {
 }
 
 /**
+ * Skip only this step: it is logged as `skipped` with `reason` and the
+ * run carries on with the next step. Used when a step cannot apply to this
+ * run, e.g. tagging a website lead that has no contact yet.
+ */
+export class SkipStep extends Error {
+  constructor(public readonly reason: string) {
+    super(reason)
+    this.name = 'SkipStep'
+  }
+}
+
+/**
  * Try this same step again after `delayMs` (a transient failure such as a
  * Meta rate limit). The engine parks the run in
  * `automation_pending_executions` and the cron resumes it at this step.

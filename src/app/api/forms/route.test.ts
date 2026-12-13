@@ -112,8 +112,8 @@ describe('POST /api/forms {kind: "embed"}', () => {
   it('creates a live website embed form with its sites, captcha off by default', async () => {
     const res = await post({
       kind: 'embed',
-      title: 'GameOn – Turf Calculator',
-      settings: { allowed_origins: ['https://www.gameon.in'], deal_value_field: 'estimate_total' },
+      title: 'Quote calculator',
+      settings: { allowed_origins: ['https://www.example-site.com'], deal_value_field: 'estimate_total' },
     })
     expect(res.status).toBe(201)
     const { id } = await res.json()
@@ -121,7 +121,7 @@ describe('POST /api/forms {kind: "embed"}', () => {
     expect(row).toMatchObject({ account_id: 'A', kind: 'embed', status: 'published', version: 1 })
     expect(row.published_schema).toEqual(row.schema)
     expect(row.settings).toMatchObject({
-      allowed_origins: ['https://www.gameon.in'],
+      allowed_origins: ['https://www.example-site.com'],
       require_captcha: false,
       deal_value_field: 'estimate_total',
       create_lead: true,
