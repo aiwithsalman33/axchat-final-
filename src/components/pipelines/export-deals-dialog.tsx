@@ -23,7 +23,7 @@ import type { Pipeline, PipelineStage } from '@/types';
 
 export interface DealsExportDefaults {
   pipelineId: string;
-  source: '' | 'form' | 'other';
+  source: '' | 'form' | 'meta' | 'other';
   formId: string;
   q: string;
 }
@@ -115,7 +115,7 @@ export function ExportDealsDialog({
       if (pipelineId && stageId) sp.set('stage', stageId);
       if (status) sp.set('status', status);
       if (source) sp.set('source', source);
-      if (source !== 'other' && formId) sp.set('form', formId);
+      if ((source === '' || source === 'form') && formId) sp.set('form', formId);
       if (assigned) sp.set('assigned', assigned);
       if (range.from) sp.set('from', range.from);
       if (range.to) sp.set('to', range.to);
@@ -176,9 +176,10 @@ export function ExportDealsDialog({
             >
               <option value="">{t('anySource')}</option>
               <option value="form">{t('sourceForm')}</option>
+              <option value="meta">{t('sourceMeta')}</option>
               <option value="other">{t('sourceOther')}</option>
             </ExportSelect>
-            {source !== 'other' && forms.length > 0 ? (
+            {(source === '' || source === 'form') && forms.length > 0 ? (
               <ExportSelect label={t('form')} value={formId} onChange={(e) => setFormId(e.target.value)}>
                 <option value="">{t('anyForm')}</option>
                 {forms.map((f) => (

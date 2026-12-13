@@ -264,6 +264,83 @@ describe('ingestLead', () => {
   })
 })
 
+describe('ingestLead: deals', () => {
+  const P1 = '66666666-6666-4666-8666-666666666661'
+  const P2 = '66666666-6666-4666-8666-666666666662'
+  const S1 = '88888888-8888-4888-8888-888888888881'
+  const S3 = '88888888-8888-4888-8888-888888888883'
+
+  beforeEach(() => {
+    tables.accounts[0].default_currency = 'INR'
+    tables.pipelines = [
+      { id: P1, account_id: 'A', created_at: '2026-01-01T00:00:00Z' },
+      { id: P2, account_id: 'A', created_at: '2026-02-01T00:00:00Z' },
+    ]
+    tables.pipeline_stages = [
+      { id: S1, pipeline_id: P1, position: 0 },
+      { id: S3, pipeline_id: P2, position: 0 },
+    ]
+    tables.profiles = []
+    tables.deals = []
+    h.fetchLead.mockResolvedValue(metaLead())
+  })
+
+  it('opens a deal for a new Meta lead in the first pipeline, named after the form', async () => {
+    await ingest()
+    const [lead] = tables.meta_leads
+    expect(tables.deals).toEqual([
+      expect.objectContaining({
+        account_id: 'A',
+        user_id: 'admin-A',
+        pipeline_id: P1,
+        stage_id: S1,
+        contact_id: lead.contact_id,
+        lead_id: lead.id,
+        title: 'Priya Sharma',
+        currency: 'INR',
+        status: 'open',
+      }),
+    ])
+    expect(tables.deals[0].notes).toContain('Meta lead form: Kitchen enquiry')
+    expect(tables.deals[0].notes).toContain('Budget?: 5 lakh')
+  })
+
+  it("uses the Meta form's pipeline and stage, and opens none when the form says so", async () => {
+    tables.meta_lead_forms = [
+      {
+        account_id: 'A',
+        page_id: '111',
+        form_id: '700',
+        name: 'Kitchen enquiry',
+        questions: [{ key: 'budget', label: 'Budget?', type: 'CUSTOM' }],
+        field_mapping: {},
+        create_deal: true,
+        deal_pipeline_id: P2,
+        deal_stage_id: S3,
+      },
+    ]
+    await ingest()
+    expect(tables.deals).toEqual([expect.objectContaining({ pipeline_id: P2, stage_id: S3 })])
+
+    tables.meta_lead_forms[0].create_deal = false
+    h.fetchLead.mockResolvedValue(metaLead('9002'))
+    await ingest({ leadgenId: '9002' })
+    expect(tables.meta_leads).toHaveLength(2)
+    expect(tables.deals).toHaveLength(1)
+  })
+
+  it('opens none for backfilled (old) leads, and the import picks them up later', async () => {
+    expect(await ingest({ source: 'backfill' })).toMatchObject({ status: 'created' })
+    expect(tables.deals).toHaveLength(0)
+  })
+
+  it('still stores the lead when no pipeline exists or the deal fails', async () => {
+    tables.pipelines = []
+    expect(await ingest()).toMatchObject({ status: 'created' })
+    expect(tables.deals).toHaveLength(0)
+  })
+})
+
 describe('helpers', () => {
   it('escapes LIKE wildcards', () => {
     expect(escapeLike('a_b%c\\d@x.com')).toBe('a\\_b\\%c\\\\d@x.com')

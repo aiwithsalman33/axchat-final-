@@ -35,6 +35,8 @@ import { useCan } from "@/hooks/use-can";
 import { useAuth } from "@/hooks/use-auth";
 import { GatedButton } from "@/components/ui/gated-button";
 import { useTranslations } from "next-intl";
+import { createPipelineWithStages, type CreatedPipeline } from "@/lib/pipelines/create-pipeline";
+import { dealSource, type DealSourceFilter } from "@/lib/pipelines/deal-source";
 
 // Pipeline creation is admin-class (settings-tier write under
 // the new RLS); deal creation is operational and only requires
@@ -44,13 +46,6 @@ import { useTranslations } from "next-intl";
 // Spec-defined seed — name and color per the product spec. Names are
 // message keys under `Pipelines.page.defaultStages` so the seeded
 // stages come out in the UI language.
-const SPEC_DEFAULT_STAGES = [
-  { nameKey: "newLead", color: "#3b82f6", position: 0 }, // blue
-  { nameKey: "qualified", color: "#eab308", position: 1 }, // yellow
-  { nameKey: "proposalSent", color: "#f97316", position: 2 }, // orange
-  { nameKey: "negotiation", color: "#8b5cf6", position: 3 }, // purple
-  { nameKey: "won", color: "#22c55e", position: 4 }, // green
-] as const;
 
 /** How many form leads have no deal yet; null when it couldn't be read (only the import button needs it). */
 async function fetchPendingFormLeads(): Promise<number | null> {
@@ -118,7 +113,7 @@ export default function PipelinesPage() {
   // Form leads: the website forms (for the badge and the filter), the
   // board's filters, and how many form leads have no deal yet.
   const [forms, setForms] = useState<{ id: string; title: string }[]>([]);
-  const [sourceFilter, setSourceFilter] = useState<"all" | "form" | "other">("all");
+  const [sourceFilter, setSourceFilter] = useState<"all" | DealSourceFilter>("all");
   const [formFilter, setFormFilter] = useState("");
   const [search, setSearch] = useState("");
   const [exportOpen, setExportOpen] = useState(false);
@@ -164,7 +159,7 @@ export default function PipelinesPage() {
     [db],
   );
 
-  const seedDefaultPipeline = useCallback(async (): Promise<Pipeline | null> => {
+  const seedDefaultPipeline = useCallback(async (): Promise<CreatedPipeline | null> => {
     const {
       data: { user },
     } = await getCurrentUser();
@@ -172,26 +167,15 @@ export default function PipelinesPage() {
     // pipelines.account_id is NOT NULL post-017 with no DB default.
     if (!accountId) return null;
 
-    const { data: pipeline, error } = await db
-      .from("pipelines")
-      .insert({ user_id: user.id, account_id: accountId, name: t("defaultPipelineName") })
-      .select()
-      .single();
-
-    if (error || !pipeline) {
-      console.error("Failed to seed pipeline:", error?.message);
+    return createPipelineWithStages(db, {
+      name: t("defaultPipelineName"),
+      userId: user.id,
+      accountId,
+      stageName: (key) => t(`defaultStages.${key}`),
+    }).catch((err: unknown) => {
+      console.error("Failed to seed pipeline:", err instanceof Error ? err.message : err);
       return null;
-    }
-
-    const stagesPayload = SPEC_DEFAULT_STAGES.map((s) => ({
-      pipeline_id: pipeline.id,
-      name: t(`defaultStages.${s.nameKey}`),
-      color: s.color,
-      position: s.position,
-    }));
-    await db.from("pipeline_stages").insert(stagesPayload);
-
-    return pipeline as Pipeline;
+    });
   }, [db, accountId, t]);
 
   // Initial load + seed-if-empty
@@ -344,10 +328,8 @@ export default function PipelinesPage() {
   const visibleDeals = useMemo(() => {
     const term = search.trim().toLowerCase();
     return deals.filter((d) => {
-      const fromForm = Boolean(d.form_id || d.lead_id);
-      if (sourceFilter === "form" && !fromForm) return false;
-      if (sourceFilter === "other" && fromForm) return false;
-      if (sourceFilter !== "other" && formFilter && d.form_id !== formFilter) return false;
+      if (sourceFilter !== "all" && dealSource(d) !== sourceFilter) return false;
+      if ((sourceFilter === "all" || sourceFilter === "form") && formFilter && d.form_id !== formFilter) return false;
       if (!term) return true;
       return [d.title, d.contact?.name, d.contact?.phone, d.contact?.email]
         .filter(Boolean)
@@ -398,25 +380,18 @@ export default function PipelinesPage() {
       return;
     }
 
-    const { data: pipeline, error } = await db
-      .from("pipelines")
-      .insert({ user_id: user.id, account_id: accountId, name })
-      .select()
-      .single();
+    const pipeline = await createPipelineWithStages(db, {
+      name,
+      userId: user.id,
+      accountId,
+      stageName: (key) => t(`defaultStages.${key}`),
+    }).catch(() => null);
 
-    if (error || !pipeline) {
+    if (!pipeline) {
       toast.error(t("toastFailedCreatePipeline"));
       setCreating(false);
       return;
     }
-
-    const stagesPayload = SPEC_DEFAULT_STAGES.map((s) => ({
-      pipeline_id: pipeline.id,
-      name: t(`defaultStages.${s.nameKey}`),
-      color: s.color,
-      position: s.position,
-    }));
-    await db.from("pipeline_stages").insert(stagesPayload);
 
     setNewPipelineName("");
     setNewPipelineOpen(false);
@@ -530,21 +505,22 @@ export default function PipelinesPage() {
         />
       ) : (
         <DealFormTitlesContext.Provider value={formTitles}>
-          {/* Filters (all deals · form leads · other), form, search;
-              import form leads and export on the right. */}
+          {/* Filters (all deals · website forms · Meta leads · other),
+              form, search; add waiting leads and export on the right. */}
           <div className="flex flex-wrap items-center gap-2">
             <SegmentedControl
               size="sm"
               aria-label={t("filters.label")}
               value={sourceFilter}
-              onValueChange={(v) => setSourceFilter(v as "all" | "form" | "other")}
+              onValueChange={(v) => setSourceFilter(v as "all" | DealSourceFilter)}
               options={[
                 { value: "all", label: t("filters.all") },
                 { value: "form", label: t("filters.formLeads") },
+                { value: "meta", label: t("filters.metaLeads") },
                 { value: "other", label: t("filters.other") },
               ]}
             />
-            {sourceFilter !== "other" && forms.length > 0 ? (
+            {(sourceFilter === "all" || sourceFilter === "form") && forms.length > 0 ? (
               <select
                 aria-label={t("filters.form")}
                 value={formFilter}
@@ -669,7 +645,7 @@ export default function PipelinesPage() {
         defaults={{
           pipelineId: selectedPipelineId,
           source: sourceFilter === "all" ? "" : sourceFilter,
-          formId: sourceFilter === "other" ? "" : formFilter,
+          formId: sourceFilter === "all" || sourceFilter === "form" ? formFilter : "",
           q: search,
         }}
       />

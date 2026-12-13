@@ -1,11 +1,12 @@
 "use client";
 
 import { createContext, useContext } from "react";
-import { FileText } from "lucide-react";
+import { FileText, Megaphone } from "lucide-react";
 import type { Deal, PipelineStage } from "@/types";
 import { formatCurrency } from "@/lib/currency";
 import { useLocale, useTranslations } from "next-intl";
 import { cn } from "@/lib/utils";
+import { dealSource } from "@/lib/pipelines/deal-source";
 
 /** Website form titles by forms.id, for the "from a form" badge (provided by the Deals page). */
 export const DealFormTitlesContext = createContext<ReadonlyMap<string, string>>(new Map());
@@ -34,7 +35,8 @@ function closeDateLabel(iso: string, locale: string): string {
  * A deal on the board (docs/design/deals.png): title, contact, then
  * value · expected close day. Closed deals end with "· Closed" (won,
  * green) or "· Lost" (red). Assignee initials on the right. A deal
- * opened for a website-form lead carries the form's name.
+ * opened for a website-form lead carries the form's name; one opened for
+ * a Meta lead says so.
  */
 export function DealCard({ deal, stage, onEdit, isOverlay }: DealCardProps) {
   const t = useTranslations("Pipelines.card");
@@ -42,7 +44,7 @@ export function DealCard({ deal, stage, onEdit, isOverlay }: DealCardProps) {
   const contactLabel = deal.contact?.name || deal.contact?.phone || t("noContact");
   const assigneeLabel = deal.assignee?.full_name || null;
   const formTitles = useContext(DealFormTitlesContext);
-  const fromForm = Boolean(deal.form_id || deal.lead_id);
+  const source = dealSource(deal);
   const formLabel = deal.form_id ? (formTitles.get(deal.form_id) ?? t("fromForm")) : t("fromForm");
   const won = deal.status === "won";
   const lost = deal.status === "lost";
@@ -79,13 +81,18 @@ export function DealCard({ deal, stage, onEdit, isOverlay }: DealCardProps) {
         ) : null}
       </div>
       <p className="mt-0.5 truncate text-sm text-muted-foreground">{contactLabel}</p>
-      {fromForm ? (
+      {source === "form" ? (
         <span
           title={formLabel}
           className="mt-1.5 inline-flex max-w-full items-center gap-1 rounded-full bg-primary-soft px-2 py-0.5 text-[11px] font-medium text-primary-soft-foreground"
         >
           <FileText className="size-3 shrink-0" aria-hidden />
           <span className="truncate">{formLabel}</span>
+        </span>
+      ) : source === "meta" ? (
+        <span className="mt-1.5 inline-flex max-w-full items-center gap-1 rounded-full bg-muted px-2 py-0.5 text-[11px] font-medium text-foreground">
+          <Megaphone className="size-3 shrink-0" aria-hidden />
+          <span className="truncate">{t("fromMeta")}</span>
         </span>
       ) : null}
       <p

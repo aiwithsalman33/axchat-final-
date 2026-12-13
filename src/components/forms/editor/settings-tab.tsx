@@ -13,6 +13,8 @@ import { inputClass } from '@/components/forms/public/form-fields'
 import { DEFAULT_ACCENT } from '@/components/forms/public/form-renderer'
 import { cn } from '@/lib/utils'
 import { answerFields, FORM_LANGUAGES, isHttpUrl, isWhatsAppNumber, type FormSettings, type FormTheme } from '@/lib/forms/schema'
+import { DealTargetFields } from '@/components/pipelines/deal-target-fields'
+import { useCan } from '@/hooks/use-can'
 import type { EditorOptions } from './form-editor'
 import type { Draft } from './use-form-draft'
 
@@ -159,7 +161,8 @@ export function CrmSettings({
   valueFields?: { id: string; label: string }[]
 }) {
   const t = useTranslations('Forms.settings')
-  const ids = { assign: useId(), dealPipeline: useId(), dealStage: useId(), dealTitle: useId(), dealValue: useId() }
+  const canCreatePipeline = useCan('edit-settings')
+  const ids = { assign: useId(), dealTitle: useId(), dealValue: useId() }
   return (
     <Section title={t('crm.title')} description={t('crm.description')}>
       <Toggle label={t('crm.createLead')} hint={t('crm.createLeadHint')} checked={s.create_lead} onChange={(v) => set({ create_lead: v })} />
@@ -167,43 +170,13 @@ export function CrmSettings({
         <div className="space-y-3 rounded-lg border border-border p-3">
           <Toggle label={t('crm.createDeal')} hint={t('crm.createDealHint')} checked={s.create_deal} onChange={(v) => set({ create_deal: v })} />
           {s.create_deal ? (
-            (options.pipelines?.length ?? 0) > 0 ? (
-              <div className="grid gap-3 sm:grid-cols-2">
-                <Field label={t('crm.dealPipeline')} htmlFor={ids.dealPipeline}>
-                  <select
-                    id={ids.dealPipeline}
-                    className={selectClass}
-                    value={s.deal_pipeline_id ?? ''}
-                    onChange={(e) => set({ deal_pipeline_id: e.target.value || null, deal_stage_id: null })}
-                  >
-                    <option value="">{t('crm.dealPipelineDefault')}</option>
-                    {options.pipelines!.map((p) => (
-                      <option key={p.id} value={p.id}>
-                        {p.name}
-                      </option>
-                    ))}
-                  </select>
-                </Field>
-                <Field label={t('crm.dealStage')} htmlFor={ids.dealStage}>
-                  <select
-                    id={ids.dealStage}
-                    className={selectClass}
-                    value={s.deal_stage_id ?? ''}
-                    disabled={!s.deal_pipeline_id}
-                    onChange={(e) => set({ deal_stage_id: e.target.value || null })}
-                  >
-                    <option value="">{t('crm.dealStageDefault')}</option>
-                    {(options.pipelines!.find((p) => p.id === s.deal_pipeline_id)?.stages ?? []).map((st) => (
-                      <option key={st.id} value={st.id}>
-                        {st.name}
-                      </option>
-                    ))}
-                  </select>
-                </Field>
-              </div>
-            ) : (
-              <p className="text-xs text-muted-foreground">{t('crm.noPipelines')}</p>
-            )
+            <DealTargetFields
+              pipelines={options.pipelines ?? []}
+              value={{ pipelineId: s.deal_pipeline_id ?? null, stageId: s.deal_stage_id ?? null }}
+              onChange={(v) => set({ deal_pipeline_id: v.pipelineId, deal_stage_id: v.stageId })}
+              canCreate={canCreatePipeline}
+              selectClassName={selectClass}
+            />
           ) : null}
           {s.create_deal ? (
             <div className="grid gap-3 sm:grid-cols-2">

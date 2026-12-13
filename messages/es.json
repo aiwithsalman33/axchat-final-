@@ -913,18 +913,19 @@
       "filters": {
         "label": "Mostrar negocios",
         "all": "Todos los negocios",
-        "formLeads": "Leads de formularios",
+        "formLeads": "Formularios web",
         "other": "Otros",
         "form": "Formulario",
         "anyForm": "Todos los formularios",
-        "search": "Buscar negocios"
+        "search": "Buscar negocios",
+        "metaLeads": "Leads de Meta"
       },
       "formLeads": {
-        "importButton": "{count, plural, one {Añadir # lead de formulario} other {Añadir # leads de formularios}}",
-        "importHint": "Crea un negocio para cada lead de formulario web que aún no tenga uno, en la primera etapa de {pipeline}.",
-        "imported": "{count, plural, =0 {No hay leads de formularios nuevos} one {Se añadió # lead de formulario a Negocios} other {Se añadieron # leads de formularios a Negocios}}",
-        "more": "Quedan más leads de formularios. Haz clic de nuevo para añadir el resto.",
-        "importFailed": "No se pudieron añadir los leads de formularios. Inténtalo de nuevo."
+        "importButton": "{count, plural, one {Añadir # lead} other {Añadir # leads}}",
+        "importHint": "Crea un negocio para cada lead de formulario web o de Meta que aún no tenga uno, en la primera etapa de {pipeline}.",
+        "imported": "{count, plural, =0 {No hay leads nuevos} one {Se añadió # lead a Negocios} other {Se añadieron # leads a Negocios}}",
+        "more": "Quedan más leads. Haz clic de nuevo para añadir el resto.",
+        "importFailed": "No se pudieron añadir los leads. Inténtalo de nuevo."
       }
     },
     "board": {
@@ -945,7 +946,8 @@
       "won": "Ganado",
       "lost": "Perdido",
       "closedWon": "Cerrado",
-      "fromForm": "Formulario web"
+      "fromForm": "Formulario web",
+      "fromMeta": "Lead de Meta"
     },
     "form": {
       "editDeal": "Editar negocio",
@@ -1037,7 +1039,10 @@
       "notesHeader": "Formulario web: {form}",
       "errors": {
         "noPipeline": "Elige un embudo con al menos una etapa."
-      }
+      },
+      "metaNotesHeader": "Formulario de leads de Meta: {form}",
+      "aMetaForm": "un formulario de leads de Meta",
+      "untitledMeta": "Lead de Meta"
     },
     "export": {
       "sheetName": "Negocios",
@@ -1067,7 +1072,8 @@
         "createdAt": "Creado",
         "closedAt": "Cerrado",
         "notes": "Notas"
-      }
+      },
+      "sourceMeta": "Formulario de leads de Meta"
     },
     "exportDialog": {
       "title": "Exportar negocios",
@@ -1096,6 +1102,23 @@
       "search": "El título contiene",
       "searchPlaceholder": "p. ej. Asha",
       "done": "{count, plural, one {Se exportó # negocio} other {Se exportaron # negocios}}"
+    },
+    "target": {
+      "pipeline": "Embudo",
+      "pipelineDefault": "Primer embudo",
+      "stage": "Etapa",
+      "stageDefault": "Primera etapa",
+      "newPipeline": "+ Nuevo embudo…",
+      "newTitle": "Nuevo embudo",
+      "newDescription": "Empieza con las etapas estándar: Nuevo lead, Calificado, Propuesta enviada, Negociación y Ganado. Puedes cambiarlas en la página Negocios.",
+      "nameLabel": "Nombre",
+      "namePlaceholder": "p. ej. Leads del sitio web",
+      "create": "Crear embudo",
+      "creating": "Creando…",
+      "cancel": "Cancelar",
+      "created": "Embudo “{name}” creado",
+      "createFailed": "No se pudo crear el embudo. Inténtalo de nuevo.",
+      "noPipelines": "Aún no hay embudos. Los negocios irán al primer embudo cuando exista."
     }
   },
   "Broadcasts": {
@@ -2654,7 +2677,9 @@
         "countryDescription": "Se usa para números escritos sin código de país, p. ej., 91 para India.",
         "countrySave": "Guardar",
         "countrySaved": "Código de país guardado.",
-        "countryInvalid": "Escribe de 1 a 4 dígitos, sin el +."
+        "countryInvalid": "Escribe de 1 a 4 dígitos, sin el +.",
+        "dealTitle": "Añadir a Negocios",
+        "dealHint": "Crea un negocio en el tablero de Negocios para cada lead nuevo de este formulario, para que tu equipo lo avance por el embudo."
       },
       "tokenLabel": "Token de acceso",
       "tokenHint": "Lo mejor: un token de usuario del sistema desde Configuración del negocio de Meta → Usuarios → Usuarios del sistema → Generar token (no caduca). Un token de usuario del Explorador de la API Graph también sirve, pero caduca.",
@@ -5075,11 +5100,6 @@
         "assignNone": "Nadie",
         "createDeal": "Añadir a Negocios",
         "createDealHint": "Crea un negocio en el tablero de Negocios para cada lead nuevo, para que tu equipo lo avance por el embudo.",
-        "dealPipeline": "Embudo",
-        "dealPipelineDefault": "Primer embudo",
-        "dealStage": "Etapa",
-        "dealStageDefault": "Primera etapa",
-        "noPipelines": "Los negocios van a tu primer embudo. Abre Negocios una vez para crearlo.",
         "dealTitle": "Título del negocio",
         "dealTitleHint": "Usa {{name}}, {{form}} y {{answers.field_name}}. Vacío = el nombre de la persona.",
         "dealValue": "Valor del negocio desde",

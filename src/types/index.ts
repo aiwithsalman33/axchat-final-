@@ -418,6 +418,8 @@ export interface Deal {
   lead_id?: string | null;
   /** The website form that lead came from. */
   form_id?: string | null;
+  /** Where the deal's lead came from, set by the database (migration 0030); NULL = added by hand. */
+  lead_source?: "website_form" | "meta" | "manual" | null;
   created_at: string;
   updated_at?: string;
   contact?: Contact;

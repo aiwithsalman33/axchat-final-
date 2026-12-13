@@ -913,18 +913,19 @@
       "filters": {
         "label": "Mostrar negócios",
         "all": "Todos os negócios",
-        "formLeads": "Leads de formulários",
+        "formLeads": "Formulários do site",
         "other": "Outros",
         "form": "Formulário",
         "anyForm": "Todos os formulários",
-        "search": "Buscar negócios"
+        "search": "Buscar negócios",
+        "metaLeads": "Leads da Meta"
       },
       "formLeads": {
-        "importButton": "{count, plural, one {Adicionar # lead de formulário} other {Adicionar # leads de formulários}}",
-        "importHint": "Cria um negócio para cada lead de formulário do site que ainda não tem um, na primeira etapa de {pipeline}.",
-        "imported": "{count, plural, =0 {Nenhum lead de formulário novo} one {# lead de formulário adicionado a Negócios} other {# leads de formulários adicionados a Negócios}}",
-        "more": "Há mais leads de formulários. Clique de novo para adicionar o restante.",
-        "importFailed": "Não foi possível adicionar os leads de formulários. Tente novamente."
+        "importButton": "{count, plural, one {Adicionar # lead} other {Adicionar # leads}}",
+        "importHint": "Cria um negócio para cada lead de formulário do site ou da Meta que ainda não tem um, na primeira etapa de {pipeline}.",
+        "imported": "{count, plural, =0 {Nenhum lead novo} one {# lead adicionado a Negócios} other {# leads adicionados a Negócios}}",
+        "more": "Há mais leads. Clique de novo para adicionar o restante.",
+        "importFailed": "Não foi possível adicionar os leads. Tente novamente."
       }
     },
     "board": {
@@ -945,7 +946,8 @@
       "won": "Ganho",
       "lost": "Perdido",
       "closedWon": "Fechado",
-      "fromForm": "Formulário do site"
+      "fromForm": "Formulário do site",
+      "fromMeta": "Lead da Meta"
     },
     "form": {
       "editDeal": "Editar negócio",
@@ -1037,7 +1039,10 @@
       "notesHeader": "Formulário do site: {form}",
       "errors": {
         "noPipeline": "Escolha um funil com pelo menos uma etapa."
-      }
+      },
+      "metaNotesHeader": "Formulário de leads da Meta: {form}",
+      "aMetaForm": "um formulário de leads da Meta",
+      "untitledMeta": "Lead da Meta"
     },
     "export": {
       "sheetName": "Negócios",
@@ -1067,7 +1072,8 @@
         "createdAt": "Criado",
         "closedAt": "Fechado",
         "notes": "Notas"
-      }
+      },
+      "sourceMeta": "Formulário de leads da Meta"
     },
     "exportDialog": {
       "title": "Exportar negócios",
@@ -1096,6 +1102,23 @@
       "search": "O título contém",
       "searchPlaceholder": "ex.: Asha",
       "done": "{count, plural, one {# negócio exportado} other {# negócios exportados}}"
+    },
+    "target": {
+      "pipeline": "Pipeline",
+      "pipelineDefault": "Primeiro pipeline",
+      "stage": "Etapa",
+      "stageDefault": "Primeira etapa",
+      "newPipeline": "+ Novo pipeline…",
+      "newTitle": "Novo pipeline",
+      "newDescription": "Começa com as etapas padrão: Novo lead, Qualificado, Proposta enviada, Negociação e Ganho. Você pode alterá-las na página Negócios.",
+      "nameLabel": "Nome",
+      "namePlaceholder": "ex.: Leads do site",
+      "create": "Criar pipeline",
+      "creating": "Criando…",
+      "cancel": "Cancelar",
+      "created": "Pipeline “{name}” criado",
+      "createFailed": "Não foi possível criar o pipeline. Tente novamente.",
+      "noPipelines": "Ainda não há pipelines. Os negócios irão para o primeiro pipeline quando houver um."
     }
   },
   "Broadcasts": {
@@ -2654,7 +2677,9 @@
         "countryDescription": "Usado para números digitados sem código de país, por exemplo 91 para a Índia.",
         "countrySave": "Salvar",
         "countrySaved": "Código de país salvo.",
-        "countryInvalid": "Digite de 1 a 4 dígitos, sem o +."
+        "countryInvalid": "Digite de 1 a 4 dígitos, sem o +.",
+        "dealTitle": "Adicionar a Negócios",
+        "dealHint": "Cria um negócio no quadro de Negócios para cada novo lead deste formulário, para sua equipe avançar com ele no funil."
       },
       "tokenLabel": "Token de acesso",
       "tokenHint": "Melhor: um token de usuário do sistema em Configurações do negócio da Meta → Usuários → Usuários do sistema → Gerar token (não expira). Um token de usuário do Explorador da API Graph também funciona, mas expira.",
@@ -5075,11 +5100,6 @@
         "assignNone": "Ninguém",
         "createDeal": "Adicionar a Negócios",
         "createDealHint": "Cria um negócio no quadro de Negócios para cada novo lead, para sua equipe avançar com ele no funil.",
-        "dealPipeline": "Funil",
-        "dealPipelineDefault": "Primeiro funil",
-        "dealStage": "Etapa",
-        "dealStageDefault": "Primeira etapa",
-        "noPipelines": "Os negócios vão para o seu primeiro funil. Abra Negócios uma vez para criá-lo.",
         "dealTitle": "Título do negócio",
         "dealTitleHint": "Use {{name}}, {{form}} e {{answers.field_name}}. Vazio = o nome da pessoa.",
         "dealValue": "Valor do negócio a partir de",

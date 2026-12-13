@@ -33,14 +33,7 @@ import { WEBSITE_FORM_SOURCE } from '@/lib/meta/leads-query'
 import { isUniqueViolation } from '@/lib/contacts/dedupe'
 import { labelledAnswers, mappedDetails } from './answers'
 import { formResponseEmail } from './emails'
-import {
-  accountCurrency,
-  dealTarget,
-  FORM_LEAD_DEAL_COLUMNS,
-  openFormLeadDeal,
-  profileIdsByUser,
-  type FormLeadForDeal,
-} from './form-deal'
+import { openDealForLead } from './form-deal'
 import { emptySchema, parseFormSchema, parseFormSettings, type AnswerValue, type FormSettings } from './schema'
 import { logText } from './log'
 
@@ -270,28 +263,17 @@ async function storeLead(
 
 /**
  * The lead's deal on the Deals board (src/lib/forms/form-deal.ts). Best
- * effort: a failure is logged and "Import form leads" on the Deals page
+ * effort: a failure is logged and "Add N leads" on the Deals page
  * picks the lead up later. Read after the insert, so the deal gets the
  * assignee the auto-assign trigger chose.
  */
 async function openDeal(db: DbClient, accountId: string, form: FormRow, settings: FormSettings, leadId: string, auditUserId: string) {
   try {
-    const target = await dealTarget(db, accountId, { pipelineId: settings.deal_pipeline_id, stageId: settings.deal_stage_id })
-    if (!target) return
-    const { data } = await db
-      .from('meta_leads')
-      .select(FORM_LEAD_DEAL_COLUMNS)
-      .eq('account_id', accountId)
-      .eq('id', leadId)
-      .maybeSingle()
-    const lead = data as unknown as FormLeadForDeal | null
-    if (!lead) return
-    await openFormLeadDeal(db, accountId, lead, {
-      target,
+    await openDealForLead(db, accountId, leadId, {
+      pipelineId: settings.deal_pipeline_id,
+      stageId: settings.deal_stage_id,
       userId: auditUserId,
-      currency: await accountCurrency(db, accountId),
       formTitle: form.title,
-      profileIds: await profileIdsByUser(db, accountId, [lead.assigned_to]),
       titleTemplate: settings.deal_title_template,
       valueField: settings.deal_value_field,
     })

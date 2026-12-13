@@ -913,18 +913,19 @@
       "filters": {
         "label": "거래 표시",
         "all": "모든 거래",
-        "formLeads": "폼 리드",
+        "formLeads": "웹사이트 폼",
         "other": "기타",
         "form": "폼",
         "anyForm": "모든 폼",
-        "search": "거래 검색"
+        "search": "거래 검색",
+        "metaLeads": "Meta 리드"
       },
       "formLeads": {
-        "importButton": "폼 리드 {count}개 추가",
-        "importHint": "아직 거래가 없는 웹사이트 폼 리드마다 {pipeline}의 첫 단계에 거래를 만듭니다.",
-        "imported": "{count, plural, =0 {추가할 새 폼 리드가 없습니다} other {폼 리드 #개를 거래에 추가했습니다}}",
-        "more": "폼 리드가 더 남아 있습니다. 나머지를 추가하려면 다시 클릭하세요.",
-        "importFailed": "폼 리드를 추가하지 못했습니다. 다시 시도하세요."
+        "importButton": "리드 {count}개 추가",
+        "importHint": "아직 거래가 없는 웹사이트 폼 리드와 Meta 리드마다 {pipeline}의 첫 단계에 거래를 만듭니다.",
+        "imported": "{count, plural, =0 {추가할 새 리드가 없습니다} other {리드 #개를 거래에 추가했습니다}}",
+        "more": "리드가 더 남아 있습니다. 나머지를 추가하려면 다시 클릭하세요.",
+        "importFailed": "리드를 추가하지 못했습니다. 다시 시도하세요."
       }
     },
     "board": {
@@ -945,7 +946,8 @@
       "won": "성사",
       "lost": "실패",
       "closedWon": "종료",
-      "fromForm": "웹사이트 폼"
+      "fromForm": "웹사이트 폼",
+      "fromMeta": "Meta 리드"
     },
     "form": {
       "editDeal": "딜 수정",
@@ -1037,7 +1039,10 @@
       "notesHeader": "웹사이트 폼: {form}",
       "errors": {
         "noPipeline": "단계가 하나 이상 있는 파이프라인을 선택하세요."
-      }
+      },
+      "metaNotesHeader": "Meta 리드 양식: {form}",
+      "aMetaForm": "Meta 리드 양식",
+      "untitledMeta": "Meta 리드"
     },
     "export": {
       "sheetName": "거래",
@@ -1067,7 +1072,8 @@
         "createdAt": "생성일",
         "closedAt": "마감일",
         "notes": "메모"
-      }
+      },
+      "sourceMeta": "Meta 리드 양식"
     },
     "exportDialog": {
       "title": "거래 내보내기",
@@ -1096,6 +1102,23 @@
       "search": "거래 제목 포함",
       "searchPlaceholder": "예: Asha",
       "done": "거래 {count}개를 내보냈습니다"
+    },
+    "target": {
+      "pipeline": "파이프라인",
+      "pipelineDefault": "첫 번째 파이프라인",
+      "stage": "단계",
+      "stageDefault": "첫 단계",
+      "newPipeline": "+ 새 파이프라인…",
+      "newTitle": "새 파이프라인",
+      "newDescription": "기본 단계(신규 리드, 검증됨, 제안서 발송, 협상, 성사)로 시작합니다. 거래 페이지에서 바꿀 수 있습니다.",
+      "nameLabel": "이름",
+      "namePlaceholder": "예: 웹사이트 리드",
+      "create": "파이프라인 만들기",
+      "creating": "만드는 중…",
+      "cancel": "취소",
+      "created": "파이프라인 “{name}”을(를) 만들었습니다",
+      "createFailed": "파이프라인을 만들지 못했습니다. 다시 시도하세요.",
+      "noPipelines": "아직 파이프라인이 없습니다. 파이프라인이 생기면 거래는 첫 번째 파이프라인으로 갑니다."
     }
   },
   "Broadcasts": {
@@ -2654,7 +2677,9 @@
         "countryDescription": "국가 코드 없이 입력된 전화번호에 사용됩니다(예: 인도는 91).",
         "countrySave": "저장",
         "countrySaved": "국가 코드를 저장했습니다.",
-        "countryInvalid": "+ 없이 1~4자리 숫자를 입력하세요."
+        "countryInvalid": "+ 없이 1~4자리 숫자를 입력하세요.",
+        "dealTitle": "거래에 추가",
+        "dealHint": "이 양식의 새 리드마다 거래 보드에 거래를 만들어 팀이 파이프라인에서 진행할 수 있게 합니다."
       },
       "tokenLabel": "액세스 토큰",
       "tokenHint": "권장: Meta 비즈니스 설정 → 사용자 → 시스템 사용자 → 토큰 생성에서 만든 시스템 사용자 토큰(만료되지 않음). Graph API 탐색기의 사용자 토큰도 되지만 만료됩니다.",
@@ -5075,11 +5100,6 @@
         "assignNone": "없음",
         "createDeal": "거래에 추가",
         "createDealHint": "새 리드마다 거래 보드에 거래를 만들어 팀이 파이프라인에서 진행할 수 있게 합니다.",
-        "dealPipeline": "파이프라인",
-        "dealPipelineDefault": "첫 번째 파이프라인",
-        "dealStage": "단계",
-        "dealStageDefault": "첫 번째 단계",
-        "noPipelines": "거래는 첫 번째 파이프라인에 추가됩니다. 만들려면 거래 페이지를 한 번 여세요.",
         "dealTitle": "거래 제목",
         "dealTitleHint": "{{name}}, {{form}}, {{answers.field_name}}을 사용할 수 있습니다. 비워 두면 이름이 사용됩니다.",
         "dealValue": "거래 금액 가져올 답변",
