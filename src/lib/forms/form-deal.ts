@@ -110,6 +110,57 @@ export function formDealTitle(lead: Pick<FormLeadForDeal, 'full_name' | 'phone' 
   return (lead.full_name?.trim() || lead.phone || lead.email?.trim() || fallback).slice(0, 200)
 }
 
+/** The answer under a field key (or, for website embed forms, the site's own field name). */
+export function leadAnswer(answers: FormLeadForDeal['answers'], key: string): string | null {
+  const want = key.trim().toLowerCase().replace(/[\s-]+/g, '_')
+  if (!want) return null
+  const norm = (s: string | undefined) => (s ?? '').trim().toLowerCase().replace(/[\s-]+/g, '_')
+  const hit = (answers ?? []).find((a) => norm(a?.key) === want) ?? (answers ?? []).find((a) => norm(a?.label) === want)
+  const v = hit?.value?.toString().trim()
+  return v || null
+}
+
+const TITLE_TOKEN = /\{\{\s*([A-Za-z0-9_.-]+)\s*\}\}/g
+
+/**
+ * A form's deal title template: {{name}} (name, else phone, else email),
+ * {{form}} (the form's title) and {{answers.<key>}}. Unknown tokens and
+ * missing answers become empty. Falls back to formDealTitle when the
+ * template is empty or comes out blank.
+ */
+export function renderDealTitle(
+  template: string,
+  lead: Pick<FormLeadForDeal, 'full_name' | 'phone' | 'email' | 'answers'>,
+  formTitle: string | null,
+  fallback: string,
+): string {
+  const plain = formDealTitle(lead, fallback)
+  if (!template.trim()) return plain
+  const out = template
+    .replace(TITLE_TOKEN, (_, token: string) => {
+      if (token === 'name') return plain
+      if (token === 'form') return formTitle ?? ''
+      if (token.startsWith('answers.')) return leadAnswer(lead.answers, token.slice('answers.'.length)) ?? ''
+      return ''
+    })
+    .replace(/\s+/g, ' ')
+    .trim()
+  return (out || plain).slice(0, 200)
+}
+
+/** deals.value is numeric(12,2). */
+export const MAX_DEAL_VALUE = 9_999_999_999.99
+
+/** An amount as people type it ("₹ 96,000", "96000.50", "1,20,000/-"): a non-negative number, or null. */
+export function parseAmount(raw: string | null): number | null {
+  if (!raw) return null
+  const m = /\d[\d,]*(?:\.\d+)?/.exec(raw.replace(/\s/g, ''))
+  if (!m) return null
+  const n = Number(m[0].replace(/,/g, ''))
+  if (!Number.isFinite(n) || n < 0 || n > MAX_DEAL_VALUE) return null
+  return Math.round(n * 100) / 100
+}
+
 /** "Website form: Course enquiry" then one "Label: answer" line per answer, capped. */
 export function formDealNotes(header: string, answers: FormLeadForDeal['answers']): string {
   const lines = [header]
@@ -136,6 +187,10 @@ export interface OpenDealContext {
   formTitle: string | null
   /** auth user id → profiles.id, for the assignee. */
   profileIds: Map<string, string>
+  /** The form's deal title template (see renderDealTitle); '' = the person's name. */
+  titleTemplate?: string
+  /** The answer that holds the deal's value (e.g. estimate_total); '' = none. */
+  valueField?: string
 }
 
 /**
@@ -167,8 +222,8 @@ export async function openFormLeadDeal(
       contact_id: lead.contact_id,
       lead_id: lead.id,
       form_id: lead.website_form_id,
-      title: formDealTitle(lead, t('untitled')),
-      value: 0,
+      title: renderDealTitle(ctx.titleTemplate ?? '', lead, ctx.formTitle, t('untitled')),
+      value: (ctx.valueField && parseAmount(leadAnswer(lead.answers, ctx.valueField))) || 0,
       currency: ctx.currency,
       notes: formDealNotes(t('notesHeader', { form: ctx.formTitle ?? t('aForm') }), lead.answers),
       status: dealStatusForLead(lead.status),

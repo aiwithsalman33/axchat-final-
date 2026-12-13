@@ -47,6 +47,10 @@ export async function POST(request: Request, { params }: { params: Promise<{ id:
           settings: source.settings,
           theme: source.theme,
           created_by: userId,
+          // A copy of a website embed form is another live embed form (with its own id for the snippet).
+          ...(source.kind === 'embed'
+            ? { kind: 'embed', status: 'published', published_schema: source.schema, version: 1, published_at: new Date().toISOString() }
+            : {}),
         })
         .select('id, public_id')
         .single<{ id: string; public_id: string }>()

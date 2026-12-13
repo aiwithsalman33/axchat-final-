@@ -42,7 +42,7 @@ import {
   sendLeadTemplate,
 } from '@/lib/meta/lead-auto-message'
 import { formTriggerMatches, parseFormTriggerConfig } from '@/lib/forms/form-trigger-config'
-import { responseAnswersForTrigger } from '@/lib/forms/form-automation'
+import { formTextVarsForRun, responseAnswersForTrigger } from '@/lib/forms/form-automation'
 
 /** Step errors land in automation_logs and are shown on the logs page. */
 const tErr = getT('LibErrors.engine')
@@ -905,12 +905,13 @@ async function assignLead(db: ReturnType<typeof adminDb>, accountId: string, lea
 
 async function runStep(step: AutomationStep, args: ExecuteArgs): Promise<string> {
   const db = adminDb()
+  const extra = await textVarsFor(step, args)
 
   switch (step.step_type) {
     case 'send_message': {
       const cfg = step.step_config as SendMessageStepConfig
       if (!args.contactId) throw new Error(tErr('needsContact', { step: 'send_message' }))
-      const text = interpolate(cfg.text, args)
+      const text = interpolate(cfg.text, args, extra)
       if (!text.trim()) throw new Error(tErr('emptyText'))
       const conversationId = await resolveConversationId(args)
       const { whatsapp_message_id } = await engineSendText({
@@ -1087,7 +1088,7 @@ async function runStep(step: AutomationStep, args: ExecuteArgs): Promise<string>
       if (!args.contactId) throw new Error(tErr('needsContact', { step: 'update_contact_field' }))
       // Resolve workflow variables ({{ vars.* }}, {{ message.text }}) so custom
       // values can be populated dynamically from the triggering context.
-      const value = interpolate(cfg.value, args)
+      const value = interpolate(cfg.value, args, extra)
 
       // Custom fields are encoded as `custom:<custom_field_id>`; anything else
       // is a built-in contact column.
@@ -1154,7 +1155,7 @@ async function runStep(step: AutomationStep, args: ExecuteArgs): Promise<string>
         pipeline_id: cfg.pipeline_id,
         stage_id: cfg.stage_id,
         contact_id: args.contactId,
-        title: interpolate(cfg.title, args),
+        title: interpolate(cfg.title, args, extra),
         value: cfg.value ?? 0,
         currency: acct?.default_currency ?? 'USD',
         status: 'open',
@@ -1172,7 +1173,7 @@ async function runStep(step: AutomationStep, args: ExecuteArgs): Promise<string>
       if (!(await isDeliverableUrl(cfg.url))) {
         throw new Error(tErr('destinationNotAllowed'))
       }
-      const body = cfg.body_template ? interpolate(cfg.body_template, args) : JSON.stringify(args.context)
+      const body = cfg.body_template ? interpolate(cfg.body_template, args, extra) : JSON.stringify(args.context)
       const res = await fetch(cfg.url, {
         method: 'POST',
         headers: { 'content-type': 'application/json', ...(cfg.headers ?? {}) },
@@ -1385,13 +1386,48 @@ function waitMs(cfg: WaitStepConfig): number {
   return Math.max(1_000, cfg.amount * unitMs)
 }
 
-function interpolate(s: string, args: ExecuteArgs): string {
-  return s.replace(/\{\{\s*([\w.]+)\s*\}\}/g, (_, key) => {
-    const [ns, prop] = String(key).split('.')
-    if (ns === 'message' && prop === 'text') return String(args.context.message_text ?? '')
-    if (ns === 'vars' && prop) return String(args.context.vars?.[prop] ?? '')
+/**
+ * Form runs: {{answers.<key>}}, {{form.title}}, {{lead.name}},
+ * {{lead.phone}}, {{lead.email}}. Read once per run (cached on its
+ * context), only for a form_submitted rule whose step has a {{token}}.
+ * Kept in memory, never stored with the run.
+ */
+const formVarsCache = new WeakMap<AutomationContext, Promise<Record<string, string> | null>>()
+
+async function textVarsFor(step: AutomationStep, args: ExecuteArgs): Promise<Record<string, string> | null> {
+  if (args.automation.trigger_type !== 'form_submitted' || !args.context.form_response_id) return null
+  if (!JSON.stringify(step.step_config ?? {}).includes('{{')) return null
+  let pending = formVarsCache.get(args.context)
+  if (!pending) {
+    pending = formTextVarsForRun(adminDb(), args.automation.account_id, args.context).catch((err) => {
+      console.warn('[automations] form variables failed:', err instanceof Error ? err.message : 'error')
+      return null
+    })
+    formVarsCache.set(args.context, pending)
+  }
+  return pending
+}
+
+export function interpolateText(
+  s: string,
+  ctx: Pick<AutomationContext, 'message_text' | 'vars'>,
+  extra: Record<string, string> | null = null,
+): string {
+  return s.replace(/\{\{\s*([\w.-]+)\s*\}\}/g, (_, key: string) => {
+    const dot = key.indexOf('.')
+    const ns = dot < 0 ? key : key.slice(0, dot)
+    const prop = dot < 0 ? '' : key.slice(dot + 1)
+    if (ns === 'message' && prop === 'text') return String(ctx.message_text ?? '')
+    if (ns === 'vars' && prop) return String(ctx.vars?.[prop.split('.')[0]] ?? '')
+    if (extra && (ns === 'answers' || ns === 'form' || ns === 'lead')) {
+      return extra[key] ?? (ns === 'answers' ? extra[`answers.${prop.toLowerCase().replace(/[\s-]+/g, '_')}`] ?? '' : '')
+    }
     return ''
   })
+}
+
+function interpolate(s: string, args: ExecuteArgs, extra: Record<string, string> | null = null): string {
+  return interpolateText(s, args.context, extra)
 }
 
 async function appendResults(

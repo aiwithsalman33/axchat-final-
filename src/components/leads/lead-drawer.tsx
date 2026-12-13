@@ -315,6 +315,7 @@ export function LeadDrawer({
               <Section title={t('drawer.details')}>
                 <Field label={t('drawer.phone')} value={lead.phone ?? lead.phone_raw} />
                 {lead.phone_raw && !lead.phone ? <p className="text-xs text-status-warning">{t('drawer.phoneInvalid')}</p> : null}
+                {!lead.phone && !lead.phone_raw ? <p className="text-xs text-status-warning">{t('drawer.noPhone')}</p> : null}
                 <Field label={t('drawer.email')} value={lead.email} />
                 <Field label={t('drawer.city')} value={lead.city} />
                 {lead.company ? <Field label={t('drawer.company')} value={lead.company} /> : null}

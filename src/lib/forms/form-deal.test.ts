@@ -1,7 +1,17 @@
 import { describe, expect, it } from 'vitest'
 import type { DbClient } from '@/lib/db/types'
 import { makeFakeDb } from '@/lib/meta/testing/fake-db'
-import { dealStatusForLead, dealTarget, formDealNotes, formDealTitle, formLeadsWithoutDeal, MAX_DEAL_NOTES } from './form-deal'
+import {
+  dealStatusForLead,
+  dealTarget,
+  formDealNotes,
+  formDealTitle,
+  formLeadsWithoutDeal,
+  leadAnswer,
+  MAX_DEAL_NOTES,
+  parseAmount,
+  renderDealTitle,
+} from './form-deal'
 
 const P1 = '66666666-6666-4666-8666-666666666661'
 const P2 = '66666666-6666-4666-8666-666666666662'
@@ -85,5 +95,48 @@ describe('formLeadsWithoutDeal', () => {
     const rows = await formLeadsWithoutDeal(db as unknown as DbClient, 'A', 10)
     expect(rows.map((r) => r.id)).toEqual(['l1', 'l3'])
     expect((await formLeadsWithoutDeal(db as unknown as DbClient, 'A', 1)).map((r) => r.id)).toEqual(['l1'])
+  })
+})
+
+describe('renderDealTitle / parseAmount / leadAnswer', () => {
+  const lead = {
+    full_name: 'Ravi Kumar',
+    phone: '+919876543210',
+    email: null,
+    answers: [
+      { key: 'turf_type', label: 'Turf type', value: 'Premium' },
+      { key: 'area_sqft', label: 'area sqft', value: '1200' },
+      { key: 'estimate_total', label: 'estimate_total', value: '₹ 96,000' },
+    ],
+  }
+
+  it('fills {{name}}, {{form}} and {{answers.<key>}} (by key or label)', () => {
+    expect(renderDealTitle('{{name}} – {{form}}', lead, 'Turf Calculator', 'Untitled')).toBe('Ravi Kumar – Turf Calculator')
+    expect(renderDealTitle('{{ answers.turf_type }} / {{answers.Turf-Type}} / {{answers.area_sqft}}', lead, null, 'U')).toBe(
+      'Premium / Premium / 1200',
+    )
+    expect(renderDealTitle('{{answers.missing}} {{unknown}} {{name}}', lead, null, 'U')).toBe('Ravi Kumar')
+  })
+
+  it('falls back to the plain title when the template is empty or comes out blank', () => {
+    expect(renderDealTitle('', lead, 'F', 'U')).toBe('Ravi Kumar')
+    expect(renderDealTitle('{{answers.nope}}', { ...lead, full_name: null }, 'F', 'U')).toBe('+919876543210')
+    expect(renderDealTitle('x'.repeat(300), lead, 'F', 'U')).toHaveLength(200)
+  })
+
+  it('reads amounts as people type them', () => {
+    expect(parseAmount('₹ 96,000')).toBe(96000)
+    expect(parseAmount('1,20,000/-')).toBe(120000)
+    expect(parseAmount('96000.505')).toBe(96000.51)
+    expect(parseAmount('Rs. 2500 per month')).toBe(2500)
+    expect(parseAmount('ask me')).toBeNull()
+    expect(parseAmount('')).toBeNull()
+    expect(parseAmount('99999999999')).toBeNull()
+  })
+
+  it('finds an answer by key, then by label', () => {
+    expect(leadAnswer(lead.answers, 'estimate_total')).toBe('₹ 96,000')
+    expect(leadAnswer(lead.answers, 'turf type')).toBe('Premium')
+    expect(leadAnswer(null, 'x')).toBeNull()
   })
 })

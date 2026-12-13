@@ -77,6 +77,53 @@ export async function formVarsForRun(db: DbClient, accountId: string, responseId
   return vars
 }
 
+/**
+ * Text variables for a form run's messages, deal titles and webhooks:
+ * `form.title`, `lead.name` / `lead.phone` / `lead.email` (the lead's,
+ * else the response's) and `answers.<key>` for every answer, by field id
+ * and by its label in snake case (a website embed form's own field
+ * names). Null when the run has no response, or it's gone.
+ */
+export async function formTextVarsForRun(
+  db: DbClient,
+  accountId: string,
+  ctx: { form_response_id?: string; lead_id?: string },
+): Promise<Record<string, string> | null> {
+  if (!ctx.form_response_id) return null
+  const { data, error } = await db
+    .from('form_responses')
+    .select('form_id, answers, schema_snapshot, name, email, phone, phone_raw')
+    .eq('account_id', accountId)
+    .eq('id', ctx.form_response_id)
+    .maybeSingle()
+  if (error) throw new Error(error.message)
+  const response = data as (ResponseRow & { email: string | null; phone: string | null; phone_raw: string | null }) | null
+  if (!response) return null
+  const [formRes, leadRes] = await Promise.all([
+    db.from('forms').select('title').eq('account_id', accountId).eq('id', response.form_id).maybeSingle(),
+    ctx.lead_id
+      ? db.from('meta_leads').select('full_name, phone, phone_raw, email').eq('account_id', accountId).eq('id', ctx.lead_id).maybeSingle()
+      : Promise.resolve({ data: null }),
+  ])
+  const lead = leadRes.data as { full_name: string | null; phone: string | null; phone_raw: string | null; email: string | null } | null
+  const vars: Record<string, string> = {
+    'form.title': (formRes.data as { title: string } | null)?.title ?? '',
+    'lead.name': lead?.full_name ?? response.name ?? '',
+    'lead.phone': lead?.phone ?? lead?.phone_raw ?? response.phone ?? response.phone_raw ?? '',
+    'lead.email': lead?.email ?? response.email ?? '',
+  }
+  const schema: FormSchema = parseFormSchema(response.schema_snapshot) ?? { sections: [] }
+  const yes = getT('Forms')('answerYes')
+  for (const f of answerFields(schema)) {
+    const value = displayValue(f, response.answers?.[f.id], yes).slice(0, 1024)
+    if (!value) continue
+    vars[`answers.${f.id}`] = value
+    const byLabel = `answers.${f.label.trim().toLowerCase().replace(/[\s-]+/g, '_')}`
+    if (f.label.trim() && !(byLabel in vars)) vars[byLabel] = value
+  }
+  return vars
+}
+
 interface StepNode {
   step_type: string
   step_config: Record<string, unknown>

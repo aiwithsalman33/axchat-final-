@@ -3687,7 +3687,8 @@
       "fileNotFound": "Arquivo não encontrado.",
       "storageUnavailable": "O armazenamento de arquivos não está disponível agora. Tente mais tarde.",
       "deleteNeedsAdmin": "Só administradores e proprietários podem excluir respostas.",
-      "createTagNeedsAdmin": "Só administradores e proprietários podem criar tags. Escolha uma existente."
+      "createTagNeedsAdmin": "Só administradores e proprietários podem criar tags. Escolha uma existente.",
+      "embedClosed": "Este formulário do site está fechado. Reabra-o para enviar um teste."
     }
   },
   "Marketing": {
@@ -4395,7 +4396,8 @@
       "tagRemoved": "Tag removida",
       "tagFailed": "Não foi possível atualizar as tags.",
       "response": "Resposta do formulário",
-      "viewResponse": "Ver a resposta do formulário"
+      "viewResponse": "Ver a resposta do formulário",
+      "noPhone": "Sem número de telefone: nenhum contato de WhatsApp foi criado. Ele é vinculado a um contato existente quando o e-mail coincide."
     },
     "autoMessage": {
       "title": "Mensagem automática do WhatsApp",
@@ -4523,7 +4525,8 @@
       "last7": "Novos nos últimos 7 dias",
       "stillNew": "Ainda marcados como Novo",
       "replied": "Responderam no WhatsApp (7 dias)"
-    }
+    },
+    "noPhone": "sem telefone"
   },
   "WhatsAppSendErrors": {
     "notOnWhatsApp": "Este número não está no WhatsApp ou não pode receber esta mensagem agora.",
@@ -4919,7 +4922,8 @@
       "tabs": {
         "questions": "Perguntas",
         "responses": "Respostas",
-        "settings": "Configurações"
+        "settings": "Configurações",
+        "embed": "Incorporar no site"
       },
       "palette": {
         "contact": "Contato",
@@ -5052,7 +5056,8 @@
           "gt": "é maior que",
           "lt": "é menor que"
         }
-      }
+      },
+      "websiteForm": "Formulário do site"
     },
     "settings": {
       "invalidUrl": "Digite um link completo começando com https://",
@@ -5074,7 +5079,12 @@
         "dealPipelineDefault": "Primeiro funil",
         "dealStage": "Etapa",
         "dealStageDefault": "Primeira etapa",
-        "noPipelines": "Os negócios vão para o seu primeiro funil. Abra Negócios uma vez para criá-lo."
+        "noPipelines": "Os negócios vão para o seu primeiro funil. Abra Negócios uma vez para criá-lo.",
+        "dealTitle": "Título do negócio",
+        "dealTitleHint": "Use {{name}}, {{form}} e {{answers.field_name}}. Vazio = o nome da pessoa.",
+        "dealValue": "Valor do negócio a partir de",
+        "dealValueHint": "A resposta com o valor, por exemplo estimate_total. Vazio = sem valor.",
+        "dealValueNone": "Sem valor"
       },
       "limits": {
         "title": "Respostas",
@@ -5218,6 +5228,65 @@
       "search": "Buscar",
       "searchPlaceholder": "Nome, telefone, e-mail ou referência",
       "done": "{count, plural, one {# resposta exportada} other {# respostas exportadas}}"
+    },
+    "newWebsiteForm": "Novo formulário do site",
+    "websiteForm": "Formulário do site",
+    "embed": {
+      "otherDetails": "Outros detalhes",
+      "copy": "Copiar",
+      "copied": "Copiado",
+      "setupTitle": "Configure em quatro passos",
+      "setupDescription": "Seu site mantém o próprio formulário. Um pequeno script envia cada envio para cá como lead, contato e negócio.",
+      "steps": {
+        "domains": "Adicione abaixo o endereço do seu site (com e sem www. se o site usar os dois).",
+        "copy": "Copie o trecho A (ou o B para calculadoras e código próprio).",
+        "paste": "Cole-o no seu site, no fim da página (logo antes da tag de fechamento do body), nas páginas com o formulário.",
+        "test": "Envie um envio de teste e depois envie o formulário real uma vez e veja “Último recebido”."
+      },
+      "siteTitle": "Site",
+      "name": "Nome do formulário",
+      "origins": "Sites permitidos",
+      "originsHint": "Somente estes endereços exatos podem enviar. http://localhost só funciona se você o adicionar.",
+      "originsEmpty": "Nenhum site adicionado: os envios do seu site serão recusados até você adicionar o endereço dele.",
+      "originAdd": "Adicionar",
+      "originRemove": "Remover {origin}",
+      "originInvalid": "Digite um endereço como https://www.example.com.",
+      "originDuplicate": "Esse site já está na lista.",
+      "originTooMany": "No máximo {max} sites.",
+      "captcha": "Exigir captcha",
+      "captchaHint": "Ative apenas se o seu formulário já mostra um widget do Cloudflare Turnstile com a chave do site deste espaço de trabalho.",
+      "snippetTitle": "Trechos de código",
+      "whereToPaste": "Cole o trecho em todas as páginas que têm o formulário, no fim da página (logo antes da tag de fechamento do body). No WordPress: um bloco “HTML personalizado” ou os scripts do rodapé do tema. Ele nunca bloqueia nem altera o seu formulário.",
+      "selector": "Qual formulário capturar (seletor CSS)",
+      "selectorHint": "form = todos os formulários da página; #contact-form = só esse.",
+      "snippetA": "A · Capturar seu formulário automaticamente",
+      "snippetB": "B · Enviar pelo seu próprio código (calculadoras, formulários em etapas)",
+      "fieldsNote": "Nome, e-mail e telefone são encontrados pelos nomes usuais (name, full_name, email, phone, mobile, whatsapp …). Qualquer outro campo é guardado com o próprio nome em “Outros detalhes”.",
+      "testTitle": "Teste",
+      "sendTest": "Enviar envio de teste",
+      "testSent": "Teste enviado. Ele aparece em Respostas, Leads e Negócios em alguns segundos.",
+      "testFailed": "Não foi possível enviar o teste. Tente novamente.",
+      "nothingYet": "Nada recebido ainda.",
+      "lastReceived": "Último recebido {when} de {site}",
+      "lastReceivedSpam": "Último recebido {when} de {site}, retido como spam",
+      "unknownSite": "uma página desconhecida",
+      "new": {
+        "title": "Novo formulário do site",
+        "description": "Receba os envios de um formulário do seu próprio site (contato, calculadora de orçamento …) direto em Leads, Contatos e Negócios.",
+        "name": "Nome do formulário",
+        "namePlaceholder": "Fale conosco",
+        "site": "Seu site (opcional)",
+        "siteHint": "Você pode adicioná-lo depois na aba Incorporar no site do formulário.",
+        "siteWillBe": "Envios de {origin} serão aceitos.",
+        "siteInvalid": "Digite um endereço como https://www.example.com.",
+        "seedTitle": "Formulários de exemplo da GameOn",
+        "seedHint": "Cria “GameOn – Contact Us” e “GameOn – Turf Calculator” (com a estimativa como valor do negócio).",
+        "seed": "Criar formulários da GameOn",
+        "seeded": "Formulários da GameOn criados",
+        "create": "Criar",
+        "cancel": "Cancelar",
+        "failed": "Não foi possível criar o formulário. Tente novamente."
+      }
     }
   },
   "FormPublic": {
