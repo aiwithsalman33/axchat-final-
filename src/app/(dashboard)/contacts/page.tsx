@@ -81,12 +81,14 @@ interface ContactWithTags extends Contact {
 }
 
 /** Contacts page tabs: everyone, plain contacts, or contacts that came from a lead. */
-type ContactKind = 'all' | 'contacts' | 'leads';
+type ContactKind = 'all' | 'contacts' | 'leads' | 'form_leads';
 
 interface KindCounts {
   all: number;
   contacts: number;
   leads: number;
+  /** Contacts a website-form lead is linked to (migration 0028). */
+  form_leads: number;
 }
 
 export default function ContactsPage() {
@@ -160,7 +162,7 @@ export default function ContactsPage() {
     });
     if (seq !== countsSeq.current) return;
     const row = (Array.isArray(data) ? data[0] : data) as
-      | { all_count: number; contact_count: number; lead_count: number }
+      | { all_count: number; contact_count: number; lead_count: number; form_lead_count?: number }
       | null
       | undefined;
     // The counts are a convenience: if they fail, the tabs just show no numbers.
@@ -171,6 +173,7 @@ export default function ContactsPage() {
             all: Number(row.all_count),
             contacts: Number(row.contact_count),
             leads: Number(row.lead_count),
+            form_leads: Number(row.form_lead_count ?? 0),
           }
     );
   }, [db, search, selectedTagIds, assigned]);
@@ -443,7 +446,7 @@ export default function ContactsPage() {
         }
       />
 
-      {/* All · Contacts · Leads */}
+      {/* All · Contacts · Leads · Form leads */}
       <Tabs
         value={kind}
         onValueChange={(v) => {
@@ -452,7 +455,7 @@ export default function ContactsPage() {
         }}
       >
         <TabsList aria-label={t('kindTabs.label')}>
-          {(['all', 'contacts', 'leads'] as const).map((k) => (
+          {(['all', 'contacts', 'leads', 'form_leads'] as const).map((k) => (
             <TabsTrigger key={k} value={k} className="group gap-1.5 px-3">
               {t(`kindTabs.${k}`)}
               {kindCounts && (
@@ -697,10 +700,12 @@ export default function ContactsPage() {
                         ? t('noContactsMatch')
                         : kind === 'leads'
                           ? t('noLeadContactsYet')
-                          : t('noContactsYet')
+                          : kind === 'form_leads'
+                            ? t('noFormLeadContactsYet')
+                            : t('noContactsYet')
                     }
                     action={
-                      !hasActiveFilters && kind !== 'leads' ? (
+                      !hasActiveFilters && kind !== 'leads' && kind !== 'form_leads' ? (
                         <GatedButton
                           canAct={canEdit}
                           gateReason={tGate('reasons.addOrImportContacts')}
@@ -733,7 +738,7 @@ export default function ContactsPage() {
                     <span className="flex items-center gap-2.5">
                       <PersonAvatar name={contact.name || contact.phone} src={contact.avatar_url} size="sm" />
                       {contact.name || <span className="text-muted-foreground italic">{t('unnamed')}</span>}
-                      {contact.isLead && kind !== 'leads' && (
+                      {contact.isLead && kind !== 'leads' && kind !== 'form_leads' && (
                         <Badge variant="soft" className="ml-0.5">
                           {t('leadBadge')}
                         </Badge>

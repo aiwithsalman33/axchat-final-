@@ -155,6 +155,8 @@ export function SettingsTab({ draft, update, options }: { draft: Draft; update: 
     })
   const ids = {
     assign: useId(),
+    dealPipeline: useId(),
+    dealStage: useId(),
     limit: useId(),
     dup: useId(),
     close: useId(),
@@ -178,6 +180,50 @@ export function SettingsTab({ draft, update, options }: { draft: Draft; update: 
     <div className="mx-auto max-w-3xl space-y-4">
       <Section title={t('crm.title')} description={t('crm.description')}>
         <Toggle label={t('crm.createLead')} hint={t('crm.createLeadHint')} checked={s.create_lead} onChange={(v) => set({ create_lead: v })} />
+        {s.create_lead ? (
+          <div className="space-y-3 rounded-lg border border-border p-3">
+            <Toggle label={t('crm.createDeal')} hint={t('crm.createDealHint')} checked={s.create_deal} onChange={(v) => set({ create_deal: v })} />
+            {s.create_deal ? (
+              (options.pipelines?.length ?? 0) > 0 ? (
+                <div className="grid gap-3 sm:grid-cols-2">
+                  <Field label={t('crm.dealPipeline')} htmlFor={ids.dealPipeline}>
+                    <select
+                      id={ids.dealPipeline}
+                      className={selectClass}
+                      value={s.deal_pipeline_id ?? ''}
+                      onChange={(e) => set({ deal_pipeline_id: e.target.value || null, deal_stage_id: null })}
+                    >
+                      <option value="">{t('crm.dealPipelineDefault')}</option>
+                      {options.pipelines!.map((p) => (
+                        <option key={p.id} value={p.id}>
+                          {p.name}
+                        </option>
+                      ))}
+                    </select>
+                  </Field>
+                  <Field label={t('crm.dealStage')} htmlFor={ids.dealStage}>
+                    <select
+                      id={ids.dealStage}
+                      className={selectClass}
+                      value={s.deal_stage_id ?? ''}
+                      disabled={!s.deal_pipeline_id}
+                      onChange={(e) => set({ deal_stage_id: e.target.value || null })}
+                    >
+                      <option value="">{t('crm.dealStageDefault')}</option>
+                      {(options.pipelines!.find((p) => p.id === s.deal_pipeline_id)?.stages ?? []).map((st) => (
+                        <option key={st.id} value={st.id}>
+                          {st.name}
+                        </option>
+                      ))}
+                    </select>
+                  </Field>
+                </div>
+              ) : (
+                <p className="text-xs text-muted-foreground">{t('crm.noPipelines')}</p>
+              )
+            ) : null}
+          </div>
+        ) : null}
         <div className="space-y-1.5">
           <Label>{t('crm.tags')}</Label>
           <p className="text-xs text-muted-foreground">{t('crm.tagsHint')}</p>

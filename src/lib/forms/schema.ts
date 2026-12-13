@@ -262,6 +262,12 @@ export const formSettingsSchema = z
       .strict()
       .optional(),
     create_lead: z.boolean().default(true),
+    /** With create_lead: also open a deal on the Deals board (src/lib/forms/form-deal.ts). */
+    create_deal: z.boolean().default(true),
+    /** The deal's pipeline; null = the workspace's first pipeline. */
+    deal_pipeline_id: z.string().regex(UUID).nullable().default(null),
+    /** The deal's stage in that pipeline; null (or a stage no longer there) = its first stage. */
+    deal_stage_id: z.string().regex(UUID).nullable().default(null),
     default_tags: z.array(z.string().regex(UUID)).max(20).default([]),
     /** 'auto' = the Leads auto-assign rotation; 'none'; or a member's user id. */
     assign_to: z.union([z.literal('auto'), z.literal('none'), z.string().regex(UUID)]).default('auto'),

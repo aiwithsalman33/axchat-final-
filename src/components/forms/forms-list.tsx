@@ -5,7 +5,7 @@ import Link from 'next/link'
 import { useRouter } from 'next/navigation'
 import { useFormatter, useNow, useTranslations } from 'next-intl'
 import { toast } from 'sonner'
-import { ClipboardList, Copy, Link2, Lock, LockOpen, MoreHorizontal, Pencil, Plus, Search, Trash2 } from 'lucide-react'
+import { ClipboardList, Copy, Download, Link2, Lock, LockOpen, MoreHorizontal, Pencil, Plus, Search, Trash2 } from 'lucide-react'
 
 import { Button } from '@/components/ui/button'
 import { Card } from '@/components/ui/card'
@@ -34,6 +34,7 @@ import { publicFormUrl, type FormListRow, type FormStatus } from '@/lib/forms/fo
 import { cn } from '@/lib/utils'
 import { appOrigin, copyText, FormStatusBadge } from './form-status'
 import { NewFormDialog } from './new-form-dialog'
+import { ExportResponsesDialog } from './export-responses-dialog'
 
 type ListItem = FormListRow & { created_by_name: string | null }
 interface ListResponse {
@@ -57,6 +58,7 @@ export function FormsList() {
   const [search, setSearch] = useState('')
   const [q, setQ] = useState('')
   const [newOpen, setNewOpen] = useState(false)
+  const [exportOpen, setExportOpen] = useState(false)
   const [deleting, setDeleting] = useState<ListItem | null>(null)
   const [busy, setBusy] = useState(false)
   const req = useRef(0)
@@ -129,6 +131,7 @@ export function FormsList() {
   }
 
   const canEdit = data?.canEdit ?? false
+  const canExport = data?.canExport ?? false
   const forms = data?.forms ?? []
   const filtered = filter !== 'all' || q !== ''
 
@@ -198,6 +201,11 @@ export function FormsList() {
               className="ps-8"
             />
           </div>
+          {canExport && (data?.forms.length ?? 0) > 0 ? (
+            <Button variant="outline" onClick={() => setExportOpen(true)}>
+              <Download aria-hidden /> {t('downloadResponses')}
+            </Button>
+          ) : null}
           {canEdit ? (
             <Button onClick={() => setNewOpen(true)}>
               <Plus aria-hidden /> {t('newForm')}
@@ -285,6 +293,11 @@ export function FormsList() {
       )}
 
       <NewFormDialog open={newOpen} onOpenChange={setNewOpen} />
+      <ExportResponsesDialog
+        open={exportOpen}
+        onOpenChange={setExportOpen}
+        forms={(data?.forms ?? []).map((f) => ({ id: f.id, title: f.title }))}
+      />
 
       <Dialog open={deleting !== null} onOpenChange={(o) => !o && !busy && setDeleting(null)}>
         <DialogContent>

@@ -18,6 +18,7 @@ import {
 import { useAuth } from '@/hooks/use-auth';
 import { ownLogoUrl } from '@/lib/account-logo/shared';
 import { SettingsPanelHead } from './settings-panel-head';
+import { WorkspaceThemeSettings } from './workspace-theme-settings';
 
 interface LogoRequest {
   status: 'pending' | 'rejected';
@@ -43,7 +44,8 @@ async function fetchLogoRequest(): Promise<LogoRequest | null | undefined> {
  * Settings → Workspace logo. Every member sees the current logo; admins
  * and owners can upload a new one, which waits for a platform admin's
  * approval before it replaces the logo in the sidebar and top bar.
- * Removing the logo takes effect at once.
+ * Removing the logo takes effect at once. Below it, the workspace's
+ * theme colour (WorkspaceThemeSettings).
  */
 export function WorkspaceLogoSettings() {
   const t = useTranslations('Settings.logo');
@@ -190,6 +192,9 @@ export function WorkspaceLogoSettings() {
           />
         </CardContent>
       </Card>
+      <div className="mt-4">
+        <WorkspaceThemeSettings />
+      </div>
     </section>
   );
 }

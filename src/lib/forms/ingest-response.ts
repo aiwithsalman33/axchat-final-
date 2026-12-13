@@ -1,8 +1,9 @@
 /**
  * One form response into the CRM, after the submit has answered:
  * link or create the contact, tag it, fill mapped custom fields, store a
- * `website_form` lead (auto-assigned like Meta leads), then tell everyone
- * who cares (automations, in-app and email notifications, webhooks).
+ * `website_form` lead (auto-assigned like Meta leads), open its deal on
+ * the Deals board, then tell everyone who cares (automations, in-app and
+ * email notifications, webhooks).
  *
  * Idempotent per response: a claim (ingest_attempts compare-and-set while
  * ingested_at is null) lets one run do the work; the lead is unique per
@@ -32,6 +33,14 @@ import { WEBSITE_FORM_SOURCE } from '@/lib/meta/leads-query'
 import { isUniqueViolation } from '@/lib/contacts/dedupe'
 import { labelledAnswers, mappedDetails } from './answers'
 import { formResponseEmail } from './emails'
+import {
+  accountCurrency,
+  dealTarget,
+  FORM_LEAD_DEAL_COLUMNS,
+  openFormLeadDeal,
+  profileIdsByUser,
+  type FormLeadForDeal,
+} from './form-deal'
 import { emptySchema, parseFormSchema, parseFormSettings, type AnswerValue, type FormSettings } from './schema'
 import { logText } from './log'
 
@@ -165,6 +174,7 @@ export async function ingestFormResponse(
         '[forms]',
       )
     }
+    if (leadId && settings.create_deal) await openDeal(db, accountId, formData, settings, leadId, auditUserId)
     await announce(db, {
       accountId,
       form: formData,
@@ -256,6 +266,36 @@ async function storeLead(
     .maybeSingle<{ id: string }>()
   if (updateError || !existing) throw new LeadError('lead_failed', updateError?.message)
   return { id: existing.id, created: false }
+}
+
+/**
+ * The lead's deal on the Deals board (src/lib/forms/form-deal.ts). Best
+ * effort: a failure is logged and "Import form leads" on the Deals page
+ * picks the lead up later. Read after the insert, so the deal gets the
+ * assignee the auto-assign trigger chose.
+ */
+async function openDeal(db: DbClient, accountId: string, form: FormRow, settings: FormSettings, leadId: string, auditUserId: string) {
+  try {
+    const target = await dealTarget(db, accountId, { pipelineId: settings.deal_pipeline_id, stageId: settings.deal_stage_id })
+    if (!target) return
+    const { data } = await db
+      .from('meta_leads')
+      .select(FORM_LEAD_DEAL_COLUMNS)
+      .eq('account_id', accountId)
+      .eq('id', leadId)
+      .maybeSingle()
+    const lead = data as unknown as FormLeadForDeal | null
+    if (!lead) return
+    await openFormLeadDeal(db, accountId, lead, {
+      target,
+      userId: auditUserId,
+      currency: await accountCurrency(db, accountId),
+      formTitle: form.title,
+      profileIds: await profileIdsByUser(db, accountId, [lead.assigned_to]),
+    })
+  } catch (err) {
+    console.warn('[forms] deal failed:', logText(err))
+  }
 }
 
 /** The form's default tags that still belong to this workspace. */

@@ -14,7 +14,7 @@ const qs = (s: string) => parseLeadsQuery(new URLSearchParams(s))
 
 describe('parseLeadsQuery', () => {
   it('reads filters with defaults', () => {
-    expect(qs('')).toEqual({ q: null, statuses: [], formId: null, campaignId: null, pageId: null, autoMessage: null, source: null, assignee: null, from: null, to: null, limit: 50, cursor: null })
+    expect(qs('')).toEqual({ q: null, statuses: [], formId: null, websiteFormId: null, campaignId: null, pageId: null, autoMessage: null, source: null, assignee: null, from: null, to: null, limit: 50, cursor: null })
     expect(qs('status=new,contacted,new&form=12&campaign_id=34&from=2026-11-01&to=2026-11-30&limit=500&q=priya')).toMatchObject({
       statuses: ['new', 'contacted'],
       formId: '12',
@@ -24,6 +24,13 @@ describe('parseLeadsQuery', () => {
       limit: 100,
       q: 'priya',
     })
+  })
+
+  it('reads a website form (a UUID) into its own filter', () => {
+    const wf = '33333333-3333-4333-8333-333333333333'
+    expect(qs(`form=${wf}`)).toMatchObject({ formId: null, websiteFormId: wf })
+    expect(qs('form=12')).toMatchObject({ formId: '12', websiteFormId: null })
+    expect(qs('form=abc')).toBeNull()
   })
 
   it('reads the Page and auto-message filters', () => {

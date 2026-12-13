@@ -686,7 +686,8 @@
         "label": "Show",
         "all": "All",
         "contacts": "Contacts",
-        "leads": "Leads"
+        "leads": "Leads",
+        "form_leads": "Form leads"
       },
       "leadBadge": "Lead",
       "noLeadContactsYet": "No contacts from leads yet. Contacts appear here when a lead is linked to them.",
@@ -696,7 +697,8 @@
       "unassigned": "Unassigned",
       "assignTo": "Assign to",
       "toastAssigned": "{count, plural, one {# contact assigned} other {# contacts assigned}}",
-      "toastAssignFailed": "Couldn’t assign the contacts."
+      "toastAssignFailed": "Couldn’t assign the contacts.",
+      "noFormLeadContactsYet": "No contacts from website forms yet. They appear here when someone fills in one of your forms with a phone number."
     },
     "form": {
       "addTitle": "Add contact",
@@ -906,7 +908,24 @@
       "pipelinesLabel": "Pipelines",
       "pipelineChip": "Pipeline",
       "stageSettings": "Stage settings",
-      "dealShort": "Deal"
+      "dealShort": "Deal",
+      "export": "Export",
+      "filters": {
+        "label": "Show deals",
+        "all": "All deals",
+        "formLeads": "Form leads",
+        "other": "Other",
+        "form": "Form",
+        "anyForm": "All forms",
+        "search": "Search deals"
+      },
+      "formLeads": {
+        "importButton": "{count, plural, one {Add # form lead} other {Add # form leads}}",
+        "importHint": "Opens a deal for each website-form lead that has none yet, in the first stage of {pipeline}.",
+        "imported": "{count, plural, =0 {No new form leads to add} one {Added # form lead to Deals} other {Added # form leads to Deals}}",
+        "more": "More form leads are waiting. Click again to add the rest.",
+        "importFailed": "Couldn't add the form leads. Please try again."
+      }
     },
     "board": {
       "dropDealHere": "Drop a deal here",
@@ -925,7 +944,8 @@
       "noContact": "No contact",
       "won": "Won",
       "lost": "Lost",
-      "closedWon": "Closed"
+      "closedWon": "Closed",
+      "fromForm": "Website form"
     },
     "form": {
       "editDeal": "Edit deal",
@@ -1010,6 +1030,72 @@
       "lostThisMonthTooltip": "Deals marked as Lost since the first day of the current month.",
       "howCalculated": "How {label} is calculated",
       "wonLost": "Won / lost"
+    },
+    "formLeads": {
+      "untitled": "Form lead",
+      "aForm": "a form",
+      "notesHeader": "Website form: {form}",
+      "errors": {
+        "noPipeline": "Choose a pipeline with at least one stage."
+      }
+    },
+    "export": {
+      "sheetName": "Deals",
+      "invalidQuery": "Some filters aren't valid. Check them and try again.",
+      "sourceForm": "Website form",
+      "sourceOther": "Added by hand or automation",
+      "status": {
+        "open": "Open",
+        "won": "Won",
+        "lost": "Lost"
+      },
+      "columns": {
+        "title": "Deal",
+        "pipeline": "Pipeline",
+        "stage": "Stage",
+        "status": "Status",
+        "value": "Value",
+        "currency": "Currency",
+        "contact": "Contact",
+        "phone": "Phone",
+        "email": "Email",
+        "company": "Company",
+        "assignedTo": "Assigned to",
+        "source": "Source",
+        "form": "Form",
+        "expectedClose": "Expected close",
+        "createdAt": "Created",
+        "closedAt": "Closed",
+        "notes": "Notes"
+      }
+    },
+    "exportDialog": {
+      "title": "Export deals",
+      "description": "Download deals as Excel or CSV. Choose filters, or leave them empty to include everything.",
+      "pipeline": "Pipeline",
+      "allPipelines": "All pipelines",
+      "stage": "Stage",
+      "anyStage": "Any stage",
+      "status": "Status",
+      "anyStatus": "Any status",
+      "statusOpen": "Open",
+      "statusWon": "Won",
+      "statusLost": "Lost",
+      "source": "Source",
+      "anySource": "Any source",
+      "sourceForm": "Form leads",
+      "sourceOther": "Other deals",
+      "form": "Form",
+      "anyForm": "All forms",
+      "assigned": "Assigned to",
+      "anyone": "Anyone",
+      "me": "Me",
+      "unassigned": "Unassigned",
+      "createdFrom": "Created from",
+      "createdTo": "Created to",
+      "search": "Deal title contains",
+      "searchPlaceholder": "e.g. Asha",
+      "done": "{count, plural, one {Exported # deal} other {Exported # deals}}"
     }
   },
   "Broadcasts": {
@@ -2207,7 +2293,7 @@
       "overview": "Overview",
       "profile": "Your profile",
       "security": "Login & security",
-      "logo": "Workspace logo",
+      "logo": "Logo & theme",
       "appearance": "Appearance",
       "whatsapp": "WhatsApp",
       "templates": "Templates",
@@ -2624,8 +2710,8 @@
       }
     },
     "logo": {
-      "title": "Workspace logo",
-      "description": "Your company logo. Once approved by the Axxeler team, it replaces the Ax Chat mark in the sidebar and top bar for everyone in this workspace.",
+      "title": "Logo & theme",
+      "description": "Your company logo and brand colour, for everyone in this workspace. A new logo replaces the Ax Chat mark in the sidebar and top bar once the Axxeler team approves it; a new colour applies straight away.",
       "cardTitle": "Logo",
       "cardDesc": "Shown to every member of this workspace.",
       "upload": "Upload logo",
@@ -2652,7 +2738,29 @@
       "requestCancelled": "Request cancelled",
       "rejectedTitle": "Your new logo was not approved",
       "rejectedNoNote": "You can upload a different image.",
-      "dismiss": "Dismiss"
+      "dismiss": "Dismiss",
+      "theme": {
+        "cardTitle": "Theme colour",
+        "cardDesc": "Your brand colour replaces the purple on buttons, links, highlights and charts across the app, for everyone in this workspace. Backgrounds stay white.",
+        "hexLabel": "Colour code",
+        "pickerLabel": "Pick a colour",
+        "invalidHex": "Enter a colour code like #4F46E5.",
+        "presets": "Or pick one",
+        "default": "default",
+        "preview": "Preview",
+        "sampleButton": "Button",
+        "sampleBadge": "Badge",
+        "sampleLink": "Link",
+        "lowContrast": "This colour is light, so text and links in it may be hard to read on white. A darker shade works better.",
+        "save": "Save colour",
+        "saving": "Saving…",
+        "saved": "Theme colour saved",
+        "saveFailed": "Couldn't save the colour. Please try again.",
+        "discard": "Discard",
+        "reset": "Reset to default",
+        "resetDone": "Default colour restored",
+        "adminOnlyHint": "Only workspace admins can change the theme colour."
+      }
     },
     "support": {
       "title": "Help & support",
@@ -2963,7 +3071,8 @@
       "createFlows": "create flows",
       "createPipelines": "create pipelines",
       "createDeals": "create deals",
-      "sendMessages": "send messages"
+      "sendMessages": "send messages",
+      "exportDeals": "export deals"
     }
   },
   "Metadata": {
@@ -4165,7 +4274,8 @@
       "allAutoMessages": "Any auto-message",
       "assignee": "Assigned to",
       "anyAssignee": "Any assignee",
-      "assignedToMe": "Assigned to me"
+      "assignedToMe": "Assigned to me",
+      "websiteFormOption": "{title} (website form)"
     },
     "lastChecked": "Checked with Meta {time}",
     "syncError": "Couldn’t read leads from {page}: {reason}",
@@ -4957,7 +5067,14 @@
         "assign": "Assign new leads to",
         "assignHint": "Auto uses the round-robin rotation from Settings → Auto-assign.",
         "assignAuto": "Auto-assign (rotation)",
-        "assignNone": "Nobody"
+        "assignNone": "Nobody",
+        "createDeal": "Add to Deals",
+        "createDealHint": "Opens a deal on the Deals board for each new lead, so your team can work it through the pipeline.",
+        "dealPipeline": "Pipeline",
+        "dealPipelineDefault": "First pipeline",
+        "dealStage": "Stage",
+        "dealStageDefault": "First stage",
+        "noPipelines": "Deals go to your first pipeline. Open Deals once to create it."
       },
       "limits": {
         "title": "Responses",
@@ -5081,8 +5198,26 @@
         "whatsappConsent": "WhatsApp consent",
         "utmSource": "UTM source",
         "utmMedium": "UTM medium",
-        "utmCampaign": "UTM campaign"
+        "utmCampaign": "UTM campaign",
+        "form": "Form",
+        "otherAnswers": "Other answers"
       }
+    },
+    "downloadResponses": "Download responses",
+    "exportAll": {
+      "title": "Download responses",
+      "description": "Responses from all your forms, or from one, in a single Excel or CSV file.",
+      "form": "Form",
+      "allForms": "All forms",
+      "status": "Responses",
+      "statusNew": "Not spam",
+      "statusSpam": "Spam only",
+      "statusAll": "Everything",
+      "submittedFrom": "Submitted from",
+      "submittedTo": "Submitted to",
+      "search": "Search",
+      "searchPlaceholder": "Name, phone, email or reference",
+      "done": "{count, plural, one {Exported # response} other {Exported # responses}}"
     }
   },
   "FormPublic": {
@@ -5145,5 +5280,15 @@
     "intro": "{name} just answered your form “{form}”.",
     "open": "Open the response",
     "footer": "You get this email because the form notifies you of new responses. Turn it off in the form’s Settings in {app}."
+  },
+  "Export": {
+    "format": "Format",
+    "xlsx": "Excel (.xlsx)",
+    "csv": "CSV (.csv)",
+    "download": "Download",
+    "downloading": "Downloading…",
+    "cancel": "Cancel",
+    "truncated": "Exported the newest {count} rows. Narrow the filters to export the rest.",
+    "failed": "Couldn't export. Please try again."
   }
 }

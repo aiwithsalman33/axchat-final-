@@ -45,6 +45,8 @@ export interface LeadsResponse {
   leads: LeadListItem[]
   nextCursor: string | null
   forms: { formId: string; name: string | null; pageId: string }[]
+  /** The workspace's website forms (the same Form filter, by forms.id). */
+  websiteForms?: { id: string; title: string }[]
   campaigns: { campaignId: string; name: string | null }[]
   members: { userId: string; name: string | null }[]
   connection: string
@@ -453,11 +455,15 @@ export function LeadsView() {
             ))}
           </SelectContent>
         </Select>
-        {data && data.forms.length > 0 ? (
+        {data && (data.forms.length > 0 || (data.websiteForms?.length ?? 0) > 0) ? (
           <Select value={form ?? 'all'} onValueChange={(v) => setParams({ form: v === 'all' ? null : v })}>
             <SelectTrigger className="w-[calc(50%-0.25rem)] sm:w-48" aria-label={t('filters.form')}>
               <SelectValue>
-                {form ? (data.forms.find((f) => f.formId === form)?.name ?? form) : t('filters.allForms')}
+                {form
+                  ? (data.forms.find((f) => f.formId === form)?.name ??
+                    data.websiteForms?.find((f) => f.id === form)?.title ??
+                    form)
+                  : t('filters.allForms')}
               </SelectValue>
             </SelectTrigger>
             <SelectContent>
@@ -465,6 +471,11 @@ export function LeadsView() {
               {data.forms.map((f) => (
                 <SelectItem key={f.formId} value={f.formId}>
                   {f.name ?? f.formId}
+                </SelectItem>
+              ))}
+              {(data.websiteForms ?? []).map((f) => (
+                <SelectItem key={f.id} value={f.id}>
+                  {t('filters.websiteFormOption', { title: f.title })}
                 </SelectItem>
               ))}
             </SelectContent>

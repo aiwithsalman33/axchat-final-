@@ -43,7 +43,7 @@ const stampBoth = { account: true, user: true } as const;
 export const DATA_TABLES: Record<string, TableSpec> = {
   accounts: {
     ops: ['select', 'update'],
-    writable: ['default_currency', 'reply_target_minutes'],
+    writable: ['default_currency', 'reply_target_minutes', 'brand_color'],
   },
   automations: { ops: ['select'] },
   automation_logs: { ops: ['select'], embeds: ['contacts'] },

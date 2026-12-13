@@ -25,6 +25,8 @@ export interface EditorOptions {
   customFields: { id: string; name: string }[]
   tags: { id: string; name: string; color: string | null }[]
   members: { userId: string; name: string | null; role: string }[]
+  /** For "Add to Deals": the workspace's pipelines, oldest first, with their stages in order. */
+  pipelines?: { id: string; name: string; stages: { id: string; name: string }[] }[]
 }
 
 interface FormResponse extends EditorOptions {

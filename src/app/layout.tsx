@@ -4,6 +4,13 @@ import { Inter, JetBrains_Mono } from "next/font/google";
 import Script from "next/script";
 import { MK_THEME_KEY } from "@/lib/marketing-theme";
 import { RAIL_KEY } from "@/lib/rail-state";
+import {
+  BRAND_BOOT_STYLE_ID,
+  BRAND_COLOR_RE,
+  BRAND_COLOR_STORAGE_KEY,
+  BRAND_EXCLUDED_PREFIXES,
+  brandThemeCss,
+} from "@/lib/brand-color";
 import "./globals.css";
 import { ThemeProvider } from "@/hooks/use-theme";
 import { brand } from "@/config/brand";
@@ -114,6 +121,23 @@ const THEME_BOOT_SCRIPT = `
   for (var i = 0; i < APP.length; i++) {
     if (p === APP[i] || p.indexOf(APP[i] + "/") === 0) { d.dataset.surface = "app"; break; }
   }
+  // The workspace's theme colour (Settings → Workspace logo), as this
+  // browser last saw it, so it's on screen before the first paint.
+  // <BrandTheme> corrects it once the account has loaded.
+  try {
+    var brandColor = localStorage.getItem(${JSON.stringify(BRAND_COLOR_STORAGE_KEY)});
+    var skip = ${JSON.stringify(BRAND_EXCLUDED_PREFIXES)};
+    var own = d.dataset.surface === "app";
+    for (var j = 0; j < skip.length; j++) {
+      if (p === skip[j] || p.indexOf(skip[j] + "/") === 0) { own = false; break; }
+    }
+    if (own && brandColor && ${BRAND_COLOR_RE.toString()}.test(brandColor)) {
+      var st = document.createElement("style");
+      st.id = ${JSON.stringify(BRAND_BOOT_STYLE_ID)};
+      st.textContent = (${brandThemeCss.toString()})(brandColor);
+      document.head.appendChild(st);
+    }
+  } catch (_e) {}
 })();
 `;
 

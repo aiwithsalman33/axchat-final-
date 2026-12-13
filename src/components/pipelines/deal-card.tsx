@@ -1,9 +1,14 @@
 "use client";
 
+import { createContext, useContext } from "react";
+import { FileText } from "lucide-react";
 import type { Deal, PipelineStage } from "@/types";
 import { formatCurrency } from "@/lib/currency";
 import { useLocale, useTranslations } from "next-intl";
 import { cn } from "@/lib/utils";
+
+/** Website form titles by forms.id, for the "from a form" badge (provided by the Deals page). */
+export const DealFormTitlesContext = createContext<ReadonlyMap<string, string>>(new Map());
 
 interface DealCardProps {
   deal: Deal;
@@ -28,13 +33,17 @@ function closeDateLabel(iso: string, locale: string): string {
 /**
  * A deal on the board (docs/design/deals.png): title, contact, then
  * value · expected close day. Closed deals end with "· Closed" (won,
- * green) or "· Lost" (red). Assignee initials on the right.
+ * green) or "· Lost" (red). Assignee initials on the right. A deal
+ * opened for a website-form lead carries the form's name.
  */
 export function DealCard({ deal, stage, onEdit, isOverlay }: DealCardProps) {
   const t = useTranslations("Pipelines.card");
   const locale = useLocale();
   const contactLabel = deal.contact?.name || deal.contact?.phone || t("noContact");
   const assigneeLabel = deal.assignee?.full_name || null;
+  const formTitles = useContext(DealFormTitlesContext);
+  const fromForm = Boolean(deal.form_id || deal.lead_id);
+  const formLabel = deal.form_id ? (formTitles.get(deal.form_id) ?? t("fromForm")) : t("fromForm");
   const won = deal.status === "won";
   const lost = deal.status === "lost";
 
@@ -70,6 +79,15 @@ export function DealCard({ deal, stage, onEdit, isOverlay }: DealCardProps) {
         ) : null}
       </div>
       <p className="mt-0.5 truncate text-sm text-muted-foreground">{contactLabel}</p>
+      {fromForm ? (
+        <span
+          title={formLabel}
+          className="mt-1.5 inline-flex max-w-full items-center gap-1 rounded-full bg-primary-soft px-2 py-0.5 text-[11px] font-medium text-primary-soft-foreground"
+        >
+          <FileText className="size-3 shrink-0" aria-hidden />
+          <span className="truncate">{formLabel}</span>
+        </span>
+      ) : null}
       <p
         className={cn(
           "mt-2 text-sm font-medium tabular-nums",

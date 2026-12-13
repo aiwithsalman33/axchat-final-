@@ -61,7 +61,7 @@ export const SECTION_META: Record<SettingsSection, SectionMeta> = {
   overview: { id: 'overview', label: 'Overview', icon: LayoutGrid, group: 'top' },
   profile: { id: 'profile', label: 'Your profile', icon: User, group: 'account' },
   security: { id: 'security', label: 'Login & security', icon: Shield, group: 'account' },
-  logo: { id: 'logo', label: 'Workspace logo', icon: ImageIcon, group: 'workspace' },
+  logo: { id: 'logo', label: 'Logo & theme', icon: ImageIcon, group: 'workspace' },
   whatsapp: { id: 'whatsapp', label: 'WhatsApp', icon: PlugZap, group: 'workspace' },
   meta: { id: 'meta', label: 'Meta Ads & Leads', icon: Megaphone, group: 'workspace' },
   'ai-model': { id: 'ai-model', label: 'AI model', icon: Cpu, group: 'workspace' },
