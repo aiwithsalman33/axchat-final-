@@ -107,3 +107,40 @@ describe('POST /api/forms', () => {
     expect(row).toMatchObject({ account_id: 'A', title: 'Spring offer', public_id })
   })
 })
+
+describe('POST /api/forms {kind: "embed"}', () => {
+  it('creates a live website embed form with its sites, captcha off by default', async () => {
+    const res = await post({
+      kind: 'embed',
+      title: 'GameOn – Turf Calculator',
+      settings: { allowed_origins: ['https://www.gameon.in'], deal_value_field: 'estimate_total' },
+    })
+    expect(res.status).toBe(201)
+    const { id } = await res.json()
+    const row = fake.tables.forms.find((f) => f.id === id)!
+    expect(row).toMatchObject({ account_id: 'A', kind: 'embed', status: 'published', version: 1 })
+    expect(row.published_schema).toEqual(row.schema)
+    expect(row.settings).toMatchObject({
+      allowed_origins: ['https://www.gameon.in'],
+      require_captcha: false,
+      deal_value_field: 'estimate_total',
+      create_lead: true,
+      create_deal: true,
+    })
+  })
+
+  it('refuses an unknown kind, a bad site, and settings that are not an object', async () => {
+    expect((await post({ kind: 'popup', title: 'x' })).status).toBe(400)
+    expect((await post({ kind: 'embed', title: 'x', settings: { allowed_origins: ['https://x.com/path'] } })).status).toBe(400)
+    expect((await post({ kind: 'embed', title: 'x', settings: ['a'] })).status).toBe(400)
+  })
+
+  it('a hosted form is left to the column defaults (a draft, kind hosted)', async () => {
+    const res = await post({ title: 'Plain' })
+    const { id } = await res.json()
+    const row = fake.tables.forms.find((f) => f.id === id)!
+    expect(row.status).toBeUndefined()
+    expect(row.kind).toBeUndefined()
+    expect(row.published_schema).toBeUndefined()
+  })
+})

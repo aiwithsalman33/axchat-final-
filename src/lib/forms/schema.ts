@@ -249,6 +249,14 @@ export function parseFormSchema(raw: unknown): FormSchema | null {
 export const FORM_LANGUAGES = ['en', 'es', 'ko', 'pt'] as const
 export type FormLanguage = (typeof FORM_LANGUAGES)[number]
 
+/** How a form collects answers: its own page (/f/<id>) or a website's form through /embed.js. */
+export const FORM_KINDS = ['hosted', 'embed'] as const
+export type FormKind = (typeof FORM_KINDS)[number]
+
+/** A website origin as browsers send it: scheme://host[:port], lower case, no path. */
+export const ORIGIN = /^https?:\/\/[a-z0-9](?:[a-z0-9.-]{0,251}[a-z0-9])?(?::\d{1,5})?$/
+export const MAX_ALLOWED_ORIGINS = 20
+
 const httpUrl = z
   .string()
   .max(2000)
@@ -268,6 +276,12 @@ export const formSettingsSchema = z
     deal_pipeline_id: z.string().regex(UUID).nullable().default(null),
     /** The deal's stage in that pipeline; null (or a stage no longer there) = its first stage. */
     deal_stage_id: z.string().regex(UUID).nullable().default(null),
+    /** The deal's title: {{name}}, {{form}}, {{answers.<key>}}; '' = the person's name. */
+    deal_title_template: text(200).default(''),
+    /** The answer (field key) holding the deal's value, e.g. estimate_total; '' = no value. */
+    deal_value_field: z.string().regex(/^[A-Za-z0-9_-]{0,64}$/).default(''),
+    /** Website embed forms: the sites (scheme://host[:port]) allowed to submit. */
+    allowed_origins: z.array(z.string().regex(ORIGIN)).max(MAX_ALLOWED_ORIGINS).default([]),
     default_tags: z.array(z.string().regex(UUID)).max(20).default([]),
     /** 'auto' = the Leads auto-assign rotation; 'none'; or a member's user id. */
     assign_to: z.union([z.literal('auto'), z.literal('none'), z.string().regex(UUID)]).default('auto'),

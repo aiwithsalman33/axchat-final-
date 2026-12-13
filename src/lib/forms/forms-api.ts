@@ -11,10 +11,13 @@ import {
   parseFormSchema,
   parseFormSettings,
   parseFormTheme,
+  FORM_KINDS,
+  type FormKind,
   type FormSchema,
   type FormSettings,
   type FormTheme,
 } from './schema'
+import { embedBaseSchema } from './website-embed'
 
 export const FORM_STATUSES = ['draft', 'published', 'closed'] as const
 export type FormStatus = (typeof FORM_STATUSES)[number]
@@ -25,7 +28,7 @@ export function isFormStatus(v: unknown): v is FormStatus {
 
 /** Columns for the list page (no schemas). */
 export const FORM_LIST_COLUMNS =
-  'id, public_id, title, status, version, response_count, last_response_at, created_by, created_at, updated_at, published_at, closed_at'
+  'id, public_id, kind, title, status, version, response_count, last_response_at, created_by, created_at, updated_at, published_at, closed_at'
 
 /** Everything the editor needs. */
 export const FORM_COLUMNS = `${FORM_LIST_COLUMNS}, description, schema, published_schema, settings, theme`
@@ -33,6 +36,8 @@ export const FORM_COLUMNS = `${FORM_LIST_COLUMNS}, description, schema, publishe
 export interface FormListRow {
   id: string
   public_id: string
+  /** hosted = the /f page; embed = a website's own form through /embed.js. */
+  kind: FormKind
   title: string
   status: FormStatus
   version: number
@@ -63,6 +68,11 @@ export interface FormView extends FormListRow {
   has_unpublished_changes: boolean
 }
 
+/** A stored kind (rows made before migration 0029 have none: hosted). */
+export function formKind(v: unknown): FormKind {
+  return v === 'embed' ? 'embed' : 'hosted'
+}
+
 /** Stored row → what the editor gets: schemas parsed, settings with defaults. */
 export function toFormView(row: FormRow): FormView {
   const schema = parseFormSchema(row.schema) ?? emptySchema()
@@ -70,6 +80,7 @@ export function toFormView(row: FormRow): FormView {
   return {
     id: row.id,
     public_id: row.public_id,
+    kind: formKind(row.kind),
     title: row.title,
     status: row.status,
     version: row.version,
@@ -125,6 +136,7 @@ function cleanDescription(v: unknown): string | null | undefined {
 }
 
 export interface CreateFormInput {
+  kind: FormKind
   title: string
   description: string | null
   schema: FormSchema
@@ -140,13 +152,21 @@ export function parseCreateBody(body: unknown): CreateFormInput | { error: BodyE
   if (!title) return { error: 'invalidTitle' }
   const description = cleanDescription(b.description)
   if (description === undefined && b.description !== undefined) return { error: 'invalidBody' }
-  const schema = b.schema === undefined ? emptySchema() : parseFormSchema(b.schema)
+  if (b.kind !== undefined && !(FORM_KINDS as readonly unknown[]).includes(b.kind)) return { error: 'invalidBody' }
+  const kind: FormKind = b.kind === 'embed' ? 'embed' : 'hosted'
+  // An embed form has no questions of its own: the website's fields are kept as they arrive.
+  const schema = kind === 'embed' ? embedBaseSchema() : b.schema === undefined ? emptySchema() : parseFormSchema(b.schema)
   if (!schema) return { error: 'invalidSchema' }
-  const settings = b.settings === undefined ? formSettingsSchema.safeParse({}) : formSettingsSchema.safeParse(b.settings)
+  // A website's own form has no captcha widget unless the site adds one: off by default.
+  const defaults = kind === 'embed' ? { require_captcha: false } : {}
+  const given = b.settings
+  const settings = formSettingsSchema.safeParse(
+    given === undefined ? defaults : given && typeof given === 'object' && !Array.isArray(given) ? { ...defaults, ...given } : given,
+  )
   if (!settings.success) return { error: 'invalidSettings' }
   const theme = b.theme === undefined ? formThemeSchema.safeParse({}) : formThemeSchema.safeParse(b.theme)
   if (!theme.success) return { error: 'invalidTheme' }
-  return { title, description: description ?? null, schema, settings: settings.data, theme: theme.data }
+  return { kind, title, description: description ?? null, schema, settings: settings.data, theme: theme.data }
 }
 
 export interface PatchFormInput {

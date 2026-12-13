@@ -59,9 +59,10 @@ export async function GET(request: Request) {
 }
 
 /**
- * POST /api/forms {title, description?, schema?, settings?, theme?} —
- * a new draft (blank, or from a template the client built). Admins and
- * owners. The public id is random; a clash (astronomically rare) retries.
+ * POST /api/forms {kind?, title, description?, schema?, settings?, theme?} —
+ * a new draft (blank, or from a template the client built), or, with
+ * kind 'embed', a live website embed form (src/lib/forms/website-embed.ts).
+ * Admins and owners. The public id is random; a clash (astronomically rare) retries.
  */
 export async function POST(request: Request) {
   if (!isSameOrigin(request)) return crossOriginRefused()
@@ -85,6 +86,11 @@ export async function POST(request: Request) {
           settings: input.settings,
           theme: input.theme,
           created_by: userId,
+          // A website embed form has no builder and no Publish step: it takes
+          // submissions from its listed sites as soon as it exists.
+          ...(input.kind === 'embed'
+            ? { kind: 'embed', status: 'published', published_schema: input.schema, version: 1, published_at: new Date().toISOString() }
+            : {}),
         })
         .select('id, public_id')
         .single<{ id: string; public_id: string }>()

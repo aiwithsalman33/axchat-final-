@@ -154,12 +154,21 @@ const nextConfig: NextConfig = {
         headers: [{ key: "Cache-Control", value: "no-store" }],
       },
       {
-        source: "/:path((?!_next/static|_next/image|api).*)",
+        source: "/:path((?!_next/static|_next/image|api|embed\\.js$).*)",
         headers: [
           {
             key: "Cache-Control",
             value: "private, no-store",
           },
+        ],
+      },
+      {
+        // The website embed script is loaded by other sites on every page view:
+        // cache it (an hour in browsers, a day at the edge), no cookies involved.
+        source: "/embed.js",
+        headers: [
+          { key: "Cache-Control", value: "public, max-age=3600, s-maxage=86400" },
+          { key: "Cross-Origin-Resource-Policy", value: "cross-origin" },
         ],
       },
       {

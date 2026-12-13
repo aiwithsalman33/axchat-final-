@@ -19,6 +19,9 @@ vi.mock('@/lib/email/mailer', async (importActual) => ({
 import type { FormSchema } from './schema'
 import { formTagName, ingestFormResponse, MAX_INGEST_ATTEMPTS } from './ingest-response'
 import { openFormLeadDeal, type FormLeadForDeal } from './form-deal'
+import { defaultSettings } from './schema'
+import { contactFromAnswers } from './submission'
+import { embedAnswers } from './website-embed'
 
 let tables: Tables
 let db: DbClient
@@ -370,5 +373,117 @@ describe('formTagName', () => {
   it('fits the tag length limit', () => {
     expect(formTagName('Contact us')).toBe('form: Contact us')
     expect(formTagName('x'.repeat(80))).toHaveLength(50)
+  })
+})
+
+describe('ingestFormResponse ← website embed', () => {
+  const P1 = '66666666-6666-4666-8666-666666666661'
+  const S1 = '88888888-8888-4888-8888-888888888881'
+
+  /** A response exactly as the embed endpoint stores it. */
+  function embedResponse(fields: [string, string][], extra: Row = {}): Row {
+    const { schema, answers } = embedAnswers(fields)
+    const contact = contactFromAnswers(schema, defaultSettings(), answers, '91')
+    return response({
+      answers,
+      schema_snapshot: schema,
+      name: contact.name,
+      email: contact.email,
+      phone: contact.phone,
+      phone_raw: contact.phoneRaw,
+      whatsapp_consent: null,
+      consent_text: null,
+      origin: 'embed',
+      external_id: 'sub_abcdefgh',
+      ...extra,
+    })
+  }
+
+  beforeEach(() => {
+    tables.forms[0].title = 'GameOn – Turf Calculator'
+    tables.forms[0].settings = settings({
+      deal_title_template: '{{name}} – {{answers.turf_type}} turf, {{answers.area_sqft}} sq ft',
+      deal_value_field: 'estimate_total',
+    })
+    tables.accounts[0].default_currency = 'INR'
+    tables.pipelines = [{ id: P1, account_id: 'A', created_at: '2026-01-01T00:00:00Z' }]
+    tables.pipeline_stages = [{ id: S1, pipeline_id: P1, position: 0 }]
+    tables.profiles = []
+    tables.deals = []
+  })
+
+  it('makes the lead, the contact (tagged with the form), and the deal from the template and value field', async () => {
+    tables.form_responses = [
+      embedResponse([
+        ['name', 'Ravi Kumar'],
+        ['phone', '98765 43210'],
+        ['area_sqft', '1200'],
+        ['turf_type', 'Premium'],
+        ['estimate_total', '₹ 96,000'],
+      ]),
+    ]
+    const r = await run()
+    expect(r).toMatchObject({ status: 'done', leadCreated: true })
+
+    expect(tables.contacts).toEqual([expect.objectContaining({ phone: '+919876543210', name: 'Ravi Kumar' })])
+    const names = tables.tags.filter((t) => t.account_id === 'A').map((t) => t.name)
+    expect(names).toEqual(expect.arrayContaining(['website-form', 'form: GameOn – Turf Calculator', 'vip']))
+
+    const [lead] = tables.meta_leads
+    expect(lead).toMatchObject({ source: 'website_form', full_name: 'Ravi Kumar', phone: '+919876543210', contact_id: tables.contacts[0].id })
+    // Every field the site sent, labelled with its own key.
+    expect(lead.answers).toEqual(
+      expect.arrayContaining([
+        { key: 'area_sqft', label: 'area_sqft', value: '1200' },
+        { key: 'turf_type', label: 'turf_type', value: 'Premium' },
+        { key: 'estimate_total', label: 'estimate_total', value: '₹ 96,000' },
+      ]),
+    )
+
+    expect(tables.deals).toEqual([
+      expect.objectContaining({
+        lead_id: lead.id,
+        contact_id: tables.contacts[0].id,
+        title: 'Ravi Kumar – Premium turf, 1200 sq ft',
+        value: 96000,
+        currency: 'INR',
+        pipeline_id: P1,
+        stage_id: S1,
+      }),
+    ])
+    expect(tables.deals[0].notes).toContain('estimate_total: ₹ 96,000')
+
+    // Webhooks carry the other details too.
+    const formSubmitted = h.dispatch.mock.calls.find(([, , event]) => event === 'form.submitted')!
+    expect((formSubmitted[3] as { answers: unknown[] }).answers).toEqual(
+      expect.arrayContaining([{ key: 'turf_type', label: 'turf_type', value: 'Premium' }]),
+    )
+  })
+
+  it('no phone: still a lead and a deal, linked to the contact with the same email, none created', async () => {
+    tables.contacts = [{ id: 'c-existing', account_id: 'A', phone: '+919999999999', email: 'asha@example.com', name: 'Asha' }]
+    tables.forms[0].settings = settings()
+    tables.form_responses = [
+      embedResponse([
+        ['name', 'Asha'],
+        ['email', 'Asha@Example.com'],
+        ['message', 'Call me after 6'],
+      ]),
+    ]
+    const r = await run()
+    expect(r).toMatchObject({ status: 'done', leadCreated: true, contactId: 'c-existing' })
+    expect(tables.contacts).toHaveLength(1)
+    expect(tables.meta_leads[0]).toMatchObject({ phone: null, email: 'asha@example.com', contact_id: 'c-existing' })
+    expect(tables.deals).toEqual([expect.objectContaining({ contact_id: 'c-existing', title: 'Asha', value: 0 })])
+  })
+
+  it('no phone and no matching contact: a lead and a deal without a contact', async () => {
+    tables.forms[0].settings = settings()
+    tables.form_responses = [embedResponse([['email', 'new@example.com']])]
+    const r = await run()
+    expect(r).toMatchObject({ status: 'done', leadCreated: true, contactId: null })
+    expect(tables.contacts).toHaveLength(0)
+    expect(tables.meta_leads[0]).toMatchObject({ phone: null, email: 'new@example.com', contact_id: null })
+    expect(tables.deals).toEqual([expect.objectContaining({ contact_id: null, title: 'new@example.com' })])
   })
 })

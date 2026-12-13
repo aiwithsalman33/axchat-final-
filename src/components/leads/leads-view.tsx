@@ -767,6 +767,9 @@ export function LeadsView() {
                         </button>
                         <span className="block truncate text-xs text-muted-foreground">
                           {[l.phone ?? l.phone_raw, l.email].filter(Boolean).join(' · ') || t('noContactDetails')}
+                          {!l.phone && !l.phone_raw && l.email ? (
+                            <span className="ms-1.5 rounded bg-status-warning-bg px-1 py-px text-[10px] font-medium text-status-warning">{t('noPhone')}</span>
+                          ) : null}
                         </span>
                       </div>
                     </div>

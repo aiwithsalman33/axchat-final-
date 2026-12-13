@@ -19,6 +19,7 @@ const h = vi.hoisted(() => ({
     pending: [] as Record<string, unknown>[],
     pendingUpdateError: null as { message: string } | null,
     pendingInsertError: null as { message: string } | null,
+    dealInserts: [] as Record<string, unknown>[],
   },
 }));
 
@@ -113,6 +114,10 @@ vi.mock("./admin-client", () => {
       }
       return { data: { steps_executed: [], status: "success" }, error: null };
     }
+    if (table === "deals" && type === "insert") {
+      state.dealInserts.push(ops.payload as Record<string, unknown>);
+      return { data: null, error: null };
+    }
     if (table === "automation_steps") {
       const rows = state.steps
         .filter((r) => matches(r, ops.filters))
@@ -179,6 +184,14 @@ vi.mock("@/lib/meta/lead-auto-message", () => ({
 
 vi.mock("@/lib/forms/form-automation", () => ({
   responseAnswersForTrigger: vi.fn(async () => ({ course: "py", topics: ["ai", "web"] })),
+  formTextVarsForRun: vi.fn(async () => ({
+    "form.title": "GameOn – Turf Calculator",
+    "lead.name": "Ravi Kumar",
+    "lead.phone": "+919876543210",
+    "lead.email": "",
+    "answers.turf_type": "Premium",
+    "answers.area_sqft": "1200",
+  })),
 }));
 
 import {
@@ -188,12 +201,13 @@ import {
   requeueStalledExecutions,
   resumeAwaitingReply,
   resumePendingExecution,
+  interpolateText,
   runAutomationsForTrigger,
   triggerMatches,
 } from "./engine";
 import { engineSendInteractive, engineSendText } from "./meta-send";
 import { markLeadQueued, sendLeadTemplate } from "@/lib/meta/lead-auto-message";
-import { responseAnswersForTrigger } from "@/lib/forms/form-automation";
+import { formTextVarsForRun, responseAnswersForTrigger } from "@/lib/forms/form-automation";
 import { RetryStepLater, StopRun } from "./run-signals";
 import type { Automation, KeywordMatchTriggerConfig } from "@/types";
 
@@ -213,6 +227,7 @@ beforeEach(() => {
   h.state.pending = [];
   h.state.pendingUpdateError = null;
   h.state.pendingInsertError = null;
+  h.state.dealInserts = [];
   vi.clearAllMocks();
 });
 
@@ -1425,5 +1440,82 @@ describe("form_submitted runs", () => {
     expect(triggerMatches(a, { website_form_id: FORM }, { course: "py" })).toBe(true);
     expect(triggerMatches(a, { website_form_id: FORM }, null)).toBe(false);
     expect(triggerMatches(formAutomation() as unknown as Automation, {}, null)).toBe(false);
+  });
+});
+
+describe("form run variables", () => {
+  const FORM = "11111111-1111-4111-8111-111111111111";
+  const vars = {
+    "form.title": "Turf Calculator",
+    "lead.name": "Ravi",
+    "lead.phone": "+919876543210",
+    "lead.email": "ravi@example.com",
+    "answers.turf_type": "Premium",
+    "answers.aB3x-9_k": "hosted id",
+  };
+
+  it("interpolates answers, form and lead tokens; unknown tokens are empty", () => {
+    expect(
+      interpolateText(
+        "{{lead.name}} ({{lead.phone}}, {{ lead.email }}) – {{form.title}}: {{answers.turf_type}} / {{answers.Turf-Type}} / {{answers.aB3x-9_k}} {{answers.nope}}{{lead.city}}",
+        {},
+        vars,
+      ),
+    ).toBe("Ravi (+919876543210, ravi@example.com) – Turf Calculator: Premium / Premium / hosted id ");
+  });
+
+  it("keeps the old tokens, and form tokens are empty outside form runs", () => {
+    expect(interpolateText("{{message.text}} {{vars.x}} {{lead.name}}", { message_text: "hi", vars: { x: 1 } })).toBe("hi 1 ");
+  });
+
+  it("create_deal runs with a lead but no contact, titled from the form variables", async () => {
+    h.state.automations = [
+      { id: "a1", account_id: ACCOUNT, user_id: "u1", trigger_type: "form_submitted", trigger_config: { form_ids: [FORM] }, is_active: true },
+    ];
+    h.state.steps = [
+      {
+        id: "s1",
+        automation_id: "a1",
+        step_type: "create_deal",
+        position: 0,
+        parent_step_id: null,
+        step_config: { pipeline_id: "p1", stage_id: "st1", title: "{{lead.name}} – {{answers.turf_type}} ({{form.title}})", value: 0 },
+      },
+    ];
+    await runAutomationsForTrigger({
+      accountId: ACCOUNT,
+      triggerType: "form_submitted",
+      contactId: null,
+      context: { website_form_id: FORM, form_response_id: "resp-1", lead_id: "lead-1" },
+    });
+    expect(formTextVarsForRun).toHaveBeenCalledTimes(1);
+    expect(h.state.dealInserts).toEqual([
+      expect.objectContaining({
+        account_id: ACCOUNT,
+        contact_id: null,
+        pipeline_id: "p1",
+        stage_id: "st1",
+        title: "Ravi Kumar – Premium (GameOn – Turf Calculator)",
+      }),
+    ]);
+    expect(h.state.logUpdates.at(-1)!.status).toBe("success");
+  });
+
+  it("reads no form variables for a step without tokens", async () => {
+    h.state.owned = { id: "c1" };
+    h.state.automations = [
+      { id: "a1", account_id: ACCOUNT, user_id: "u1", trigger_type: "form_submitted", trigger_config: { form_ids: [FORM] }, is_active: true },
+    ];
+    h.state.steps = [
+      { id: "s1", automation_id: "a1", step_type: "create_deal", position: 0, parent_step_id: null, step_config: { pipeline_id: "p1", stage_id: "st1", title: "Plain" } },
+    ];
+    await runAutomationsForTrigger({
+      accountId: ACCOUNT,
+      triggerType: "form_submitted",
+      contactId: "c1",
+      context: { website_form_id: FORM, form_response_id: "resp-1", lead_id: "lead-1" },
+    });
+    expect(formTextVarsForRun).not.toHaveBeenCalled();
+    expect(h.state.dealInserts).toEqual([expect.objectContaining({ title: "Plain", contact_id: "c1" })]);
   });
 });

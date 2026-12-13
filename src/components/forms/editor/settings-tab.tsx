@@ -12,7 +12,7 @@ import { Textarea } from '@/components/ui/textarea'
 import { inputClass } from '@/components/forms/public/form-fields'
 import { DEFAULT_ACCENT } from '@/components/forms/public/form-renderer'
 import { cn } from '@/lib/utils'
-import { FORM_LANGUAGES, isHttpUrl, isWhatsAppNumber, type FormSettings, type FormTheme } from '@/lib/forms/schema'
+import { answerFields, FORM_LANGUAGES, isHttpUrl, isWhatsAppNumber, type FormSettings, type FormTheme } from '@/lib/forms/schema'
 import type { EditorOptions } from './form-editor'
 import type { Draft } from './use-form-draft'
 
@@ -141,11 +141,154 @@ function UrlInput({ id, value, onChange, placeholder }: { id: string; value: str
 }
 
 /** The Settings tab: what happens with a response, the thank-you screen, notifications, privacy, look. */
+/**
+ * What a response does in the CRM: lead, deal (pipeline, stage, title,
+ * value), tags, assignee. Shared by hosted forms (Settings tab) and
+ * website embed forms (Embed on website tab).
+ */
+export function CrmSettings({
+  settings: s,
+  set,
+  options,
+  valueFields,
+}: {
+  settings: FormSettings
+  set: (patch: Partial<FormSettings>) => void
+  options: EditorOptions
+  /** Hosted forms: the questions a deal value can come from. Omitted: a free key (embed forms). */
+  valueFields?: { id: string; label: string }[]
+}) {
+  const t = useTranslations('Forms.settings')
+  const ids = { assign: useId(), dealPipeline: useId(), dealStage: useId(), dealTitle: useId(), dealValue: useId() }
+  return (
+    <Section title={t('crm.title')} description={t('crm.description')}>
+      <Toggle label={t('crm.createLead')} hint={t('crm.createLeadHint')} checked={s.create_lead} onChange={(v) => set({ create_lead: v })} />
+      {s.create_lead ? (
+        <div className="space-y-3 rounded-lg border border-border p-3">
+          <Toggle label={t('crm.createDeal')} hint={t('crm.createDealHint')} checked={s.create_deal} onChange={(v) => set({ create_deal: v })} />
+          {s.create_deal ? (
+            (options.pipelines?.length ?? 0) > 0 ? (
+              <div className="grid gap-3 sm:grid-cols-2">
+                <Field label={t('crm.dealPipeline')} htmlFor={ids.dealPipeline}>
+                  <select
+                    id={ids.dealPipeline}
+                    className={selectClass}
+                    value={s.deal_pipeline_id ?? ''}
+                    onChange={(e) => set({ deal_pipeline_id: e.target.value || null, deal_stage_id: null })}
+                  >
+                    <option value="">{t('crm.dealPipelineDefault')}</option>
+                    {options.pipelines!.map((p) => (
+                      <option key={p.id} value={p.id}>
+                        {p.name}
+                      </option>
+                    ))}
+                  </select>
+                </Field>
+                <Field label={t('crm.dealStage')} htmlFor={ids.dealStage}>
+                  <select
+                    id={ids.dealStage}
+                    className={selectClass}
+                    value={s.deal_stage_id ?? ''}
+                    disabled={!s.deal_pipeline_id}
+                    onChange={(e) => set({ deal_stage_id: e.target.value || null })}
+                  >
+                    <option value="">{t('crm.dealStageDefault')}</option>
+                    {(options.pipelines!.find((p) => p.id === s.deal_pipeline_id)?.stages ?? []).map((st) => (
+                      <option key={st.id} value={st.id}>
+                        {st.name}
+                      </option>
+                    ))}
+                  </select>
+                </Field>
+              </div>
+            ) : (
+              <p className="text-xs text-muted-foreground">{t('crm.noPipelines')}</p>
+            )
+          ) : null}
+          {s.create_deal ? (
+            <div className="grid gap-3 sm:grid-cols-2">
+              <Field label={t('crm.dealTitle')} hint={t.raw('crm.dealTitleHint') as string} htmlFor={ids.dealTitle}>
+                <Input
+                  id={ids.dealTitle}
+                  value={s.deal_title_template}
+                  maxLength={200}
+                  placeholder="{{name}} – {{form}}"
+                  onChange={(e) => set({ deal_title_template: e.target.value })}
+                />
+              </Field>
+              <Field label={t('crm.dealValue')} hint={t('crm.dealValueHint')} htmlFor={ids.dealValue}>
+                {valueFields ? (
+                  <select id={ids.dealValue} className={selectClass} value={s.deal_value_field} onChange={(e) => set({ deal_value_field: e.target.value })}>
+                    <option value="">{t('crm.dealValueNone')}</option>
+                    {valueFields.map((f) => (
+                      <option key={f.id} value={f.id}>
+                        {f.label}
+                      </option>
+                    ))}
+                  </select>
+                ) : (
+                  <Input
+                    id={ids.dealValue}
+                    value={s.deal_value_field}
+                    maxLength={64}
+                    placeholder="estimate_total"
+                    onChange={(e) => set({ deal_value_field: e.target.value.replace(/[^A-Za-z0-9_-]/g, '_').slice(0, 64) })}
+                  />
+                )}
+              </Field>
+            </div>
+          ) : null}
+        </div>
+      ) : null}
+      <div className="space-y-1.5">
+        <Label>{t('crm.tags')}</Label>
+        <p className="text-xs text-muted-foreground">{t('crm.tagsHint')}</p>
+        {options.tags.length ? (
+          <div className="flex flex-wrap gap-2">
+            {options.tags.map((tag) => {
+              const on = s.default_tags.includes(tag.id)
+              return (
+                <label key={tag.id} className={cn('inline-flex cursor-pointer items-center gap-1.5 rounded-full border px-2.5 py-1 text-xs', on ? 'border-primary bg-primary/5' : 'border-border')}>
+                  <input
+                    type="checkbox"
+                    className="size-3.5 accent-primary"
+                    checked={on}
+                    disabled={!on && s.default_tags.length >= 20}
+                    onChange={(e) => set({ default_tags: e.target.checked ? [...s.default_tags, tag.id] : s.default_tags.filter((x) => x !== tag.id) })}
+                  />
+                  <span className="size-2 rounded-full" style={{ background: tag.color ?? '#94a3b8' }} aria-hidden />
+                  {tag.name}
+                </label>
+              )
+            })}
+          </div>
+        ) : (
+          <p className="text-xs text-muted-foreground">{t('crm.noTags')}</p>
+        )}
+      </div>
+      <Field label={t('crm.assign')} hint={t('crm.assignHint')} htmlFor={ids.assign}>
+        <select id={ids.assign} className={selectClass} value={s.assign_to} onChange={(e) => set({ assign_to: e.target.value as FormSettings['assign_to'] })}>
+          <option value="auto">{t('crm.assignAuto')}</option>
+          <option value="none">{t('crm.assignNone')}</option>
+          {options.members.map((m) => (
+            <option key={m.userId} value={m.userId}>
+              {m.name ?? m.userId.slice(0, 8)}
+            </option>
+          ))}
+        </select>
+      </Field>
+    </Section>
+  )
+}
+
 export function SettingsTab({ draft, update, options }: { draft: Draft; update: Update; options: EditorOptions }) {
   const t = useTranslations('Forms.settings')
   const tLang = useTranslations('Forms.languages')
   const s = draft.settings
   const theme = draft.theme
+  const valueFields = answerFields(draft.schema)
+    .filter((f) => f.type === 'number' || f.type === 'short_text' || f.type === 'hidden')
+    .map((f) => ({ id: f.id, label: f.label.trim() || f.id }))
   const set = (patch: Partial<FormSettings>) => update((d) => ({ settings: { ...d.settings, ...patch } }))
   const setTheme = (patch: Partial<FormTheme>) =>
     update((d) => {
@@ -154,9 +297,6 @@ export function SettingsTab({ draft, update, options }: { draft: Draft; update: 
       return { theme: next }
     })
   const ids = {
-    assign: useId(),
-    dealPipeline: useId(),
-    dealStage: useId(),
     limit: useId(),
     dup: useId(),
     close: useId(),
@@ -178,90 +318,7 @@ export function SettingsTab({ draft, update, options }: { draft: Draft; update: 
 
   return (
     <div className="mx-auto max-w-3xl space-y-4">
-      <Section title={t('crm.title')} description={t('crm.description')}>
-        <Toggle label={t('crm.createLead')} hint={t('crm.createLeadHint')} checked={s.create_lead} onChange={(v) => set({ create_lead: v })} />
-        {s.create_lead ? (
-          <div className="space-y-3 rounded-lg border border-border p-3">
-            <Toggle label={t('crm.createDeal')} hint={t('crm.createDealHint')} checked={s.create_deal} onChange={(v) => set({ create_deal: v })} />
-            {s.create_deal ? (
-              (options.pipelines?.length ?? 0) > 0 ? (
-                <div className="grid gap-3 sm:grid-cols-2">
-                  <Field label={t('crm.dealPipeline')} htmlFor={ids.dealPipeline}>
-                    <select
-                      id={ids.dealPipeline}
-                      className={selectClass}
-                      value={s.deal_pipeline_id ?? ''}
-                      onChange={(e) => set({ deal_pipeline_id: e.target.value || null, deal_stage_id: null })}
-                    >
-                      <option value="">{t('crm.dealPipelineDefault')}</option>
-                      {options.pipelines!.map((p) => (
-                        <option key={p.id} value={p.id}>
-                          {p.name}
-                        </option>
-                      ))}
-                    </select>
-                  </Field>
-                  <Field label={t('crm.dealStage')} htmlFor={ids.dealStage}>
-                    <select
-                      id={ids.dealStage}
-                      className={selectClass}
-                      value={s.deal_stage_id ?? ''}
-                      disabled={!s.deal_pipeline_id}
-                      onChange={(e) => set({ deal_stage_id: e.target.value || null })}
-                    >
-                      <option value="">{t('crm.dealStageDefault')}</option>
-                      {(options.pipelines!.find((p) => p.id === s.deal_pipeline_id)?.stages ?? []).map((st) => (
-                        <option key={st.id} value={st.id}>
-                          {st.name}
-                        </option>
-                      ))}
-                    </select>
-                  </Field>
-                </div>
-              ) : (
-                <p className="text-xs text-muted-foreground">{t('crm.noPipelines')}</p>
-              )
-            ) : null}
-          </div>
-        ) : null}
-        <div className="space-y-1.5">
-          <Label>{t('crm.tags')}</Label>
-          <p className="text-xs text-muted-foreground">{t('crm.tagsHint')}</p>
-          {options.tags.length ? (
-            <div className="flex flex-wrap gap-2">
-              {options.tags.map((tag) => {
-                const on = s.default_tags.includes(tag.id)
-                return (
-                  <label key={tag.id} className={cn('inline-flex cursor-pointer items-center gap-1.5 rounded-full border px-2.5 py-1 text-xs', on ? 'border-primary bg-primary/5' : 'border-border')}>
-                    <input
-                      type="checkbox"
-                      className="size-3.5 accent-primary"
-                      checked={on}
-                      disabled={!on && s.default_tags.length >= 20}
-                      onChange={(e) => set({ default_tags: e.target.checked ? [...s.default_tags, tag.id] : s.default_tags.filter((x) => x !== tag.id) })}
-                    />
-                    <span className="size-2 rounded-full" style={{ background: tag.color ?? '#94a3b8' }} aria-hidden />
-                    {tag.name}
-                  </label>
-                )
-              })}
-            </div>
-          ) : (
-            <p className="text-xs text-muted-foreground">{t('crm.noTags')}</p>
-          )}
-        </div>
-        <Field label={t('crm.assign')} hint={t('crm.assignHint')} htmlFor={ids.assign}>
-          <select id={ids.assign} className={selectClass} value={s.assign_to} onChange={(e) => set({ assign_to: e.target.value as FormSettings['assign_to'] })}>
-            <option value="auto">{t('crm.assignAuto')}</option>
-            <option value="none">{t('crm.assignNone')}</option>
-            {options.members.map((m) => (
-              <option key={m.userId} value={m.userId}>
-                {m.name ?? m.userId.slice(0, 8)}
-              </option>
-            ))}
-          </select>
-        </Field>
-      </Section>
+      <CrmSettings settings={s} set={set} options={options} valueFields={valueFields} />
 
       <Section title={t('limits.title')}>
         <div className="grid gap-4 sm:grid-cols-2">

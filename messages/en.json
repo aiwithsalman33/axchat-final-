@@ -3687,7 +3687,8 @@
       "fileNotFound": "File not found.",
       "storageUnavailable": "File storage isn’t available right now. Try again later.",
       "deleteNeedsAdmin": "Only admins and owners can delete responses.",
-      "createTagNeedsAdmin": "Only admins and owners can create tags. Pick an existing tag."
+      "createTagNeedsAdmin": "Only admins and owners can create tags. Pick an existing tag.",
+      "embedClosed": "This website form is closed. Reopen it to send a test."
     }
   },
   "Marketing": {
@@ -4395,7 +4396,8 @@
       "tagRemoved": "Tag removed",
       "tagFailed": "Couldn’t update the tags.",
       "response": "Form response",
-      "viewResponse": "View the form response"
+      "viewResponse": "View the form response",
+      "noPhone": "No phone number: no WhatsApp contact was made. It is linked to an existing contact when the email matches."
     },
     "autoMessage": {
       "title": "WhatsApp auto-message",
@@ -4523,7 +4525,8 @@
       "last7": "New in the last 7 days",
       "stillNew": "Still marked New",
       "replied": "Replied on WhatsApp (7 days)"
-    }
+    },
+    "noPhone": "no phone"
   },
   "WhatsAppSendErrors": {
     "notOnWhatsApp": "This number isn’t on WhatsApp, or can’t receive this message right now.",
@@ -4919,7 +4922,8 @@
       "tabs": {
         "questions": "Questions",
         "responses": "Responses",
-        "settings": "Settings"
+        "settings": "Settings",
+        "embed": "Embed on website"
       },
       "palette": {
         "contact": "Contact",
@@ -5052,7 +5056,8 @@
           "gt": "is more than",
           "lt": "is less than"
         }
-      }
+      },
+      "websiteForm": "Website form"
     },
     "settings": {
       "invalidUrl": "Enter a full link starting with https://",
@@ -5074,7 +5079,12 @@
         "dealPipelineDefault": "First pipeline",
         "dealStage": "Stage",
         "dealStageDefault": "First stage",
-        "noPipelines": "Deals go to your first pipeline. Open Deals once to create it."
+        "noPipelines": "Deals go to your first pipeline. Open Deals once to create it.",
+        "dealTitle": "Deal title",
+        "dealTitleHint": "Use {{name}}, {{form}} and {{answers.field_name}}. Empty = the person’s name.",
+        "dealValue": "Deal value from",
+        "dealValueHint": "The answer that holds the amount, e.g. estimate_total. Empty = no value.",
+        "dealValueNone": "No value"
       },
       "limits": {
         "title": "Responses",
@@ -5218,6 +5228,65 @@
       "search": "Search",
       "searchPlaceholder": "Name, phone, email or reference",
       "done": "{count, plural, one {Exported # response} other {Exported # responses}}"
+    },
+    "newWebsiteForm": "New website form",
+    "websiteForm": "Website form",
+    "embed": {
+      "otherDetails": "Other details",
+      "copy": "Copy",
+      "copied": "Copied",
+      "setupTitle": "Set up in four steps",
+      "setupDescription": "Your website keeps its own form. A small script sends each submission here as a lead, a contact and a deal.",
+      "steps": {
+        "domains": "Add your website’s address below (with and without www. if your site uses both).",
+        "copy": "Copy snippet A (or B for calculators and custom code).",
+        "paste": "Paste it on your website, at the end of the page (just before the closing body tag), on the pages with the form.",
+        "test": "Send a test submission, then submit the real form once and watch “Last received”."
+      },
+      "siteTitle": "Website",
+      "name": "Form name",
+      "origins": "Allowed websites",
+      "originsHint": "Only these exact addresses may send submissions. http://localhost works only when you add it.",
+      "originsEmpty": "No website added yet: submissions from your site will be refused until you add its address.",
+      "originAdd": "Add",
+      "originRemove": "Remove {origin}",
+      "originInvalid": "Enter a website address like https://www.example.com.",
+      "originDuplicate": "That website is already on the list.",
+      "originTooMany": "At most {max} websites.",
+      "captcha": "Require a captcha",
+      "captchaHint": "Only turn this on if your form already shows a Cloudflare Turnstile widget with this workspace’s site key.",
+      "snippetTitle": "Snippets",
+      "whereToPaste": "Paste the snippet on every page that has the form, at the end of the page (just before the closing body tag). In WordPress: a “Custom HTML” block or your theme’s footer scripts. It never blocks or changes your form.",
+      "selector": "Which form to capture (CSS selector)",
+      "selectorHint": "form = every form on the page; #contact-form = just that one.",
+      "snippetA": "A · Capture your form automatically",
+      "snippetB": "B · Send from your own code (calculators, multi-step forms)",
+      "fieldsNote": "Name, email and phone are found by their usual names (name, full_name, email, phone, mobile, whatsapp …). Every other field is kept under its own name in “Other details”.",
+      "testTitle": "Test",
+      "sendTest": "Send test submission",
+      "testSent": "Test sent. It will show under Responses, Leads and Deals in a few seconds.",
+      "testFailed": "Couldn’t send the test. Please try again.",
+      "nothingYet": "Nothing received yet.",
+      "lastReceived": "Last received {when} from {site}",
+      "lastReceivedSpam": "Last received {when} from {site}, held as spam",
+      "unknownSite": "an unknown page",
+      "new": {
+        "title": "New website form",
+        "description": "Collect submissions from a form on your own website (contact form, quote calculator …) straight into Leads, Contacts and Deals.",
+        "name": "Form name",
+        "namePlaceholder": "Contact us",
+        "site": "Your website (optional)",
+        "siteHint": "You can add it later in the form’s Embed on website tab.",
+        "siteWillBe": "Submissions from {origin} will be accepted.",
+        "siteInvalid": "Enter a website address like https://www.example.com.",
+        "seedTitle": "GameOn example forms",
+        "seedHint": "Creates “GameOn – Contact Us” and “GameOn – Turf Calculator” (with the estimate as the deal value).",
+        "seed": "Create GameOn forms",
+        "seeded": "GameOn forms created",
+        "create": "Create",
+        "cancel": "Cancel",
+        "failed": "Couldn’t create the form. Please try again."
+      }
     }
   },
   "FormPublic": {

@@ -10,6 +10,7 @@ import {
   type FormField,
   type FormSchema,
   type FormSettings,
+  type FormKind,
   type FormTheme,
 } from './schema'
 
@@ -52,12 +53,19 @@ interface Row {
   response_count: number
 }
 
-export async function loadPublicForm(db: DbClient, publicId: string, now: Date = new Date()): Promise<PublicForm | null> {
+export async function loadPublicForm(
+  db: DbClient,
+  publicId: string,
+  now: Date = new Date(),
+  /** 'hosted' (the /f page and its endpoints) never finds a website embed form, and the other way round. */
+  kind: FormKind = 'hosted',
+): Promise<PublicForm | null> {
   if (!PUBLIC_ID.test(publicId)) return null
-  const { data, error } = await db
+  const query = db
     .from('forms')
     .select(COLUMNS)
     .eq('public_id', publicId)
+  const { data, error } = await (kind === 'embed' ? query.eq('kind', 'embed') : query.neq('kind', 'embed'))
     .in('status', ['published', 'closed'])
     .is('deleted_at', null)
     .maybeSingle()

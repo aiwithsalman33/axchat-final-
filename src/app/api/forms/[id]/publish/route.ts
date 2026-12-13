@@ -36,6 +36,8 @@ export async function POST(request: Request, { params }: { params: Promise<{ id:
     if (error) throw new Error(error.message)
     if (!row) return formsError('notFound', 404)
     const form = toFormView(row as unknown as FormRow)
+    // Website embed forms are live from the start and have no questions to publish.
+    if (form.kind === 'embed') return formsError('notReady', 422, { issues: [] })
 
     const issues = publishIssues(form.schema, form.settings, await formsConsentContext(db, accountId, id))
     if (issues.length) return formsError('notReady', 422, { issues })

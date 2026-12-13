@@ -4,7 +4,7 @@ import { useCallback, useEffect, useState } from 'react'
 import Link from 'next/link'
 import { useTranslations } from 'next-intl'
 import { toast } from 'sonner'
-import { ArrowLeft, CircleAlert, Cloud, CloudOff, Loader2, Rocket, Share2 } from 'lucide-react'
+import { ArrowLeft, CircleAlert, Cloud, CloudOff, Globe, Loader2, Rocket, Share2 } from 'lucide-react'
 
 import { Button } from '@/components/ui/button'
 import { ErrorState } from '@/components/ui/error-state'
@@ -19,6 +19,7 @@ import { QuestionsTab } from './questions-tab'
 import { ResponsesTab } from './responses-tab'
 import { SettingsTab } from './settings-tab'
 import { ShareDialog } from './share-dialog'
+import { EmbedTab } from '../embed/embed-tab'
 import { useFormDraft, type SaveState } from './use-form-draft'
 
 export interface EditorOptions {
@@ -35,7 +36,7 @@ interface FormResponse extends EditorOptions {
   canExport: boolean
 }
 
-type Tab = 'questions' | 'responses' | 'settings'
+type Tab = 'questions' | 'responses' | 'settings' | 'embed'
 
 function SaveIndicator({ state, error }: { state: SaveState; error: string | null }) {
   const t = useTranslations('Forms.editor.save')
@@ -71,8 +72,9 @@ export function FormEditor({ formId, initialTab }: { formId: string; initialTab?
       if (!res.ok) throw new Error()
       const body = (await res.json()) as FormResponse
       setData(body)
-      // People who can't edit come for the answers.
+      // People who can't edit come for the answers; a website form has no questions to edit.
       if (!body.canEdit) setTab('responses')
+      else if (body.form.kind === 'embed') setTab((v) => (v === 'responses' ? v : 'embed'))
     } catch {
       setFailed('error')
     }
@@ -123,6 +125,7 @@ export function FormEditor({ formId, initialTab }: { formId: string; initialTab?
 
   const form = data.form
   const canEdit = data.canEdit
+  const embed = form.kind === 'embed'
   const live = formOpenState({ status: form.status, response_count: form.response_count, settings: draft.settings })
   // The server compares draft and published on every save; this is fresh as of the last one.
   const unpublished = state === 'saved' ? form.has_unpublished_changes : true
@@ -140,6 +143,11 @@ export function FormEditor({ formId, initialTab }: { formId: string; initialTab?
           </Link>
           <h2 className="truncate text-h3 text-foreground">{draft.title}</h2>
           <FormStatusBadge status={form.status as FormStatus} />
+          {embed ? (
+            <span className="inline-flex items-center gap-1 rounded-full bg-primary-soft px-2 py-0.5 text-xs text-primary-soft-foreground">
+              <Globe className="size-3" aria-hidden /> {t('websiteForm')}
+            </span>
+          ) : null}
           {canEdit ? <SaveIndicator state={state} error={error} /> : null}
         </div>
         <div className="flex flex-wrap items-center gap-2">
@@ -148,12 +156,12 @@ export function FormEditor({ formId, initialTab }: { formId: string; initialTab?
               <CircleAlert className="size-3.5" aria-hidden /> {t(`notTaking.${live}`)}
             </span>
           ) : null}
-          {form.status !== 'draft' ? (
+          {form.status !== 'draft' && !embed ? (
             <Button variant="outline" onClick={() => setShareOpen(true)}>
               <Share2 aria-hidden /> {t('share')}
             </Button>
           ) : null}
-          {canEdit ? (
+          {canEdit && !embed ? (
             <Button onClick={() => void publish()} disabled={publishing || (form.version > 0 && !unpublished)}>
               {publishing ? <Loader2 className="animate-spin" aria-hidden /> : <Rocket aria-hidden />}
               {form.version === 0 ? t('publish') : unpublished ? t('publishChanges') : t('upToDate')}
@@ -162,33 +170,43 @@ export function FormEditor({ formId, initialTab }: { formId: string; initialTab?
         </div>
       </div>
 
-      {canEdit && form.version > 0 && unpublished ? (
+      {canEdit && !embed && form.version > 0 && unpublished ? (
         <p className="rounded-lg bg-status-warning-bg px-3 py-2 text-sm text-status-warning">{t('unpublishedNote')}</p>
       ) : null}
 
       <Tabs value={tab} onValueChange={(v) => setTab(v as Tab)}>
         <TabsList>
-          <TabsTrigger value="questions">{t('tabs.questions')}</TabsTrigger>
+          {embed ? (
+            <TabsTrigger value="embed">{t('tabs.embed')}</TabsTrigger>
+          ) : (
+            <TabsTrigger value="questions">{t('tabs.questions')}</TabsTrigger>
+          )}
           <TabsTrigger value="responses">
             {t('tabs.responses')}
             {form.response_count ? <span className="ms-1 tabular-nums text-muted-foreground">{form.response_count}</span> : null}
           </TabsTrigger>
-          {canEdit ? <TabsTrigger value="settings">{t('tabs.settings')}</TabsTrigger> : null}
+          {canEdit && !embed ? <TabsTrigger value="settings">{t('tabs.settings')}</TabsTrigger> : null}
         </TabsList>
-        <TabsContent value="questions" className="pt-4">
-          <QuestionsTab draft={draft} update={update} published={form.published_schema} readOnly={!canEdit} options={data} />
-        </TabsContent>
+        {embed ? (
+          <TabsContent value="embed" className="pt-4">
+            <EmbedTab formId={formId} publicId={form.public_id} draft={draft} update={update} options={data} canEdit={canEdit} />
+          </TabsContent>
+        ) : (
+          <TabsContent value="questions" className="pt-4">
+            <QuestionsTab draft={draft} update={update} published={form.published_schema} readOnly={!canEdit} options={data} />
+          </TabsContent>
+        )}
         <TabsContent value="responses" className="pt-4">
           <ResponsesTab form={form} />
         </TabsContent>
-        {canEdit ? (
+        {canEdit && !embed ? (
           <TabsContent value="settings" className="pt-4">
             <SettingsTab draft={draft} update={update} options={data} />
           </TabsContent>
         ) : null}
       </Tabs>
 
-      {form.status !== 'draft' ? (
+      {form.status !== 'draft' && !embed ? (
         <ShareDialog open={shareOpen} onOpenChange={setShareOpen} publicId={form.public_id} title={draft.title} />
       ) : null}
       <PublishIssuesDialog issues={issues} schema={draft.schema} onClose={() => setIssues(null)} />

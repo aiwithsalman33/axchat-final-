@@ -1,0 +1,275 @@
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import { makeFakeDb, type FakeDb } from '@/lib/meta/testing/fake-db'
+
+const h = vi.hoisted(() => ({
+  verify: vi.fn(async () => true),
+  ingest: vi.fn(async () => ({ status: 'done' })),
+  afterTasks: [] as (() => Promise<void>)[],
+}))
+vi.mock('next/server', async (importActual) => ({
+  ...(await importActual<typeof import('next/server')>()),
+  after: (fn: () => Promise<void>) => {
+    h.afterTasks.push(fn)
+  },
+}))
+vi.mock('@/lib/forms/ingest-response', () => ({ ingestFormResponse: h.ingest }))
+vi.mock('@/lib/db/server', () => ({ serviceDb: () => fake.db }))
+vi.mock('@/lib/forms/turnstile', async (importActual) => ({
+  ...(await importActual<typeof import('@/lib/forms/turnstile')>()),
+  verifyTurnstile: h.verify,
+}))
+
+import { __resetRateLimitForTests } from '@/lib/rate-limit'
+import { embedBaseSchema } from '@/lib/forms/website-embed'
+import { OPTIONS, POST } from './route'
+
+let fake: FakeDb
+const PUB = 'EmBeDfOrM1234567'
+const HOSTED_PUB = 'HoStEdFoRm123456'
+const OTHER_PUB = 'OtHeRfOrM1234567'
+const FORM = '11111111-1111-4111-8111-111111111111'
+const SITE = 'https://www.gameon.in'
+
+const formRow = (extra: Record<string, unknown> = {}) => ({
+  id: FORM,
+  account_id: 'A',
+  public_id: PUB,
+  kind: 'embed',
+  title: 'GameOn – Turf Calculator',
+  description: null,
+  status: 'published',
+  version: 1,
+  schema: embedBaseSchema(),
+  published_schema: embedBaseSchema(),
+  settings: { require_captcha: false, allowed_origins: [SITE] },
+  theme: {},
+  response_count: 0,
+  deleted_at: null,
+  ...extra,
+})
+
+beforeEach(() => {
+  process.env.AUTH_SECRET = 'z'.repeat(40)
+  delete process.env.TURNSTILE_SECRET_KEY
+  delete process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY
+  __resetRateLimitForTests()
+  h.verify.mockReset().mockResolvedValue(true)
+  h.ingest.mockClear()
+  h.afterTasks.length = 0
+  fake = makeFakeDb({
+    forms: [
+      formRow(),
+      // A hosted form is never reachable here.
+      formRow({ id: '22222222-2222-4222-8222-222222222222', public_id: HOSTED_PUB, kind: 'hosted' }),
+      // Another workspace's embed form, allowing the same site.
+      formRow({ id: '33333333-3333-4333-8333-333333333333', public_id: OTHER_PUB, account_id: 'B' }),
+    ],
+    accounts: [
+      { id: 'A', name: 'GameOn', lead_phone_country_code: '91' },
+      { id: 'B', name: 'Other', lead_phone_country_code: '1' },
+    ],
+    form_responses: [],
+  })
+})
+afterEach(() => vi.restoreAllMocks())
+
+let ipSeq = 0
+const ctx = (publicId = PUB) => ({ params: Promise.resolve({ publicId }) })
+
+function req(
+  body: unknown,
+  opts: { origin?: string | null; ip?: string; contentType?: string; publicId?: string; raw?: string } = {},
+): Request {
+  const headers: Record<string, string> = {
+    'content-type': opts.contentType ?? 'text/plain;charset=UTF-8',
+    'x-real-ip': opts.ip ?? `10.0.0.${++ipSeq}`,
+  }
+  if (opts.origin !== null) headers.origin = opts.origin ?? SITE
+  return new Request(`http://app.test/api/embed/${opts.publicId ?? PUB}/submit`, {
+    method: 'POST',
+    headers,
+    body: opts.raw ?? JSON.stringify(body),
+  })
+}
+
+const good = (extra: Record<string, unknown> = {}) => ({
+  submission_id: 'sub_abcdefgh',
+  fields: { name: 'Ravi Kumar', phone: '98765 43210', area_sqft: 1200, turf_type: 'Premium', estimate_total: '96,000' },
+  page_url: `${SITE}/calculator?utm_source=google`,
+  referrer: 'https://www.google.com/',
+  website: '',
+  elapsed_ms: 9000,
+  ...extra,
+})
+
+const responses = () => fake.tables.form_responses as Record<string, unknown>[]
+
+describe('POST /api/embed/:publicId/submit', () => {
+  it('stores the submission, echoes the origin and ingests after the reply', async () => {
+    const res = await POST(req(good()), ctx())
+    expect(res.status).toBe(200)
+    expect(res.headers.get('access-control-allow-origin')).toBe(SITE)
+    expect(res.headers.get('vary')).toContain('Origin')
+    const body = await res.json()
+    expect(body.ok).toBe(true)
+    expect(body.reference).toMatch(/^[A-Z0-9]{8}$/)
+
+    expect(responses()).toHaveLength(1)
+    const row = responses()[0]
+    expect(row).toMatchObject({
+      account_id: 'A',
+      form_id: FORM,
+      origin: 'embed',
+      external_id: 'sub_abcdefgh',
+      status: 'new',
+      name: 'Ravi Kumar',
+      phone: '+919876543210',
+      phone_raw: null,
+      utm: { utm_source: 'google' },
+      page_url: `${SITE}/calculator?utm_source=google`,
+    })
+    // Unknown fields are kept under their own keys.
+    expect(row.answers).toMatchObject({ area_sqft: '1200', turf_type: 'Premium', estimate_total: '96,000' })
+    const labels = (row.schema_snapshot as { sections: { fields: { label: string }[] }[] }).sections.flatMap((s) =>
+      s.fields.map((f) => f.label),
+    )
+    expect(labels).toEqual(['name', 'phone', 'area_sqft', 'turf_type', 'estimate_total'])
+
+    expect(h.ingest).not.toHaveBeenCalled()
+    await Promise.all(h.afterTasks.map((fn) => fn()))
+    expect(h.ingest).toHaveBeenCalledWith(fake.db, 'A', row.id)
+  })
+
+  it('accepts a form-encoded post', async () => {
+    const res = await POST(
+      req(null, {
+        contentType: 'application/x-www-form-urlencoded',
+        raw: 'name=Asha&email=asha%40example.com&message=Hello&elapsed_ms=5000',
+      }),
+      ctx(),
+    )
+    expect(res.status).toBe(200)
+    expect(responses()[0]).toMatchObject({ name: 'Asha', email: 'asha@example.com', phone: null, status: 'new' })
+    expect(responses()[0].answers).toMatchObject({ message: 'Hello' })
+  })
+
+  it('refuses a site that is not listed, a missing Origin, and never sends "*"', async () => {
+    for (const origin of ['https://evil.example', 'https://gameon.in', 'http://www.gameon.in', null]) {
+      const res = await POST(req(good(), { origin }), ctx())
+      expect(res.status).toBe(403)
+      expect(res.headers.get('access-control-allow-origin')).toBeNull()
+    }
+    expect(responses()).toHaveLength(0)
+  })
+
+  it('accepts localhost only when it is listed', async () => {
+    expect((await POST(req(good(), { origin: 'http://localhost:3000' }), ctx())).status).toBe(403)
+    fake.tables.forms[0].settings = { allowed_origins: [SITE, 'http://localhost:3000'] }
+    const res = await POST(req(good(), { origin: 'http://localhost:3000' }), ctx())
+    expect(res.status).toBe(200)
+    expect(res.headers.get('access-control-allow-origin')).toBe('http://localhost:3000')
+  })
+
+  it('never reaches a hosted form', async () => {
+    const res = await POST(req(good(), { publicId: HOSTED_PUB }), ctx(HOSTED_PUB))
+    expect(res.status).toBe(403)
+    expect(responses()).toHaveLength(0)
+  })
+
+  it('takes the account from the form row, never the body', async () => {
+    await POST(req(good({ account_id: 'B', fields: { name: 'X', account_id: 'B', email: 'x@example.com' } })), ctx())
+    await POST(req(good({ submission_id: 'sub_otherform' }), { publicId: OTHER_PUB }), ctx(OTHER_PUB))
+    expect(responses().map((r) => [r.account_id, r.form_id])).toEqual([
+      ['A', FORM],
+      ['B', '33333333-3333-4333-8333-333333333333'],
+    ])
+    // The other workspace's phone country applies to its own form.
+    expect(responses()[1].phone).toBe('+19876543210')
+  })
+
+  it('is idempotent by submission_id: a repeat returns the same response', async () => {
+    const first = await (await POST(req(good()), ctx())).json()
+    const again = await (await POST(req(good({ fields: { name: 'Changed' } })), ctx())).json()
+    expect(again).toEqual(first)
+    expect(responses()).toHaveLength(1)
+    expect(responses()[0].name).toBe('Ravi Kumar')
+    expect(h.afterTasks).toHaveLength(1)
+  })
+
+  it('stores honeypot and too-fast submissions as spam, with the same success reply', async () => {
+    const trap = await POST(req(good({ submission_id: 'sub_trap0001', website: 'http://spam.biz' })), ctx())
+    const fast = await POST(req(good({ submission_id: 'sub_fast0001', elapsed_ms: 300 })), ctx())
+    const timeless = await POST(req(good({ submission_id: 'sub_none0001', elapsed_ms: undefined })), ctx())
+    for (const res of [trap, fast, timeless]) {
+      expect(res.status).toBe(200)
+      expect(await res.json()).toEqual({ ok: true, reference: null })
+    }
+    expect(responses().map((r) => [r.status, r.spam_reason])).toEqual([
+      ['spam', 'honeypot'],
+      ['spam', 'too_fast'],
+      ['spam', 'too_fast'],
+    ])
+    expect(h.afterTasks).toHaveLength(0)
+  })
+
+  it('rate limits per IP and form', async () => {
+    const statuses: number[] = []
+    for (let i = 0; i < 6; i++) {
+      const res = await POST(req(good({ submission_id: `sub_rate000${i}` }), { ip: '10.9.9.9' }), ctx())
+      statuses.push(res.status)
+    }
+    expect(statuses).toEqual([200, 200, 200, 200, 200, 429])
+    // Another IP is not affected.
+    expect((await POST(req(good({ submission_id: 'sub_rate0099' }), { ip: '10.9.9.8' }), ctx())).status).toBe(200)
+  })
+
+  it('refuses a body over the size cap', async () => {
+    const big = JSON.stringify(good({ fields: { note: 'x'.repeat(70 * 1024) } }))
+    const res = await POST(req(null, { raw: big }), ctx())
+    expect(res.status).toBe(413)
+    expect(responses()).toHaveLength(0)
+  })
+
+  it('refuses a body that is not JSON or a form', async () => {
+    expect((await POST(req(null, { raw: 'not json' }), ctx())).status).toBe(400)
+    expect((await POST(req(null, { raw: 'a', contentType: 'multipart/form-data; boundary=x' }), ctx())).status).toBe(400)
+  })
+
+  it('a closed form is 410', async () => {
+    fake.tables.forms[0].status = 'closed'
+    expect((await POST(req(good()), ctx())).status).toBe(410)
+  })
+
+  it('checks Turnstile when the form asks for it', async () => {
+    process.env.TURNSTILE_SECRET_KEY = 'secret'
+    process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY = 'site'
+    fake.tables.forms[0].settings = { allowed_origins: [SITE], require_captcha: true }
+    expect((await POST(req(good()), ctx())).status).toBe(400)
+    h.verify.mockResolvedValueOnce(false)
+    expect((await POST(req(good({ captcha: 'bad' })), ctx())).status).toBe(400)
+    expect((await POST(req(good({ captcha: 'tok' })), ctx())).status).toBe(200)
+  })
+})
+
+describe('OPTIONS /api/embed/:publicId/submit', () => {
+  const preflight = (origin: string | null, publicId = PUB) =>
+    new Request(`http://app.test/api/embed/${publicId}/submit`, {
+      method: 'OPTIONS',
+      headers: origin ? { origin, 'access-control-request-method': 'POST' } : {},
+    })
+
+  it('allows a listed site, echoing it', async () => {
+    const res = await OPTIONS(preflight(SITE), ctx())
+    expect(res.status).toBe(204)
+    expect(res.headers.get('access-control-allow-origin')).toBe(SITE)
+    expect(res.headers.get('access-control-allow-methods')).toContain('POST')
+    expect(res.headers.get('access-control-allow-headers')).toContain('Content-Type')
+  })
+
+  it('refuses everything else', async () => {
+    expect((await OPTIONS(preflight('https://evil.example'), ctx())).status).toBe(403)
+    expect((await OPTIONS(preflight(null), ctx())).status).toBe(403)
+    expect((await OPTIONS(preflight(SITE, HOSTED_PUB), ctx(HOSTED_PUB))).status).toBe(403)
+    expect((await OPTIONS(preflight(SITE, 'nope'), ctx('nope'))).status).toBe(403)
+  })
+})

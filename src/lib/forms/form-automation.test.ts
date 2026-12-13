@@ -1,7 +1,7 @@
 import { beforeEach, describe, expect, it } from 'vitest'
 import { makeFakeDb, type FakeDb } from '@/lib/meta/testing/fake-db'
 import type { DbClient } from '@/lib/db/types'
-import { formRuleActivationIssues, formVarsForRun, hasWhatsAppConsent, responseAnswersForTrigger, sendsWhatsApp } from './form-automation'
+import { formRuleActivationIssues, formTextVarsForRun, formVarsForRun, hasWhatsAppConsent, responseAnswersForTrigger, sendsWhatsApp } from './form-automation'
 import { toAutomationFormOption } from './automation-options'
 import { formsConsentContext } from './publish-context'
 import type { FormSchema } from './schema'
@@ -154,5 +154,45 @@ describe('toAutomationFormOption', () => {
       { id: 'js', label: 'JavaScript' },
     ])
     expect(toAutomationFormOption(fake.tables.forms[1] as never)).toMatchObject({ createLead: false, hasConsent: false })
+  })
+})
+
+describe('formTextVarsForRun', () => {
+  it('gives form.title, lead.* (the lead first) and answers by id and by label, scoped to the account', async () => {
+    fake = makeFakeDb({
+      forms: [{ id: F1, account_id: 'A', title: 'Turf Calculator' }],
+      form_responses: [
+        {
+          id: 'r1',
+          account_id: 'A',
+          form_id: F1,
+          answers: { name1: 'Ravi', course: 'py', turf_type: 'Premium' },
+          schema_snapshot: {
+            sections: [
+              { ...SCHEMA.sections[0] },
+              { id: 'other', title: 'Other details', fields: [{ id: 'turf_type', type: 'short_text', label: 'Turf Type' }] },
+            ],
+          },
+          name: 'Ravi',
+          email: 'r@example.com',
+          phone: null,
+          phone_raw: '98765',
+        },
+      ],
+      meta_leads: [{ id: 'l1', account_id: 'A', full_name: 'Ravi Kumar', phone: '+919876543210', phone_raw: null, email: null }],
+    })
+    const vars = await formTextVarsForRun(db(), 'A', { form_response_id: 'r1', lead_id: 'l1' })
+    expect(vars).toMatchObject({
+      'form.title': 'Turf Calculator',
+      'lead.name': 'Ravi Kumar',
+      'lead.phone': '+919876543210',
+      'lead.email': 'r@example.com',
+      'answers.name1': 'Ravi',
+      'answers.course': 'Python',
+      'answers.your_name': 'Ravi',
+      'answers.turf_type': 'Premium',
+    })
+    expect(await formTextVarsForRun(db(), 'B', { form_response_id: 'r1' })).toBeNull()
+    expect(await formTextVarsForRun(db(), 'A', {})).toBeNull()
   })
 })

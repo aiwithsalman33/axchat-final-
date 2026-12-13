@@ -5,7 +5,7 @@ import Link from 'next/link'
 import { useRouter } from 'next/navigation'
 import { useFormatter, useNow, useTranslations } from 'next-intl'
 import { toast } from 'sonner'
-import { ClipboardList, Copy, Download, Link2, Lock, LockOpen, MoreHorizontal, Pencil, Plus, Search, Trash2 } from 'lucide-react'
+import { ClipboardList, Copy, Download, Globe, Link2, Lock, LockOpen, MoreHorizontal, Pencil, Plus, Search, Trash2 } from 'lucide-react'
 
 import { Button } from '@/components/ui/button'
 import { Card } from '@/components/ui/card'
@@ -34,6 +34,7 @@ import { publicFormUrl, type FormListRow, type FormStatus } from '@/lib/forms/fo
 import { cn } from '@/lib/utils'
 import { appOrigin, copyText, FormStatusBadge } from './form-status'
 import { NewFormDialog } from './new-form-dialog'
+import { NewWebsiteFormDialog } from './embed/new-website-form-dialog'
 import { ExportResponsesDialog } from './export-responses-dialog'
 
 type ListItem = FormListRow & { created_by_name: string | null }
@@ -45,6 +46,14 @@ interface ListResponse {
 
 const FILTERS = ['all', 'draft', 'published', 'closed'] as const
 type Filter = (typeof FILTERS)[number]
+
+function WebsiteBadge({ label }: { label: string }) {
+  return (
+    <span className="mt-0.5 inline-flex items-center gap-1 text-xs text-muted-foreground">
+      <Globe className="size-3" aria-hidden /> {label}
+    </span>
+  )
+}
 
 /** The Forms page: every form of the workspace, with quick actions. */
 export function FormsList() {
@@ -58,6 +67,7 @@ export function FormsList() {
   const [search, setSearch] = useState('')
   const [q, setQ] = useState('')
   const [newOpen, setNewOpen] = useState(false)
+  const [websiteOpen, setWebsiteOpen] = useState(false)
   const [exportOpen, setExportOpen] = useState(false)
   const [deleting, setDeleting] = useState<ListItem | null>(null)
   const [busy, setBusy] = useState(false)
@@ -146,7 +156,7 @@ export function FormsList() {
         <DropdownMenuItem onClick={() => router.push(`/forms/${f.id}/edit`)}>
           <Pencil aria-hidden /> {canEdit ? t('edit') : t('open')}
         </DropdownMenuItem>
-        {f.status !== 'draft' ? (
+        {f.status !== 'draft' && f.kind !== 'embed' ? (
           <DropdownMenuItem onClick={() => void copyLink(f)}>
             <Link2 aria-hidden /> {t('copyLink')}
           </DropdownMenuItem>
@@ -207,6 +217,11 @@ export function FormsList() {
             </Button>
           ) : null}
           {canEdit ? (
+            <Button variant="outline" onClick={() => setWebsiteOpen(true)}>
+              <Globe aria-hidden /> {t('newWebsiteForm')}
+            </Button>
+          ) : null}
+          {canEdit ? (
             <Button onClick={() => setNewOpen(true)}>
               <Plus aria-hidden /> {t('newForm')}
             </Button>
@@ -259,6 +274,7 @@ export function FormsList() {
                       <Link href={`/forms/${f.id}/edit`} className="block truncate font-medium text-foreground hover:underline">
                         {f.title}
                       </Link>
+                      {f.kind === 'embed' ? <WebsiteBadge label={t('websiteForm')} /> : null}
                     </TableCell>
                     <TableCell>
                       <FormStatusBadge status={f.status as FormStatus} />
@@ -281,6 +297,7 @@ export function FormsList() {
                   <span className="block truncate font-medium text-foreground">{f.title}</span>
                   <span className="flex flex-wrap items-center gap-2 text-xs text-muted-foreground">
                     <FormStatusBadge status={f.status as FormStatus} />
+                    {f.kind === 'embed' ? <WebsiteBadge label={t('websiteForm')} /> : null}
                     <span>{t('responsesCount', { count: f.response_count })}</span>
                     {f.last_response_at ? <span>· {when(f.last_response_at)}</span> : null}
                   </span>
@@ -293,6 +310,7 @@ export function FormsList() {
       )}
 
       <NewFormDialog open={newOpen} onOpenChange={setNewOpen} />
+      <NewWebsiteFormDialog open={websiteOpen} onOpenChange={setWebsiteOpen} onSeeded={() => void load()} />
       <ExportResponsesDialog
         open={exportOpen}
         onOpenChange={setExportOpen}

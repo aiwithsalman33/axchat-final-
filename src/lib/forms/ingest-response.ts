@@ -292,6 +292,8 @@ async function openDeal(db: DbClient, accountId: string, form: FormRow, settings
       currency: await accountCurrency(db, accountId),
       formTitle: form.title,
       profileIds: await profileIdsByUser(db, accountId, [lead.assigned_to]),
+      titleTemplate: settings.deal_title_template,
+      valueField: settings.deal_value_field,
     })
   } catch (err) {
     console.warn('[forms] deal failed:', logText(err))
