@@ -218,6 +218,14 @@ export const RATE_LIMITS = {
   /** Public form submits, per IP + form: a burst cap and a daily cap. */
   formSubmit: { limit: 5, windowMs: 60_000 },
   formSubmitDaily: { limit: 50, windowMs: 24 * 60 * 60_000 },
+  /** Website-form submits (/api/embed), per IP + form: a little more than
+   *  formSubmit, since a multi-step form posts once per step. */
+  embedSubmit: { limit: 10, windowMs: 60_000 },
+  /** Website-form submits per form from every IP together: bounds a
+   *  distributed flood on one form before the monthly quota does. */
+  embedFormBurst: { limit: 300, windowMs: 60_000 },
+  /** The embed script's install ping, per IP + form (one per page view). */
+  embedPing: { limit: 30, windowMs: 60_000 },
   /** Public file uploads, per IP + form (one call per file). */
   formUpload: { limit: 20, windowMs: 60_000 },
   /** Support tickets (Settings → Help & support), per user: plenty for

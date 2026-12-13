@@ -39,7 +39,7 @@ export const LEAD_COLUMNS =
   'id, leadgen_id, page_id, form_id, ad_id, ad_name, adset_id, adset_name, campaign_id, campaign_name, platform, is_organic, ' +
   'created_time, full_name, email, phone, phone_raw, city, company, answers, contact_id, contact_created, status, status_changed_at, ' +
   'assigned_to, source, website_form_id, form_response_id, whatsapp_consent, auto_message_status, auto_message_error, auto_message_at, ' +
-  'replied_at, created_at, updated_at'
+  'replied_at, created_at, updated_at, is_test'
 
 export interface LeadRow {
   id: string
@@ -72,6 +72,8 @@ export interface LeadRow {
   /** The website form (forms.id) and its response, for source = 'website_form'. */
   website_form_id: string | null
   form_response_id: string | null
+  /** A test submission sent from the CRM (migration 0031). */
+  is_test?: boolean | null
   whatsapp_consent: boolean | null
   auto_message_status: AutoMessageStatus | null
   auto_message_error: string | null

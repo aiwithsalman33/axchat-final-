@@ -1,122 +1,288 @@
 'use client'
 
-import { useId, useState } from 'react'
+import { useEffect, useId, useState } from 'react'
 import { useRouter } from 'next/navigation'
 import { useTranslations } from 'next-intl'
 import { toast } from 'sonner'
-import { Globe, Loader2, Sparkles } from 'lucide-react'
+import { ArrowLeft, ArrowRight, Globe, Loader2, Send } from 'lucide-react'
 
 import { Button } from '@/components/ui/button'
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from '@/components/ui/dialog'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
-import { gameOnSeed, newEmbedFormBody, type EmbedFormBody } from '@/lib/forms/embed-seed'
-import { normalizeOrigin } from '@/lib/forms/website-embed'
+import { Switch } from '@/components/ui/switch'
+import { Textarea } from '@/components/ui/textarea'
+import { CrmSettings } from '@/components/forms/editor/settings-tab'
+import type { EditorOptions } from '@/components/forms/editor/form-editor'
+import { appOrigin } from '@/components/forms/form-status'
+import { defaultSettings, EMBED_PRESETS, type EmbedPreset, type FormSettings } from '@/lib/forms/schema'
+import { PRESET_EXAMPLES } from '@/lib/forms/website-embed'
+import { CaptureModePicker, errorText, InstallStatus, OriginsEditor, PlatformSnippets, postJson, useEmbedStatus } from './embed-parts'
 
-async function createForm(body: EmbedFormBody): Promise<string> {
-  const res = await fetch('/api/forms', {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify(body),
-  })
-  const json = (await res.json().catch(() => ({}))) as { id?: string; error?: unknown }
-  if (!res.ok || !json.id) throw new Error(typeof json.error === 'string' ? json.error : '')
-  return json.id
+const STEPS = ['basics', 'crm', 'capture', 'install'] as const
+type Step = (typeof STEPS)[number]
+
+const RETENTION_DAYS = [30, 90, 180, 365, 730]
+
+const selectClass =
+  'h-9 w-full rounded-lg border border-input bg-background px-2.5 text-sm outline-none focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50'
+
+const EMPTY_OPTIONS: EditorOptions = { customFields: [], tags: [], members: [], pipelines: [] }
+
+/** A website form's starting settings: no captcha (most sites have none); a quote form opens deals with its estimate as the value. */
+function initialSettings(preset: EmbedPreset): FormSettings {
+  return {
+    ...defaultSettings(),
+    require_captcha: false,
+    embed_preset: preset,
+    ...(preset === 'quote' ? { create_deal: true, deal_value_field: 'estimate_total' } : {}),
+  }
 }
 
-async function createAll(bodies: EmbedFormBody[]): Promise<string[]> {
-  const ids: string[] = []
-  for (const b of bodies) ids.push(await createForm(b))
-  return ids
+async function fetchOptions(): Promise<EditorOptions> {
+  const res = await fetch('/api/forms/options', { cache: 'no-store' })
+  if (!res.ok) return EMPTY_OPTIONS
+  return ((await res.json().catch(() => null)) as EditorOptions | null) ?? EMPTY_OPTIONS
 }
 
 /**
- * "New website form": a form that lives on the business's own website.
- * A name and (optionally) the site's address; the snippet comes next, in
- * the form's "Embed on website" tab. Also seeds GameOn's two forms.
+ * "New website form": a guided setup for a form that lives on the
+ * business's own website. Name, kind and sites; what each submission does
+ * in the CRM; how the script finds the form; then (once created) the
+ * snippet for the site's platform, a test submission and a live
+ * "script detected" check.
  */
 export function NewWebsiteFormDialog({
   open,
   onOpenChange,
-  onSeeded,
+  onCreated,
 }: {
   open: boolean
   onOpenChange: (open: boolean) => void
-  onSeeded: () => void
+  onCreated: () => void
 }) {
   const t = useTranslations('Forms.embed.new')
   const router = useRouter()
-  const nameId = useId()
-  const siteId = useId()
+  const ids = { name: useId(), preset: useId(), captcha: useId(), consent: useId(), retention: useId() }
+  const [step, setStep] = useState<Step>('basics')
   const [name, setName] = useState('')
-  const [site, setSite] = useState('')
-  const [busy, setBusy] = useState<'create' | 'seed' | null>(null)
+  const [settings, setSettings] = useState<FormSettings>(() => initialSettings('other'))
+  const [options, setOptions] = useState<EditorOptions>(EMPTY_OPTIONS)
+  const [busy, setBusy] = useState(false)
+  const [created, setCreated] = useState<{ id: string; publicId: string } | null>(null)
+  const { status, refresh } = useEmbedStatus(created?.id ?? null)
+  const set = (patch: Partial<FormSettings>) => setSettings((s) => ({ ...s, ...patch }))
 
-  const origin = site.trim() ? normalizeOrigin(site) : null
-  const siteError = site.trim() && !origin ? t('siteInvalid') : null
-  const origins = origin ? [origin] : []
+  useEffect(() => {
+    if (!open) return
+    let live = true
+    fetchOptions().then(
+      (o) => {
+        if (live) setOptions(o)
+      },
+      () => {},
+    )
+    return () => {
+      live = false
+    }
+  }, [open])
 
-  const fail = (err: unknown) => {
-    toast.error(err instanceof Error && err.message ? err.message : t('failed'))
-    setBusy(null)
+  const reset = () => {
+    setStep('basics')
+    setName('')
+    setSettings(initialSettings('other'))
+    setCreated(null)
   }
+
+  const close = (o: boolean) => {
+    if (busy || o) return
+    onOpenChange(false)
+    if (created) onCreated()
+    reset()
+  }
+
+  const index = STEPS.indexOf(step)
+  const canNext = step === 'basics' ? Boolean(name.trim()) : true
 
   const create = () => {
-    if (!name.trim() || siteError) return
-    setBusy('create')
-    createForm(newEmbedFormBody(name.trim(), origins)).then((id) => {
-      onOpenChange(false)
-      router.push(`/forms/${id}/edit`)
-    }, fail)
+    setBusy(true)
+    postJson('/api/forms', { kind: 'embed', title: name.trim(), settings }).then(
+      ({ ok, data }) => {
+        setBusy(false)
+        if (!ok || typeof data.id !== 'string' || typeof data.public_id !== 'string') return toast.error(errorText(data, t('failed')))
+        setCreated({ id: data.id, publicId: data.public_id })
+        setStep('install')
+      },
+      () => {
+        setBusy(false)
+        toast.error(t('failed'))
+      },
+    )
   }
 
-  const seed = () => {
-    if (siteError) return
-    setBusy('seed')
-    createAll(gameOnSeed(origins)).then(() => {
-      setBusy(null)
-      toast.success(t('seeded'))
-      onOpenChange(false)
-      onSeeded()
-    }, fail)
+  const sendTest = () => {
+    if (!created) return
+    setBusy(true)
+    postJson(`/api/forms/${created.id}/embed`, {}).then(
+      ({ ok, data }) => {
+        setBusy(false)
+        if (!ok) return toast.error(errorText(data, t('testFailed')))
+        toast.success(t('testSent'))
+        setTimeout(refresh, 1500)
+      },
+      () => {
+        setBusy(false)
+        toast.error(t('testFailed'))
+      },
+    )
+  }
+
+  const openForm = () => {
+    if (!created) return
+    const id = created.id
+    onOpenChange(false)
+    onCreated()
+    reset()
+    router.push(`/forms/${id}/edit`)
   }
 
   return (
-    <Dialog open={open} onOpenChange={(o) => !busy && onOpenChange(o)}>
-      <DialogContent className="sm:max-w-lg">
+    <Dialog open={open} onOpenChange={close}>
+      <DialogContent className="max-h-[90vh] overflow-y-auto sm:max-w-2xl">
         <DialogHeader>
           <DialogTitle>{t('title')}</DialogTitle>
-          <DialogDescription>{t('description')}</DialogDescription>
+          <DialogDescription>
+            {t('stepOf', { step: index + 1, total: STEPS.length })} · {t(`steps.${step}`)}
+          </DialogDescription>
         </DialogHeader>
-        <div className="space-y-4">
-          <div className="space-y-1.5">
-            <Label htmlFor={nameId}>{t('name')}</Label>
-            <Input id={nameId} value={name} maxLength={200} placeholder={t('namePlaceholder')} onChange={(e) => setName(e.target.value)} />
+
+        {step === 'basics' ? (
+          <div className="space-y-4">
+            <p className="text-sm text-muted-foreground">{t('description')}</p>
+            <div className="grid gap-3 sm:grid-cols-2">
+              <div className="space-y-1.5">
+                <Label htmlFor={ids.name}>{t('name')}</Label>
+                <Input id={ids.name} value={name} maxLength={200} placeholder={t('namePlaceholder')} onChange={(e) => setName(e.target.value)} />
+              </div>
+              <div className="space-y-1.5">
+                <Label htmlFor={ids.preset}>{t('preset')}</Label>
+                <select
+                  id={ids.preset}
+                  className={selectClass}
+                  value={settings.embed_preset}
+                  onChange={(e) => setSettings((s) => ({ ...initialSettings(e.target.value as EmbedPreset), allowed_origins: s.allowed_origins }))}
+                >
+                  {EMBED_PRESETS.map((p) => (
+                    <option key={p} value={p}>
+                      {t(`presets.${p}`)}
+                    </option>
+                  ))}
+                </select>
+              </div>
+            </div>
+            <OriginsEditor value={settings.allowed_origins} onChange={(v) => set({ allowed_origins: v })} />
           </div>
-          <div className="space-y-1.5">
-            <Label htmlFor={siteId}>{t('site')}</Label>
-            <Input id={siteId} value={site} placeholder="https://www.example.com" onChange={(e) => setSite(e.target.value)} />
-            {siteError ? (
-              <p className="text-xs text-destructive">{siteError}</p>
-            ) : (
-              <p className="text-xs text-muted-foreground">{origin ? t('siteWillBe', { origin }) : t('siteHint')}</p>
-            )}
+        ) : null}
+
+        {step === 'crm' ? (
+          <div className="space-y-4">
+            <CrmSettings settings={settings} set={set} options={options} />
+            <div className="flex items-start justify-between gap-4">
+              <label htmlFor={ids.captcha} className="min-w-0 text-sm">
+                <span className="block font-medium text-foreground">{t('captcha')}</span>
+                <span className="mt-0.5 block text-xs text-muted-foreground">{t('captchaHint')}</span>
+              </label>
+              <Switch id={ids.captcha} checked={settings.require_captcha} onCheckedChange={(v) => set({ require_captcha: v })} />
+            </div>
+            <div className="space-y-1.5">
+              <Label htmlFor={ids.consent}>{t('consentText')}</Label>
+              <Textarea
+                id={ids.consent}
+                rows={2}
+                maxLength={500}
+                value={settings.consent_text}
+                placeholder={t('consentPlaceholder')}
+                onChange={(e) => set({ consent_text: e.target.value })}
+              />
+              <p className="text-xs text-muted-foreground">{t('consentHint')}</p>
+            </div>
+            <div className="space-y-1.5">
+              <Label htmlFor={ids.retention}>{t('retention')}</Label>
+              <select
+                id={ids.retention}
+                className={selectClass}
+                value={settings.retention_days ?? ''}
+                onChange={(e) => set({ retention_days: e.target.value ? Number(e.target.value) : null })}
+              >
+                <option value="">{t('keepForever')}</option>
+                {RETENTION_DAYS.map((d) => (
+                  <option key={d} value={d}>
+                    {t('days', { days: d })}
+                  </option>
+                ))}
+              </select>
+            </div>
           </div>
-          <div className="rounded-lg border border-dashed border-border p-3">
-            <p className="text-sm font-medium text-foreground">{t('seedTitle')}</p>
-            <p className="mt-0.5 text-xs text-muted-foreground">{t('seedHint')}</p>
-            <Button variant="outline" size="sm" className="mt-2" onClick={seed} disabled={busy !== null || Boolean(siteError)}>
-              {busy === 'seed' ? <Loader2 className="animate-spin" aria-hidden /> : <Sparkles aria-hidden />} {t('seed')}
-            </Button>
+        ) : null}
+
+        {step === 'capture' ? (
+          <div className="space-y-3">
+            <p className="text-sm text-muted-foreground">{t('captureIntro')}</p>
+            <CaptureModePicker mode={settings.embed_capture} selector={settings.embed_selector} onChange={(patch) => set(patch)} />
           </div>
-        </div>
+        ) : null}
+
+        {step === 'install' && created ? (
+          <div className="space-y-4">
+            <p className="text-sm text-muted-foreground">{t('installIntro')}</p>
+            <PlatformSnippets
+              origin={appOrigin()}
+              publicId={created.publicId}
+              mode={settings.embed_capture}
+              selector={settings.embed_selector}
+              example={PRESET_EXAMPLES[settings.embed_preset]}
+            />
+            <div className="space-y-3 rounded-lg border border-border p-3">
+              <p className="text-sm font-medium text-foreground">{t('verify')}</p>
+              <InstallStatus status={status} />
+              <Button variant="outline" size="sm" onClick={sendTest} disabled={busy}>
+                {busy ? <Loader2 className="animate-spin" aria-hidden /> : <Send aria-hidden />} {t('sendTest')}
+              </Button>
+              <p className="text-xs text-muted-foreground">{t('testHint')}</p>
+            </div>
+          </div>
+        ) : null}
+
         <DialogFooter>
-          <Button variant="outline" onClick={() => onOpenChange(false)} disabled={busy !== null}>
-            {t('cancel')}
-          </Button>
-          <Button onClick={create} disabled={busy !== null || !name.trim() || Boolean(siteError)}>
-            {busy === 'create' ? <Loader2 className="animate-spin" aria-hidden /> : <Globe aria-hidden />} {t('create')}
-          </Button>
+          {step === 'install' ? (
+            <>
+              <Button variant="outline" onClick={() => close(false)}>
+                {t('done')}
+              </Button>
+              <Button onClick={openForm}>{t('openForm')}</Button>
+            </>
+          ) : (
+            <>
+              {index > 0 ? (
+                <Button variant="outline" onClick={() => setStep(STEPS[index - 1])} disabled={busy}>
+                  <ArrowLeft aria-hidden /> {t('back')}
+                </Button>
+              ) : (
+                <Button variant="outline" onClick={() => close(false)} disabled={busy}>
+                  {t('cancel')}
+                </Button>
+              )}
+              {step === 'capture' ? (
+                <Button onClick={create} disabled={busy}>
+                  {busy ? <Loader2 className="animate-spin" aria-hidden /> : <Globe aria-hidden />} {t('create')}
+                </Button>
+              ) : (
+                <Button onClick={() => setStep(STEPS[index + 1])} disabled={!canNext}>
+                  {t('next')} <ArrowRight aria-hidden />
+                </Button>
+              )}
+            </>
+          )}
         </DialogFooter>
       </DialogContent>
     </Dialog>

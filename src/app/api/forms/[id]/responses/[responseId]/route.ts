@@ -39,12 +39,16 @@ export async function GET(_request: Request, { params }: Ctx) {
 
     const response = await loadResponse(db, accountId, id, responseId)
     if (!response) return formsError('responseNotFound', 404)
-    const [files, leads, members, contactRes] = await Promise.all([
+    const [files, leads, members, contactRes, dealRes] = await Promise.all([
       filesFor(db, accountId, [response.id]),
       leadsFor(db, accountId, response.lead_id ? [response.lead_id] : []),
       memberNames(db, accountId),
       response.contact_id
         ? db.from('contacts').select('id, name, phone').eq('account_id', accountId).eq('id', response.contact_id).maybeSingle()
+        : Promise.resolve({ data: null }),
+      // The deal this response opened (one per lead).
+      response.lead_id
+        ? db.from('deals').select('id, pipeline_id, title').eq('account_id', accountId).eq('lead_id', response.lead_id).maybeSingle()
         : Promise.resolve({ data: null }),
     ])
     const lead = response.lead_id ? (leads.get(response.lead_id) ?? null) : null
@@ -57,6 +61,7 @@ export async function GET(_request: Request, { params }: Ctx) {
           files: files.map((f) => ({ id: f.id, response_id: f.response_id, field_id: f.field_id, file_name: f.file_name, mime: f.mime, size_bytes: f.size_bytes })),
           lead: lead ? { ...lead, assigned_name: lead.assigned_to ? (members.get(lead.assigned_to) ?? null) : null } : null,
           contact: contactRes.data ?? null,
+          deal: dealRes.data ?? null,
         },
       },
       { headers: { 'Cache-Control': 'private, no-store' } },

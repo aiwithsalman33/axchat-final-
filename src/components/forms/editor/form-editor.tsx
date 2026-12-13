@@ -189,7 +189,16 @@ export function FormEditor({ formId, initialTab }: { formId: string; initialTab?
         </TabsList>
         {embed ? (
           <TabsContent value="embed" className="pt-4">
-            <EmbedTab formId={formId} publicId={form.public_id} draft={draft} update={update} options={data} canEdit={canEdit} />
+            <EmbedTab
+              formId={formId}
+              publicId={form.public_id}
+              status={form.status as FormStatus}
+              draft={draft}
+              update={update}
+              options={data}
+              canEdit={canEdit}
+              onFormChange={() => void load()}
+            />
           </TabsContent>
         ) : (
           <TabsContent value="questions" className="pt-4">

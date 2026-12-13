@@ -28,7 +28,7 @@ export function isFormStatus(v: unknown): v is FormStatus {
 
 /** Columns for the list page (no schemas). */
 export const FORM_LIST_COLUMNS =
-  'id, public_id, kind, title, status, version, response_count, last_response_at, created_by, created_at, updated_at, published_at, closed_at'
+  'id, public_id, kind, title, status, version, response_count, last_response_at, created_by, created_at, updated_at, published_at, closed_at, embed_last_seen_at, embed_last_seen_origin'
 
 /** Everything the editor needs. */
 export const FORM_COLUMNS = `${FORM_LIST_COLUMNS}, description, schema, published_schema, settings, theme`
@@ -48,6 +48,11 @@ export interface FormListRow {
   updated_at: string
   published_at: string | null
   closed_at: string | null
+  /** Website forms: when and where the embed script last pinged (migration 0031). */
+  embed_last_seen_at?: string | null
+  embed_last_seen_origin?: string | null
+  /** Website forms in the list: responses held as spam (null = not counted). */
+  spam_count?: number | null
 }
 
 export interface FormRow extends FormListRow {
@@ -91,6 +96,8 @@ export function toFormView(row: FormRow): FormView {
     updated_at: row.updated_at,
     published_at: row.published_at,
     closed_at: row.closed_at,
+    embed_last_seen_at: row.embed_last_seen_at ?? null,
+    embed_last_seen_origin: row.embed_last_seen_origin ?? null,
     description: row.description,
     schema,
     published_schema: published,

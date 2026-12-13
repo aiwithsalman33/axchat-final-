@@ -27,7 +27,7 @@ import { validateInteractivePayload } from '@/lib/whatsapp/interactive'
 import { isDeliverableUrl } from '@/lib/webhooks/ssrf'
 import { getT } from '@/lib/i18n/translate'
 import { isWithinTimeWindow } from './time-of-day'
-import { RetryStepLater, StopRun } from './run-signals'
+import { RetryStepLater, SkipStep, StopRun } from './run-signals'
 import {
   leadRunAt,
   leadTriggerMatches,
@@ -706,6 +706,10 @@ async function executeStepsFrom(args: ExecuteArgs): Promise<ScopeOutcome> {
         detail,
       })
     } catch (err) {
+      if (err instanceof SkipStep) {
+        results.push({ step_id: step.id, step_type: step.step_type, status: 'skipped', detail: err.reason })
+        continue
+      }
       if (err instanceof StopRun) {
         results.push({ step_id: step.id, step_type: step.step_type, status: 'skipped', detail: err.reason })
         await appendResults(args.logId, results, args.parentStepId === null ? 'success' : null, errorMessage)
@@ -1002,7 +1006,9 @@ async function runStep(step: AutomationStep, args: ExecuteArgs): Promise<string>
 
     case 'add_tag': {
       const cfg = step.step_config as TagStepConfig
-      if (!args.contactId || !cfg.tag_id) throw new Error(tErr('needsContactAndTag', { step: 'add_tag' }))
+      if (!cfg.tag_id) throw new Error(tErr('needsContactAndTag', { step: 'add_tag' }))
+      // A website or Meta lead without a phone has no contact: nothing to tag.
+      if (!args.contactId) throw new SkipStep(tErr('skippedNoContact'))
       const added = await addContactTagIfAbsent(db, {
         accountId: args.automation.account_id,
         contactId: args.contactId,
@@ -1041,7 +1047,8 @@ async function runStep(step: AutomationStep, args: ExecuteArgs): Promise<string>
       // See add_tag: tenant scoping relies on the runAutomationsForTrigger
       // ownership guard, since contact_tags carries no account_id.
       const cfg = step.step_config as TagStepConfig
-      if (!args.contactId || !cfg.tag_id) throw new Error(tErr('needsContactAndTag', { step: 'remove_tag' }))
+      if (!cfg.tag_id) throw new Error(tErr('needsContactAndTag', { step: 'remove_tag' }))
+      if (!args.contactId) throw new SkipStep(tErr('skippedNoContact'))
       await db
         .from('contact_tags')
         .delete()

@@ -5,7 +5,7 @@ import Link from 'next/link'
 import { useRouter } from 'next/navigation'
 import { useFormatter, useNow, useTranslations } from 'next-intl'
 import { toast } from 'sonner'
-import { ClipboardList, Copy, Download, Globe, Link2, Lock, LockOpen, MoreHorizontal, Pencil, Plus, Search, Trash2 } from 'lucide-react'
+import { ClipboardList, Copy, Download, Globe, Link2, Lock, LockOpen, MoreHorizontal, Pause, Pencil, Play, Plus, Search, Trash2 } from 'lucide-react'
 
 import { Button } from '@/components/ui/button'
 import { Card } from '@/components/ui/card'
@@ -32,7 +32,7 @@ import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@
 import { Tabs, TabsList, TabsTrigger } from '@/components/ui/tabs'
 import { publicFormUrl, type FormListRow, type FormStatus } from '@/lib/forms/forms-api'
 import { cn } from '@/lib/utils'
-import { appOrigin, copyText, FormStatusBadge } from './form-status'
+import { appOrigin, copyText, FormStatusBadge, WebsiteFormStatusBadge } from './form-status'
 import { NewFormDialog } from './new-form-dialog'
 import { NewWebsiteFormDialog } from './embed/new-website-form-dialog'
 import { ExportResponsesDialog } from './export-responses-dialog'
@@ -46,6 +46,14 @@ interface ListResponse {
 
 const FILTERS = ['all', 'draft', 'published', 'closed'] as const
 type Filter = (typeof FILTERS)[number]
+
+function StatusBadge({ f }: { f: ListItem }) {
+  return f.kind === 'embed' ? (
+    <WebsiteFormStatusBadge status={f.status as FormStatus} lastSeenAt={f.embed_last_seen_at} />
+  ) : (
+    <FormStatusBadge status={f.status as FormStatus} />
+  )
+}
 
 function WebsiteBadge({ label }: { label: string }) {
   return (
@@ -126,7 +134,7 @@ export function FormsList() {
   }
 
   const setStatus = async (f: ListItem, action: 'close' | 'reopen') => {
-    if (await act(`/api/forms/${f.id}/status`, { method: 'POST', body: JSON.stringify({ action }) }, t(action === 'close' ? 'closed' : 'reopened'))) {
+    if (await act(`/api/forms/${f.id}/status`, { method: 'POST', body: JSON.stringify({ action }) }, t(f.kind === 'embed' ? (action === 'close' ? 'paused' : 'resumed') : action === 'close' ? 'closed' : 'reopened'))) {
       void load()
     }
   }
@@ -168,12 +176,12 @@ export function FormsList() {
             </DropdownMenuItem>
             {f.status === 'published' ? (
               <DropdownMenuItem onClick={() => void setStatus(f, 'close')}>
-                <Lock aria-hidden /> {t('close')}
+                {f.kind === 'embed' ? <Pause aria-hidden /> : <Lock aria-hidden />} {t(f.kind === 'embed' ? 'pause' : 'close')}
               </DropdownMenuItem>
             ) : null}
             {f.status === 'closed' ? (
               <DropdownMenuItem onClick={() => void setStatus(f, 'reopen')}>
-                <LockOpen aria-hidden /> {t('reopen')}
+                {f.kind === 'embed' ? <Play aria-hidden /> : <LockOpen aria-hidden />} {t(f.kind === 'embed' ? 'resume' : 'reopen')}
               </DropdownMenuItem>
             ) : null}
             <DropdownMenuSeparator />
@@ -277,9 +285,12 @@ export function FormsList() {
                       {f.kind === 'embed' ? <WebsiteBadge label={t('websiteForm')} /> : null}
                     </TableCell>
                     <TableCell>
-                      <FormStatusBadge status={f.status as FormStatus} />
+                      <StatusBadge f={f} />
                     </TableCell>
-                    <TableCell className="text-end tabular-nums">{f.response_count.toLocaleString()}</TableCell>
+                    <TableCell className="text-end tabular-nums">
+                      {f.response_count.toLocaleString()}
+                      {f.spam_count ? <span className="block text-xs text-muted-foreground">{t('spamCount', { count: f.spam_count })}</span> : null}
+                    </TableCell>
                     <TableCell className="text-muted-foreground">{when(f.last_response_at)}</TableCell>
                     <TableCell className="max-w-40 truncate text-muted-foreground">{f.created_by_name ?? '—'}</TableCell>
                     <TableCell>{actions(f)}</TableCell>
@@ -296,9 +307,10 @@ export function FormsList() {
                 <Link href={`/forms/${f.id}/edit`} className="min-w-0 flex-1 space-y-1.5">
                   <span className="block truncate font-medium text-foreground">{f.title}</span>
                   <span className="flex flex-wrap items-center gap-2 text-xs text-muted-foreground">
-                    <FormStatusBadge status={f.status as FormStatus} />
+                    <StatusBadge f={f} />
                     {f.kind === 'embed' ? <WebsiteBadge label={t('websiteForm')} /> : null}
                     <span>{t('responsesCount', { count: f.response_count })}</span>
+                    {f.spam_count ? <span>· {t('spamCount', { count: f.spam_count })}</span> : null}
                     {f.last_response_at ? <span>· {when(f.last_response_at)}</span> : null}
                   </span>
                 </Link>
@@ -310,7 +322,7 @@ export function FormsList() {
       )}
 
       <NewFormDialog open={newOpen} onOpenChange={setNewOpen} />
-      <NewWebsiteFormDialog open={websiteOpen} onOpenChange={setWebsiteOpen} onSeeded={() => void load()} />
+      <NewWebsiteFormDialog open={websiteOpen} onOpenChange={setWebsiteOpen} onCreated={() => void load()} />
       <ExportResponsesDialog
         open={exportOpen}
         onOpenChange={setExportOpen}

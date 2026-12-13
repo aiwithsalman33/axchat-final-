@@ -2,6 +2,7 @@ import { NextResponse } from 'next/server'
 import { requireRole } from '@/lib/auth/account'
 import { isSameOrigin } from '@/lib/api/same-origin'
 import { crossOriginRefused } from '@/lib/meta/route-helpers'
+import { auditFormEvent } from '@/lib/forms/form-audit'
 import { checkRateLimit, rateLimitResponse, RATE_LIMITS } from '@/lib/rate-limit'
 import { FORM_COLUMNS, toFormView, type FormRow } from '@/lib/forms/forms-api'
 import { publishIssues } from '@/lib/forms/schema'
@@ -58,6 +59,7 @@ export async function POST(request: Request, { params }: { params: Promise<{ id:
       .maybeSingle()
     if (updateError) throw new Error(updateError.message)
     if (!updated) return formsError('publishConflict', 409)
+    await auditFormEvent({ accountId, formId: id, actorId: userId, action: 'publish' })
     return NextResponse.json({ form: toFormView(updated as unknown as FormRow) })
   } catch (err) {
     return formsErrorResponse(err, 'publish')

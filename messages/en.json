@@ -3282,7 +3282,8 @@
       "noContactForConversation": "cannot resolve conversation: no contact",
       "noConversation": "cannot send: contact has no existing conversation",
       "tagAddedNoConversation": "tag_added automation cannot send: contact has no existing conversation",
-      "formNoLead": "This form doesn’t create leads, so no WhatsApp message was sent (there’s no consent record to check)."
+      "formNoLead": "This form doesn’t create leads, so no WhatsApp message was sent (there’s no consent record to check).",
+      "skippedNoContact": "skipped (no contact)"
     }
   },
   "Validation": {
@@ -4274,7 +4275,8 @@
       "reconcile": "catch-up check",
       "backfill": "backfill",
       "manual": "Added by hand",
-      "website_form": "Website form"
+      "website_form": "Website form",
+      "websiteFormNamed": "Website form · {name}"
     },
     "platform": {
       "fb": "Facebook",
@@ -4551,7 +4553,8 @@
       "stillNew": "Still marked New",
       "replied": "Replied on WhatsApp (7 days)"
     },
-    "noPhone": "no phone"
+    "noPhone": "no phone",
+    "testLead": "Test"
   },
   "WhatsAppSendErrors": {
     "notOnWhatsApp": "This number isn’t on WhatsApp, or can’t receive this message right now.",
@@ -4899,7 +4902,13 @@
         "consentText": "Wording they agreed to",
         "yes": "Yes",
         "no": "No",
-        "version": "Answered version {version} of the form."
+        "version": "Answered version {version} of the form.",
+        "openDeal": "Open deal",
+        "test": "This is a test submission sent from the CRM.",
+        "ingestFailed": "Adding this response to the CRM failed: {error}",
+        "retry": "Try again",
+        "retried": "Trying again. Refresh in a moment.",
+        "retryFailed": "Couldn’t try again. Please retry."
       }
     },
     "publishIssues": {
@@ -5255,34 +5264,18 @@
       "otherDetails": "Other details",
       "copy": "Copy",
       "copied": "Copied",
-      "setupTitle": "Set up in four steps",
-      "setupDescription": "Your website keeps its own form. A small script sends each submission here as a lead, a contact and a deal.",
-      "steps": {
-        "domains": "Add your website’s address below (with and without www. if your site uses both).",
-        "copy": "Copy snippet A (or B for calculators and custom code).",
-        "paste": "Paste it on your website, at the end of the page (just before the closing body tag), on the pages with the form.",
-        "test": "Send a test submission, then submit the real form once and watch “Last received”."
-      },
       "siteTitle": "Website",
       "name": "Form name",
       "origins": "Allowed websites",
-      "originsHint": "Only these exact addresses may send submissions. http://localhost works only when you add it.",
+      "originsHint": "Only these addresses may send submissions. Use https://*.example.com for every subdomain (not example.com itself). http://localhost works only when you add it.",
       "originsEmpty": "No website added yet: submissions from your site will be refused until you add its address.",
       "originAdd": "Add",
       "originRemove": "Remove {origin}",
-      "originInvalid": "Enter a website address like https://www.example.com.",
+      "originInvalid": "Enter a website address like https://www.example.com or https://*.example.com.",
       "originDuplicate": "That website is already on the list.",
       "originTooMany": "At most {max} websites.",
       "captcha": "Require a captcha",
       "captchaHint": "Only turn this on if your form already shows a Cloudflare Turnstile widget with this workspace’s site key.",
-      "snippetTitle": "Snippets",
-      "whereToPaste": "Paste the snippet on every page that has the form, at the end of the page (just before the closing body tag). In WordPress: a “Custom HTML” block or your theme’s footer scripts. It never blocks or changes your form.",
-      "selector": "Which form to capture (CSS selector)",
-      "selectorHint": "form = every form on the page; #contact-form = just that one.",
-      "snippetA": "A · Capture your form automatically",
-      "snippetB": "B · Send from your own code (calculators, multi-step forms)",
-      "fieldsNote": "Name, email and phone are found by their usual names (name, full_name, email, phone, mobile, whatsapp …). Every other field is kept under its own name in “Other details”.",
-      "testTitle": "Test",
       "sendTest": "Send test submission",
       "testSent": "Test sent. It will show under Responses, Leads and Deals in a few seconds.",
       "testFailed": "Couldn’t send the test. Please try again.",
@@ -5292,21 +5285,178 @@
       "unknownSite": "an unknown page",
       "new": {
         "title": "New website form",
+        "stepOf": "Step {step} of {total}",
+        "steps": {
+          "basics": "Basics",
+          "crm": "In the CRM",
+          "capture": "Capture",
+          "install": "Install"
+        },
         "description": "Collect submissions from a form on your own website (contact form, quote calculator …) straight into Leads, Contacts and Deals.",
         "name": "Form name",
         "namePlaceholder": "Contact us",
-        "site": "Your website (optional)",
-        "siteHint": "You can add it later in the form’s Embed on website tab.",
-        "siteWillBe": "Submissions from {origin} will be accepted.",
-        "siteInvalid": "Enter a website address like https://www.example.com.",
-        "seedTitle": "GameOn example forms",
-        "seedHint": "Creates “GameOn – Contact Us” and “GameOn – Turf Calculator” (with the estimate as the deal value).",
-        "seed": "Create GameOn forms",
-        "seeded": "GameOn forms created",
+        "preset": "Kind of form",
+        "presets": {
+          "contact": "Contact form",
+          "quote": "Quote or calculator",
+          "other": "Other"
+        },
+        "captcha": "Require a captcha",
+        "captchaHint": "Only turn this on if your form already shows a Cloudflare Turnstile widget with this workspace’s site key.",
+        "consentText": "WhatsApp consent text",
+        "consentPlaceholder": "I agree to be contacted on WhatsApp.",
+        "consentHint": "The words next to your form’s consent checkbox, saved with each yes.",
+        "retention": "Keep responses",
+        "keepForever": "Until deleted",
+        "days": "{days} days",
+        "captureIntro": "How should the script find your form?",
+        "installIntro": "Your form is ready. Copy the snippet for your site, then send a test or submit your real form once.",
+        "verify": "Check the install",
+        "sendTest": "Send test submission",
+        "testHint": "The test is clearly marked and has no phone, so no real contact is made.",
+        "testSent": "Test sent. It shows under Responses and Leads in a few seconds.",
+        "testFailed": "Couldn’t send the test. Please try again.",
+        "done": "Done",
+        "openForm": "Open form",
+        "back": "Back",
+        "next": "Next",
+        "cancel": "Cancel",
+        "create": "Create form",
+        "failed": "Couldn’t create the form. Please try again."
+      },
+      "notesSection": "Notes",
+      "statusTitle": "Status",
+      "statusActive": "Active",
+      "statusPaused": "Paused",
+      "pausedNote": "Paused: your website still gets a normal reply, but nothing is stored. Resume to take submissions again.",
+      "quota": "{used} of {limit} website submissions this month (whole workspace).",
+      "pause": "Pause",
+      "resume": "Resume",
+      "paused": "Form paused.",
+      "resumed": "Form resumed.",
+      "statusFailed": "Couldn’t change the form’s status. Please try again.",
+      "testHint": "A test is clearly marked (“Test lead (CRM test)”, test@example.com, no phone), so it never creates a real contact.",
+      "detected": "Script detected on {site} {when}",
+      "notDetected": "No script detected on your site yet.",
+      "lastReceivedTest": "Last received {when}: a test from the CRM",
+      "preset": "Kind of form",
+      "presets": {
+        "contact": "Contact form",
+        "quote": "Quote or calculator",
+        "other": "Other"
+      },
+      "consentText": "WhatsApp consent text",
+      "consentPlaceholder": "I agree to be contacted on WhatsApp.",
+      "consentHint": "The words next to your form’s consent checkbox. Map that checkbox to “WhatsApp consent” below and this text is saved with each yes.",
+      "installTitle": "Install",
+      "installDescription": "Pick how the script finds your form, then copy the snippet for your site. It never blocks or changes your form.",
+      "capture": {
+        "label": "How to capture the form",
+        "modes": {
+          "attribute": "Attribute (recommended)",
+          "selector": "CSS selector",
+          "manual": "From your code"
+        },
+        "hints": {
+          "attribute": "Add data-axchat to the one form you want. Other forms on the page are left alone.",
+          "selector": "For forms you can’t edit: the script captures the forms that match this selector.",
+          "manual": "For calculators, multi-step forms and apps: call window.axchat.submit yourself."
+        },
+        "selector": "CSS selector",
+        "broadWarning": "This selector may match more than one form (for example a newsletter or search box). Use an id or class, such as #contact-form."
+      },
+      "platforms": {
+        "label": "Your website is built with",
+        "names": {
+          "html": "HTML",
+          "react": "React / Vite",
+          "nextjs": "Next.js",
+          "wordpress": "WordPress",
+          "builder": "Webflow, Wix, Shopify"
+        },
+        "where": {
+          "html": "Paste it on every page with the form, just before the closing body tag.",
+          "react": "Add the script to index.html; put the attribute or the call in your form component.",
+          "nextjs": "Use next/script in the layout or the page with the form.",
+          "wordpress": "Use a “Custom HTML” block on the page, or your theme’s footer scripts.",
+          "builder": "Paste it under the site’s custom code (footer or end of body), then add the attribute to your form if the builder allows it."
+        },
+        "snippet": "Snippet",
+        "multiStep": "Multi-step forms: pass the same submission_id as the third argument on every step; the CRM merges the steps into one response."
+      },
+      "rotate": {
+        "button": "New public ID",
+        "title": "Give this form a new public ID?",
+        "description": "Every snippet with the current ID stops working at once. You will need to paste the new snippet on your website.",
+        "cancel": "Cancel",
+        "confirm": "Make new ID",
+        "done": "New ID made. Paste the new snippet on your website.",
+        "failed": "Couldn’t make a new ID. Please try again."
+      },
+      "mapping": {
+        "title": "Field mapping",
+        "description": "What happens to each field your website sends. “Automatic” uses the field’s name and type.",
+        "empty": "Fields show up here after the first real submission from your website.",
+        "field": "Field",
+        "detected": "Detected as",
+        "goesTo": "Goes to",
+        "goesToFor": "Where {field} goes",
+        "auto": "Automatic",
+        "customFields": "Custom fields",
+        "newField": "+ New custom field…",
+        "newFieldName": "New custom field name",
         "create": "Create",
         "cancel": "Cancel",
-        "failed": "Couldn’t create the form. Please try again."
+        "createFailed": "Couldn’t create the field. Please try again.",
+        "customField": "Custom field",
+        "tooMany": "At most {max} mapped fields.",
+        "hint": "Changes apply to new submissions. Card numbers, passwords and files are never accepted.",
+        "targets": {
+          "name": "Full name",
+          "first_name": "First name",
+          "last_name": "Last name",
+          "email": "Email",
+          "phone": "Phone",
+          "company": "Company",
+          "city": "City",
+          "notes": "Contact note",
+          "consent": "WhatsApp consent",
+          "ignore": "Ignore",
+          "other": "Other details"
+        }
+      },
+      "failures": {
+        "title": "Not added to the CRM",
+        "description": "These responses were stored, but making their contact, lead or deal failed.",
+        "retry": "Try again",
+        "retried": "{count, plural, one {Trying # response again} other {Trying # responses again}}",
+        "retryFailed": "Couldn’t try again. Please retry.",
+        "gaveUp": "gave up"
+      },
+      "activity": {
+        "title": "Activity",
+        "someone": "Someone",
+        "actions": {
+          "create": "{who} created the form",
+          "edit": "{who} edited the form",
+          "publish": "{who} published the form",
+          "pause": "{who} paused the form",
+          "resume": "{who} resumed the form",
+          "rotate": "{who} made a new public ID",
+          "delete": "{who} deleted the form",
+          "retry": "{who} retried failed responses"
+        }
       }
+    },
+    "pause": "Pause",
+    "resume": "Resume",
+    "paused": "Form paused. Your website’s submissions are no longer stored.",
+    "resumed": "Form resumed.",
+    "spamCount": "{count, plural, one {# held as spam} other {# held as spam}}",
+    "embedStatus": {
+      "active": "Active",
+      "paused": "Paused",
+      "noScript": "No script detected"
     }
   },
   "FormPublic": {

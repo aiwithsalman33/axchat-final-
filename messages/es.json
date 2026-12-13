@@ -3282,7 +3282,8 @@
       "noContactForConversation": "no se pudo resolver la conversación: sin contacto",
       "noConversation": "no se puede enviar: el contacto no tiene una conversación existente",
       "tagAddedNoConversation": "la automatización tag_added no puede enviar: el contacto no tiene una conversación existente",
-      "formNoLead": "Este formulario no crea leads, así que no se envió ningún mensaje de WhatsApp (no hay registro de consentimiento que comprobar)."
+      "formNoLead": "Este formulario no crea leads, así que no se envió ningún mensaje de WhatsApp (no hay registro de consentimiento que comprobar).",
+      "skippedNoContact": "omitido (sin contacto)"
     }
   },
   "Validation": {
@@ -4274,7 +4275,8 @@
       "reconcile": "revisión de recuperación",
       "backfill": "importación",
       "manual": "Añadido a mano",
-      "website_form": "Formulario web"
+      "website_form": "Formulario web",
+      "websiteFormNamed": "Formulario web · {name}"
     },
     "platform": {
       "fb": "Facebook",
@@ -4551,7 +4553,8 @@
       "stillNew": "Aún marcados como Nuevo",
       "replied": "Respondieron por WhatsApp (7 días)"
     },
-    "noPhone": "sin teléfono"
+    "noPhone": "sin teléfono",
+    "testLead": "Prueba"
   },
   "WhatsAppSendErrors": {
     "notOnWhatsApp": "Este número no está en WhatsApp o no puede recibir este mensaje ahora.",
@@ -4899,7 +4902,13 @@
         "consentText": "Texto que aceptó",
         "yes": "Sí",
         "no": "No",
-        "version": "Respondió la versión {version} del formulario."
+        "version": "Respondió la versión {version} del formulario.",
+        "openDeal": "Abrir negocio",
+        "test": "Este es un envío de prueba enviado desde el CRM.",
+        "ingestFailed": "No se pudo añadir esta respuesta al CRM: {error}",
+        "retry": "Reintentar",
+        "retried": "Reintentando. Actualiza en un momento.",
+        "retryFailed": "No se pudo reintentar. Inténtalo de nuevo."
       }
     },
     "publishIssues": {
@@ -5255,34 +5264,18 @@
       "otherDetails": "Otros detalles",
       "copy": "Copiar",
       "copied": "Copiado",
-      "setupTitle": "Configúralo en cuatro pasos",
-      "setupDescription": "Tu sitio web conserva su propio formulario. Un pequeño script envía cada envío aquí como lead, contacto y negocio.",
-      "steps": {
-        "domains": "Añade abajo la dirección de tu sitio web (con y sin www. si tu sitio usa ambas).",
-        "copy": "Copia el fragmento A (o el B para calculadoras y código propio).",
-        "paste": "Pégalo en tu sitio web, al final de la página (justo antes de la etiqueta de cierre de body), en las páginas con el formulario.",
-        "test": "Envía un envío de prueba y luego envía el formulario real una vez y mira «Último recibido»."
-      },
       "siteTitle": "Sitio web",
       "name": "Nombre del formulario",
       "origins": "Sitios web permitidos",
-      "originsHint": "Solo estas direcciones exactas pueden enviar. http://localhost solo funciona si lo añades.",
+      "originsHint": "Solo estas direcciones pueden enviar respuestas. Usa https://*.example.com para todos los subdominios (no incluye example.com). http://localhost solo funciona si lo añades.",
       "originsEmpty": "Aún no hay sitio web: los envíos de tu sitio se rechazarán hasta que añadas su dirección.",
       "originAdd": "Añadir",
       "originRemove": "Quitar {origin}",
-      "originInvalid": "Escribe una dirección web como https://www.example.com.",
+      "originInvalid": "Escribe una dirección como https://www.example.com o https://*.example.com.",
       "originDuplicate": "Ese sitio web ya está en la lista.",
       "originTooMany": "Como máximo {max} sitios web.",
       "captcha": "Exigir captcha",
       "captchaHint": "Actívalo solo si tu formulario ya muestra un widget de Cloudflare Turnstile con la clave de sitio de este espacio de trabajo.",
-      "snippetTitle": "Fragmentos",
-      "whereToPaste": "Pega el fragmento en cada página que tenga el formulario, al final de la página (justo antes de la etiqueta de cierre de body). En WordPress: un bloque «HTML personalizado» o los scripts del pie del tema. Nunca bloquea ni cambia tu formulario.",
-      "selector": "Qué formulario capturar (selector CSS)",
-      "selectorHint": "form = todos los formularios de la página; #contact-form = solo ese.",
-      "snippetA": "A · Capturar tu formulario automáticamente",
-      "snippetB": "B · Enviar desde tu propio código (calculadoras, formularios por pasos)",
-      "fieldsNote": "El nombre, el correo y el teléfono se detectan por sus nombres habituales (name, full_name, email, phone, mobile, whatsapp …). Cualquier otro campo se guarda con su propio nombre en «Otros detalles».",
-      "testTitle": "Prueba",
       "sendTest": "Enviar envío de prueba",
       "testSent": "Prueba enviada. Aparecerá en Respuestas, Leads y Negocios en unos segundos.",
       "testFailed": "No se pudo enviar la prueba. Inténtalo de nuevo.",
@@ -5292,21 +5285,178 @@
       "unknownSite": "una página desconocida",
       "new": {
         "title": "Nuevo formulario web",
-        "description": "Recibe los envíos de un formulario de tu propio sitio web (contacto, calculadora de presupuesto …) directamente en Leads, Contactos y Negocios.",
+        "stepOf": "Paso {step} de {total}",
+        "steps": {
+          "basics": "Básico",
+          "crm": "En el CRM",
+          "capture": "Captura",
+          "install": "Instalación"
+        },
+        "description": "Recibe los envíos de un formulario de tu propio sitio (contacto, calculadora de presupuestos …) directamente en Leads, Contactos y Negocios.",
         "name": "Nombre del formulario",
         "namePlaceholder": "Contáctanos",
-        "site": "Tu sitio web (opcional)",
-        "siteHint": "Puedes añadirlo después en la pestaña Insertar en el sitio web del formulario.",
-        "siteWillBe": "Se aceptarán envíos desde {origin}.",
-        "siteInvalid": "Escribe una dirección web como https://www.example.com.",
-        "seedTitle": "Formularios de ejemplo de GameOn",
-        "seedHint": "Crea «GameOn – Contact Us» y «GameOn – Turf Calculator» (con el presupuesto como valor del negocio).",
-        "seed": "Crear formularios de GameOn",
-        "seeded": "Formularios de GameOn creados",
+        "preset": "Tipo de formulario",
+        "presets": {
+          "contact": "Formulario de contacto",
+          "quote": "Presupuesto o calculadora",
+          "other": "Otro"
+        },
+        "captcha": "Exigir captcha",
+        "captchaHint": "Actívalo solo si tu formulario ya muestra un widget de Cloudflare Turnstile con la clave de sitio de este espacio de trabajo.",
+        "consentText": "Texto de consentimiento de WhatsApp",
+        "consentPlaceholder": "Acepto que me contacten por WhatsApp.",
+        "consentHint": "El texto junto a la casilla de consentimiento de tu formulario, guardado con cada sí.",
+        "retention": "Conservar respuestas",
+        "keepForever": "Hasta que se eliminen",
+        "days": "{days} días",
+        "captureIntro": "¿Cómo debe encontrar el script tu formulario?",
+        "installIntro": "Tu formulario está listo. Copia el fragmento para tu sitio y envía una prueba o tu formulario real una vez.",
+        "verify": "Comprobar la instalación",
+        "sendTest": "Enviar prueba",
+        "testHint": "La prueba va claramente marcada y no tiene teléfono, así que no se crea ningún contacto real.",
+        "testSent": "Prueba enviada. Aparecerá en Respuestas y Leads en unos segundos.",
+        "testFailed": "No se pudo enviar la prueba. Inténtalo de nuevo.",
+        "done": "Listo",
+        "openForm": "Abrir formulario",
+        "back": "Atrás",
+        "next": "Siguiente",
+        "cancel": "Cancelar",
+        "create": "Crear formulario",
+        "failed": "No se pudo crear el formulario. Inténtalo de nuevo."
+      },
+      "notesSection": "Notas",
+      "statusTitle": "Estado",
+      "statusActive": "Activo",
+      "statusPaused": "Pausado",
+      "pausedNote": "Pausado: tu sitio recibe una respuesta normal, pero no se guarda nada. Reanuda para volver a recibir envíos.",
+      "quota": "{used} de {limit} envíos web este mes (todo el espacio de trabajo).",
+      "pause": "Pausar",
+      "resume": "Reanudar",
+      "paused": "Formulario pausado.",
+      "resumed": "Formulario reanudado.",
+      "statusFailed": "No se pudo cambiar el estado del formulario. Inténtalo de nuevo.",
+      "testHint": "La prueba va claramente marcada («Test lead (CRM test)», test@example.com, sin teléfono), así que nunca crea un contacto real.",
+      "detected": "Script detectado en {site} {when}",
+      "notDetected": "Aún no se ha detectado el script en tu sitio.",
+      "lastReceivedTest": "Último recibido {when}: una prueba del CRM",
+      "preset": "Tipo de formulario",
+      "presets": {
+        "contact": "Formulario de contacto",
+        "quote": "Presupuesto o calculadora",
+        "other": "Otro"
+      },
+      "consentText": "Texto de consentimiento de WhatsApp",
+      "consentPlaceholder": "Acepto que me contacten por WhatsApp.",
+      "consentHint": "El texto junto a la casilla de consentimiento de tu formulario. Asigna esa casilla a «Consentimiento de WhatsApp» abajo y este texto se guarda con cada sí.",
+      "installTitle": "Instalación",
+      "installDescription": "Elige cómo encuentra el script tu formulario y copia el fragmento para tu sitio. Nunca bloquea ni cambia tu formulario.",
+      "capture": {
+        "label": "Cómo capturar el formulario",
+        "modes": {
+          "attribute": "Atributo (recomendado)",
+          "selector": "Selector CSS",
+          "manual": "Desde tu código"
+        },
+        "hints": {
+          "attribute": "Añade data-axchat al formulario que quieras. Los demás formularios de la página no se tocan.",
+          "selector": "Para formularios que no puedes editar: el script captura los formularios que coinciden con este selector.",
+          "manual": "Para calculadoras, formularios de varios pasos y apps: llama tú a window.axchat.submit."
+        },
+        "selector": "Selector CSS",
+        "broadWarning": "Este selector puede coincidir con más de un formulario (por ejemplo, un boletín o un buscador). Usa un id o una clase, como #contact-form."
+      },
+      "platforms": {
+        "label": "Tu sitio está hecho con",
+        "names": {
+          "html": "HTML",
+          "react": "React / Vite",
+          "nextjs": "Next.js",
+          "wordpress": "WordPress",
+          "builder": "Webflow, Wix, Shopify"
+        },
+        "where": {
+          "html": "Pégalo en cada página con el formulario, justo antes de la etiqueta de cierre de body.",
+          "react": "Añade el script a index.html; pon el atributo o la llamada en el componente del formulario.",
+          "nextjs": "Usa next/script en el layout o en la página del formulario.",
+          "wordpress": "Usa un bloque «HTML personalizado» en la página o los scripts del pie de tu tema.",
+          "builder": "Pégalo en el código personalizado del sitio (pie o final de body) y añade el atributo a tu formulario si el editor lo permite."
+        },
+        "snippet": "Fragmento",
+        "multiStep": "Formularios de varios pasos: pasa el mismo submission_id como tercer argumento en cada paso; el CRM une los pasos en una sola respuesta."
+      },
+      "rotate": {
+        "button": "Nuevo ID público",
+        "title": "¿Dar a este formulario un nuevo ID público?",
+        "description": "Todos los fragmentos con el ID actual dejan de funcionar de inmediato. Tendrás que pegar el nuevo fragmento en tu sitio.",
+        "cancel": "Cancelar",
+        "confirm": "Crear nuevo ID",
+        "done": "Nuevo ID creado. Pega el nuevo fragmento en tu sitio.",
+        "failed": "No se pudo crear un nuevo ID. Inténtalo de nuevo."
+      },
+      "mapping": {
+        "title": "Asignación de campos",
+        "description": "Qué pasa con cada campo que envía tu sitio. «Automático» usa el nombre y el tipo del campo.",
+        "empty": "Los campos aparecen aquí tras el primer envío real de tu sitio.",
+        "field": "Campo",
+        "detected": "Detectado como",
+        "goesTo": "Va a",
+        "goesToFor": "A dónde va {field}",
+        "auto": "Automático",
+        "customFields": "Campos personalizados",
+        "newField": "+ Nuevo campo personalizado…",
+        "newFieldName": "Nombre del nuevo campo personalizado",
         "create": "Crear",
         "cancel": "Cancelar",
-        "failed": "No se pudo crear el formulario. Inténtalo de nuevo."
+        "createFailed": "No se pudo crear el campo. Inténtalo de nuevo.",
+        "customField": "Campo personalizado",
+        "tooMany": "Como máximo {max} campos asignados.",
+        "hint": "Los cambios se aplican a los envíos nuevos. Nunca se aceptan números de tarjeta, contraseñas ni archivos.",
+        "targets": {
+          "name": "Nombre completo",
+          "first_name": "Nombre",
+          "last_name": "Apellido",
+          "email": "Correo",
+          "phone": "Teléfono",
+          "company": "Empresa",
+          "city": "Ciudad",
+          "notes": "Nota del contacto",
+          "consent": "Consentimiento de WhatsApp",
+          "ignore": "Ignorar",
+          "other": "Otros detalles"
+        }
+      },
+      "failures": {
+        "title": "No añadidos al CRM",
+        "description": "Estas respuestas se guardaron, pero falló la creación de su contacto, lead o negocio.",
+        "retry": "Reintentar",
+        "retried": "{count, plural, one {Reintentando # respuesta} other {Reintentando # respuestas}}",
+        "retryFailed": "No se pudo reintentar. Inténtalo de nuevo.",
+        "gaveUp": "abandonado"
+      },
+      "activity": {
+        "title": "Actividad",
+        "someone": "Alguien",
+        "actions": {
+          "create": "{who} creó el formulario",
+          "edit": "{who} editó el formulario",
+          "publish": "{who} publicó el formulario",
+          "pause": "{who} pausó el formulario",
+          "resume": "{who} reanudó el formulario",
+          "rotate": "{who} creó un nuevo ID público",
+          "delete": "{who} eliminó el formulario",
+          "retry": "{who} reintentó respuestas fallidas"
+        }
       }
+    },
+    "pause": "Pausar",
+    "resume": "Reanudar",
+    "paused": "Formulario pausado. Los envíos de tu sitio ya no se guardan.",
+    "resumed": "Formulario reanudado.",
+    "spamCount": "{count, plural, one {# retenido como spam} other {# retenidos como spam}}",
+    "embedStatus": {
+      "active": "Activo",
+      "paused": "Pausado",
+      "noScript": "Script no detectado"
     }
   },
   "FormPublic": {

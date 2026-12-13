@@ -1,239 +1,256 @@
 'use client'
 
-import { useEffect, useId, useState, type ReactNode } from 'react'
+import { useId, useState } from 'react'
 import { useFormatter, useNow, useTranslations } from 'next-intl'
 import { toast } from 'sonner'
-import { Check, Copy, Globe, Loader2, Plus, Radio, Send, X } from 'lucide-react'
+import { Loader2, Pause, Play, RefreshCw, RotateCcw, Send } from 'lucide-react'
 
+import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
-import { Card } from '@/components/ui/card'
+import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from '@/components/ui/dialog'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
 import { Switch } from '@/components/ui/switch'
+import { Textarea } from '@/components/ui/textarea'
 import { CrmSettings } from '@/components/forms/editor/settings-tab'
 import type { EditorOptions } from '@/components/forms/editor/form-editor'
 import type { Draft } from '@/components/forms/editor/use-form-draft'
-import { appOrigin, copyText } from '@/components/forms/form-status'
-import { MAX_ALLOWED_ORIGINS, type FormSettings } from '@/lib/forms/schema'
+import { appOrigin } from '@/components/forms/form-status'
+import { useCan } from '@/hooks/use-can'
+import { EMBED_PRESETS, type EmbedPreset, type FormSettings } from '@/lib/forms/schema'
+import type { FormStatus } from '@/lib/forms/forms-api'
+import { PRESET_EXAMPLES } from '@/lib/forms/website-embed'
 import {
-  autoCaptureSnippet,
-  CONTACT_US_EXAMPLE,
-  manualSnippet,
-  normalizeOrigin,
-  TURF_CALCULATOR_EXAMPLE,
-} from '@/lib/forms/website-embed'
+  CaptureModePicker,
+  errorText,
+  InstallStatus,
+  OriginsEditor,
+  PlatformSnippets,
+  postJson,
+  Section,
+  useEmbedStatus,
+  type EmbedStatus,
+} from './embed-parts'
+import { FieldMapping } from './field-mapping'
 
 type Update = (patch: Partial<Draft> | ((d: Draft) => Partial<Draft>)) => void
 
-interface LastReceived {
-  at: string
-  site: string | null
-  spam: boolean
-  spam_reason: string | null
-}
+const selectClass =
+  'h-9 w-full rounded-lg border border-input bg-background px-2.5 text-sm outline-none focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50 disabled:opacity-50'
 
-function Section({ title, description, children }: { title: string; description?: string; children: ReactNode }) {
+function RotateDialog({ open, onOpenChange, onConfirm, busy }: { open: boolean; onOpenChange: (o: boolean) => void; onConfirm: () => void; busy: boolean }) {
+  const t = useTranslations('Forms.embed.rotate')
   return (
-    <Card className="space-y-4 p-5">
-      <div>
-        <h3 className="text-sm font-semibold text-foreground">{title}</h3>
-        {description ? <p className="mt-0.5 text-sm text-muted-foreground">{description}</p> : null}
-      </div>
-      {children}
-    </Card>
+    <Dialog open={open} onOpenChange={(o) => !busy && onOpenChange(o)}>
+      <DialogContent className="sm:max-w-md">
+        <DialogHeader>
+          <DialogTitle>{t('title')}</DialogTitle>
+          <DialogDescription>{t('description')}</DialogDescription>
+        </DialogHeader>
+        <DialogFooter>
+          <Button variant="outline" onClick={() => onOpenChange(false)} disabled={busy}>
+            {t('cancel')}
+          </Button>
+          <Button variant="destructive" onClick={onConfirm} disabled={busy}>
+            {busy ? <Loader2 className="animate-spin" aria-hidden /> : <RotateCcw aria-hidden />} {t('confirm')}
+          </Button>
+        </DialogFooter>
+      </DialogContent>
+    </Dialog>
   )
 }
 
-function CodeBlock({ code, label }: { code: string; label: string }) {
-  const t = useTranslations('Forms.embed')
-  const [copied, setCopied] = useState(false)
-  const copy = async () => {
-    if (await copyText(code)) {
-      setCopied(true)
-      toast.success(t('copied'))
-      setTimeout(() => setCopied(false), 1500)
-    }
+function Failures({ formId, failures, onDone }: { formId: string; failures: EmbedStatus['failures']; onDone: () => void }) {
+  const t = useTranslations('Forms.embed.failures')
+  const format = useFormatter()
+  const canRetry = useCan('send-messages')
+  const [busy, setBusy] = useState(false)
+  if (!failures.length) return null
+  const retry = () => {
+    setBusy(true)
+    postJson(`/api/forms/${formId}/retry`).then(
+      ({ ok, data }) => {
+        setBusy(false)
+        if (!ok) return toast.error(errorText(data, t('retryFailed')))
+        toast.success(t('retried', { count: Number(data.retried) || 0 }))
+        setTimeout(onDone, 2000)
+      },
+      () => {
+        setBusy(false)
+        toast.error(t('retryFailed'))
+      },
+    )
   }
   return (
-    <div className="space-y-1.5">
-      <div className="flex items-center justify-between gap-2">
-        <span className="text-xs font-medium text-muted-foreground">{label}</span>
-        <Button variant="outline" size="sm" onClick={() => void copy()}>
-          {copied ? <Check aria-hidden /> : <Copy aria-hidden />} {t('copy')}
-        </Button>
-      </div>
-      <pre className="max-h-64 overflow-auto rounded-lg bg-muted p-3 text-xs leading-relaxed text-foreground">
-        <code>{code}</code>
-      </pre>
-    </div>
+    <Section
+      title={t('title')}
+      description={t('description')}
+      action={
+        canRetry ? (
+          <Button variant="outline" size="sm" onClick={retry} disabled={busy}>
+            {busy ? <Loader2 className="animate-spin" aria-hidden /> : <RefreshCw aria-hidden />} {t('retry')}
+          </Button>
+        ) : null
+      }
+    >
+      <ul className="divide-y divide-border rounded-lg border border-border text-sm">
+        {failures.map((f) => (
+          <li key={f.id} className="flex flex-wrap items-baseline justify-between gap-2 px-3 py-2">
+            <span className="font-mono text-xs">{f.reference ?? f.id.slice(0, 8)}</span>
+            <span className="min-w-0 flex-1 truncate text-xs text-muted-foreground">{f.error}</span>
+            <span className="text-xs text-muted-foreground">
+              {format.dateTime(new Date(f.at), { dateStyle: 'medium', timeStyle: 'short' })}
+              {f.gaveUp ? ` · ${t('gaveUp')}` : ''}
+            </span>
+          </li>
+        ))}
+      </ul>
+    </Section>
   )
 }
 
-async function fetchLast(formId: string): Promise<LastReceived | null> {
-  const res = await fetch(`/api/forms/${formId}/embed`, { cache: 'no-store' })
-  if (!res.ok) return null
-  const body = (await res.json().catch(() => ({}))) as { last?: LastReceived | null }
-  return body.last ?? null
-}
-
-async function postTest(formId: string, fields: Record<string, string | number>): Promise<string | null> {
-  const res = await fetch(`/api/forms/${formId}/embed`, {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ fields }),
-  })
-  if (res.ok) return null
-  const body = (await res.json().catch(() => ({}))) as { error?: unknown }
-  return typeof body.error === 'string' ? body.error : ''
-}
-
-/** The sites list: what people type becomes scheme://host; exact matches only. */
-function OriginsEditor({ value, onChange }: { value: string[]; onChange: (v: string[]) => void }) {
-  const t = useTranslations('Forms.embed')
-  const id = useId()
-  const [text, setText] = useState('')
-  const [error, setError] = useState<string | null>(null)
-  const add = () => {
-    const origin = normalizeOrigin(text)
-    if (!origin) return setError(t('originInvalid'))
-    if (value.includes(origin)) return setError(t('originDuplicate'))
-    if (value.length >= MAX_ALLOWED_ORIGINS) return setError(t('originTooMany', { max: MAX_ALLOWED_ORIGINS }))
-    onChange([...value, origin])
-    setText('')
-    setError(null)
-  }
+function Activity({ events, members }: { events: EmbedStatus['events']; members: EditorOptions['members'] }) {
+  const t = useTranslations('Forms.embed.activity')
+  const format = useFormatter()
+  const now = useNow({ updateInterval: 60_000 })
+  if (!events.length) return null
+  const nameOf = (id: string | null) => (id ? (members.find((m) => m.userId === id)?.name ?? t('someone')) : t('someone'))
+  const known = ['create', 'edit', 'publish', 'pause', 'resume', 'rotate', 'delete', 'retry']
   return (
-    <div className="space-y-2">
-      <Label htmlFor={id}>{t('origins')}</Label>
-      <p className="text-xs text-muted-foreground">{t('originsHint')}</p>
-      {value.length ? (
-        <ul className="flex flex-wrap gap-2">
-          {value.map((o) => (
-            <li key={o} className="inline-flex items-center gap-1.5 rounded-full border border-border px-2.5 py-1 text-xs">
-              <Globe className="size-3.5 text-muted-foreground" aria-hidden />
-              {o}
-              <button
-                type="button"
-                className="rounded-full text-muted-foreground hover:text-foreground"
-                aria-label={t('originRemove', { origin: o })}
-                onClick={() => onChange(value.filter((x) => x !== o))}
-              >
-                <X className="size-3.5" aria-hidden />
-              </button>
-            </li>
-          ))}
-        </ul>
-      ) : (
-        <p className="rounded-lg bg-status-warning-bg px-3 py-2 text-xs text-status-warning">{t('originsEmpty')}</p>
-      )}
-      <div className="flex gap-2">
-        <Input
-          id={id}
-          value={text}
-          placeholder="https://www.example.com"
-          onChange={(e) => setText(e.target.value)}
-          onKeyDown={(e) => {
-            if (e.key === 'Enter') {
-              e.preventDefault()
-              add()
-            }
-          }}
-        />
-        <Button variant="outline" onClick={add} disabled={!text.trim()}>
-          <Plus aria-hidden /> {t('originAdd')}
-        </Button>
-      </div>
-      {error ? <p className="text-xs text-destructive">{error}</p> : null}
-    </div>
+    <Section title={t('title')}>
+      <ul className="space-y-1.5 text-sm">
+        {events.map((e, i) => (
+          <li key={`${e.created_at}-${i}`} className="flex flex-wrap items-baseline justify-between gap-2">
+            <span>
+              {t(`actions.${known.includes(e.action) ? e.action : 'edit'}`, { who: nameOf(e.actor_id) })}
+              {e.details?.keys?.length ? <span className="text-xs text-muted-foreground"> · {e.details.keys.join(', ')}</span> : null}
+            </span>
+            <span className="text-xs text-muted-foreground">{format.relativeTime(new Date(e.created_at), now)}</span>
+          </li>
+        ))}
+      </ul>
+    </Section>
   )
 }
 
 /**
- * The "Embed on website" tab of a website embed form: the sites it
- * accepts, the snippets to paste, a test submission with a live "last
- * received", and what each submission does in the CRM.
+ * The "Embed on website" tab of a website form: live status (script
+ * detected, last submission, pause), the sites it accepts, the snippet
+ * for each kind of site, the field mapping, failed CRM steps, its
+ * activity log, and what each submission does in the CRM.
  */
 export function EmbedTab({
   formId,
   publicId,
+  status: formStatus,
   draft,
   update,
   options,
   canEdit,
+  onFormChange,
 }: {
   formId: string
   publicId: string
+  status: FormStatus
   draft: Draft
   update: Update
   options: EditorOptions
   canEdit: boolean
+  /** After pause/resume or a new public id: load the form again. */
+  onFormChange: () => void
 }) {
   const t = useTranslations('Forms.embed')
-  const format = useFormatter()
-  const now = useNow({ updateInterval: 15_000 })
   const s = draft.settings
   const set = (patch: Partial<FormSettings>) => update((d) => ({ settings: { ...d.settings, ...patch } }))
-  const [selector, setSelector] = useState('form')
-  const [last, setLast] = useState<LastReceived | null>(null)
-  const [testing, setTesting] = useState(false)
-  const nameId = useId()
-  const selectorId = useId()
-  const captchaId = useId()
+  const { status, refresh } = useEmbedStatus(formId)
+  const [busy, setBusy] = useState<'test' | 'pause' | 'rotate' | null>(null)
+  const [rotateOpen, setRotateOpen] = useState(false)
+  const ids = { name: useId(), captcha: useId(), consent: useId(), preset: useId() }
+  const paused = formStatus === 'closed'
 
-  // "Last received": checked every 15 seconds while the tab is open.
-  useEffect(() => {
-    let live = true
-    const tick = () => {
-      fetchLast(formId).then(
-        (v) => {
-          if (live) setLast(v)
-        },
-        () => {},
-      )
-    }
-    tick()
-    const timer = setInterval(tick, 15_000)
-    return () => {
-      live = false
-      clearInterval(timer)
-    }
-  }, [formId])
-
-  const origin = appOrigin()
-  const example = s.deal_value_field === 'estimate_total' ? TURF_CALCULATOR_EXAMPLE : CONTACT_US_EXAMPLE
-
-  const sendTest = () => {
-    setTesting(true)
-    postTest(formId, example).then(
-      (error) => {
-        setTesting(false)
-        if (error === null) {
-          toast.success(t('testSent'))
-          setTimeout(() => void fetchLast(formId).then(setLast, () => {}), 1500)
-        } else toast.error(error || t('testFailed'))
+  const run = (kind: 'test' | 'pause' | 'rotate', url: string, body: unknown, success: string, failure: string, then?: () => void) => {
+    setBusy(kind)
+    postJson(url, body).then(
+      ({ ok, data }) => {
+        setBusy(null)
+        if (!ok) return toast.error(errorText(data, failure))
+        toast.success(success)
+        then?.()
       },
       () => {
-        setTesting(false)
-        toast.error(t('testFailed'))
+        setBusy(null)
+        toast.error(failure)
       },
     )
   }
 
+  const sendTest = () => run('test', `/api/forms/${formId}/embed`, {}, t('testSent'), t('testFailed'), () => setTimeout(refresh, 1500))
+  const togglePause = () =>
+    run('pause', `/api/forms/${formId}/status`, { action: paused ? 'reopen' : 'close' }, t(paused ? 'resumed' : 'paused'), t('statusFailed'), onFormChange)
+  const rotate = () =>
+    run('rotate', `/api/forms/${formId}/rotate`, undefined, t('rotate.done'), t('rotate.failed'), () => {
+      setRotateOpen(false)
+      onFormChange()
+      refresh()
+    })
+
+  const fields = status?.fields ?? []
+  const valueFields = fields.length
+    ? [
+        ...fields.map((f) => ({ id: f.key, label: f.label === f.key ? f.key : `${f.label} (${f.key})` })),
+        ...(s.deal_value_field && !fields.some((f) => f.key === s.deal_value_field) ? [{ id: s.deal_value_field, label: s.deal_value_field }] : []),
+      ]
+    : undefined
+
   return (
     <div className="mx-auto max-w-3xl space-y-4">
-      <Section title={t('setupTitle')} description={t('setupDescription')}>
-        <ol className="list-decimal space-y-1 ps-5 text-sm text-muted-foreground">
-          <li>{t('steps.domains')}</li>
-          <li>{t('steps.copy')}</li>
-          <li>{t('steps.paste')}</li>
-          <li>{t('steps.test')}</li>
-        </ol>
+      <Section
+        title={t('statusTitle')}
+        action={<Badge variant={paused ? 'warning' : 'success'}>{t(paused ? 'statusPaused' : 'statusActive')}</Badge>}
+      >
+        <InstallStatus status={status} />
+        {paused ? <p className="rounded-lg bg-status-warning-bg px-3 py-2 text-xs text-status-warning">{t('pausedNote')}</p> : null}
+        {status ? (
+          <p className="text-xs text-muted-foreground">
+            {t('quota', { used: status.quota.used, limit: status.quota.limit })}
+          </p>
+        ) : null}
+        {canEdit ? (
+          <div className="flex flex-wrap gap-2">
+            <Button variant="outline" onClick={sendTest} disabled={busy !== null || paused}>
+              {busy === 'test' ? <Loader2 className="animate-spin" aria-hidden /> : <Send aria-hidden />} {t('sendTest')}
+            </Button>
+            <Button variant="outline" onClick={togglePause} disabled={busy !== null}>
+              {busy === 'pause' ? <Loader2 className="animate-spin" aria-hidden /> : paused ? <Play aria-hidden /> : <Pause aria-hidden />}{' '}
+              {t(paused ? 'resume' : 'pause')}
+            </Button>
+          </div>
+        ) : null}
+        {canEdit ? <p className="text-xs text-muted-foreground">{t('testHint')}</p> : null}
       </Section>
 
       <Section title={t('siteTitle')}>
-        <div className="space-y-1.5">
-          <Label htmlFor={nameId}>{t('name')}</Label>
-          <Input id={nameId} value={draft.title} maxLength={200} disabled={!canEdit} onChange={(e) => update({ title: e.target.value })} />
+        <div className="grid gap-3 sm:grid-cols-2">
+          <div className="space-y-1.5">
+            <Label htmlFor={ids.name}>{t('name')}</Label>
+            <Input id={ids.name} value={draft.title} maxLength={200} disabled={!canEdit} onChange={(e) => update({ title: e.target.value })} />
+          </div>
+          <div className="space-y-1.5">
+            <Label htmlFor={ids.preset}>{t('preset')}</Label>
+            <select
+              id={ids.preset}
+              className={selectClass}
+              value={s.embed_preset}
+              disabled={!canEdit}
+              onChange={(e) => set({ embed_preset: e.target.value as EmbedPreset })}
+            >
+              {EMBED_PRESETS.map((p) => (
+                <option key={p} value={p}>
+                  {t(`presets.${p}`)}
+                </option>
+              ))}
+            </select>
+          </div>
         </div>
         {canEdit ? (
           <OriginsEditor value={s.allowed_origins} onChange={(v) => set({ allowed_origins: v })} />
@@ -241,45 +258,70 @@ export function EmbedTab({
           <p className="text-sm text-muted-foreground">{s.allowed_origins.join(', ') || t('originsEmpty')}</p>
         )}
         <div className="flex items-start justify-between gap-4">
-          <label htmlFor={captchaId} className="min-w-0 text-sm">
+          <label htmlFor={ids.captcha} className="min-w-0 text-sm">
             <span className="block font-medium text-foreground">{t('captcha')}</span>
             <span className="mt-0.5 block text-xs text-muted-foreground">{t('captchaHint')}</span>
           </label>
-          <Switch id={captchaId} checked={s.require_captcha} disabled={!canEdit} onCheckedChange={(v) => set({ require_captcha: v })} />
+          <Switch id={ids.captcha} checked={s.require_captcha} disabled={!canEdit} onCheckedChange={(v) => set({ require_captcha: v })} />
         </div>
-      </Section>
-
-      <Section title={t('snippetTitle')} description={t('whereToPaste')}>
         <div className="space-y-1.5">
-          <Label htmlFor={selectorId}>{t('selector')}</Label>
-          <Input id={selectorId} value={selector} onChange={(e) => setSelector(e.target.value || 'form')} className="max-w-xs font-mono text-xs" />
-          <p className="text-xs text-muted-foreground">{t('selectorHint')}</p>
+          <Label htmlFor={ids.consent}>{t('consentText')}</Label>
+          <Textarea
+            id={ids.consent}
+            rows={2}
+            maxLength={500}
+            value={s.consent_text}
+            disabled={!canEdit}
+            placeholder={t('consentPlaceholder')}
+            onChange={(e) => set({ consent_text: e.target.value })}
+          />
+          <p className="text-xs text-muted-foreground">{t('consentHint')}</p>
         </div>
-        <CodeBlock label={t('snippetA')} code={autoCaptureSnippet(origin, publicId, selector)} />
-        <CodeBlock label={t('snippetB')} code={manualSnippet(origin, publicId, example)} />
-        <p className="text-xs text-muted-foreground">{t('fieldsNote')}</p>
       </Section>
 
-      <Section title={t('testTitle')}>
-        <div className="flex flex-wrap items-center justify-between gap-3">
-          <p className="flex items-center gap-2 text-sm" role="status" aria-live="polite">
-            <Radio className={last ? 'size-4 text-status-good' : 'size-4 text-muted-foreground'} aria-hidden />
-            {last
-              ? t(last.spam ? 'lastReceivedSpam' : 'lastReceived', {
-                  when: format.relativeTime(new Date(last.at), now),
-                  site: last.site ?? t('unknownSite'),
-                })
-              : t('nothingYet')}
-          </p>
-          {canEdit ? (
-            <Button variant="outline" onClick={sendTest} disabled={testing}>
-              {testing ? <Loader2 className="animate-spin" aria-hidden /> : <Send aria-hidden />} {t('sendTest')}
+      <Section
+        title={t('installTitle')}
+        description={t('installDescription')}
+        action={
+          canEdit ? (
+            <Button variant="ghost" size="sm" onClick={() => setRotateOpen(true)} disabled={busy !== null}>
+              <RotateCcw aria-hidden /> {t('rotate.button')}
             </Button>
-          ) : null}
-        </div>
+          ) : null
+        }
+      >
+        <CaptureModePicker
+          mode={s.embed_capture}
+          selector={s.embed_selector}
+          disabled={!canEdit}
+          onChange={(patch) => set(patch)}
+        />
+        <PlatformSnippets
+          origin={appOrigin()}
+          publicId={publicId}
+          mode={s.embed_capture}
+          selector={s.embed_selector}
+          example={PRESET_EXAMPLES[s.embed_preset]}
+        />
       </Section>
 
-      {canEdit ? <CrmSettings settings={s} set={set} options={options} /> : null}
+      <Section title={t('mapping.title')} description={t('mapping.description')}>
+        <FieldMapping
+          fields={fields}
+          mapping={s.embed_mapping}
+          onChange={(embed_mapping) => set({ embed_mapping })}
+          customFields={options.customFields}
+          canEdit={canEdit}
+        />
+      </Section>
+
+      {status ? <Failures formId={formId} failures={status.failures} onDone={refresh} /> : null}
+
+      {canEdit ? <CrmSettings settings={s} set={set} options={options} valueFields={valueFields} /> : null}
+
+      {canEdit && status ? <Activity events={status.events} members={options.members} /> : null}
+
+      <RotateDialog open={rotateOpen} onOpenChange={setRotateOpen} onConfirm={rotate} busy={busy === 'rotate'} />
     </div>
   )
 }

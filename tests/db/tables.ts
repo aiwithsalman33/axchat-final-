@@ -864,6 +864,24 @@ export const TABLES: TableSpec[] = [
       size_bytes: 1024,
     }),
   },
+  // Website form audit log (0031): admins read their workspace's log;
+  // only the server (service role) writes it.
+  {
+    table: 'form_audit_events',
+    pk: 'id',
+    read: 'admin',
+    insert: 'none',
+    update: 'none',
+    delete: 'none',
+    tenantColumn: acct(),
+    row: (ctx, actor) => ({
+      account_id: ctx.accountId,
+      form_id: ctx.ids.forms,
+      actor_id: actor,
+      action: 'edit',
+      details: JSON.stringify({ keys: ['title'] }),
+    }),
+  },
   {
     table: 'form_file_purges',
     pk: 'id',
