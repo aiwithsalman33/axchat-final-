@@ -6,7 +6,9 @@ import {
   dealTarget,
   formDealNotes,
   formDealTitle,
-  formLeadsWithoutDeal,
+  leadFormTitles,
+  leadsWithoutDeal,
+  notesHeaderFor,
   leadAnswer,
   MAX_DEAL_NOTES,
   parseAmount,
@@ -76,8 +78,8 @@ describe('dealTarget', () => {
   })
 })
 
-describe('formLeadsWithoutDeal', () => {
-  it('lists website-form leads with no deal yet, oldest first, never invalid ones', async () => {
+describe('leadsWithoutDeal', () => {
+  it('lists website-form and Meta leads with no deal yet, oldest first, never invalid or manual ones', async () => {
     const { db } = makeFakeDb({
       meta_leads: [
         { id: 'l3', account_id: 'A', source: 'website_form', status: 'new', created_time: '2026-03-01' },
@@ -85,6 +87,7 @@ describe('formLeadsWithoutDeal', () => {
         { id: 'l2', account_id: 'A', source: 'website_form', status: 'new', created_time: '2026-02-01' },
         { id: 'bad', account_id: 'A', source: 'website_form', status: 'invalid', created_time: '2026-01-02' },
         { id: 'meta', account_id: 'A', source: 'webhook', status: 'new', created_time: '2026-01-03' },
+        { id: 'typed', account_id: 'A', source: 'manual', status: 'new', created_time: '2026-01-05' },
         { id: 'theirs', account_id: 'B', source: 'website_form', status: 'new', created_time: '2026-01-04' },
       ],
       deals: [
@@ -92,9 +95,38 @@ describe('formLeadsWithoutDeal', () => {
         { id: 'd2', account_id: 'A', lead_id: null },
       ],
     })
-    const rows = await formLeadsWithoutDeal(db as unknown as DbClient, 'A', 10)
-    expect(rows.map((r) => r.id)).toEqual(['l1', 'l3'])
-    expect((await formLeadsWithoutDeal(db as unknown as DbClient, 'A', 1)).map((r) => r.id)).toEqual(['l1'])
+    const rows = await leadsWithoutDeal(db as unknown as DbClient, 'A', 10)
+    expect(rows.map((r) => r.id)).toEqual(['l1', 'meta', 'l3'])
+    expect((await leadsWithoutDeal(db as unknown as DbClient, 'A', 1)).map((r) => r.id)).toEqual(['l1'])
+  })
+})
+
+describe('leadFormTitles / notesHeaderFor', () => {
+  it("names each lead's form: the website form's title or the Meta form's name", async () => {
+    const { db } = makeFakeDb({
+      forms: [
+        { id: 'w1', account_id: 'A', title: 'Turf Calculator' },
+        { id: 'w2', account_id: 'B', title: 'Not ours' },
+      ],
+      meta_lead_forms: [
+        { account_id: 'A', form_id: '111', name: 'Summer offer' },
+        { account_id: 'B', form_id: '222', name: 'Not ours either' },
+      ],
+    })
+    const titles = await leadFormTitles(db as unknown as DbClient, 'A', [
+      { id: 'a', source: 'website_form', form_id: null, website_form_id: 'w1' },
+      { id: 'b', source: 'webhook', form_id: '111', website_form_id: null },
+      { id: 'c', source: 'website_form', form_id: null, website_form_id: 'w2' },
+      { id: 'd', source: 'backfill', form_id: '222', website_form_id: null },
+      { id: 'e', source: 'reconcile', form_id: null, website_form_id: null },
+    ])
+    expect(Object.fromEntries(titles)).toEqual({ a: 'Turf Calculator', b: 'Summer offer' })
+  })
+
+  it('says where the lead came from in the deal notes', () => {
+    expect(notesHeaderFor({ source: 'website_form' }, 'Contact us')).toBe('Website form: Contact us')
+    expect(notesHeaderFor({ source: 'webhook' }, 'Summer offer')).toBe('Meta lead form: Summer offer')
+    expect(notesHeaderFor({ source: 'backfill' }, null)).toBe('Meta lead form: a Meta lead form')
   })
 })
 

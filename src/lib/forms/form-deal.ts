@@ -1,11 +1,12 @@
 /**
- * Form leads on the Deals board (migration 0028).
+ * Leads on the Deals board (migrations 0028, 0030): website-form leads
+ * and Meta lead-ad leads.
  *
- * A website-form lead also gets a deal, so the sales team works it in a
- * pipeline next to every other deal: new responses as they are ingested
- * (src/lib/forms/ingest-response.ts, the form's "Add to Deals" setting),
- * and existing ones with "Import form leads" on the Deals page
- * (/api/pipelines/form-leads).
+ * A website-form or Meta lead also gets a deal, so the sales team works it
+ * in a pipeline next to every other deal: new leads as they are ingested
+ * (src/lib/forms/ingest-response.ts and src/lib/meta/lead-ingest.ts, the
+ * form's "Add to Deals" setting), and existing ones with "Add N leads"
+ * on the Deals page (/api/deals/form-leads).
  *
  * One deal per lead (deals.lead_id is unique): a retry, a replaced
  * answer or a second import never doubles it. The deal starts with no
@@ -24,10 +25,23 @@ import { WEBSITE_FORM_SOURCE } from '@/lib/meta/leads-query'
 
 /** The lead's columns a deal is made from. */
 export const FORM_LEAD_DEAL_COLUMNS =
-  'id, website_form_id, contact_id, assigned_to, full_name, phone, email, answers, created_time, status'
+  'id, source, form_id, website_form_id, contact_id, assigned_to, full_name, phone, email, answers, created_time, status'
+
+/** meta_leads.source values of leads that came from Meta lead ads. */
+export const META_LEAD_SOURCES = ['webhook', 'reconcile', 'backfill'] as const
+/** Lead sources that open deals: website forms and Meta lead ads (not leads typed in by hand). */
+export const DEAL_LEAD_SOURCES = [WEBSITE_FORM_SOURCE, ...META_LEAD_SOURCES] as const
+
+export function isMetaLeadSource(source: string | null | undefined): boolean {
+  return (META_LEAD_SOURCES as readonly string[]).includes(source ?? '')
+}
 
 export interface FormLeadForDeal {
   id: string
+  /** meta_leads.source: website_form, or webhook / reconcile / backfill (Meta). */
+  source?: string | null
+  /** Meta's lead form id (Meta leads only). */
+  form_id?: string | null
   website_form_id: string | null
   contact_id: string | null
   /** auth user id (meta_leads.assigned_to). */
@@ -191,6 +205,8 @@ export interface OpenDealContext {
   titleTemplate?: string
   /** The answer that holds the deal's value (e.g. estimate_total); '' = none. */
   valueField?: string
+  /** The notes' first line; default "Website form: <form>" (Meta leads: "Meta lead form: <form>"). */
+  notesHeader?: string
 }
 
 /**
@@ -222,10 +238,10 @@ export async function openFormLeadDeal(
       contact_id: lead.contact_id,
       lead_id: lead.id,
       form_id: lead.website_form_id,
-      title: renderDealTitle(ctx.titleTemplate ?? '', lead, ctx.formTitle, t('untitled')),
+      title: renderDealTitle(ctx.titleTemplate ?? '', lead, ctx.formTitle, isMetaLeadSource(lead.source) ? t('untitledMeta') : t('untitled')),
       value: (ctx.valueField && parseAmount(leadAnswer(lead.answers, ctx.valueField))) || 0,
       currency: ctx.currency,
-      notes: formDealNotes(t('notesHeader', { form: ctx.formTitle ?? t('aForm') }), lead.answers),
+      notes: formDealNotes(ctx.notesHeader ?? notesHeaderFor(lead, ctx.formTitle), lead.answers),
       status: dealStatusForLead(lead.status),
       assigned_to: (lead.assigned_to && ctx.profileIds.get(lead.assigned_to)) || null,
       created_at: lead.created_time,
@@ -239,14 +255,93 @@ export async function openFormLeadDeal(
   return { status: 'created', id: data.id }
 }
 
-/** Website-form leads (not marked invalid) that have no deal yet, oldest first, at most `limit`. */
-export async function formLeadsWithoutDeal(db: DbClient, accountId: string, limit: number): Promise<FormLeadForDeal[]> {
+/** "Website form: Contact us" / "Meta lead form: Summer offer". */
+export function notesHeaderFor(lead: Pick<FormLeadForDeal, 'source'>, formTitle: string | null): string {
+  const t = getT('Pipelines.formLeads')
+  return isMetaLeadSource(lead.source)
+    ? t('metaNotesHeader', { form: formTitle ?? t('aMetaForm') })
+    : t('notesHeader', { form: formTitle ?? t('aForm') })
+}
+
+/**
+ * Open the deal for one stored lead, where its source says (a form's or
+ * Meta form's pipeline and stage, else the first pipeline). Best-effort
+ * callers (the ingests) catch and log. Read after the insert, so the deal
+ * gets the assignee the auto-assign trigger chose.
+ */
+export async function openDealForLead(
+  db: DbClient,
+  accountId: string,
+  leadId: string,
+  opts: {
+    pipelineId?: string | null
+    stageId?: string | null
+    userId: string
+    formTitle: string | null
+    titleTemplate?: string
+    valueField?: string
+  },
+): Promise<'created' | 'exists' | 'no_pipeline' | 'missing'> {
+  const target = await dealTarget(db, accountId, { pipelineId: opts.pipelineId, stageId: opts.stageId })
+  if (!target) return 'no_pipeline'
+  const { data } = await db.from('meta_leads').select(FORM_LEAD_DEAL_COLUMNS).eq('account_id', accountId).eq('id', leadId).maybeSingle()
+  const lead = data as unknown as FormLeadForDeal | null
+  if (!lead) return 'missing'
+  const r = await openFormLeadDeal(db, accountId, lead, {
+    target,
+    userId: opts.userId,
+    currency: await accountCurrency(db, accountId),
+    formTitle: opts.formTitle,
+    profileIds: await profileIdsByUser(db, accountId, [lead.assigned_to]),
+    titleTemplate: opts.titleTemplate,
+    valueField: opts.valueField,
+  })
+  return r.status
+}
+
+/**
+ * The form name each lead came from, by lead id: the website form's title
+ * or the Meta lead form's name. Leads whose form is gone are left out.
+ */
+export async function leadFormTitles(
+  db: DbClient,
+  accountId: string,
+  leads: Pick<FormLeadForDeal, 'id' | 'source' | 'form_id' | 'website_form_id'>[],
+): Promise<Map<string, string>> {
+  const websiteIds = [...new Set(leads.map((l) => l.website_form_id).filter((x): x is string => Boolean(x)))]
+  const metaIds = [
+    ...new Set(leads.filter((l) => isMetaLeadSource(l.source)).map((l) => l.form_id).filter((x): x is string => Boolean(x))),
+  ]
+  const [web, meta] = await Promise.all([
+    websiteIds.length
+      ? db.from('forms').select('id, title').eq('account_id', accountId).in('id', websiteIds)
+      : Promise.resolve({ data: [] }),
+    metaIds.length
+      ? db.from('meta_lead_forms').select('form_id, name').eq('account_id', accountId).in('form_id', metaIds)
+      : Promise.resolve({ data: [] }),
+  ])
+  const webTitles = new Map(((web.data ?? []) as { id: string; title: string }[]).map((f) => [f.id, f.title]))
+  const metaNames = new Map(
+    ((meta.data ?? []) as { form_id: string; name: string | null }[]).filter((f) => f.name).map((f) => [f.form_id, f.name as string]),
+  )
+  const out = new Map<string, string>()
+  for (const l of leads) {
+    const title = isMetaLeadSource(l.source)
+      ? l.form_id ? metaNames.get(l.form_id) : undefined
+      : l.website_form_id ? webTitles.get(l.website_form_id) : undefined
+    if (title) out.set(l.id, title)
+  }
+  return out
+}
+
+/** Website-form and Meta leads (not marked invalid) that have no deal yet, oldest first, at most `limit`. */
+export async function leadsWithoutDeal(db: DbClient, accountId: string, limit: number): Promise<FormLeadForDeal[]> {
   const [leadsRes, dealsRes] = await Promise.all([
     db
       .from('meta_leads')
       .select(FORM_LEAD_DEAL_COLUMNS)
       .eq('account_id', accountId)
-      .eq('source', WEBSITE_FORM_SOURCE)
+      .in('source', [...DEAL_LEAD_SOURCES])
       .neq('status', 'invalid')
       .order('created_time', { ascending: true })
       .limit(10_000),

@@ -65,11 +65,13 @@ The CRM converts phone numbers to international format using the workspace's def
 
 In the tab's CRM section, turn on **Add to Deals** and choose:
 
-- **Pipeline and stage.** If you leave them empty, the deal goes to the first pipeline and its first stage.
+- **Pipeline and stage.** If you leave them empty, the deal goes to the first pipeline and its first stage. Choose **+ New pipeline…** to create one with the standard stages (New lead → Won) without leaving the form.
 - **Deal title**, e.g. `{{name}} – {{answers.turf_type}} turf`. You can use `{{name}}`, `{{form}}` and `{{answers.<field name>}}`.
 - **Deal value from**: the field that holds the amount, e.g. `estimate_total`. Values like `₹ 96,000` and `1,20,000/-` are understood.
 
 Each submission gets at most one deal, even when a submission is retried.
+
+Meta lead ads work the same way. In **Settings → Meta Ads & Leads → Lead form fields**, open a form to set its **Add to Deals** switch (on by default), pipeline and stage. On the Deals board you can filter by **Website forms**, **Meta leads** or **Other**. Leads that arrived before a form sent them to Deals are added with **Add N leads**.
 
 ## Automations
 

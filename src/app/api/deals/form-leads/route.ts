@@ -4,11 +4,11 @@ import { isSameOrigin } from '@/lib/api/same-origin'
 import { crossOriginRefused } from '@/lib/meta/route-helpers'
 import { checkRateLimit, rateLimitResponse, RATE_LIMITS } from '@/lib/rate-limit'
 import { getT } from '@/lib/i18n/translate'
-import { websiteFormTitles } from '@/lib/forms/responses-api'
 import {
   accountCurrency,
   dealTarget,
-  formLeadsWithoutDeal,
+  leadFormTitles,
+  leadsWithoutDeal,
   openFormLeadDeal,
   profileIdsByUser,
 } from '@/lib/forms/form-deal'
@@ -18,15 +18,15 @@ const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i
 const MAX_IMPORT = 500
 
 /**
- * GET /api/deals/form-leads — how many website-form leads have no deal
- * yet (the Deals page's "Import form leads" button). Any member.
+ * GET /api/deals/form-leads — how many website-form and Meta leads have
+ * no deal yet (the Deals page's "Add N leads" button). Any member.
  */
 export async function GET() {
   try {
     const { db, accountId, userId } = await getCurrentAccount()
     const limit = checkRateLimit(`deals-form-leads:${userId}`, RATE_LIMITS.formsRead)
     if (!limit.success) return rateLimitResponse(limit)
-    const pending = await formLeadsWithoutDeal(db, accountId, 10_000)
+    const pending = await leadsWithoutDeal(db, accountId, 10_000)
     return NextResponse.json({ pending: pending.length }, { headers: { 'Cache-Control': 'private, no-store' } })
   } catch (err) {
     return toErrorResponse(err)
@@ -35,7 +35,7 @@ export async function GET() {
 
 /**
  * POST /api/deals/form-leads {pipelineId, stageId?} — open a deal for
- * each website-form lead that has none, oldest first, up to MAX_IMPORT,
+ * each website-form or Meta lead that has none, oldest first, up to MAX_IMPORT,
  * in that pipeline (its first stage unless `stageId` is one of its
  * stages). Agents and up, like adding a deal by hand. Runs as the
  * signed-in member (RLS) and filters by account_id.
@@ -58,12 +58,12 @@ export async function POST(request: Request) {
       return NextResponse.json({ error: t('errors.noPipeline') }, { status: 400 })
     }
 
-    const leads = await formLeadsWithoutDeal(db, accountId, MAX_IMPORT + 1)
+    const leads = await leadsWithoutDeal(db, accountId, MAX_IMPORT + 1)
     const batch = leads.slice(0, MAX_IMPORT)
     const [currency, profileIds, formTitles] = await Promise.all([
       accountCurrency(db, accountId),
       profileIdsByUser(db, accountId, batch.map((l) => l.assigned_to)),
-      websiteFormTitles(db, accountId, batch.map((l) => l.website_form_id)),
+      leadFormTitles(db, accountId, batch),
     ])
 
     let created = 0
@@ -74,7 +74,7 @@ export async function POST(request: Request) {
           target,
           userId,
           currency,
-          formTitle: lead.website_form_id ? (formTitles.get(lead.website_form_id) ?? null) : null,
+          formTitle: formTitles.get(lead.id) ?? null,
           profileIds,
         })
         if (r.status === 'created') created++

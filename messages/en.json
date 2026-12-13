@@ -913,18 +913,19 @@
       "filters": {
         "label": "Show deals",
         "all": "All deals",
-        "formLeads": "Form leads",
+        "formLeads": "Website forms",
         "other": "Other",
         "form": "Form",
         "anyForm": "All forms",
-        "search": "Search deals"
+        "search": "Search deals",
+        "metaLeads": "Meta leads"
       },
       "formLeads": {
-        "importButton": "{count, plural, one {Add # form lead} other {Add # form leads}}",
-        "importHint": "Opens a deal for each website-form lead that has none yet, in the first stage of {pipeline}.",
-        "imported": "{count, plural, =0 {No new form leads to add} one {Added # form lead to Deals} other {Added # form leads to Deals}}",
-        "more": "More form leads are waiting. Click again to add the rest.",
-        "importFailed": "Couldn't add the form leads. Please try again."
+        "importButton": "{count, plural, one {Add # lead} other {Add # leads}}",
+        "importHint": "Opens a deal for each website-form and Meta lead that has none yet, in the first stage of {pipeline}.",
+        "imported": "{count, plural, =0 {No new leads to add} one {Added # lead to Deals} other {Added # leads to Deals}}",
+        "more": "More leads are waiting. Click again to add the rest.",
+        "importFailed": "Couldn't add the leads. Please try again."
       }
     },
     "board": {
@@ -945,7 +946,8 @@
       "won": "Won",
       "lost": "Lost",
       "closedWon": "Closed",
-      "fromForm": "Website form"
+      "fromForm": "Website form",
+      "fromMeta": "Meta lead"
     },
     "form": {
       "editDeal": "Edit deal",
@@ -1037,7 +1039,10 @@
       "notesHeader": "Website form: {form}",
       "errors": {
         "noPipeline": "Choose a pipeline with at least one stage."
-      }
+      },
+      "metaNotesHeader": "Meta lead form: {form}",
+      "aMetaForm": "a Meta lead form",
+      "untitledMeta": "Meta lead"
     },
     "export": {
       "sheetName": "Deals",
@@ -1067,7 +1072,8 @@
         "createdAt": "Created",
         "closedAt": "Closed",
         "notes": "Notes"
-      }
+      },
+      "sourceMeta": "Meta lead form"
     },
     "exportDialog": {
       "title": "Export deals",
@@ -1096,6 +1102,23 @@
       "search": "Deal title contains",
       "searchPlaceholder": "e.g. Asha",
       "done": "{count, plural, one {Exported # deal} other {Exported # deals}}"
+    },
+    "target": {
+      "pipeline": "Pipeline",
+      "pipelineDefault": "First pipeline",
+      "stage": "Stage",
+      "stageDefault": "First stage",
+      "newPipeline": "+ New pipeline…",
+      "newTitle": "New pipeline",
+      "newDescription": "It starts with the standard stages: New lead, Qualified, Proposal sent, Negotiation and Won. You can change them on the Deals page.",
+      "nameLabel": "Name",
+      "namePlaceholder": "e.g. Website leads",
+      "create": "Create pipeline",
+      "creating": "Creating…",
+      "cancel": "Cancel",
+      "created": "Pipeline “{name}” created",
+      "createFailed": "Couldn't create the pipeline. Please try again.",
+      "noPipelines": "No pipelines yet. Deals go to the first pipeline once there is one."
     }
   },
   "Broadcasts": {
@@ -2654,7 +2677,9 @@
         "countryDescription": "Used for phone numbers typed without a country code, e.g. 91 for India.",
         "countrySave": "Save",
         "countrySaved": "Country code saved.",
-        "countryInvalid": "Enter 1 to 4 digits, without the +."
+        "countryInvalid": "Enter 1 to 4 digits, without the +.",
+        "dealTitle": "Add to Deals",
+        "dealHint": "Opens a deal on the Deals board for each new lead from this form, so your team can work it through the pipeline."
       },
       "tokenLabel": "Access token",
       "tokenHint": "Best: a System User token from Meta Business Settings → Users → System users → Generate token (it doesn’t expire). A user token from Graph API Explorer works too, but expires.",
@@ -5075,11 +5100,6 @@
         "assignNone": "Nobody",
         "createDeal": "Add to Deals",
         "createDealHint": "Opens a deal on the Deals board for each new lead, so your team can work it through the pipeline.",
-        "dealPipeline": "Pipeline",
-        "dealPipelineDefault": "First pipeline",
-        "dealStage": "Stage",
-        "dealStageDefault": "First stage",
-        "noPipelines": "Deals go to your first pipeline. Open Deals once to create it.",
         "dealTitle": "Deal title",
         "dealTitleHint": "Use {{name}}, {{form}} and {{answers.field_name}}. Empty = the person’s name.",
         "dealValue": "Deal value from",

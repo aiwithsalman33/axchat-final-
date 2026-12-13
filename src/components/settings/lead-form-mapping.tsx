@@ -21,6 +21,8 @@ import {
   SelectValue,
 } from '@/components/ui/select';
 import { Skeleton } from '@/components/ui/skeleton';
+import { Switch } from '@/components/ui/switch';
+import { DealTargetFields, type PipelineOption } from '@/components/pipelines/deal-target-fields';
 import { customFieldId, FIELD_TARGETS, type FieldTarget } from '@/lib/meta/lead-fields';
 import { cn } from '@/lib/utils';
 
@@ -38,14 +40,23 @@ interface LeadForm {
   name: string | null;
   status: string | null;
   questions: FormQuestion[];
+  /** Where this form's leads go on the Deals board. */
+  deal: DealSettings;
+}
+
+interface DealSettings {
+  create: boolean;
+  pipelineId: string | null;
+  stageId: string | null;
 }
 
 /**
  * Settings → Meta Ads & Leads → Lead form fields. The default country code
  * for numbers typed without one, and for each form where each question
  * lands in the CRM (name, email, phone, city, company, a contact custom
- * field, a custom answer, or ignored). Forms appear after their first lead or the first
- * reconciliation; owners and admins can change the mapping.
+ * field, a custom answer, or ignored), and whether (and where) its leads
+ * open a deal on the Deals board. Forms appear after their first lead or
+ * the first reconciliation; owners and admins can change the settings.
  */
 export function LeadFormMapping() {
   const t = useTranslations('Settings.meta.leadFields');
@@ -59,6 +70,8 @@ export function LeadFormMapping() {
   const [countryCode, setCountryCode] = useState('');
   const [savedCountry, setSavedCountry] = useState<string | null>(null);
   const [savingCountry, setSavingCountry] = useState(false);
+  const [pipelines, setPipelines] = useState<PipelineOption[]>([]);
+  const [dealDraft, setDealDraft] = useState<Record<string, DealSettings>>({});
 
   const load = useCallback(async () => {
     setFailed(false);
@@ -70,10 +83,12 @@ export function LeadFormMapping() {
         canManage: boolean;
         customFields: { id: string; name: string }[];
         countryCode: string | null;
+        pipelines?: PipelineOption[];
       };
       setForms(body.forms);
       setCanManage(body.canManage);
       setCustomFields(body.customFields ?? []);
+      setPipelines(body.pipelines ?? []);
       setSavedCountry(body.countryCode);
       setCountryCode(body.countryCode ?? '');
     } catch {
@@ -87,18 +102,25 @@ export function LeadFormMapping() {
 
   const save = async (form: LeadForm) => {
     setSaving(form.formId);
+    const mappingDirty = Boolean(draft[form.formId] && Object.keys(draft[form.formId]).length);
     const mapping = Object.fromEntries(
       form.questions.map((q) => [q.key, draft[form.formId]?.[q.key] ?? q.target]),
     );
+    const deal = dealDraft[form.formId];
     try {
       const res = await fetch('/api/meta/lead-forms', {
         method: 'PUT',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ formId: form.formId, mapping }),
+        body: JSON.stringify({ formId: form.formId, ...(mappingDirty ? { mapping } : {}), ...(deal ? { deal } : {}) }),
       });
       if (!res.ok) throw new Error();
       toast.success(t('saved'));
       setDraft((d) => {
+        const next = { ...d };
+        delete next[form.formId];
+        return next;
+      });
+      setDealDraft((d) => {
         const next = { ...d };
         delete next[form.formId];
         return next;
@@ -196,7 +218,10 @@ export function LeadFormMapping() {
           <ul className="divide-y divide-border rounded-xl border border-border">
             {forms.map((form) => {
               const expanded = open === form.formId;
-              const dirty = Boolean(draft[form.formId] && Object.keys(draft[form.formId]).length);
+              const deal = dealDraft[form.formId] ?? form.deal;
+              const setDeal = (patch: Partial<DealSettings>) =>
+                setDealDraft((d) => ({ ...d, [form.formId]: { ...(d[form.formId] ?? form.deal), ...patch } }));
+              const dirty = Boolean(draft[form.formId] && Object.keys(draft[form.formId]).length) || Boolean(dealDraft[form.formId]);
               return (
                 <li key={form.formId}>
                   <button
@@ -217,6 +242,29 @@ export function LeadFormMapping() {
                   </button>
                   {expanded ? (
                     <div className="space-y-2 px-4 pb-4">
+                      <div className="space-y-3 rounded-lg border border-border p-3">
+                        <div className="flex items-start justify-between gap-4">
+                          <label htmlFor={`lead-form-deal-${form.formId}`} className="min-w-0 text-sm">
+                            <span className="block font-medium text-foreground">{t('dealTitle')}</span>
+                            <span className="mt-0.5 block text-xs text-muted-foreground">{t('dealHint')}</span>
+                          </label>
+                          <Switch
+                            id={`lead-form-deal-${form.formId}`}
+                            checked={deal.create}
+                            disabled={!canManage}
+                            onCheckedChange={(v) => setDeal({ create: v })}
+                          />
+                        </div>
+                        {deal.create ? (
+                          <DealTargetFields
+                            pipelines={pipelines}
+                            value={{ pipelineId: deal.pipelineId, stageId: deal.stageId }}
+                            onChange={(v) => setDeal(v)}
+                            disabled={!canManage}
+                            canCreate={canManage}
+                          />
+                        ) : null}
+                      </div>
                       {form.questions.length === 0 ? (
                         <p className="text-sm text-muted-foreground">{t('noQuestions')}</p>
                       ) : (
@@ -267,7 +315,7 @@ export function LeadFormMapping() {
                           );
                         })
                       )}
-                      {canManage && form.questions.length > 0 ? (
+                      {canManage ? (
                         <div className="flex items-center justify-end gap-3 pt-2">
                           <span className="text-xs text-muted-foreground">{t('appliesToNew')}</span>
                           <Button size="sm" onClick={() => void save(form)} disabled={!dirty || saving !== null}>

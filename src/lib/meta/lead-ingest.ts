@@ -27,6 +27,7 @@ import { findOrCreateTag, tagContactByName } from '@/lib/leads/contact-tags'
 import { fillCustomFields } from '@/lib/leads/custom-fields'
 import { LeadError } from '@/lib/leads/errors'
 import { insertNotifications, notifyRecipients } from '@/lib/leads/notify'
+import { openDealForLead } from '@/lib/forms/form-deal'
 
 export { escapeLike } from '@/lib/leads/contact-link'
 
@@ -67,7 +68,13 @@ interface FormRow {
   name: string | null
   questions: LeadQuestion[] | null
   field_mapping: Record<string, unknown> | null
+  /** Open a deal for each new lead (default on). */
+  create_deal?: boolean | null
+  deal_pipeline_id?: string | null
+  deal_stage_id?: string | null
 }
+
+const FORM_COLUMNS = 'form_id, name, questions, field_mapping, create_deal, deal_pipeline_id, deal_stage_id'
 
 /** Country code for numbers typed without one, until a workspace sets its own (91 = India). */
 export { DEFAULT_COUNTRY_CODE } from '@/lib/leads/country'
@@ -181,6 +188,9 @@ export async function ingestLead(input: IngestInput): Promise<IngestResult> {
         '[meta-leads]',
       )
     }
+    // Live leads only: a backfill brings in old leads in bulk, which "Add N
+    // leads" on the Deals page adds when the team wants them.
+    if (input.source !== 'backfill' && form?.create_deal !== false) await openMetaDeal(db, accountId, leadId, form, auditUserId)
     await announceLead(db, {
       accountId,
       leadId,
@@ -344,6 +354,24 @@ async function finishEvent(db: DbClient, accountId: string, leadgenId: string, n
     .eq('leadgen_id', leadgenId)
 }
 
+/**
+ * The lead's deal on the Deals board, in the Meta form's pipeline and
+ * stage (else the first pipeline). Best effort: a failure is logged and
+ * "Add N leads" on the Deals page picks the lead up later.
+ */
+async function openMetaDeal(db: DbClient, accountId: string, leadId: string, form: FormRow | null, auditUserId: string) {
+  try {
+    await openDealForLead(db, accountId, leadId, {
+      pipelineId: form?.deal_pipeline_id ?? null,
+      stageId: form?.deal_stage_id ?? null,
+      userId: auditUserId,
+      formTitle: form?.name ?? null,
+    })
+  } catch (err) {
+    console.warn('[meta-leads] deal failed:', err instanceof Error ? err.message : 'unknown')
+  }
+}
+
 /** The cached form, read from Meta the first time (or when it has no questions yet). */
 async function ensureForm(
   db: DbClient,
@@ -355,7 +383,7 @@ async function ensureForm(
 ): Promise<FormRow | null> {
   const { data: cached } = await db
     .from('meta_lead_forms')
-    .select('form_id, name, questions, field_mapping')
+    .select(FORM_COLUMNS)
     .eq('account_id', accountId)
     .eq('form_id', formId)
     .maybeSingle<FormRow>()
@@ -397,7 +425,7 @@ export async function upsertForm(
       },
       { onConflict: 'account_id,form_id' },
     )
-    .select('form_id, name, questions, field_mapping')
+    .select(FORM_COLUMNS)
     .maybeSingle<FormRow>()
   return data ?? null
 }

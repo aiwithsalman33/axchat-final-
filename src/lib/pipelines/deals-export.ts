@@ -1,6 +1,6 @@
 /**
  * Deals export (CSV / Excel) with the Deals page's filters: pipeline,
- * stage, status, source (form leads or not), website form, assignee,
+ * stage, status, source (website form, Meta lead or other), website form, assignee,
  * created date range and a title / contact search. Parsing and the table
  * are pure; the route (/api/deals/export) reads the rows with the
  * caller's RLS client, always filtered by account_id.
@@ -9,17 +9,18 @@
 import type { Cell } from '@/lib/export/csv'
 import { dayStartIso } from '@/lib/meta/leads-query'
 import { formatExportTime, type ExportFormat } from '@/lib/meta/leads-export'
+import { DEAL_SOURCE_FILTERS, dealSource, type DealSourceFilter } from './deal-source'
 
 export const DEAL_STATUSES = ['open', 'won', 'lost'] as const
 export type DealStatusFilter = (typeof DEAL_STATUSES)[number]
-export const DEAL_SOURCES = ['form', 'other'] as const
-export type DealSourceFilter = (typeof DEAL_SOURCES)[number]
+export const DEAL_SOURCES = DEAL_SOURCE_FILTERS
+export type { DealSourceFilter }
 
 export interface DealsExportQuery {
   pipelineId: string | null
   stageId: string | null
   status: DealStatusFilter | null
-  /** form = opened for a website-form lead; other = by hand or by an automation. */
+  /** form = a website-form lead's deal; meta = a Meta lead's; other = by hand, by an automation or from a manual lead. */
   source: DealSourceFilter | null
   formId: string | null
   /** A member's profile id (deals.assigned_to), or 'none'. */
@@ -100,8 +101,9 @@ export function applyDealFilters(query: Builder, accountId: string, f: DealsExpo
   if (f.pipelineId) q = q.eq('pipeline_id', f.pipelineId)
   if (f.stageId) q = q.eq('stage_id', f.stageId)
   if (f.status) q = q.eq('status', f.status)
-  if (f.source === 'form') q = q.not('form_id', 'is', null)
-  if (f.source === 'other') q = q.is('form_id', null)
+  if (f.source === 'form') q = q.eq('lead_source', 'website_form')
+  if (f.source === 'meta') q = q.eq('lead_source', 'meta')
+  if (f.source === 'other') q = q.or('lead_source.is.null,lead_source.eq.manual')
   if (f.formId) q = q.eq('form_id', f.formId)
   if (f.assignee === 'none') q = q.is('assigned_to', null)
   else if (f.assignee) q = q.eq('assigned_to', f.assignee)
@@ -116,7 +118,7 @@ export function applyDealFilters(query: Builder, accountId: string, f: DealsExpo
 
 export const DEAL_EXPORT_COLUMNS =
   'id, title, value, currency, status, notes, expected_close_date, created_at, closed_at, pipeline_id, stage_id, ' +
-  'assigned_to, contact_id, lead_id, form_id, contact:contacts(name, phone, email, company)'
+  'assigned_to, contact_id, lead_id, form_id, lead_source, contact:contacts(name, phone, email, company)'
 
 export interface ExportDealRow {
   id: string
@@ -134,6 +136,7 @@ export interface ExportDealRow {
   contact_id: string | null
   lead_id: string | null
   form_id: string | null
+  lead_source?: string | null
   contact: { name: string | null; phone: string | null; email: string | null; company: string | null } | null
 }
 
@@ -183,7 +186,7 @@ export function buildDealExport(
   }
   const headers = DEAL_EXPORT_KEYS.map((k) => safe(`columns.${k}`))
   const out = rows.map((r): Cell[] => {
-    const fromForm = Boolean(r.form_id || r.lead_id)
+    const source = dealSource(r)
     const value = typeof r.value === 'string' ? Number(r.value) : r.value
     return [
       r.title,
@@ -197,7 +200,7 @@ export function buildDealExport(
       r.contact?.email ?? '',
       r.contact?.company ?? '',
       r.assigned_to ? (l.memberName.get(r.assigned_to) ?? '') : '',
-      fromForm ? safe('sourceForm') : safe('sourceOther'),
+      source === 'form' ? safe('sourceForm') : source === 'meta' ? safe('sourceMeta') : safe('sourceOther'),
       r.form_id ? (l.formName.get(r.form_id) ?? '') : '',
       r.expected_close_date ?? '',
       formatExportTime(r.created_at, tz),
