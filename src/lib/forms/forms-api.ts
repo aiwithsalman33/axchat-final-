@@ -28,7 +28,7 @@ export function isFormStatus(v: unknown): v is FormStatus {
 
 /** Columns for the list page (no schemas). */
 export const FORM_LIST_COLUMNS =
-  'id, public_id, kind, title, status, version, response_count, last_response_at, created_by, created_at, updated_at, published_at, closed_at, embed_last_seen_at, embed_last_seen_origin'
+  'id, public_id, kind, title, status, version, response_count, last_response_at, created_by, created_at, updated_at, published_at, closed_at, embed_last_seen_at, embed_last_seen_origin, embed_last_rejected_at, embed_last_rejected_reason'
 
 /** Everything the editor needs. */
 export const FORM_COLUMNS = `${FORM_LIST_COLUMNS}, description, schema, published_schema, settings, theme`
@@ -51,6 +51,11 @@ export interface FormListRow {
   /** Website forms: when and where the embed script last pinged (migration 0031). */
   embed_last_seen_at?: string | null
   embed_last_seen_origin?: string | null
+  /** Website forms: when and why a request was last refused (migration 0032). */
+  embed_last_rejected_at?: string | null
+  embed_last_rejected_reason?: string | null
+  /** Website forms in the list: script or webhook (from the settings). */
+  connection?: 'script' | 'webhook'
   /** Website forms in the list: responses held as spam (null = not counted). */
   spam_count?: number | null
 }
@@ -98,6 +103,8 @@ export function toFormView(row: FormRow): FormView {
     closed_at: row.closed_at,
     embed_last_seen_at: row.embed_last_seen_at ?? null,
     embed_last_seen_origin: row.embed_last_seen_origin ?? null,
+    embed_last_rejected_at: row.embed_last_rejected_at ?? null,
+    embed_last_rejected_reason: row.embed_last_rejected_reason ?? null,
     description: row.description,
     schema,
     published_schema: published,

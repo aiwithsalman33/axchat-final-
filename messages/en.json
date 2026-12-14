@@ -3714,7 +3714,8 @@
       "storageUnavailable": "File storage isn’t available right now. Try again later.",
       "deleteNeedsAdmin": "Only admins and owners can delete responses.",
       "createTagNeedsAdmin": "Only admins and owners can create tags. Pick an existing tag.",
-      "embedClosed": "This website form is closed. Reopen it to send a test."
+      "embedClosed": "This website form is closed. Reopen it to send a test.",
+      "embedQuota": "This workspace has reached its monthly limit of website submissions."
     }
   },
   "Marketing": {
@@ -5290,7 +5291,8 @@
           "basics": "Basics",
           "crm": "In the CRM",
           "capture": "Capture",
-          "install": "Install"
+          "install": "Install",
+          "connection": "Connection"
         },
         "description": "Collect submissions from a form on your own website (contact form, quote calculator …) straight into Leads, Contacts and Deals.",
         "name": "Form name",
@@ -5322,12 +5324,14 @@
         "next": "Next",
         "cancel": "Cancel",
         "create": "Create form",
-        "failed": "Couldn’t create the form. Please try again."
+        "failed": "Couldn’t create the form. Please try again.",
+        "connectionIntro": "How will the data be sent?",
+        "webhookNote": "You get the URL, the secret and sample code (cURL, Node.js, PHP, Firebase, Zapier / Make / n8n) once the form is created.",
+        "installIntroWebhook": "Your form is ready. Copy the secret now (it is shown only once), add it to your server with a sample below, then send a test.",
+        "secretFailed": "The form was created, but its secret wasn’t. Use “Make secret” below."
       },
       "notesSection": "Notes",
       "statusTitle": "Status",
-      "statusActive": "Active",
-      "statusPaused": "Paused",
       "pausedNote": "Paused: your website still gets a normal reply, but nothing is stored. Resume to take submissions again.",
       "quota": "{used} of {limit} website submissions this month (whole workspace).",
       "pause": "Pause",
@@ -5387,10 +5391,10 @@
       "rotate": {
         "button": "New public ID",
         "title": "Give this form a new public ID?",
-        "description": "Every snippet with the current ID stops working at once. You will need to paste the new snippet on your website.",
+        "description": "Every snippet and webhook URL with the current ID stops working at once. You will need to update your website or server.",
         "cancel": "Cancel",
         "confirm": "Make new ID",
-        "done": "New ID made. Paste the new snippet on your website.",
+        "done": "New ID made. Update the snippet on your website or the URL on your server.",
         "failed": "Couldn’t make a new ID. Please try again."
       },
       "mapping": {
@@ -5444,7 +5448,104 @@
           "resume": "{who} resumed the form",
           "rotate": "{who} made a new public ID",
           "delete": "{who} deleted the form",
-          "retry": "{who} retried failed responses"
+          "retry": "{who} retried failed responses",
+          "rotateSecret": "{who} made a new webhook secret"
+        }
+      },
+      "originSuggest": "Also add {origin}",
+      "originWildcardNote": "{wildcard} covers every subdomain, but not {bare} itself. Add that too if your form is on it.",
+      "webhookReady": "Webhook secret set. Waiting for your server to send.",
+      "webhookNoSecret": "No webhook secret yet: make one below.",
+      "lastReceivedWebhook": "Last received {when} from your server",
+      "check": {
+        "label": "Test from this domain",
+        "hint": "Paste the address of the page with your form to see what your browser sends and whether this form accepts it.",
+        "button": "Test",
+        "sends": "Your browser sends",
+        "ok": "Accepted (matches {matched}).",
+        "add": "Add {origin}",
+        "why": {
+          "invalid": "That doesn’t look like a web address.",
+          "other_www": "Refused: with and without “www.” are different sites.",
+          "wildcard_bare": "Refused: a “*.” entry doesn’t include the bare domain.",
+          "scheme": "Refused: http:// and https:// are different sites.",
+          "port": "Refused: the port number is different.",
+          "not_listed": "Refused: this site isn’t on the list."
+        }
+      },
+      "connection": {
+        "label": "How will the data be sent?",
+        "description": "Mapping, deals, tags, the assignee and pause work the same either way.",
+        "script": {
+          "title": "From my website (browser script)",
+          "body": "Paste a small script on the page with your form. Works with WordPress, Wix, Webflow, Shopify and plain HTML."
+        },
+        "webhook": {
+          "title": "From my server (webhook)",
+          "body": "Your server, PHP script, Firebase function or Zapier / Make / n8n sends each submission to a private URL with a secret."
+        }
+      },
+      "webhook": {
+        "title": "Server webhook",
+        "description": "Send each submission with an HTTP POST from your server. No allowed websites needed: the secret proves it’s you.",
+        "url": "Webhook URL",
+        "secret": "Secret",
+        "secretLabel": "Your secret",
+        "secretNone": "No secret yet. Make one to start sending.",
+        "secretSet": "A secret is set (made {when}). It is never shown again: make a new one if you lost it.",
+        "create": "Make secret",
+        "rotate": "Rotate secret",
+        "shownOnce": "Copy this secret now and keep it on your server. You won’t see it again.",
+        "created": "Secret made. Copy it now.",
+        "failed": "Couldn’t make a secret. Please try again.",
+        "rotateTitle": "Make a new secret?",
+        "rotateDescription": "The current secret stops working at once. Requests from your server fail until you put the new one in.",
+        "rotateCancel": "Cancel",
+        "rotateConfirm": "Make new secret",
+        "samplesLabel": "Sample code",
+        "samples": {
+          "curl": "cURL",
+          "node": "Node.js",
+          "php": "PHP",
+          "firebase": "Firebase / Express",
+          "nocode": "Zapier / Make / n8n"
+        },
+        "sampleHints": {
+          "curl": "Run this in a terminal to try the URL and your secret.",
+          "node": "For a Node.js API (Node 18 or later has fetch built in). Keep the secret in an environment variable.",
+          "php": "Works on shared hosting such as Hostinger or cPanel: it only needs PHP’s cURL extension, which is on by default.",
+          "firebase": "A Firebase HTTPS function; the same body works in any Express route.",
+          "nocode": "Use the “Webhooks” / “HTTP request” step of your tool with these settings."
+        },
+        "placeholderNote": "The samples show whsec_YOUR_SECRET. Put your real secret in an environment variable or a config file on your server, never in code that runs in the browser.",
+        "replies": "Replies: 200 when stored, 400 when the data can’t be read, 401 for a wrong URL or secret or a paused form, 413 above 256 KB, 429 when too many are sent."
+      },
+      "blocked": {
+        "title": "Blocked requests",
+        "description": "What this form refused lately, and how to fix it. The sender only gets a generic error; the reason is shown here.",
+        "addOrigin": "Add {origin} to allowed websites",
+        "all": "{count, plural, one {Show # blocked request} other {Show all # blocked requests}}",
+        "via": {
+          "script": "Browser script",
+          "webhook": "Server webhook"
+        },
+        "reasons": {
+          "origin_not_allowed": "Website not allowed",
+          "bad_secret": "Wrong or missing secret",
+          "paused": "Form paused",
+          "spam": "Looked like spam",
+          "rate_limited": "Too many requests",
+          "too_large": "Too large",
+          "invalid_body": "Unreadable data"
+        },
+        "fixes": {
+          "origin_not_allowed": "Add the site exactly as shown to the allowed websites. https://example.com and https://www.example.com are different sites.",
+          "bad_secret": "Check the URL and the secret on your server. If you made a new secret, put the new one in.",
+          "paused": "The form is paused. Resume it to accept submissions again.",
+          "spam": "The hidden spam trap was filled in, or the form was sent too fast. If a real visitor was blocked, check that no plugin fills in hidden fields.",
+          "rate_limited": "Too many submissions in a short time. Spread bulk imports over a few minutes.",
+          "too_large": "The data was over 256 KB. Send files as links, not their contents.",
+          "invalid_body": "Send JSON (Content-Type: application/json) or a normal form post with at least one field."
         }
       }
     },
@@ -5454,9 +5555,11 @@
     "resumed": "Form resumed.",
     "spamCount": "{count, plural, one {# held as spam} other {# held as spam}}",
     "embedStatus": {
-      "active": "Active",
       "paused": "Paused",
-      "noScript": "No script detected"
+      "receiving": "Receiving",
+      "not_detected": "Script not detected",
+      "waiting": "Waiting for first submission",
+      "blocked": "Last attempt blocked: {reason}"
     }
   },
   "FormPublic": {

@@ -22,6 +22,7 @@ vi.mock('@/lib/forms/turnstile', async (importActual) => ({
 
 import { __resetRateLimitForTests, checkRateLimit, RATE_LIMITS } from '@/lib/rate-limit'
 import { resetQuotaCache } from '@/lib/forms/embed-submit'
+import { resetRejectionThrottle } from '@/lib/forms/rejections'
 import { embedBaseSchema } from '@/lib/forms/website-embed'
 import { OPTIONS, POST } from './route'
 
@@ -56,6 +57,7 @@ beforeEach(() => {
   delete process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY
   __resetRateLimitForTests()
   resetQuotaCache()
+  resetRejectionThrottle()
   delete process.env.EMBED_MONTHLY_QUOTA
   h.refresh.mockClear()
   h.verify.mockReset().mockResolvedValue(true)
@@ -74,8 +76,12 @@ beforeEach(() => {
       { id: 'B', name: 'Other', lead_phone_country_code: '1' },
     ],
     form_responses: [],
+    form_rejections: [],
   })
 })
+
+const runAfter = () => Promise.all(h.afterTasks.splice(0).map((fn) => fn()))
+const rejections = () => fake.tables.form_rejections
 afterEach(() => vi.restoreAllMocks())
 
 let ipSeq = 0
@@ -211,7 +217,10 @@ describe('POST /api/embed/:publicId/submit', () => {
     const res = await POST(req(good({ fields: { name: 'Bot' }, website: 'http://spam.biz' })), ctx())
     expect(await res.json()).toEqual({ ok: true, reference: null })
     expect(responses()[0].name).toBe('Ravi Kumar')
-    expect(h.afterTasks).toHaveLength(1)
+    await runAfter()
+    expect(h.ingest).toHaveBeenCalledTimes(1)
+    expect(h.refresh).not.toHaveBeenCalled()
+    expect(rejections()).toEqual([expect.objectContaining({ reason: 'spam', method: 'script', origin: SITE })])
   })
 
   it('stores honeypot and too-fast submissions as spam, with the same success reply', async () => {
@@ -227,7 +236,11 @@ describe('POST /api/embed/:publicId/submit', () => {
       ['spam', 'too_fast'],
       ['spam', 'too_fast'],
     ])
-    expect(h.afterTasks).toHaveLength(0)
+    await runAfter()
+    expect(h.ingest).not.toHaveBeenCalled()
+    // Noted for the dashboard, at most once every few seconds per form, path, reason and site.
+    expect(rejections()).toEqual([expect.objectContaining({ form_id: FORM, account_id: 'A', reason: 'spam' })])
+    expect(JSON.stringify(rejections())).not.toContain('Ravi')
   })
 
   it('rate limits per IP and form', async () => {
@@ -260,7 +273,32 @@ describe('POST /api/embed/:publicId/submit', () => {
     expect(await res.json()).toEqual({ ok: true, reference: null })
     expect(res.headers.get('access-control-allow-origin')).toBe(SITE)
     expect(responses()).toHaveLength(0)
-    expect(h.afterTasks).toHaveLength(0)
+    await runAfter()
+    expect(h.ingest).not.toHaveBeenCalled()
+    expect(rejections()).toEqual([expect.objectContaining({ reason: 'paused', method: 'script' })])
+    expect(fake.tables.forms[0]).toMatchObject({ embed_last_rejected_reason: 'paused', embed_last_rejected_at: expect.any(String) })
+  })
+
+  it('a site that is not listed gets the generic 403; the dashboard learns which site it was', async () => {
+    const res = await POST(req(good(), { origin: 'https://example-site.com' }), ctx())
+    expect(res.status).toBe(403)
+    expect(await res.json()).toEqual({ ok: false, code: 'forbidden' })
+    await runAfter()
+    expect(rejections()).toEqual([
+      expect.objectContaining({ reason: 'origin_not_allowed', origin: 'https://example-site.com', ip_hash: expect.stringMatching(/^[0-9a-f]{64}$/) }),
+    ])
+    // An unknown public id: nothing to attach it to.
+    await POST(req(good(), { publicId: 'UnKnOwNfOrM12345' }), ctx('UnKnOwNfOrM12345'))
+    await runAfter()
+    expect(rejections()).toHaveLength(1)
+  })
+
+  it('notes too-large and unreadable bodies, and a rate-limited flood once', async () => {
+    await POST(req(null, { raw: JSON.stringify(good({ fields: { note: 'x'.repeat(70 * 1024) } })) }), ctx())
+    await POST(req(null, { raw: 'not json' }), ctx())
+    for (let i = 0; i < 14; i++) await POST(req(good({ submission_id: `sub_flood0${String(i).padStart(2, '0')}` }), { ip: '10.7.7.7' }), ctx())
+    await runAfter()
+    expect(rejections().map((r) => r.reason).sort()).toEqual(['invalid_body', 'rate_limited', 'too_large'])
   })
 
   it('caps one form across every IP', async () => {

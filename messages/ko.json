@@ -3714,7 +3714,8 @@
       "storageUnavailable": "지금은 파일 저장소를 사용할 수 없습니다. 나중에 다시 시도하세요.",
       "deleteNeedsAdmin": "관리자와 소유자만 응답을 삭제할 수 있습니다.",
       "createTagNeedsAdmin": "관리자와 소유자만 태그를 만들 수 있습니다. 기존 태그를 선택하세요.",
-      "embedClosed": "이 웹사이트 양식은 닫혀 있습니다. 테스트를 보내려면 다시 여세요."
+      "embedClosed": "이 웹사이트 양식은 닫혀 있습니다. 테스트를 보내려면 다시 여세요.",
+      "embedQuota": "이 워크스페이스는 이번 달 웹사이트 제출 한도에 도달했습니다."
     }
   },
   "Marketing": {
@@ -5290,7 +5291,8 @@
           "basics": "기본 정보",
           "crm": "CRM 처리",
           "capture": "캡처",
-          "install": "설치"
+          "install": "설치",
+          "connection": "연결"
         },
         "description": "내 웹사이트의 폼(문의 폼, 견적 계산기 …) 제출을 리드, 연락처, 거래로 바로 받으세요.",
         "name": "폼 이름",
@@ -5322,12 +5324,14 @@
         "next": "다음",
         "cancel": "취소",
         "create": "폼 만들기",
-        "failed": "폼을 만들지 못했습니다. 다시 시도하세요."
+        "failed": "폼을 만들지 못했습니다. 다시 시도하세요.",
+        "connectionIntro": "데이터를 어떻게 보내나요?",
+        "webhookNote": "폼을 만들면 URL, 시크릿, 예제 코드(cURL, Node.js, PHP, Firebase, Zapier / Make / n8n)를 받게 됩니다.",
+        "installIntroWebhook": "폼이 준비되었습니다. 지금 시크릿을 복사하고(한 번만 표시됨), 아래 예제로 서버에 추가한 뒤 테스트를 보내세요.",
+        "secretFailed": "폼은 만들었지만 시크릿은 만들지 못했습니다. 아래의 “시크릿 만들기”를 사용하세요."
       },
       "notesSection": "메모",
       "statusTitle": "상태",
-      "statusActive": "활성",
-      "statusPaused": "일시 중지됨",
       "pausedNote": "일시 중지됨: 웹사이트는 정상 응답을 받지만 아무것도 저장되지 않습니다. 다시 받으려면 다시 시작하세요.",
       "quota": "이번 달 웹사이트 제출 {used}/{limit}건(워크스페이스 전체).",
       "pause": "일시 중지",
@@ -5387,10 +5391,10 @@
       "rotate": {
         "button": "새 공개 ID",
         "title": "이 폼에 새 공개 ID를 만들까요?",
-        "description": "현재 ID를 쓰는 모든 코드가 즉시 작동을 멈춥니다. 웹사이트에 새 코드를 붙여 넣어야 합니다.",
+        "description": "현재 ID를 쓰는 모든 코드와 웹훅 URL이 즉시 작동을 멈춥니다. 웹사이트나 서버를 업데이트해야 합니다.",
         "cancel": "취소",
         "confirm": "새 ID 만들기",
-        "done": "새 ID를 만들었습니다. 웹사이트에 새 코드를 붙여 넣으세요.",
+        "done": "새 ID를 만들었습니다. 웹사이트의 코드나 서버의 URL을 업데이트하세요.",
         "failed": "새 ID를 만들지 못했습니다. 다시 시도하세요."
       },
       "mapping": {
@@ -5444,7 +5448,104 @@
           "resume": "{who}님이 폼을 다시 시작했습니다",
           "rotate": "{who}님이 새 공개 ID를 만들었습니다",
           "delete": "{who}님이 폼을 삭제했습니다",
-          "retry": "{who}님이 실패한 응답을 다시 시도했습니다"
+          "retry": "{who}님이 실패한 응답을 다시 시도했습니다",
+          "rotateSecret": "{who}님이 새 웹훅 시크릿을 만들었습니다"
+        }
+      },
+      "originSuggest": "{origin}도 추가",
+      "originWildcardNote": "{wildcard}는 모든 하위 도메인을 포함하지만 {bare} 자체는 포함하지 않습니다. 폼이 그 주소에 있다면 함께 추가하세요.",
+      "webhookReady": "웹훅 시크릿이 설정되었습니다. 서버가 보내기를 기다리는 중입니다.",
+      "webhookNoSecret": "아직 웹훅 시크릿이 없습니다. 아래에서 만드세요.",
+      "lastReceivedWebhook": "{when} 서버에서 마지막으로 받음",
+      "check": {
+        "label": "이 도메인에서 테스트",
+        "hint": "폼이 있는 페이지 주소를 붙여 넣으면 브라우저가 무엇을 보내는지, 이 폼이 허용하는지 확인할 수 있습니다.",
+        "button": "테스트",
+        "sends": "브라우저가 보내는 값",
+        "ok": "허용됨 ({matched}와 일치).",
+        "add": "{origin} 추가",
+        "why": {
+          "invalid": "웹 주소가 아닌 것 같습니다.",
+          "other_www": "거부됨: “www.”가 있는 주소와 없는 주소는 다른 사이트입니다.",
+          "wildcard_bare": "거부됨: “*.” 항목은 기본 도메인을 포함하지 않습니다.",
+          "scheme": "거부됨: http://와 https://는 다른 사이트입니다.",
+          "port": "거부됨: 포트 번호가 다릅니다.",
+          "not_listed": "거부됨: 이 사이트는 목록에 없습니다."
+        }
+      },
+      "connection": {
+        "label": "데이터를 어떻게 보내나요?",
+        "description": "매핑, 거래, 태그, 담당자, 일시 중지는 두 방식 모두 똑같이 작동합니다.",
+        "script": {
+          "title": "내 웹사이트에서 (브라우저 스크립트)",
+          "body": "폼이 있는 페이지에 작은 스크립트를 붙여 넣습니다. WordPress, Wix, Webflow, Shopify, 일반 HTML에서 작동합니다."
+        },
+        "webhook": {
+          "title": "내 서버에서 (웹훅)",
+          "body": "서버, PHP 스크립트, Firebase 함수 또는 Zapier / Make / n8n이 각 제출을 시크릿과 함께 비공개 URL로 보냅니다."
+        }
+      },
+      "webhook": {
+        "title": "서버 웹훅",
+        "description": "서버에서 HTTP POST로 각 제출을 보내세요. 허용된 웹사이트가 필요 없습니다. 시크릿이 본인임을 증명합니다.",
+        "url": "웹훅 URL",
+        "secret": "시크릿",
+        "secretLabel": "내 시크릿",
+        "secretNone": "아직 시크릿이 없습니다. 보내기를 시작하려면 하나 만드세요.",
+        "secretSet": "시크릿이 설정되어 있습니다({when} 생성). 다시 표시되지 않으니 잃어버렸다면 새로 만드세요.",
+        "create": "시크릿 만들기",
+        "rotate": "시크릿 교체",
+        "shownOnce": "지금 이 시크릿을 복사해 서버에 보관하세요. 다시 볼 수 없습니다.",
+        "created": "시크릿을 만들었습니다. 지금 복사하세요.",
+        "failed": "시크릿을 만들지 못했습니다. 다시 시도해 주세요.",
+        "rotateTitle": "새 시크릿을 만들까요?",
+        "rotateDescription": "현재 시크릿은 즉시 작동을 멈춥니다. 새 시크릿을 넣을 때까지 서버의 요청이 실패합니다.",
+        "rotateCancel": "취소",
+        "rotateConfirm": "새 시크릿 만들기",
+        "samplesLabel": "예제 코드",
+        "samples": {
+          "curl": "cURL",
+          "node": "Node.js",
+          "php": "PHP",
+          "firebase": "Firebase / Express",
+          "nocode": "Zapier / Make / n8n"
+        },
+        "sampleHints": {
+          "curl": "터미널에서 실행해 URL과 시크릿을 테스트하세요.",
+          "node": "Node.js API용입니다(Node 18 이상은 fetch 내장). 시크릿은 환경 변수에 보관하세요.",
+          "php": "Hostinger, cPanel 같은 공유 호스팅에서 작동합니다. 기본으로 켜져 있는 PHP cURL 확장만 있으면 됩니다.",
+          "firebase": "Firebase HTTPS 함수입니다. 같은 코드가 모든 Express 라우트에서도 작동합니다.",
+          "nocode": "도구의 “Webhooks” / “HTTP 요청” 단계에 이 설정을 사용하세요."
+        },
+        "placeholderNote": "예제에는 whsec_YOUR_SECRET이 표시됩니다. 실제 시크릿은 서버의 환경 변수나 설정 파일에 두고, 브라우저에서 실행되는 코드에는 절대 넣지 마세요.",
+        "replies": "응답: 저장되면 200, 데이터를 읽을 수 없으면 400, URL이나 시크릿이 틀렸거나 폼이 일시 중지되면 401, 256 KB 초과 시 413, 너무 많이 보내면 429."
+      },
+      "blocked": {
+        "title": "차단된 요청",
+        "description": "이 폼이 최근 거부한 요청과 해결 방법입니다. 보낸 쪽에는 일반 오류만 표시되고, 이유는 여기에만 나타납니다.",
+        "addOrigin": "{origin}을(를) 허용된 웹사이트에 추가",
+        "all": "{count, plural, other {차단된 요청 #개 모두 보기}}",
+        "via": {
+          "script": "브라우저 스크립트",
+          "webhook": "서버 웹훅"
+        },
+        "reasons": {
+          "origin_not_allowed": "허용되지 않은 웹사이트",
+          "bad_secret": "시크릿이 틀리거나 없음",
+          "paused": "폼 일시 중지됨",
+          "spam": "스팸으로 보임",
+          "rate_limited": "요청이 너무 많음",
+          "too_large": "너무 큼",
+          "invalid_body": "읽을 수 없는 데이터"
+        },
+        "fixes": {
+          "origin_not_allowed": "표시된 그대로 사이트를 허용된 웹사이트에 추가하세요. https://example.com과 https://www.example.com은 다른 사이트입니다.",
+          "bad_secret": "서버의 URL과 시크릿을 확인하세요. 새 시크릿을 만들었다면 새 것으로 바꾸세요.",
+          "paused": "폼이 일시 중지되어 있습니다. 다시 제출을 받으려면 재개하세요.",
+          "spam": "숨겨진 스팸 방지 필드가 채워졌거나 폼이 너무 빨리 제출되었습니다. 실제 방문자가 차단되었다면 숨겨진 필드를 채우는 플러그인이 없는지 확인하세요.",
+          "rate_limited": "짧은 시간에 제출이 너무 많습니다. 대량 가져오기는 몇 분에 걸쳐 나눠 보내세요.",
+          "too_large": "데이터가 256 KB를 넘었습니다. 파일은 내용 대신 링크로 보내세요.",
+          "invalid_body": "JSON(Content-Type: application/json)이나 필드가 하나 이상 있는 일반 폼 전송으로 보내세요."
         }
       }
     },
@@ -5454,9 +5555,11 @@
     "resumed": "폼을 다시 시작했습니다.",
     "spamCount": "{count, plural, other {스팸 #건 보류}}",
     "embedStatus": {
-      "active": "활성",
       "paused": "일시 중지됨",
-      "noScript": "스크립트 미감지"
+      "receiving": "수신 중",
+      "not_detected": "스크립트 미감지",
+      "waiting": "첫 제출 대기 중",
+      "blocked": "마지막 시도 차단됨: {reason}"
     }
   },
   "FormPublic": {

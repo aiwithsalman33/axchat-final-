@@ -30,7 +30,9 @@ import { embedBaseSchema } from '@/lib/forms/website-embed'
 import { GET as embedGet, POST as embedPost } from './route'
 import { POST as rotatePost } from '../rotate/route'
 import { POST as retryPost } from '../retry/route'
+import { POST as secretPost } from '../webhook-secret/route'
 import { GET as optionsGet } from '../../options/route'
+import { hashWebhookSecret } from '@/lib/forms/webhook'
 
 let fake: FakeDb
 const FORM = '11111111-1111-4111-8111-111111111111'
@@ -96,6 +98,11 @@ beforeEach(() => {
       response('bbbb0000-0000-4000-8000-000000000001', { account_id: 'B', form_id: OTHER_FORM, ingested_at: null, ingest_error: 'x' }),
     ],
     form_audit_events: [],
+    form_rejections: [
+      { id: 'r1', account_id: 'A', form_id: FORM, at: '2026-12-11T10:00:00.000Z', method: 'script', reason: 'origin_not_allowed', origin: 'https://example-site.com', ip_hash: 'f'.repeat(64) },
+      { id: 'r2', account_id: 'B', form_id: OTHER_FORM, at: '2026-12-11T10:00:00.000Z', method: 'webhook', reason: 'bad_secret', origin: null, ip_hash: 'e'.repeat(64) },
+    ],
+    form_webhook_secrets: [],
     custom_fields: [{ id: 'cf1', account_id: 'A', field_name: 'Budget' }],
     tags: [],
     account_members: [{ account_id: 'A', user_id: ADMIN, full_name: 'Asha', account_role: 'admin' }],
@@ -151,6 +158,56 @@ describe('POST /api/forms/:id/embed (test submission)', () => {
   it('a paused form refuses a test', async () => {
     fake.tables.forms[0].status = 'closed'
     expect((await embedPost(post(`/api/forms/${FORM}/embed`), params(FORM))).status).toBe(409)
+  })
+
+  it('a webhook test is stored as a webhook submission', async () => {
+    const res = await embedPost(post(`/api/forms/${FORM}/embed`, { method: 'webhook' }), params(FORM))
+    expect(res.status).toBe(201)
+    expect(fake.tables.form_responses.at(-1)).toMatchObject({ is_test: true, origin: 'webhook' })
+  })
+})
+
+describe('blocked requests and the webhook secret', () => {
+  it('admins see this form’s blocked requests and whether a secret exists; agents see neither', async () => {
+    fake.tables.forms[0].embed_last_rejected_at = '2026-12-11T10:00:00.000Z'
+    fake.tables.forms[0].embed_last_rejected_reason = 'origin_not_allowed'
+    let body = await (await embedGet(new Request('http://app.test'), params(FORM))).json()
+    expect(body.rejections).toEqual([expect.objectContaining({ reason: 'origin_not_allowed', origin: 'https://example-site.com' })])
+    expect(JSON.stringify(body.rejections)).not.toContain('ip_hash')
+    expect(body.lastRejected).toEqual({ at: '2026-12-11T10:00:00.000Z', reason: 'origin_not_allowed' })
+    expect(body.webhook).toEqual({ hasSecret: false, createdAt: null })
+    role = 'agent'
+    body = await (await embedGet(new Request('http://app.test'), params(FORM))).json()
+    expect(body.rejections).toEqual([])
+    expect(body.webhook).toBeNull()
+  })
+
+  it('makes a secret, shows it once, stores only its hash, and logs it', async () => {
+    const res = await secretPost(post(`/api/forms/${FORM}/webhook-secret`), params(FORM))
+    expect(res.status).toBe(200)
+    expect(res.headers.get('cache-control')).toBe('no-store')
+    const { secret } = await res.json()
+    expect(secret).toMatch(/^whsec_/)
+    expect(fake.tables.form_webhook_secrets).toEqual([expect.objectContaining({ form_id: FORM, account_id: 'A', secret_hash: hashWebhookSecret(secret) })])
+    expect(JSON.stringify(fake.tables.form_webhook_secrets)).not.toContain(secret)
+    expect(fake.tables.form_audit_events).toEqual([expect.objectContaining({ action: 'rotate', details: { target: 'secret' } })])
+
+    const again = await (await secretPost(post(`/api/forms/${FORM}/webhook-secret`), params(FORM))).json()
+    expect(again.secret).not.toBe(secret)
+    expect(fake.tables.form_webhook_secrets).toHaveLength(1)
+    expect(fake.tables.form_webhook_secrets[0].secret_hash).toBe(hashWebhookSecret(again.secret))
+
+    const body = await (await embedGet(new Request('http://app.test'), params(FORM))).json()
+    expect(body.webhook).toMatchObject({ hasSecret: true })
+    expect(JSON.stringify(body)).not.toContain(again.secret)
+  })
+
+  it('admins only; website forms only; never another workspace’s form', async () => {
+    expect((await secretPost(post(`/api/forms/${OTHER_FORM}/webhook-secret`), params(OTHER_FORM))).status).toBe(404)
+    expect((await secretPost(post(`/api/forms/${HOSTED}/webhook-secret`), params(HOSTED))).status).toBe(400)
+    role = 'agent'
+    expect((await secretPost(post(`/api/forms/${FORM}/webhook-secret`), params(FORM))).status).toBe(403)
+    expect(fake.tables.form_webhook_secrets).toEqual([])
   })
 })
 

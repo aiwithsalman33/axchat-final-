@@ -9,15 +9,30 @@ import { serviceDb } from '@/lib/db/server'
 import { loadPublicForm, type PublicForm } from './public-form'
 import { corsHeaders, isAllowedOrigin } from './website-embed'
 
+/**
+ * The form and whether this request's Origin may post to it. `refused`
+ * keeps the form (for the dashboard's "Blocked requests") when the site
+ * isn't on its list; the caller still answers like an unknown form.
+ */
+export async function lookupEmbedForm(
+  request: Request,
+  publicId: string,
+  now: Date = new Date(),
+): Promise<{ ok: true; form: PublicForm; origin: string } | { ok: false; form: PublicForm; origin: string | null } | null> {
+  const origin = request.headers.get('origin')
+  const form = await loadPublicForm(serviceDb(), publicId, now, 'embed')
+  if (!form) return null
+  if (!isAllowedOrigin(origin, form.settings.allowed_origins)) return { ok: false, form, origin }
+  return { ok: true, form, origin: origin.trim().toLowerCase() }
+}
+
 export async function embedFormFor(
   request: Request,
   publicId: string,
   now: Date = new Date(),
 ): Promise<{ form: PublicForm; origin: string } | null> {
-  const origin = request.headers.get('origin')
-  const form = await loadPublicForm(serviceDb(), publicId, now, 'embed')
-  if (!form || !isAllowedOrigin(origin, form.settings.allowed_origins)) return null
-  return { form, origin: origin.trim().toLowerCase() }
+  const found = await lookupEmbedForm(request, publicId, now)
+  return found?.ok ? { form: found.form, origin: found.origin } : null
 }
 
 /** A JSON reply; CORS headers only for an origin already checked. */

@@ -24,6 +24,8 @@ export interface FormAuditDetails {
   changed?: string[]
   kind?: string
   count?: number
+  /** rotate: what was replaced (the public id, or the webhook secret). */
+  target?: 'public_id' | 'secret'
 }
 
 /** What an edit body touched, as names only: title, schema, settings.allowed_origins, … */

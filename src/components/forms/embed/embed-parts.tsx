@@ -3,7 +3,7 @@
 import { useEffect, useId, useState, type ReactNode } from 'react'
 import { useFormatter, useNow, useTranslations } from 'next-intl'
 import { toast } from 'sonner'
-import { Check, Copy, Globe, Plus, Radio, X } from 'lucide-react'
+import { Check, CircleCheck, CircleX, Copy, Globe, Plus, Radio, Server, X } from 'lucide-react'
 
 import { Button } from '@/components/ui/button'
 import { Card } from '@/components/ui/card'
@@ -11,12 +11,15 @@ import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
 import { SegmentedControl } from '@/components/ui/segmented-control'
 import { copyText } from '@/components/forms/form-status'
-import { EMBED_CAPTURE_MODES, MAX_ALLOWED_ORIGINS, type EmbedCaptureMode } from '@/lib/forms/schema'
+import { EMBED_CAPTURE_MODES, MAX_ALLOWED_ORIGINS, type EmbedCaptureMode, type EmbedConnection } from '@/lib/forms/schema'
 import {
+  checkPageOrigin,
   EMBED_PLATFORMS,
   isBroadSelector,
   normalizeOrigin,
+  originSuggestions,
   platformSnippet,
+  type OriginCheck,
   type DetectedField,
   type EmbedPlatform,
 } from '@/lib/forms/website-embed'
@@ -61,21 +64,96 @@ export function CodeBlock({ code, label }: { code: string; label: string }) {
   )
 }
 
-/** The sites list: what people type becomes scheme://host, or scheme://*.domain for every subdomain. */
+/**
+ * "Test from this domain": paste a page's address, see the exact value the
+ * browser sends (scheme://host[:port], never the path) and whether this
+ * form accepts it; when not, why, with the entry to add.
+ */
+function OriginChecker({ allowed, onAdd }: { allowed: string[]; onAdd?: (origin: string) => void }) {
+  const t = useTranslations('Forms.embed.check')
+  const id = useId()
+  const [url, setUrl] = useState('')
+  const [result, setResult] = useState<OriginCheck | null>(null)
+  const test = () => setResult(url.trim() ? checkPageOrigin(url, allowed) : null)
+  const live = result && result.origin ? checkPageOrigin(result.origin, allowed) : result
+  return (
+    <div className="space-y-2 rounded-lg border border-dashed border-border p-3">
+      <Label htmlFor={id}>{t('label')}</Label>
+      <p className="text-xs text-muted-foreground">{t('hint')}</p>
+      <div className="flex gap-2">
+        <Input
+          id={id}
+          value={url}
+          placeholder="https://www.example.com/contact"
+          onChange={(e) => {
+            setUrl(e.target.value)
+            setResult(null)
+          }}
+          onKeyDown={(e) => {
+            if (e.key === 'Enter') {
+              e.preventDefault()
+              test()
+            }
+          }}
+        />
+        <Button variant="outline" onClick={test} disabled={!url.trim()}>
+          {t('button')}
+        </Button>
+      </div>
+      {live ? (
+        <div className="space-y-1.5 text-xs" role="status" aria-live="polite">
+          {live.origin ? (
+            <p className="text-muted-foreground">
+              {t('sends')} <code className="rounded bg-muted px-1 py-0.5 font-mono text-foreground">{live.origin}</code>
+            </p>
+          ) : null}
+          {live.ok ? (
+            <p className="flex items-center gap-1.5 text-status-good-text">
+              <CircleCheck className="size-3.5" aria-hidden /> {t('ok', { matched: live.matched })}
+            </p>
+          ) : (
+            <p className="flex items-center gap-1.5 text-destructive">
+              <CircleX className="size-3.5" aria-hidden /> {t(`why.${live.why}`)}
+            </p>
+          )}
+          {!live.ok && live.origin && onAdd ? (
+            <Button variant="outline" size="sm" onClick={() => onAdd(live.fix)}>
+              <Plus aria-hidden /> {t('add', { origin: live.fix })}
+            </Button>
+          ) : null}
+        </div>
+      ) : null}
+    </div>
+  )
+}
+
+/**
+ * The sites list: what people type becomes scheme://host, or
+ * scheme://*.domain for every subdomain. One-click chips add the www /
+ * bare twin people forget; a "*." entry warns that the bare domain is not
+ * included; "Test from this domain" checks a page's address.
+ */
 export function OriginsEditor({ value, onChange }: { value: string[]; onChange: (v: string[]) => void }) {
   const t = useTranslations('Forms.embed')
   const id = useId()
   const [text, setText] = useState('')
   const [error, setError] = useState<string | null>(null)
+  const push = (origin: string): string | null => {
+    if (value.includes(origin)) return t('originDuplicate')
+    if (value.length >= MAX_ALLOWED_ORIGINS) return t('originTooMany', { max: MAX_ALLOWED_ORIGINS })
+    onChange([...value, origin])
+    return null
+  }
   const add = () => {
     const origin = normalizeOrigin(text)
     if (!origin) return setError(t('originInvalid'))
-    if (value.includes(origin)) return setError(t('originDuplicate'))
-    if (value.length >= MAX_ALLOWED_ORIGINS) return setError(t('originTooMany', { max: MAX_ALLOWED_ORIGINS }))
-    onChange([...value, origin])
+    const problem = push(origin)
+    if (problem) return setError(problem)
     setText('')
     setError(null)
   }
+  const suggestions = originSuggestions(value)
+  const wildcard = value.find((o) => o.includes('://*.'))
   return (
     <div className="space-y-2">
       <Label htmlFor={id}>{t('origins')}</Label>
@@ -118,6 +196,21 @@ export function OriginsEditor({ value, onChange }: { value: string[]; onChange: 
         </Button>
       </div>
       {error ? <p className="text-xs text-destructive">{error}</p> : null}
+      {wildcard ? (
+        <p className="text-xs text-muted-foreground">
+          {t('originWildcardNote', { wildcard, bare: wildcard.replace('://*.', '://') })}
+        </p>
+      ) : null}
+      {suggestions.length ? (
+        <div className="flex flex-wrap gap-2">
+          {suggestions.map((o) => (
+            <Button key={o} variant="outline" size="sm" onClick={() => setError(push(o))}>
+              <Plus aria-hidden /> {t('originSuggest', { origin: o })}
+            </Button>
+          ))}
+        </div>
+      ) : null}
+      <OriginChecker allowed={value} onAdd={(o) => setError(push(o))} />
     </div>
   )
 }
@@ -202,11 +295,16 @@ export function PlatformSnippets({
 
 export interface EmbedStatus {
   detected: { at: string; origin: string | null } | null
-  last: { at: string; site: string | null; spam: boolean; spam_reason: string | null; test: boolean } | null
+  lastRejected: { at: string; reason: string | null } | null
+  last: { via: 'script' | 'webhook'; at: string; site: string | null; spam: boolean; spam_reason: string | null; test: boolean } | null
   fields: DetectedField[]
   failures: { id: string; reference: string | null; error: string | null; gaveUp: boolean; at: string }[]
   quota: { used: number; limit: number }
-  events: { action: string; actor_id: string | null; details: { keys?: string[] } | null; created_at: string }[]
+  events: { action: string; actor_id: string | null; details: { keys?: string[]; target?: 'public_id' | 'secret' } | null; created_at: string }[]
+  /** Admins only (empty for others). */
+  rejections: { at: string; method: string; reason: string; origin: string | null }[]
+  /** Admins only (null for others). */
+  webhook: { hasSecret: boolean; createdAt: string | null } | null
 }
 
 async function fetchStatus(formId: string): Promise<EmbedStatus | null> {
@@ -240,8 +338,8 @@ export function useEmbedStatus(formId: string | null): { status: EmbedStatus | n
   return { status, refresh: () => setNonce((n) => n + 1) }
 }
 
-/** "Script detected on … · Last submission …" */
-export function InstallStatus({ status }: { status: EmbedStatus | null }) {
+/** "Script detected on … · Last submission …" (for a webhook: whether a secret is set). */
+export function InstallStatus({ status, connection = 'script' }: { status: EmbedStatus | null; connection?: EmbedConnection }) {
   const t = useTranslations('Forms.embed')
   const format = useFormatter()
   const now = useNow({ updateInterval: 15_000 })
@@ -250,17 +348,28 @@ export function InstallStatus({ status }: { status: EmbedStatus | null }) {
   const last = status?.last
   return (
     <div className="space-y-1.5 text-sm" role="status" aria-live="polite">
-      <p className="flex items-center gap-2">
-        <Radio className={detected ? 'size-4 text-status-good' : 'size-4 text-muted-foreground'} aria-hidden />
-        {detected ? t('detected', { site: detected.origin ?? t('unknownSite'), when: when(detected.at) }) : t('notDetected')}
-      </p>
+      {connection === 'webhook' ? (
+        status?.webhook ? (
+          <p className="flex items-center gap-2">
+            <Server className={status.webhook.hasSecret ? 'size-4 text-status-good' : 'size-4 text-muted-foreground'} aria-hidden />
+            {t(status.webhook.hasSecret ? 'webhookReady' : 'webhookNoSecret')}
+          </p>
+        ) : null
+      ) : (
+        <p className="flex items-center gap-2">
+          <Radio className={detected ? 'size-4 text-status-good' : 'size-4 text-muted-foreground'} aria-hidden />
+          {detected ? t('detected', { site: detected.origin ?? t('unknownSite'), when: when(detected.at) }) : t('notDetected')}
+        </p>
+      )}
       <p className="flex items-center gap-2 text-muted-foreground">
         <span className="size-4" aria-hidden />
         {last
-          ? t(last.spam ? 'lastReceivedSpam' : last.test ? 'lastReceivedTest' : 'lastReceived', {
-              when: when(last.at),
-              site: last.site ?? t('unknownSite'),
-            })
+          ? last.via === 'webhook' && !last.spam && !last.test
+            ? t('lastReceivedWebhook', { when: when(last.at) })
+            : t(last.spam ? 'lastReceivedSpam' : last.test ? 'lastReceivedTest' : 'lastReceived', {
+                when: when(last.at),
+                site: last.site ?? t('unknownSite'),
+              })
           : t('nothingYet')}
       </p>
     </div>
