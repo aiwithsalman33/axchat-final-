@@ -6,11 +6,20 @@
 import { describe, expect, it } from 'vitest';
 import type { Pool } from 'pg';
 import { brand } from '@/config/brand';
-import { authTrustedOrigins, nativeAuthOptions } from './auth';
+import {
+  AUTH_CAPTCHA_ENDPOINTS,
+  authCaptchaConfig,
+  authTrustedOrigins,
+  nativeAuthOptions,
+  type AuthCaptchaConfig,
+} from './auth';
 
 const env = (e: Record<string, string>) => e as unknown as NodeJS.ProcessEnv;
 
-function opts(trustedOrigins = ['https://chat.axxeler.in']) {
+function opts(
+  trustedOrigins = ['https://chat.axxeler.in'],
+  captcha: AuthCaptchaConfig | null = null
+) {
   return nativeAuthOptions({
     pool: {} as Pool,
     mailer: { send: async () => {} },
@@ -18,6 +27,7 @@ function opts(trustedOrigins = ['https://chat.axxeler.in']) {
     baseURL: 'https://chat.axxeler.in',
     trustedOrigins,
     production: true,
+    captcha,
   });
 }
 
@@ -111,5 +121,43 @@ describe('session cookies are host-only (chat.axxeler.in, not .axxeler.in)', () 
 
   it('secure cookies in production', () => {
     expect(advanced.useSecureCookies).toBe(true);
+  });
+});
+
+describe('Cloudflare Turnstile on login, sign-up and password reset', () => {
+  const ids = (o: ReturnType<typeof opts>) => o.plugins.map((p) => p.id);
+  const keys = { TURNSTILE_SITE_KEY: 'site', TURNSTILE_SECRET_KEY: 'secret' };
+
+  it('is off unless both keys are set', () => {
+    expect(authCaptchaConfig(env({}))).toBeNull();
+    expect(authCaptchaConfig(env({ TURNSTILE_SECRET_KEY: 'secret' }))).toBeNull();
+    expect(authCaptchaConfig(env({ TURNSTILE_SITE_KEY: 'site' }))).toBeNull();
+    expect(ids(opts())).toEqual(['next-cookies']);
+  });
+
+  it('with keys: the captcha plugin runs, and nextCookies stays last', () => {
+    expect(ids(opts(undefined, { secretKey: 'secret' }))).toEqual(['captcha', 'next-cookies']);
+  });
+
+  it('covers every unauthenticated entry point (admins sign in through /sign-in/email too)', () => {
+    const plugin = opts(undefined, { secretKey: 'secret' }).plugins[0] as unknown as {
+      options: { provider: string; endpoints: string[]; secretKey: string };
+    };
+    expect(plugin.options.provider).toBe('cloudflare-turnstile');
+    expect(plugin.options.secretKey).toBe('secret');
+    expect([...plugin.options.endpoints].sort()).toEqual(
+      ['/request-password-reset', '/sign-in/email', '/sign-up/email']
+    );
+    expect([...AUTH_CAPTCHA_ENDPOINTS].sort()).toEqual([...plugin.options.endpoints].sort());
+  });
+
+  it('production tokens are pinned to the app hostname', () => {
+    expect(
+      authCaptchaConfig(env({ ...keys, NODE_ENV: 'production', NEXT_PUBLIC_APP_URL: 'https://chat.axxeler.in' }))
+    ).toEqual({ secretKey: 'secret', allowedHostnames: ['chat.axxeler.in'] });
+  });
+
+  it('outside production any hostname is accepted (Turnstile test keys report example.com)', () => {
+    expect(authCaptchaConfig(env({ ...keys, NODE_ENV: 'development' }))).toEqual({ secretKey: 'secret' });
   });
 });

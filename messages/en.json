@@ -5632,5 +5632,10 @@
     "cancel": "Cancel",
     "truncated": "Exported the newest {count} rows. Narrow the filters to export the rest.",
     "failed": "Couldn't export. Please try again."
+  },
+  "AuthCaptcha": {
+    "label": "Security check",
+    "waiting": "Completing a quick security check…",
+    "failed": "The security check didn’t go through. Please wait for it to finish and try again."
   }
 }

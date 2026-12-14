@@ -3,6 +3,12 @@ import type { ReactNode } from "react";
 import { IntlProvider } from "@/components/intl-provider";
 import { SurfaceSync } from "@/components/layout/surface-sync";
 import { AuthBrandPanel } from "@/components/auth/auth-brand-panel";
+import { AuthCaptchaProvider } from "@/components/auth/auth-captcha";
+import { turnstileKeys } from "@/lib/forms/turnstile";
+
+// The Turnstile site key is read per request, so setting or changing it
+// in the environment needs no rebuild.
+export const dynamic = "force-dynamic";
 
 // Shared metadata for auth pages (login / signup / forgot-password).
 // None of these should be indexed — they'd compete with the marketing
@@ -23,14 +29,19 @@ export const metadata: Metadata = {
 };
 
 export default function AuthLayout({ children }: { children: ReactNode }) {
+  // Same switch as the server check (authCaptchaConfig): both Turnstile
+  // keys set, or no captcha at all.
+  const siteKey = turnstileKeys()?.siteKey ?? null;
   return (
     <IntlProvider>
-      <SurfaceSync value="app" />
-      {/* Brand panel on the left (lg and up), the form on the right. */}
-      <div className="grid min-h-dvh lg:grid-cols-2">
-        <AuthBrandPanel />
-        <div className="min-w-0">{children}</div>
-      </div>
+      <AuthCaptchaProvider siteKey={siteKey}>
+        <SurfaceSync value="app" />
+        {/* Brand panel on the left (lg and up), the form on the right. */}
+        <div className="grid min-h-dvh lg:grid-cols-2">
+          <AuthBrandPanel />
+          <div className="min-w-0">{children}</div>
+        </div>
+      </AuthCaptchaProvider>
     </IntlProvider>
   );
 }

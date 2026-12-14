@@ -5632,5 +5632,10 @@
     "cancel": "Cancelar",
     "truncated": "Exportadas as {count} linhas mais recentes. Ajuste os filtros para exportar o restante.",
     "failed": "Não foi possível exportar. Tente novamente."
+  },
+  "AuthCaptcha": {
+    "label": "Verificação de segurança",
+    "waiting": "Concluindo uma verificação de segurança rápida…",
+    "failed": "A verificação de segurança não foi concluída. Aguarde ela terminar e tente novamente."
   }
 }

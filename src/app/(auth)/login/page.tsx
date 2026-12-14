@@ -16,6 +16,7 @@ import {
   CardTitle,
 } from "@/components/ui/card";
 import { BrandLogo } from "@/components/brand-logo";
+import { isCaptchaError, useAuthCaptcha } from "@/components/auth/auth-captcha";
 
 // `useSearchParams` opts the component out of static prerendering
 // unless it sits under a Suspense boundary. We split the form into
@@ -52,19 +53,30 @@ function LoginPageInner() {
   const [password, setPassword] = useState("");
   const [error, setError] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
+  const captcha = useAuthCaptcha();
 
   const handleLogin = async (e: React.FormEvent) => {
     e.preventDefault();
+    if (!captcha.ready) return;
     setError(null);
     setLoading(true);
 
-    const { error } = await authClient.signIn.email({ email, password });
+    const { error } = await authClient.signIn.email({
+      email,
+      password,
+      fetchOptions: captcha.fetchOptions,
+    });
 
     if (error) {
+      // The token is spent either way: fetch a fresh one for the retry.
+      captcha.reset();
       setError(
-        // Checked before the generic 403: a disabled account (set in the
-        // admin panel) is also a 403, but not a verification problem.
-        error.code === "ACCOUNT_DISABLED"
+        // Checked before the generic 403s: a failed bot check and a
+        // disabled account (set in the admin panel) are 403s too, but
+        // not a verification problem.
+        isCaptchaError(error)
+          ? captcha.failedMessage
+          : error.code === "ACCOUNT_DISABLED"
           ? t("accountDisabled")
           : error.status === 403
           ? t("emailNotVerified")
@@ -156,9 +168,11 @@ function LoginPageInner() {
               </Link>
             </div>
 
+            {captcha.widget}
+
             <Button
               type="submit"
-              disabled={loading}
+              disabled={loading || !captcha.ready}
               className="mt-2 h-10 w-full bg-primary text-primary-foreground hover:bg-primary/90 disabled:opacity-50"
             >
               {loading ? t('signingIn') : t('signIn')}
