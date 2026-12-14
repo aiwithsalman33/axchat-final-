@@ -16,6 +16,7 @@ import {
 } from "@/components/ui/card";
 import { CheckCircle, ArrowLeft } from "lucide-react";
 import { BrandLogo } from "@/components/brand-logo";
+import { isCaptchaError, useAuthCaptcha } from "@/components/auth/auth-captcha";
 
 export default function ForgotPasswordPage() {
   const t = useTranslations("ForgotPasswordPage");
@@ -23,9 +24,11 @@ export default function ForgotPasswordPage() {
   const [error, setError] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
   const [success, setSuccess] = useState(false);
+  const captcha = useAuthCaptcha();
 
   const handleReset = async (e: React.FormEvent) => {
     e.preventDefault();
+    if (!captcha.ready) return;
     setError(null);
     setLoading(true);
 
@@ -36,11 +39,15 @@ export default function ForgotPasswordPage() {
     const { error } = await authClient.requestPasswordReset({
       email,
       redirectTo: "/reset-password",
+      fetchOptions: captcha.fetchOptions,
     });
 
     if (error) {
+      captcha.reset();
       setError(
-        error.status === 429
+        isCaptchaError(error)
+          ? captcha.failedMessage
+          : error.status === 429
           ? t("tooManyAttempts")
           : authErrorMessage(error, t("resetFailed")),
       );
@@ -120,9 +127,11 @@ export default function ForgotPasswordPage() {
               />
             </div>
 
+            {captcha.widget}
+
             <Button
               type="submit"
-              disabled={loading}
+              disabled={loading || !captcha.ready}
               className="mt-2 h-10 w-full bg-primary text-primary-foreground hover:bg-primary/90 disabled:opacity-50"
             >
               {loading ? t("sending") : t("sendLink")}

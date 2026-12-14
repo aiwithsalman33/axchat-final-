@@ -17,6 +17,7 @@ import {
 } from "@/components/ui/card";
 import { CheckCircle } from "lucide-react";
 import { BrandLogo } from "@/components/brand-logo";
+import { isCaptchaError, useAuthCaptcha } from "@/components/auth/auth-captcha";
 
 // `useSearchParams` opts the component out of static prerendering
 // unless wrapped in Suspense — same pattern as /login.
@@ -45,9 +46,11 @@ function SignupPageInner() {
   const [error, setError] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
   const [success, setSuccess] = useState(false);
+  const captcha = useAuthCaptcha();
 
   const handleSignup = async (e: React.FormEvent) => {
     e.preventDefault();
+    if (!captcha.ready) return;
     setError(null);
 
     if (password !== confirmPassword) {
@@ -76,11 +79,15 @@ function SignupPageInner() {
       password,
       name: fullName,
       callbackURL,
+      fetchOptions: captcha.fetchOptions,
     });
 
     if (error) {
+      captcha.reset();
       setError(
-        error.status === 429
+        isCaptchaError(error)
+          ? captcha.failedMessage
+          : error.status === 429
           ? t("tooManyAttempts")
           : authErrorMessage(error, t("signupFailed")),
       );
@@ -213,9 +220,11 @@ function SignupPageInner() {
               />
             </div>
 
+            {captcha.widget}
+
             <Button
               type="submit"
-              disabled={loading}
+              disabled={loading || !captcha.ready}
               className="mt-2 h-10 w-full bg-primary text-primary-foreground hover:bg-primary/90 disabled:opacity-50"
             >
               {loading ? t("creating") : t("submit")}

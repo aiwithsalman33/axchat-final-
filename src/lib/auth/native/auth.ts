@@ -14,6 +14,7 @@
 import { betterAuth, type BetterAuthOptions } from 'better-auth';
 import { APIError, createAuthMiddleware } from 'better-auth/api';
 import { nextCookies } from 'better-auth/next-js';
+import { captcha } from 'better-auth/plugins/captcha';
 import type { Pool } from 'pg';
 import { appOrigin } from '@/config/brand';
 import { mailer as defaultMailer, type Mailer } from '@/lib/email/mailer';
@@ -22,6 +23,7 @@ import {
   resetPasswordMessage,
   verifyEmailMessage,
 } from '@/lib/email/templates';
+import { turnstileKeys } from '@/lib/forms/turnstile';
 import { authPool } from './db';
 import { hashPassword, needsRehash, verifyPassword } from './password';
 import { redisSecondaryStorage } from './secondary-storage';
@@ -39,6 +41,45 @@ export const AUTH_RATE_LIMITS = {
   '/send-verification-email': { window: 60 * 60, max: 5 },
   '/change-email': { window: 60 * 60, max: 5 },
 } as const;
+
+/**
+ * Endpoints that need a Cloudflare Turnstile token (header
+ * x-captcha-response) when the Turnstile keys are set: everything a
+ * bot could hammer without a session. Admins sign in through the same
+ * /sign-in/email, so they are covered too. Reset-by-token, verify-email
+ * and the signed-in endpoints carry their own secret and are left alone.
+ */
+export const AUTH_CAPTCHA_ENDPOINTS = [
+  '/sign-in/email',
+  '/sign-up/email',
+  '/request-password-reset',
+] as const;
+
+export interface AuthCaptchaConfig {
+  secretKey: string;
+  /** Hostnames a token must have been issued on (production only). */
+  allowedHostnames?: string[];
+}
+
+/**
+ * Turnstile on sign-in / sign-up / password reset, or null when the keys
+ * are not both set (then the pages show no widget either: both sides
+ * read the same turnstileKeys()). In production a token is only good
+ * for the app's own hostname, so a token solved on another site that
+ * shares the site key can't be replayed here.
+ */
+export function authCaptchaConfig(
+  env: NodeJS.ProcessEnv = process.env
+): AuthCaptchaConfig | null {
+  const keys = turnstileKeys(env);
+  if (!keys) return null;
+  return env.NODE_ENV === 'production'
+    ? {
+        secretKey: keys.secret,
+        allowedHostnames: [new URL(appOrigin(env)).hostname],
+      }
+    : { secretKey: keys.secret };
+}
 
 export function isNativeAuthConfigured(
   env: NodeJS.ProcessEnv = process.env
@@ -113,6 +154,8 @@ export interface NativeAuthDeps {
   trustedOrigins: string[];
   secondaryStorage?: BetterAuthOptions['secondaryStorage'];
   production?: boolean;
+  /** Cloudflare Turnstile on the public auth endpoints; null/absent = off. */
+  captcha?: AuthCaptchaConfig | null;
 }
 
 /**
@@ -243,8 +286,20 @@ export function nativeAuthOptions(deps: NativeAuthDeps) {
       session: { create: { before: blockDisabledUsers(deps.pool) } },
     },
 
-    // Must stay last: lets server actions set the session cookie.
-    plugins: [nextCookies()],
+    plugins: [
+      ...(deps.captcha
+        ? [
+            captcha({
+              provider: 'cloudflare-turnstile',
+              secretKey: deps.captcha.secretKey,
+              endpoints: [...AUTH_CAPTCHA_ENDPOINTS],
+              allowedHostnames: deps.captcha.allowedHostnames,
+            }),
+          ]
+        : []),
+      // Must stay last: lets server actions set the session cookie.
+      nextCookies(),
+    ],
   } satisfies BetterAuthOptions;
 }
 
@@ -271,6 +326,7 @@ export function nativeAuth(): NativeAuth {
     trustedOrigins: authTrustedOrigins(),
     secondaryStorage: redisSecondaryStorage(),
     production: process.env.NODE_ENV === 'production',
+    captcha: authCaptchaConfig(),
   });
   return instance;
 }
