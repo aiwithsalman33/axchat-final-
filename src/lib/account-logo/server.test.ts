@@ -9,10 +9,21 @@ const JPEG = new Uint8Array([0xff, 0xd8, 0xff, 0xe0, 0, 0]);
 const WEBP = new Uint8Array([0x52, 0x49, 0x46, 0x46, 1, 2, 3, 4, 0x57, 0x45, 0x42, 0x50]);
 const SVG = new TextEncoder().encode('<svg xmlns="http://www.w3.org/2000/svg"><script>alert(1)</script></svg>');
 
-function upload(bytes: Uint8Array<ArrayBuffer>, type = 'image/png', name = 'logo.png'): Request {
-  const body = new FormData();
-  body.append('file', new File([bytes], name, { type }));
-  return new Request('http://localhost/api/account/logo', { method: 'POST', body });
+/**
+ * A multipart upload whose body is already-encoded bytes, as a real request
+ * read off the socket is. (A FormData body is streamed by undici in the
+ * background; cancelling it mid-way, as the size cap does, raises an
+ * unhandled rejection inside undici that never happens in production.)
+ */
+async function upload(bytes: Uint8Array<ArrayBuffer>, type = 'image/png', name = 'logo.png'): Promise<Request> {
+  const form = new FormData();
+  form.append('file', new File([bytes], name, { type }));
+  const encoded = new Response(form);
+  return new Request('http://localhost/api/account/logo', {
+    method: 'POST',
+    headers: { 'content-type': encoded.headers.get('content-type')! },
+    body: await encoded.arrayBuffer(),
+  });
 }
 
 describe('sniffLogoMime', () => {
@@ -32,7 +43,7 @@ describe('sniffLogoMime', () => {
 
 describe('readLogoUpload', () => {
   it('accepts a PNG and takes the type from its bytes, not the declared one', async () => {
-    const r = await readLogoUpload(upload(PNG, 'image/jpeg', 'logo.jpg'));
+    const r = await readLogoUpload(await upload(PNG, 'image/jpeg', 'logo.jpg'));
     expect(r.ok).toBe(true);
     if (r.ok) {
       expect(r.mime).toBe('image/png');
@@ -41,13 +52,13 @@ describe('readLogoUpload', () => {
   });
 
   it('refuses an SVG declared as PNG', async () => {
-    const r = await readLogoUpload(upload(SVG, 'image/png'));
+    const r = await readLogoUpload(await upload(SVG, 'image/png'));
     expect(r.ok).toBe(false);
     if (!r.ok) expect(r.response.status).toBe(415);
   });
 
   it('refuses an empty file', async () => {
-    const r = await readLogoUpload(upload(new Uint8Array()));
+    const r = await readLogoUpload(await upload(new Uint8Array()));
     expect(r.ok).toBe(false);
     if (!r.ok) expect(r.response.status).toBe(400);
   });
@@ -55,7 +66,7 @@ describe('readLogoUpload', () => {
   it('refuses a file over the size limit', async () => {
     const big = new Uint8Array(LOGO_MAX_BYTES + 1);
     big.set(PNG);
-    const r = await readLogoUpload(upload(big));
+    const r = await readLogoUpload(await upload(big));
     expect(r.ok).toBe(false);
     if (!r.ok) expect(r.response.status).toBe(413);
   });
@@ -96,19 +107,19 @@ describe('profile photo uploads (readImageUpload + sniffImageMime)', () => {
   it('accepts a 1.5 MB photo that a logo would refuse', async () => {
     const big = new Uint8Array(1.5 * 1024 * 1024);
     big.set(JPEG);
-    const photo = await readImageUpload(upload(big, 'image/jpeg', 'me.jpg'), {
+    const photo = await readImageUpload(await upload(big, 'image/jpeg', 'me.jpg'), {
       maxBytes: AVATAR_MAX_BYTES,
       sniff: sniffImageMime,
     });
     expect(photo.ok && photo.mime).toBe('image/jpeg');
-    const logo = await readLogoUpload(upload(big, 'image/jpeg', 'me.jpg'));
+    const logo = await readLogoUpload(await upload(big, 'image/jpeg', 'me.jpg'));
     expect(logo.ok).toBe(false);
   });
 
   it('refuses a photo over 2 MB', async () => {
     const big = new Uint8Array(AVATAR_MAX_BYTES + 1);
     big.set(PNG);
-    const r = await readImageUpload(upload(big), { maxBytes: AVATAR_MAX_BYTES, sniff: sniffImageMime });
+    const r = await readImageUpload(await upload(big), { maxBytes: AVATAR_MAX_BYTES, sniff: sniffImageMime });
     expect(r.ok).toBe(false);
     if (!r.ok) expect(r.response.status).toBe(413);
   });
