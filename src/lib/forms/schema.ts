@@ -266,6 +266,9 @@ export const ALLOWED_ORIGIN = /^https?:\/\/(?:\*\.)?[a-z0-9](?:[a-z0-9.-]{0,251}
 /** How the embed script finds the site's form. */
 export const EMBED_CAPTURE_MODES = ['attribute', 'selector', 'manual'] as const
 export type EmbedCaptureMode = (typeof EMBED_CAPTURE_MODES)[number]
+/** How a website form's submissions arrive: the browser script, or the business's server (webhook). */
+export const EMBED_CONNECTIONS = ['script', 'webhook'] as const
+export type EmbedConnection = (typeof EMBED_CONNECTIONS)[number]
 /** What kind of form a website form is (sets the examples and suggested deal settings). */
 export const EMBED_PRESETS = ['contact', 'quote', 'other'] as const
 export type EmbedPreset = (typeof EMBED_PRESETS)[number]
@@ -321,6 +324,8 @@ export const formSettingsSchema = z
     /** With embed_capture 'selector': the CSS selector of the site's form. */
     embed_selector: z.string().trim().regex(EMBED_SELECTOR).default(''),
     embed_preset: z.enum(EMBED_PRESETS).default('other'),
+    /** Which setup the dashboard shows. Both endpoints work regardless (the webhook only with a secret). */
+    embed_connection: z.enum(EMBED_CONNECTIONS).default('script'),
     /** Website field key → where it goes; keys not listed are detected automatically. */
     embed_mapping: z
       .record(z.string().min(1).max(100), z.string().regex(EMBED_MAPPING_TARGET))

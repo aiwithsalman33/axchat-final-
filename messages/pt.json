@@ -3714,7 +3714,8 @@
       "storageUnavailable": "O armazenamento de arquivos não está disponível agora. Tente mais tarde.",
       "deleteNeedsAdmin": "Só administradores e proprietários podem excluir respostas.",
       "createTagNeedsAdmin": "Só administradores e proprietários podem criar tags. Escolha uma existente.",
-      "embedClosed": "Este formulário do site está fechado. Reabra-o para enviar um teste."
+      "embedClosed": "Este formulário do site está fechado. Reabra-o para enviar um teste.",
+      "embedQuota": "Este espaço de trabalho atingiu o limite mensal de envios de sites."
     }
   },
   "Marketing": {
@@ -5290,7 +5291,8 @@
           "basics": "Básico",
           "crm": "No CRM",
           "capture": "Captura",
-          "install": "Instalação"
+          "install": "Instalação",
+          "connection": "Conexão"
         },
         "description": "Receba os envios de um formulário do seu próprio site (contato, calculadora de orçamento …) direto em Leads, Contatos e Negócios.",
         "name": "Nome do formulário",
@@ -5322,12 +5324,14 @@
         "next": "Próximo",
         "cancel": "Cancelar",
         "create": "Criar formulário",
-        "failed": "Não foi possível criar o formulário. Tente novamente."
+        "failed": "Não foi possível criar o formulário. Tente novamente.",
+        "connectionIntro": "Como os dados serão enviados?",
+        "webhookNote": "Você recebe a URL, o segredo e código de exemplo (cURL, Node.js, PHP, Firebase, Zapier / Make / n8n) assim que o formulário for criado.",
+        "installIntroWebhook": "Seu formulário está pronto. Copie o segredo agora (ele aparece só uma vez), adicione-o ao seu servidor com um exemplo abaixo e envie um teste.",
+        "secretFailed": "O formulário foi criado, mas o segredo não. Use “Criar segredo” abaixo."
       },
       "notesSection": "Notas",
       "statusTitle": "Status",
-      "statusActive": "Ativo",
-      "statusPaused": "Pausado",
       "pausedNote": "Pausado: seu site recebe uma resposta normal, mas nada é guardado. Retome para voltar a receber envios.",
       "quota": "{used} de {limit} envios de sites neste mês (todo o espaço de trabalho).",
       "pause": "Pausar",
@@ -5387,10 +5391,10 @@
       "rotate": {
         "button": "Novo ID público",
         "title": "Dar a este formulário um novo ID público?",
-        "description": "Todos os trechos com o ID atual param de funcionar na hora. Você precisará colar o novo trecho no seu site.",
+        "description": "Todos os trechos e URLs de webhook com o ID atual param de funcionar na hora. Você precisará atualizar seu site ou servidor.",
         "cancel": "Cancelar",
         "confirm": "Criar novo ID",
-        "done": "Novo ID criado. Cole o novo trecho no seu site.",
+        "done": "Novo ID criado. Atualize o trecho no seu site ou a URL no seu servidor.",
         "failed": "Não foi possível criar um novo ID. Tente novamente."
       },
       "mapping": {
@@ -5444,7 +5448,104 @@
           "resume": "{who} retomou o formulário",
           "rotate": "{who} criou um novo ID público",
           "delete": "{who} excluiu o formulário",
-          "retry": "{who} tentou de novo as respostas com falha"
+          "retry": "{who} tentou de novo as respostas com falha",
+          "rotateSecret": "{who} criou um novo segredo do webhook"
+        }
+      },
+      "originSuggest": "Adicionar também {origin}",
+      "originWildcardNote": "{wildcard} cobre todos os subdomínios, mas não {bare}. Adicione-o também se o seu formulário estiver nele.",
+      "webhookReady": "Segredo do webhook definido. Aguardando o seu servidor enviar.",
+      "webhookNoSecret": "Ainda não há segredo do webhook: crie um abaixo.",
+      "lastReceivedWebhook": "Último recebido {when} do seu servidor",
+      "check": {
+        "label": "Testar a partir deste domínio",
+        "hint": "Cole o endereço da página com o seu formulário para ver o que o seu navegador envia e se este formulário aceita.",
+        "button": "Testar",
+        "sends": "Seu navegador envia",
+        "ok": "Aceito (corresponde a {matched}).",
+        "add": "Adicionar {origin}",
+        "why": {
+          "invalid": "Isso não parece um endereço web.",
+          "other_www": "Recusado: com e sem “www.” são sites diferentes.",
+          "wildcard_bare": "Recusado: uma entrada “*.” não inclui o domínio sem subdomínio.",
+          "scheme": "Recusado: http:// e https:// são sites diferentes.",
+          "port": "Recusado: o número da porta é diferente.",
+          "not_listed": "Recusado: este site não está na lista."
+        }
+      },
+      "connection": {
+        "label": "Como os dados serão enviados?",
+        "description": "O mapeamento, os negócios, as tags, o responsável e a pausa funcionam igual nos dois casos.",
+        "script": {
+          "title": "Do meu site (script do navegador)",
+          "body": "Cole um pequeno script na página do seu formulário. Funciona com WordPress, Wix, Webflow, Shopify e HTML simples."
+        },
+        "webhook": {
+          "title": "Do meu servidor (webhook)",
+          "body": "Seu servidor, script PHP, função do Firebase ou Zapier / Make / n8n envia cada resposta para uma URL privada com um segredo."
+        }
+      },
+      "webhook": {
+        "title": "Webhook de servidor",
+        "description": "Envie cada resposta com um HTTP POST do seu servidor. Não precisa de sites permitidos: o segredo prova que é você.",
+        "url": "URL do webhook",
+        "secret": "Segredo",
+        "secretLabel": "Seu segredo",
+        "secretNone": "Ainda não há segredo. Crie um para começar a enviar.",
+        "secretSet": "Há um segredo definido (criado {when}). Ele não é mostrado de novo: crie um novo se o perdeu.",
+        "create": "Criar segredo",
+        "rotate": "Trocar segredo",
+        "shownOnce": "Copie este segredo agora e guarde-o no seu servidor. Você não o verá de novo.",
+        "created": "Segredo criado. Copie-o agora.",
+        "failed": "Não foi possível criar o segredo. Tente novamente.",
+        "rotateTitle": "Criar um novo segredo?",
+        "rotateDescription": "O segredo atual para de funcionar na hora. As solicitações do seu servidor falharão até você colocar o novo.",
+        "rotateCancel": "Cancelar",
+        "rotateConfirm": "Criar novo segredo",
+        "samplesLabel": "Código de exemplo",
+        "samples": {
+          "curl": "cURL",
+          "node": "Node.js",
+          "php": "PHP",
+          "firebase": "Firebase / Express",
+          "nocode": "Zapier / Make / n8n"
+        },
+        "sampleHints": {
+          "curl": "Execute em um terminal para testar a URL e o seu segredo.",
+          "node": "Para uma API em Node.js (o Node 18 ou posterior já tem fetch). Guarde o segredo em uma variável de ambiente.",
+          "php": "Funciona em hospedagem compartilhada como Hostinger ou cPanel: só precisa da extensão cURL do PHP, ativa por padrão.",
+          "firebase": "Uma função HTTPS do Firebase; o mesmo código funciona em qualquer rota do Express.",
+          "nocode": "Use a etapa “Webhooks” / “Requisição HTTP” da sua ferramenta com estas configurações."
+        },
+        "placeholderNote": "Os exemplos mostram whsec_YOUR_SECRET. Guarde o seu segredo real em uma variável de ambiente ou arquivo de configuração no servidor, nunca em código que roda no navegador.",
+        "replies": "Respostas: 200 quando salvo, 400 quando os dados não podem ser lidos, 401 para URL ou segredo errados ou formulário pausado, 413 acima de 256 KB, 429 quando são enviados muitos."
+      },
+      "blocked": {
+        "title": "Solicitações bloqueadas",
+        "description": "O que este formulário recusou recentemente e como corrigir. Quem envia recebe só um erro genérico; o motivo aparece aqui.",
+        "addOrigin": "Adicionar {origin} aos sites permitidos",
+        "all": "{count, plural, one {Mostrar # solicitação bloqueada} other {Mostrar todas as # solicitações bloqueadas}}",
+        "via": {
+          "script": "Script do navegador",
+          "webhook": "Webhook de servidor"
+        },
+        "reasons": {
+          "origin_not_allowed": "Site não permitido",
+          "bad_secret": "Segredo errado ou ausente",
+          "paused": "Formulário pausado",
+          "spam": "Parecia spam",
+          "rate_limited": "Solicitações demais",
+          "too_large": "Grande demais",
+          "invalid_body": "Dados ilegíveis"
+        },
+        "fixes": {
+          "origin_not_allowed": "Adicione o site exatamente como mostrado aos sites permitidos. https://example.com e https://www.example.com são sites diferentes.",
+          "bad_secret": "Confira a URL e o segredo no seu servidor. Se você criou um segredo novo, coloque-o no lugar.",
+          "paused": "O formulário está pausado. Retome-o para aceitar respostas de novo.",
+          "spam": "A armadilha oculta contra spam foi preenchida ou o formulário foi enviado rápido demais. Se um visitante real foi bloqueado, verifique se nenhum plugin preenche campos ocultos.",
+          "rate_limited": "Respostas demais em pouco tempo. Distribua importações em massa ao longo de alguns minutos.",
+          "too_large": "Os dados passaram de 256 KB. Envie arquivos como links, não o conteúdo deles.",
+          "invalid_body": "Envie JSON (Content-Type: application/json) ou um envio de formulário normal com pelo menos um campo."
         }
       }
     },
@@ -5454,9 +5555,11 @@
     "resumed": "Formulário retomado.",
     "spamCount": "{count, plural, one {# retido como spam} other {# retidos como spam}}",
     "embedStatus": {
-      "active": "Ativo",
       "paused": "Pausado",
-      "noScript": "Script não detectado"
+      "receiving": "Recebendo",
+      "not_detected": "Script não detectado",
+      "waiting": "Aguardando o primeiro envio",
+      "blocked": "Última tentativa bloqueada: {reason}"
     }
   },
   "FormPublic": {

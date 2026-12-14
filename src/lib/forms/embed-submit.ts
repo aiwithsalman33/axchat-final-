@@ -1,7 +1,9 @@
 /**
- * Storing one website-embed submission (src/lib/forms/website-embed.ts)
- * as a form response. Shared by the public endpoint
- * (/api/embed/<public_id>/submit) and the dashboard's "Send test
+ * Storing one website-form submission (src/lib/forms/website-embed.ts)
+ * as a form response. Shared, through acceptSubmission
+ * (accept-submission.ts), by the script's endpoint
+ * (/api/embed/<public_id>/submit), the server webhook
+ * (/api/hooks/website/<public_id>) and the dashboard's "Send test
  * submission". Service role; account_id always comes from the form row.
  *
  * Idempotent per submission id: the script's id is stored as
@@ -19,7 +21,20 @@ import { loadPublicAccount, type PublicForm } from './public-form'
 import { hashIp } from './public-secrets'
 import { newReference, parseFormSchema, type AnswerValue } from './schema'
 import { contactFromAnswers, spamReason, type SpamReason } from './submission'
-import { embedAnswers, embedEntries, entriesFromSnapshot, mergeEntries, type EmbedEntry, type EmbedInput } from './website-embed'
+import {
+  EMBED_MAX_FIELDS,
+  embedAnswers,
+  embedEntries,
+  entriesFromSnapshot,
+  mergeEntries,
+  type EmbedEntry,
+  type EmbedInput,
+} from './website-embed'
+
+/** Where a website submission came from (form_responses.origin). */
+export type WebsiteOrigin = 'embed' | 'webhook'
+/** Both website paths, for the quota and the dashboard's counts. */
+export const WEBSITE_ORIGINS: readonly WebsiteOrigin[] = ['embed', 'webhook']
 
 /** How long after the first call a submission id still merges. */
 export const MERGE_WINDOW_MS = 24 * 60 * 60_000
@@ -40,6 +55,14 @@ export interface EmbedMeta {
   /** The dashboard's test submission: no honeypot / timing checks, and marked as a test. */
   test?: boolean
   now?: Date
+  /** 'webhook' for the server path. Default 'embed' (the script). */
+  origin?: WebsiteOrigin
+  /** The server path: no honeypot / timing checks (a server has neither). */
+  skipSpam?: boolean
+  /** When it happened, as the sender says (already checked to be believable). */
+  submittedAt?: Date | null
+  /** Fields kept per response (the webhook keeps more than the script). */
+  maxFields?: number
 }
 
 interface ExistingRow {
@@ -91,13 +114,14 @@ async function merge(
   found: ExistingRow,
   input: EmbedInput,
   now: Date,
+  maxFields: number,
 ): Promise<StoredEmbedResponse> {
   const unchanged = { id: found.id, reference: found.reference, created: false, merged: false, spam: null }
   if (found.status === 'spam') return { ...unchanged, spam: 'honeypot' }
   if (!input.fields.length || now.getTime() - Date.parse(found.submitted_at) > MERGE_WINDOW_MS) return unchanged
   const schema = parseFormSchema(found.schema_snapshot)
   if (!schema) return unchanged
-  const entries = mergeEntries(entriesFromSnapshot(schema, found.answers ?? {}), embedEntries(input))
+  const entries = mergeEntries(entriesFromSnapshot(schema, found.answers ?? {}), embedEntries(input), maxFields)
   const account = await loadPublicAccount(db, form.accountId)
   const content = responseContent(form, entries, account.countryCode)
   const { error } = await db
@@ -116,11 +140,12 @@ export async function storeEmbedSubmission(
   meta: EmbedMeta,
 ): Promise<StoredEmbedResponse> {
   const now = meta.now ?? new Date()
-  const spam = meta.test ? null : spamReason(input)
+  const spam = meta.test || meta.skipSpam ? null : spamReason(input)
+  const maxFields = meta.maxFields ?? EMBED_MAX_FIELDS
   if (input.submissionId) {
     const found = await existing(db, form, input.submissionId)
     // A later call that trips the spam checks never changes what was stored.
-    if (found) return spam ? { id: found.id, reference: found.reference, created: false, merged: false, spam } : merge(db, form, found, input, now)
+    if (found) return spam ? { id: found.id, reference: found.reference, created: false, merged: false, spam } : merge(db, form, found, input, now, maxFields)
   }
 
   const account = await loadPublicAccount(db, form.accountId)
@@ -128,8 +153,9 @@ export async function storeEmbedSubmission(
   const row = {
     account_id: form.accountId,
     form_id: form.id,
-    origin: 'embed',
+    origin: meta.origin ?? 'embed',
     external_id: input.submissionId,
+    ...(meta.submittedAt ? { submitted_at: meta.submittedAt.toISOString() } : {}),
     ...content,
     form_version: Math.max(1, form.version),
     utm: input.utm,
@@ -155,7 +181,7 @@ export async function storeEmbedSubmission(
     // was stored by a request that raced this one (merge into that one).
     if (input.submissionId) {
       const found = await existing(db, form, input.submissionId)
-      if (found) return spam ? { id: found.id, reference: found.reference, created: false, merged: false, spam } : merge(db, form, found, input, now)
+      if (found) return spam ? { id: found.id, reference: found.reference, created: false, merged: false, spam } : merge(db, form, found, input, now, maxFields)
     }
   }
   throw new Error('reference clash')
@@ -192,7 +218,7 @@ export async function embedQuotaExceeded(db: DbClient, accountId: string, now: D
     .from('form_responses')
     .select('id', { count: 'exact', head: true })
     .eq('account_id', accountId)
-    .eq('origin', 'embed')
+    .in('origin', [...WEBSITE_ORIGINS])
     .gte('submitted_at', `${month}-01T00:00:00.000Z`)
   // Can't count: don't refuse real leads over it.
   if (error || count === null) return false
