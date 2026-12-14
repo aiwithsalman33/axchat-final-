@@ -1,4 +1,4 @@
-import { after, NextResponse } from 'next/server'
+import { NextResponse } from 'next/server'
 import { getCurrentAccount, requireRole } from '@/lib/auth/account'
 import { canEditSettings } from '@/lib/auth/roles'
 import { isSameOrigin } from '@/lib/api/same-origin'
@@ -6,21 +6,31 @@ import { crossOriginRefused } from '@/lib/meta/route-helpers'
 import { serviceDb } from '@/lib/db/server'
 import { checkRateLimit, getClientIp, rateLimitResponse, RATE_LIMITS } from '@/lib/rate-limit'
 import { loadPublicForm } from '@/lib/forms/public-form'
-import { monthlyEmbedQuota, storeEmbedSubmission } from '@/lib/forms/embed-submit'
-import { ingestFormResponse, MAX_INGEST_ATTEMPTS } from '@/lib/forms/ingest-response'
+import { monthlyEmbedQuota, WEBSITE_ORIGINS } from '@/lib/forms/embed-submit'
+import { acceptSubmission } from '@/lib/forms/accept-submission'
+import { MAX_INGEST_ATTEMPTS } from '@/lib/forms/ingest-response'
 import { detectedFields, parseEmbedBody, testSubmissionFields } from '@/lib/forms/website-embed'
-import { formsError, formsErrorResponse, UUID } from '@/lib/forms/route-helpers'
+import { formsError, formsErrorResponse, readJson, UUID } from '@/lib/forms/route-helpers'
+import { WEBHOOK_MAX_FIELDS } from '@/lib/forms/webhook'
 
 export const runtime = 'nodejs'
 
 type Ctx = { params: Promise<{ id: string }> }
 
 interface LastRow {
+  origin: string
   submitted_at: string
   page_url: string | null
   status: string
   spam_reason: string | null
   is_test: boolean | null
+}
+
+interface RejectionRow {
+  at: string
+  method: string
+  reason: string
+  origin: string | null
 }
 
 interface FailedRow {
@@ -52,6 +62,9 @@ const MAPPING_SAMPLE = 50
  *   - failures: responses whose CRM step failed or is overdue
  *   - quota: this month's website-form submissions of the workspace
  *   - events: the form's audit log (admins and owners only)
+ *   - rejections: the last refused requests and why (admins and owners)
+ *   - webhook: whether the form has a server secret, and since when (admins
+ *     and owners; never the secret, which only exists when it is made)
  */
 export async function GET(_request: Request, { params }: Ctx) {
   try {
@@ -62,20 +75,26 @@ export async function GET(_request: Request, { params }: Ctx) {
     if (!UUID.test(id)) return formsError('notFound', 404)
 
     const monthStart = `${new Date().toISOString().slice(0, 7)}-01T00:00:00.000Z`
-    const [formRes, lastRes, sampleRes, failedRes, usedRes, eventsRes] = await Promise.all([
+    const admin = canEditSettings(role)
+    const [formRes, lastRes, sampleRes, failedRes, usedRes, eventsRes, rejectionsRes, secretRes] = await Promise.all([
       db
         .from('forms')
-        .select('embed_last_seen_at, embed_last_seen_origin')
+        .select('embed_last_seen_at, embed_last_seen_origin, embed_last_rejected_at, embed_last_rejected_reason')
         .eq('account_id', accountId)
         .eq('id', id)
         .is('deleted_at', null)
-        .maybeSingle<{ embed_last_seen_at: string | null; embed_last_seen_origin: string | null }>(),
+        .maybeSingle<{
+          embed_last_seen_at: string | null
+          embed_last_seen_origin: string | null
+          embed_last_rejected_at: string | null
+          embed_last_rejected_reason: string | null
+        }>(),
       db
         .from('form_responses')
-        .select('submitted_at, page_url, status, spam_reason, is_test')
+        .select('origin, submitted_at, page_url, status, spam_reason, is_test')
         .eq('account_id', accountId)
         .eq('form_id', id)
-        .eq('origin', 'embed')
+        .in('origin', [...WEBSITE_ORIGINS])
         .order('submitted_at', { ascending: false })
         .limit(1),
       db
@@ -83,7 +102,7 @@ export async function GET(_request: Request, { params }: Ctx) {
         .select('schema_snapshot')
         .eq('account_id', accountId)
         .eq('form_id', id)
-        .eq('origin', 'embed')
+        .in('origin', [...WEBSITE_ORIGINS])
         .eq('status', 'new')
         .eq('is_test', false)
         .order('submitted_at', { ascending: false })
@@ -102,9 +121,9 @@ export async function GET(_request: Request, { params }: Ctx) {
         .from('form_responses')
         .select('id', { count: 'exact', head: true })
         .eq('account_id', accountId)
-        .eq('origin', 'embed')
+        .in('origin', [...WEBSITE_ORIGINS])
         .gte('submitted_at', monthStart),
-      canEditSettings(role)
+      admin
         ? db
             .from('form_audit_events')
             .select('action, actor_id, details, created_at')
@@ -113,6 +132,24 @@ export async function GET(_request: Request, { params }: Ctx) {
             .order('created_at', { ascending: false })
             .limit(20)
         : Promise.resolve({ data: [] }),
+      admin
+        ? db
+            .from('form_rejections')
+            .select('at, method, reason, origin')
+            .eq('account_id', accountId)
+            .eq('form_id', id)
+            .order('at', { ascending: false })
+            .limit(50)
+        : Promise.resolve({ data: [] }),
+      // Members can't read the secrets table at all: the service role, scoped by account and form.
+      admin
+        ? serviceDb()
+            .from('form_webhook_secrets')
+            .select('created_at')
+            .eq('account_id', accountId)
+            .eq('form_id', id)
+            .maybeSingle<{ created_at: string }>()
+        : Promise.resolve({ data: null }),
     ])
     if (formRes.error) throw new Error(formRes.error.message)
     if (!formRes.data) return formsError('notFound', 404)
@@ -123,8 +160,12 @@ export async function GET(_request: Request, { params }: Ctx) {
         detected: formRes.data.embed_last_seen_at
           ? { at: formRes.data.embed_last_seen_at, origin: formRes.data.embed_last_seen_origin }
           : null,
+        lastRejected: formRes.data.embed_last_rejected_at
+          ? { at: formRes.data.embed_last_rejected_at, reason: formRes.data.embed_last_rejected_reason }
+          : null,
         last: last
           ? {
+              via: last.origin === 'webhook' ? 'webhook' : 'script',
               at: last.submitted_at,
               site: siteOf(last.page_url),
               spam: last.status === 'spam',
@@ -142,6 +183,13 @@ export async function GET(_request: Request, { params }: Ctx) {
         })),
         quota: { used: usedRes.count ?? 0, limit: monthlyEmbedQuota() },
         events: (eventsRes.data ?? []) as unknown[],
+        rejections: ((rejectionsRes.data ?? []) as RejectionRow[]).map((r) => ({
+          at: r.at,
+          method: r.method,
+          reason: r.reason,
+          origin: r.origin,
+        })),
+        webhook: admin ? { hasSecret: Boolean(secretRes.data), createdAt: secretRes.data?.created_at ?? null } : null,
       },
       { headers: { 'Cache-Control': 'private, no-store' } },
     )
@@ -151,11 +199,12 @@ export async function GET(_request: Request, { params }: Ctx) {
 }
 
 /**
- * POST /api/forms/:id/embed — "Send test submission": stores a clearly
- * marked test submission (is_test, a test name and example.com address,
- * no phone so no contact is made) exactly as the website would: same
- * mapping, lead, deal, automations. Admins and owners; the form must be
- * a live website form of this workspace.
+ * POST /api/forms/:id/embed {method?: 'script' | 'webhook'} — "Send test
+ * submission": stores a clearly marked test submission (is_test, a test
+ * name and example.com address, no phone so no contact is made) through
+ * the same pipeline as the website or server would (acceptSubmission):
+ * same mapping, lead, deal, automations. Admins and owners; the form must
+ * be a live website form of this workspace.
  */
 export async function POST(request: Request, { params }: Ctx) {
   if (!isSameOrigin(request)) return crossOriginRefused()
@@ -182,18 +231,20 @@ export async function POST(request: Request, { params }: Ctx) {
     if (!form || form.accountId !== accountId) return formsError('notFound', 404)
     if (form.state !== 'open') return formsError('embedClosed', 409)
 
+    const body = (await readJson(request)) as { method?: unknown } | undefined
+    const webhook = body?.method === 'webhook'
     const input = parseEmbedBody({ fields: testSubmissionFields(form.settings.embed_preset), utm: { utm_source: 'crm-test' } })
-    const stored = await storeEmbedSubmission(service, form, input, {
+    const result = await acceptSubmission(service, form, input, {
       ip: getClientIp(request),
       userAgent: request.headers.get('user-agent'),
       test: true,
+      origin: webhook ? 'webhook' : 'embed',
+      ...(webhook ? { skipSpam: true, maxFields: WEBHOOK_MAX_FIELDS } : {}),
     })
-    const responseId = stored.id
-    after(async () => {
-      const result = await ingestFormResponse(service, accountId, responseId)
-      if (result.status === 'failed') console.warn(`[embed] test response ${responseId} will be retried: ${result.error}`)
-    })
-    return NextResponse.json({ ok: true, response_id: responseId, reference: stored.reference }, { status: 201 })
+    if (result.status === 'paused') return formsError('embedClosed', 409)
+    if (result.status === 'quota') return formsError('embedQuota', 429)
+    const { stored } = result
+    return NextResponse.json({ ok: true, response_id: stored.id, reference: stored.reference }, { status: 201 })
   } catch (err) {
     return formsErrorResponse(err, 'embed test')
   }

@@ -5,7 +5,6 @@ import { useFormatter, useNow, useTranslations } from 'next-intl'
 import { toast } from 'sonner'
 import { Loader2, Pause, Play, RefreshCw, RotateCcw, Send } from 'lucide-react'
 
-import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from '@/components/ui/dialog'
 import { Input } from '@/components/ui/input'
@@ -15,7 +14,7 @@ import { Textarea } from '@/components/ui/textarea'
 import { CrmSettings } from '@/components/forms/editor/settings-tab'
 import type { EditorOptions } from '@/components/forms/editor/form-editor'
 import type { Draft } from '@/components/forms/editor/use-form-draft'
-import { appOrigin } from '@/components/forms/form-status'
+import { appOrigin, WebsiteFormStatusBadge } from '@/components/forms/form-status'
 import { useCan } from '@/hooks/use-can'
 import { EMBED_PRESETS, type EmbedPreset, type FormSettings } from '@/lib/forms/schema'
 import type { FormStatus } from '@/lib/forms/forms-api'
@@ -32,6 +31,7 @@ import {
   type EmbedStatus,
 } from './embed-parts'
 import { FieldMapping } from './field-mapping'
+import { BlockedRequests, ConnectionPicker, WebhookPanel } from './webhook-parts'
 
 type Update = (patch: Partial<Draft> | ((d: Draft) => Partial<Draft>)) => void
 
@@ -116,13 +116,15 @@ function Activity({ events, members }: { events: EmbedStatus['events']; members:
   if (!events.length) return null
   const nameOf = (id: string | null) => (id ? (members.find((m) => m.userId === id)?.name ?? t('someone')) : t('someone'))
   const known = ['create', 'edit', 'publish', 'pause', 'resume', 'rotate', 'delete', 'retry']
+  const key = (e: EmbedStatus['events'][number]) =>
+    e.action === 'rotate' && e.details?.target === 'secret' ? 'rotateSecret' : known.includes(e.action) ? e.action : 'edit'
   return (
     <Section title={t('title')}>
       <ul className="space-y-1.5 text-sm">
         {events.map((e, i) => (
           <li key={`${e.created_at}-${i}`} className="flex flex-wrap items-baseline justify-between gap-2">
             <span>
-              {t(`actions.${known.includes(e.action) ? e.action : 'edit'}`, { who: nameOf(e.actor_id) })}
+              {t(`actions.${key(e)}`, { who: nameOf(e.actor_id) })}
               {e.details?.keys?.length ? <span className="text-xs text-muted-foreground"> · {e.details.keys.join(', ')}</span> : null}
             </span>
             <span className="text-xs text-muted-foreground">{format.relativeTime(new Date(e.created_at), now)}</span>
@@ -135,9 +137,12 @@ function Activity({ events, members }: { events: EmbedStatus['events']; members:
 
 /**
  * The "Embed on website" tab of a website form: live status (script
- * detected, last submission, pause), the sites it accepts, the snippet
- * for each kind of site, the field mapping, failed CRM steps, its
- * activity log, and what each submission does in the CRM.
+ * detected or webhook secret set, last submission, pause), how the data
+ * is sent (browser script or server webhook), the sites it accepts or the
+ * webhook URL, secret and samples, the field mapping, blocked requests,
+ * failed CRM steps, its activity log, and what each submission does in
+ * the CRM. Mapping, deals, tags, assignee and pause work the same for
+ * both ways.
  */
 export function EmbedTab({
   formId,
@@ -167,6 +172,7 @@ export function EmbedTab({
   const [rotateOpen, setRotateOpen] = useState(false)
   const ids = { name: useId(), captcha: useId(), consent: useId(), preset: useId() }
   const paused = formStatus === 'closed'
+  const connection = s.embed_connection
 
   const run = (kind: 'test' | 'pause' | 'rotate', url: string, body: unknown, success: string, failure: string, then?: () => void) => {
     setBusy(kind)
@@ -184,7 +190,8 @@ export function EmbedTab({
     )
   }
 
-  const sendTest = () => run('test', `/api/forms/${formId}/embed`, {}, t('testSent'), t('testFailed'), () => setTimeout(refresh, 1500))
+  const sendTest = () =>
+    run('test', `/api/forms/${formId}/embed`, { method: connection }, t('testSent'), t('testFailed'), () => setTimeout(refresh, 1500))
   const togglePause = () =>
     run('pause', `/api/forms/${formId}/status`, { action: paused ? 'reopen' : 'close' }, t(paused ? 'resumed' : 'paused'), t('statusFailed'), onFormChange)
   const rotate = () =>
@@ -202,13 +209,28 @@ export function EmbedTab({
       ]
     : undefined
 
+  const rotateButton = canEdit ? (
+    <Button variant="ghost" size="sm" onClick={() => setRotateOpen(true)} disabled={busy !== null}>
+      <RotateCcw aria-hidden /> {t('rotate.button')}
+    </Button>
+  ) : null
+
   return (
     <div className="mx-auto max-w-3xl space-y-4">
       <Section
         title={t('statusTitle')}
-        action={<Badge variant={paused ? 'warning' : 'success'}>{t(paused ? 'statusPaused' : 'statusActive')}</Badge>}
+        action={
+          <WebsiteFormStatusBadge
+            status={formStatus}
+            connection={connection}
+            lastSeenAt={status?.detected?.at}
+            lastResponseAt={status?.last?.at}
+            lastRejectedAt={status?.lastRejected?.at}
+            lastRejectedReason={status?.lastRejected?.reason}
+          />
+        }
       >
-        <InstallStatus status={status} />
+        <InstallStatus status={status} connection={connection} />
         {paused ? <p className="rounded-lg bg-status-warning-bg px-3 py-2 text-xs text-status-warning">{t('pausedNote')}</p> : null}
         {status ? (
           <p className="text-xs text-muted-foreground">
@@ -228,6 +250,20 @@ export function EmbedTab({
         ) : null}
         {canEdit ? <p className="text-xs text-muted-foreground">{t('testHint')}</p> : null}
       </Section>
+
+      <Section title={t('connection.label')} description={t('connection.description')}>
+        <ConnectionPicker value={connection} onChange={(v) => set({ embed_connection: v })} disabled={!canEdit} />
+      </Section>
+
+      {canEdit && status?.rejections.length ? (
+        <Section title={t('blocked.title')} description={t('blocked.description')}>
+          <BlockedRequests
+            rejections={status.rejections}
+            allowed={s.allowed_origins}
+            onAddOrigin={(o) => !s.allowed_origins.includes(o) && set({ allowed_origins: [...s.allowed_origins, o] })}
+          />
+        </Section>
+      ) : null}
 
       <Section title={t('siteTitle')}>
         <div className="grid gap-3 sm:grid-cols-2">
@@ -252,18 +288,22 @@ export function EmbedTab({
             </select>
           </div>
         </div>
-        {canEdit ? (
-          <OriginsEditor value={s.allowed_origins} onChange={(v) => set({ allowed_origins: v })} />
-        ) : (
-          <p className="text-sm text-muted-foreground">{s.allowed_origins.join(', ') || t('originsEmpty')}</p>
-        )}
-        <div className="flex items-start justify-between gap-4">
-          <label htmlFor={ids.captcha} className="min-w-0 text-sm">
-            <span className="block font-medium text-foreground">{t('captcha')}</span>
-            <span className="mt-0.5 block text-xs text-muted-foreground">{t('captchaHint')}</span>
-          </label>
-          <Switch id={ids.captcha} checked={s.require_captcha} disabled={!canEdit} onCheckedChange={(v) => set({ require_captcha: v })} />
-        </div>
+        {connection === 'script' ? (
+          <>
+            {canEdit ? (
+              <OriginsEditor value={s.allowed_origins} onChange={(v) => set({ allowed_origins: v })} />
+            ) : (
+              <p className="text-sm text-muted-foreground">{s.allowed_origins.join(', ') || t('originsEmpty')}</p>
+            )}
+            <div className="flex items-start justify-between gap-4">
+              <label htmlFor={ids.captcha} className="min-w-0 text-sm">
+                <span className="block font-medium text-foreground">{t('captcha')}</span>
+                <span className="mt-0.5 block text-xs text-muted-foreground">{t('captchaHint')}</span>
+              </label>
+              <Switch id={ids.captcha} checked={s.require_captcha} disabled={!canEdit} onCheckedChange={(v) => set({ require_captcha: v })} />
+            </div>
+          </>
+        ) : null}
         <div className="space-y-1.5">
           <Label htmlFor={ids.consent}>{t('consentText')}</Label>
           <Textarea
@@ -279,31 +319,27 @@ export function EmbedTab({
         </div>
       </Section>
 
-      <Section
-        title={t('installTitle')}
-        description={t('installDescription')}
-        action={
-          canEdit ? (
-            <Button variant="ghost" size="sm" onClick={() => setRotateOpen(true)} disabled={busy !== null}>
-              <RotateCcw aria-hidden /> {t('rotate.button')}
-            </Button>
-          ) : null
-        }
-      >
-        <CaptureModePicker
-          mode={s.embed_capture}
-          selector={s.embed_selector}
-          disabled={!canEdit}
-          onChange={(patch) => set(patch)}
-        />
-        <PlatformSnippets
-          origin={appOrigin()}
-          publicId={publicId}
-          mode={s.embed_capture}
-          selector={s.embed_selector}
-          example={PRESET_EXAMPLES[s.embed_preset]}
-        />
-      </Section>
+      {connection === 'webhook' ? (
+        <Section title={t('webhook.title')} description={t('webhook.description')} action={rotateButton}>
+          <WebhookPanel formId={formId} publicId={publicId} webhook={status?.webhook} canEdit={canEdit} onChanged={refresh} />
+        </Section>
+      ) : (
+        <Section title={t('installTitle')} description={t('installDescription')} action={rotateButton}>
+          <CaptureModePicker
+            mode={s.embed_capture}
+            selector={s.embed_selector}
+            disabled={!canEdit}
+            onChange={(patch) => set(patch)}
+          />
+          <PlatformSnippets
+            origin={appOrigin()}
+            publicId={publicId}
+            mode={s.embed_capture}
+            selector={s.embed_selector}
+            example={PRESET_EXAMPLES[s.embed_preset]}
+          />
+        </Section>
+      )}
 
       <Section title={t('mapping.title')} description={t('mapping.description')}>
         <FieldMapping

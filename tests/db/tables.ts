@@ -882,6 +882,43 @@ export const TABLES: TableSpec[] = [
       details: JSON.stringify({ keys: ['title'] }),
     }),
   },
+  // Website form webhook secrets (0032): only the SHA-256 hash, and only
+  // the service role may touch the table; no member reads even the hash.
+  {
+    table: 'form_webhook_secrets',
+    pk: 'form_id',
+    read: 'none',
+    insert: 'none',
+    update: 'none',
+    delete: 'none',
+    tenantColumn: acct(),
+    row: (ctx, actor) => ({
+      form_id: ctx.ids.forms,
+      account_id: ctx.accountId,
+      secret_hash: 'a'.repeat(64),
+      created_by: actor,
+    }),
+  },
+  // Blocked requests (0032): admins read their workspace's; only the
+  // server writes or prunes them.
+  {
+    table: 'form_rejections',
+    pk: 'id',
+    read: 'admin',
+    insert: 'none',
+    update: 'none',
+    delete: 'none',
+    blindColumn: 'at',
+    tenantColumn: acct(),
+    row: (ctx) => ({
+      account_id: ctx.accountId,
+      form_id: ctx.ids.forms,
+      method: 'script',
+      reason: 'origin_not_allowed',
+      origin: 'https://example.com',
+      ip_hash: 'b'.repeat(64),
+    }),
+  },
   {
     table: 'form_file_purges',
     pk: 'id',

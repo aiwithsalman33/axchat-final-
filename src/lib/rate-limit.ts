@@ -224,6 +224,9 @@ export const RATE_LIMITS = {
   /** Website-form submits per form from every IP together: bounds a
    *  distributed flood on one form before the monthly quota does. */
   embedFormBurst: { limit: 300, windowMs: 60_000 },
+  /** Website-form webhook posts from a server, per IP + form. Higher than the
+   *  script's: one server (or Zapier) sends every visitor's submission. */
+  webhookSubmit: { limit: 120, windowMs: 60_000 },
   /** The embed script's install ping, per IP + form (one per page view). */
   embedPing: { limit: 30, windowMs: 60_000 },
   /** Public file uploads, per IP + form (one call per file). */

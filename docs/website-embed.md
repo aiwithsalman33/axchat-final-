@@ -2,18 +2,45 @@
 
 Keep your website's own form (a contact form, a quote calculator, anything) and send every submission into the CRM. Each one becomes a **lead**, a **contact** (when there is a phone number) and, if you want, a **deal**. Each is tagged with the form's name and starts your **automations**.
 
-This is different from a hosted form (`/f/<id>`), which the CRM builds and shows. With an embed form, your site keeps its look and its fields. The CRM receives whatever the site sends, and you decide where each field goes.
+This is different from a hosted form (`/f/<id>`), which the CRM builds and shows. With a website form, your site keeps its look and its fields. The CRM receives whatever the site sends, and you decide where each field goes.
+
+There are two ways to send submissions. Pick one per form; both lead to the same place.
+
+| | **From my website (browser script)** | **From my server (webhook)** |
+| --- | --- | --- |
+| Best for | WordPress, Wix, Webflow, Shopify, plain HTML, React and Next.js pages | A Node or PHP backend (shared hosting included), Firebase functions, Zapier, Make, n8n |
+| You add | A `<script>` tag on the page | One HTTP POST from your server |
+| Proves who is sending | The page's address (**Allowed websites**) | A secret (`Authorization: Bearer whsec_…`) |
+| Needs an `Origin` header | Yes | No |
+
+Field mapping, deals, tags, the assignee, automations, pause and the activity log work the same for both.
 
 ## Setup (about five minutes)
 
-Go to **Forms → New website form**. The wizard has four steps:
+Go to **Forms → New website form**. The wizard's steps:
 
-1. **Basics.** A name, the kind of form (contact form, quote or calculator, other) and your website's address, e.g. `https://www.example.com`. Only listed sites can send submissions. If your site works both with and without `www.`, add both, or add `https://*.example.com` to accept every subdomain (it does not include `example.com` itself). `http://localhost:3000` works only if you add it.
-2. **In the CRM.** Lead, **Add to Deals** (pipeline and stage, or **+ New pipeline…**), tags, who it is assigned to, captcha, WhatsApp consent text and how long responses are kept.
-3. **Capture.** How the script finds your form (see below). The default, **Attribute**, is the safest.
-4. **Install.** The form is created. Pick your platform (HTML, React / Vite, Next.js, WordPress, Webflow / Wix / Shopify), copy the snippet and paste it. Then click **Send test submission** or submit your real form once. The wizard shows **Script detected on &lt;site&gt;** as soon as a page with the script loads, and **Last received** when a submission arrives.
+1. **Basics.** A name and the kind of form (contact form, quote or calculator, other).
+2. **Connection: "How will the data be sent?"** Choose **From my website (browser script)** or **From my server (webhook)**. For the script, add your website's address, e.g. `https://www.example.com` (see [Allowed websites](#allowed-websites)). The webhook needs no address.
+3. **In the CRM.** Lead, **Add to Deals** (pipeline and stage, or **+ New pipeline…**), tags, who it is assigned to, captcha (script only), WhatsApp consent text and how long responses are kept.
+4. **Capture** (script only). How the script finds your form (see below). The default, **Attribute**, is the safest.
+5. **Install.** The form is created.
+   - Script: pick your platform (HTML, React / Vite, Next.js, WordPress, Webflow / Wix / Shopify), copy the snippet and paste it. The wizard shows **Script detected on &lt;site&gt;** as soon as a page with the script loads.
+   - Webhook: the wizard shows the URL and the **secret, once**. Copy it now. Then pick a sample (cURL, Node.js, PHP, Firebase / Express, Zapier / Make / n8n) and add it to your server. See [Server webhook](#server-webhook).
 
-Everything is editable later in the form's **Embed on website** tab.
+   Then click **Send test submission** or send a real one. **Last received** appears when it arrives.
+
+Everything can be changed later in the form's **Embed on website** tab, including the connection method.
+
+## Allowed websites
+
+The browser script is accepted only from listed sites. The browser sends the page's **origin** (`scheme://host[:port]`, never the path), and it must match an entry exactly:
+
+- `https://example.com` and `https://www.example.com` are **different sites**. When you add one, the tab offers the other as a one-click chip (**Also add https://www.example.com**).
+- `https://*.example.com` accepts every subdomain (`www.`, `shop.` …) but **not** `example.com` itself. The tab warns you and offers the bare domain as a chip.
+- `http://` and `https://` are different, and so are ports. `http://localhost:3000` works only if you add it.
+- Whatever you type is cleaned up: `www.Example.com/contact` becomes `https://www.example.com`.
+
+**Test from this domain**: paste the address of the page with your form. The tab shows **Your browser sends https://…** (the exact value the CRM compares) and whether it is accepted. If it isn't, it says why (www, `*.`, http/https, port, not listed) and offers to add it.
 
 ## Capture modes
 
@@ -71,6 +98,101 @@ The tab shows the exact snippet for each platform, with your public id.
 - `data-debug="true"` on the script tag logs what it does in the browser console.
 - `/embed.js` is a static file of under 5 KB with no dependencies, cached for an hour.
 
+## Server webhook
+
+Send each submission from your own server with one HTTP POST. There's no `Origin` or CORS check, so it works from a Node API, PHP on shared hosting, a Firebase function, or Zapier, Make and n8n.
+
+```
+POST https://YOUR-CRM/api/hooks/website/PUBLIC_ID
+Authorization: Bearer whsec_…
+Content-Type: application/json
+```
+
+The form's **Embed on website** tab shows the exact URL, the secret controls and ready-made samples with your URL in them. The samples use the placeholder `whsec_YOUR_SECRET`; keep the real secret in an environment variable or a config file on your server, never in browser code.
+
+### Authentication
+
+Use one of these:
+
+- **Secret (simplest).** `Authorization: Bearer whsec_…`, or the header `X-Webhook-Secret: whsec_…` if your tool can't set `Authorization`.
+- **Signature.** Don't send the secret at all. Send `X-Timestamp` (Unix seconds or milliseconds) and `X-Signature: sha256=<hex>`, where `<hex>` is HMAC-SHA256 of `<X-Timestamp>.<raw body>`. The HMAC key is the **SHA-256 hex digest of your secret** (not the secret itself). Requests older or newer than 5 minutes are refused. A signed request without an `external_id` uses its signature as the id, so a replay of the same request is stored once.
+
+  ```js
+  const key = crypto.createHash('sha256').update(secret).digest('hex')
+  const ts = String(Math.floor(Date.now() / 1000))
+  const sig = crypto.createHmac('sha256', key).update(`${ts}.${body}`).digest('hex')
+  // headers: { 'X-Timestamp': ts, 'X-Signature': `sha256=${sig}` }
+  ```
+
+  The key is the hash because the CRM stores only the hash. Trade-off: anyone who could read the CRM's database with the server's own role could sign requests. Bearer mode only needs the hash to *check* a secret, so it doesn't have this property. Both are safe for normal use; pick bearer unless your tool prefers signatures.
+
+**Make the secret** in the wizard (it's made with the form) or with **Make secret** in the tab. It is shown **once**. If you lose it, click **Rotate secret**: a new one is shown and the old one stops working at once.
+
+A wrong public id, a missing or wrong secret, a stale signature, a paused form and a deleted form all get the **same** `401 {"ok":false,"error":"unauthorized"}`. The real reason is shown to the form's admins in **Blocked requests**.
+
+### Body
+
+JSON (`application/json`) or a normal form post (`application/x-www-form-urlencoded`), up to 256 KB.
+
+Wrapped:
+
+```json
+{
+  "fields": { "name": "Asha", "phone": "+91 98000 00000", "quote": { "total": 1200, "items": [{ "name": "Logo" }] } },
+  "external_id": "order-1001",
+  "source": "zapier",
+  "submitted_at": "2026-12-14T09:30:00Z"
+}
+```
+
+Or flat: `{ "name": "Asha", "phone": "+91 98000 00000", "message": "Hi" }`. In a flat body every key except `external_id`, `submission_id`, `source`, `submitted_at`, `page_url`, `utm` and `utm_*` is a field.
+
+- **Nothing is dropped.** Nested objects become dot keys (`quote.total`). A list of plain values stays one field (`"tags": ["a","b"]` → `a, b`). A list of objects becomes `quote.items.0.name`. PHP-style keys work too: `quote[total]` → `quote.total`. In the CRM the dots become underscores (`quote_total`), so you can map them in **Field mapping** like any other field. At most 95 fields per submission; passwords and card fields are never stored.
+- **`external_id`** (optional, any string or number up to 500 characters, e.g. an order or entry id) makes the call **idempotent**: a repeat with the same id doesn't make a second lead. Within 24 hours of the first, a repeat **merges** into the same response (the newest value of each field wins), filling in the lead, contact and deal without a second notification or automation run.
+- **`source`** becomes the UTM source when you don't send `utm_source`.
+- **`submitted_at`** (ISO date or Unix time) is used if it's within the last 7 days; otherwise the arrival time is used.
+- Spam checks (honeypot, timing, captcha) don't apply to the webhook. Size limits, rate limits and the workspace's monthly quota do.
+
+The submission goes through exactly the same steps as a browser-script one: field mapping, lead, contact (with a phone), deal, tags, assignee, automations. The tab's **Last received** line shows it came from your server.
+
+### Replies
+
+| Status | Body | Meaning |
+| --- | --- | --- |
+| 200 | `{"ok":true,"response_id":"…","reference":"AB12CD34"}` | Stored, or merged into an earlier submission with the same `external_id` |
+| 400 | `{"ok":false,"error":"…"}` | Not JSON or a form post, or no fields |
+| 401 | `{"ok":false,"error":"unauthorized"}` | Wrong URL or secret, stale signature, paused or deleted form |
+| 413 | `{"ok":false,"error":"too_large"}` | Over 256 KB |
+| 429 | `{"ok":false,"error":"rate_limited"}` or `"quota_exceeded"` | Too many (see `Retry-After`), or the workspace's monthly quota is used |
+
+Retry on 429 and 5xx; don't retry 400, 401 or 413 without fixing the request.
+
+### Samples
+
+The tab has copy-ready samples with your URL: cURL, Node.js (`fetch`, with an `axios` line), PHP, Firebase / Express, and notes for Zapier / Make / n8n. The PHP one, for example, works on shared hosting such as Hostinger, because it needs only PHP's built-in cURL extension:
+
+```php
+<?php
+$url = "https://YOUR-CRM/api/hooks/website/PUBLIC_ID";
+$secret = getenv('CRM_WEBHOOK_SECRET') ?: 'whsec_YOUR_SECRET';
+$body = json_encode([
+  'external_id' => $orderId ?? null,
+  'fields' => ['name' => $_POST['name'] ?? '', 'email' => $_POST['email'] ?? '', 'phone' => $_POST['phone'] ?? '', 'message' => $_POST['message'] ?? ''],
+]);
+$ch = curl_init($url);
+curl_setopt_array($ch, [
+  CURLOPT_POST => true,
+  CURLOPT_POSTFIELDS => $body,
+  CURLOPT_HTTPHEADER => ['Content-Type: application/json', 'Authorization: Bearer ' . $secret],
+  CURLOPT_RETURNTRANSFER => true,
+  CURLOPT_TIMEOUT => 10,
+]);
+$response = curl_exec($ch);
+$status = curl_getinfo($ch, CURLINFO_HTTP_CODE);
+if ($status !== 200) error_log('CRM webhook failed: ' . $status . ' ' . $response);
+```
+
+
 ## Field mapping
 
 Out of the box the CRM recognises fields by their `autocomplete` value, their type (`email`, `tel`), their name and their label, in that order:
@@ -124,27 +246,41 @@ A contact in this CRM is a WhatsApp number, so a submission with only an email d
 
 ## Status, pause and test
 
-The tab shows:
+The tab and the Forms list show a status chip:
 
-- **Active / Paused**, and **Script detected on &lt;site&gt;** (or that no script has been seen yet). The Forms list shows the same (Active, Paused or No script detected) with the number held as spam.
-- **Last received**, marked when it was a test or spam.
+| Chip | Meaning |
+| --- | --- |
+| **Receiving** | Submissions are arriving. |
+| **Script not detected** | Browser script: no page with the script has loaded yet. |
+| **Waiting for first submission** | The script was seen (or the webhook is set up), but nothing has arrived yet. |
+| **Last attempt blocked: &lt;reason&gt;** | The newest request was refused. See **Blocked requests**. |
+| **Paused** | The form is paused. |
+
+The tab also shows:
+
+- **Script detected on &lt;site&gt;** (script), or whether a webhook secret is set (webhook).
+- **Last received**, marked when it was a test, spam or from your server.
+- **Blocked requests** (admins): the requests this form refused in the last 30 days (up to 50), each with a plain-English fix. For a refused website, one click adds it to **Allowed websites**. The sender only ever gets a generic error; the reason is shown here.
 - **This month's website submissions** for the whole workspace against its quota.
 - **Not added to the CRM**: responses that were stored but whose contact, lead or deal failed, with **Try again**. Agents can retry, here or on each response.
-- **Activity**: who created, edited, paused, resumed, rotated or deleted the form (admins only).
+- **Activity**: who created, edited, paused, resumed or deleted the form, made a new public id or a new webhook secret (admins only).
 
-**Pause** stops storing submissions at once. Your site still gets a normal `200 { ok: true }` reply, so visitors see nothing wrong. **Resume** takes them again.
+**Pause** stops storing submissions at once. The browser script still gets a normal `200 { ok: true }` reply, so visitors see nothing wrong. The webhook gets the generic `401`, so your server can notice. **Resume** takes them again.
 
-**Send test submission** stores a clearly marked test ("Test lead (CRM test)", `test@example.com`, no phone, so no contact) through the same path as a real one. Tests are flagged on the response and as **Test** in Leads.
+**Send test submission** stores a clearly marked test ("Test lead (CRM test)", `test@example.com`, no phone, so no contact) through the same path as a real one, as a script or a webhook submission depending on the connection. Tests are flagged on the response and as **Test** in Leads.
+
+**What gets recorded as blocked:** a site not on the list, a wrong or missing secret, a paused form, spam, too many requests, a body over the size limit, and a body that can't be read. A request for an unknown or deleted public id can't be tied to a form, so it isn't recorded. The same refusal is recorded at most once every 10 seconds, so a flood can't fill the list. Only the reason, the method, the site (`scheme://host`) and a keyed hash of the IP are stored, never field values.
 
 ## Security
 
 - **Workspace.** The workspace always comes from the form row found by its public id. Nothing in the request can choose a workspace, and a submission can never read or write another workspace's data.
 - **No secret in the snippet.** The public id only identifies the form; it grants nothing else.
+- **Webhook secrets.** One per form: 32 random bytes, shown once when made or rotated. Only its SHA-256 hash is stored, in a table that no workspace member can read (not even owners); requests are checked in constant time. **Rotate secret** replaces it at once. A secret or public id works for exactly one form in one workspace.
 - **Allowed websites.** Requests are accepted only from listed sites. A site must match exactly on scheme, host and port, or be a subdomain of a `*.` entry with the same scheme and port. The CRM echoes the site's own address in the CORS header, never `*`, and answers the preflight. Anything else gets 403.
-- **New public ID.** **New public ID** in the Install section changes the id at once. Every snippet with the old id stops working (it is answered like an unknown form), so paste the new snippet.
-- **Roles.** Only admins and owners create, edit, pause, rotate or delete forms and send tests. Agents and viewers can see responses; agents can mark spam and retry failed ones.
-- **Rate limits and size.** Each IP address can send 10 submissions a minute and 50 a day to a form. Each form takes at most 300 a minute from all IPs together. Each workspace has a monthly quota (`EMBED_MONTHLY_QUOTA`, default 10,000); past it, submissions get `429 quota_exceeded`. Requests over 64 KB are refused. At most 60 fields are kept, 5,000 characters each. HTML is removed and every value is validated.
-- **Spam.** A bot that fills the hidden `website` honeypot, or submits less than 2 seconds after the page loaded, is stored as spam. It gets the same success reply, so it can't tell.
+- **New public ID.** **New public ID** changes the id at once. Every snippet and webhook URL with the old id stops working (it is answered like an unknown form), so update your site or server.
+- **Roles.** Only admins and owners create, edit, pause, rotate or delete forms, change the connection, make or rotate the webhook secret, see blocked requests and send tests. Agents and viewers can see responses; agents can mark spam and retry failed ones.
+- **Rate limits and size.** Each IP address can send 10 submissions a minute and 50 a day to a form. Each form takes at most 300 a minute from all IPs together. Each workspace has a monthly quota (`EMBED_MONTHLY_QUOTA`, default 10,000); past it, submissions get `429 quota_exceeded`. Script requests over 64 KB are refused, and at most 60 fields are kept. Webhook requests may be up to 256 KB, with at most 95 fields; each IP can send 120 a minute to a form. Values are capped at 5,000 characters each, HTML is removed and every value is validated.
+- **Spam.** A bot that fills the hidden `website` honeypot, or submits less than 2 seconds after the page loaded, is stored as spam. It gets the same success reply, so it can't tell. The webhook skips these checks (a server has no page load and may send a `website` field); only the secret, size and rate limits apply.
 - **Captcha.** You can require Cloudflare Turnstile. Turn it on only if your form already shows the Turnstile widget with this workspace's site key.
 - **Logs and audit.** Answers are never written to server logs or to the audit log; the audit log records ids and setting names only.
 
@@ -152,16 +288,22 @@ The tab shows:
 
 | What you see | What to check |
 | --- | --- |
-| "No script detected" | The snippet is on the page and the page's address is in **Allowed websites** (with or without `www.`). Add `data-debug="true"` and open the browser console. |
+| "Last attempt blocked: Website not allowed" | Open **Blocked requests**: it shows the exact site that was refused. Add it (one click), or use **Test from this domain**. The usual slip is `www.` vs no `www.`, or a `*.` entry without the bare domain. |
+| "Script not detected" | The snippet is on the page and the page's address is in **Allowed websites** (with or without `www.`). Add `data-debug="true"` and open the browser console. |
+| Webhook answers 401 | Check the URL (the public id) and the secret. If you rotated the secret, put the new one on your server. A paused form also answers 401. **Blocked requests** shows which it was. |
+| Webhook answers 400 | Send JSON with `Content-Type: application/json`, or a normal form post, with at least one field. |
+| A server request gets 403 from `/api/embed/…/submit` | That's the browser endpoint, which needs an allowed `Origin`. Servers use `/api/hooks/website/PUBLIC_ID` with the secret. |
 | Detected, but nothing received | Attribute mode: the `<form>` has `data-axchat="PUBLIC_ID"`. Selector mode: `data-selector` matches the form. Your form must fire a real `submit`; for custom widgets, call `window.axchat.submit`. |
-| 403 in the network tab | The site isn't listed, or the public id was changed (paste the new snippet). |
+| 403 in the browser's network tab | The site isn't listed, or the public id was changed (paste the new snippet). |
 | 429 `quota_exceeded` | The workspace used this month's website submissions. Raise `EMBED_MONTHLY_QUOTA` on the server. |
 | Phone or email not recognised | Set it in **Field mapping**. |
 | "Not added to the CRM" | Read the error, fix the cause (e.g. a deleted pipeline), then **Try again**. |
 
 ## The endpoints, for developers
 
-`POST https://YOUR-CRM/api/embed/PUBLIC_ID/submit` (and `OPTIONS` for CORS preflight)
+The server webhook, `POST https://YOUR-CRM/api/hooks/website/PUBLIC_ID`, is described in [Server webhook](#server-webhook).
+
+The browser script's endpoint is `POST https://YOUR-CRM/api/embed/PUBLIC_ID/submit` (and `OPTIONS` for CORS preflight).
 
 The body can be JSON, sent as `application/json` or `text/plain`, or `application/x-www-form-urlencoded`:
 
@@ -192,3 +334,15 @@ In a form-encoded post, every key that isn't one of the envelope keys above is t
 | 429 | Too many submissions (`Retry-After`), or `quota_exceeded` |
 
 `POST https://YOUR-CRM/api/embed/PUBLIC_ID/ping` is the script's install ping. It always answers 204 with no body. Only a listed site gets CORS headers, and only its address and the time are stored.
+
+## Quick start: send your form from your server
+
+For a customer whose site posts its form to their own server (PHP, Node, Firebase …):
+
+1. **Create the form.** In the CRM, open **Forms → New website form**. Give it a name (e.g. "Contact us") and pick the kind of form.
+2. **Choose "From my server (webhook)"** on the **How will the data be sent?** step. Set what should happen in the CRM (pipeline, tags, who gets it), then click **Create form**.
+3. **Copy the secret now.** It starts with `whsec_` and is shown only once. Store it on your server, e.g. as the environment variable `CRM_WEBHOOK_SECRET` or in your config file. Never put it in your website's HTML or JavaScript.
+4. **Copy the sample** for your server (**PHP** for most shared hosting such as Hostinger, **Node.js** for a Node API, **Firebase / Express**, or the **Zapier / Make / n8n** settings). The URL is already filled in. Put the code where your form is handled, after your own processing, and change the field names to match your form.
+5. **Send a test.** Click **Send test submission** in the CRM, then submit your real form once. Both show up under **Responses** and **Leads** within seconds, and the status changes to **Receiving**.
+
+If nothing arrives, open the form's **Embed on website** tab: **Blocked requests** says what went wrong (usually a wrong secret) and how to fix it.

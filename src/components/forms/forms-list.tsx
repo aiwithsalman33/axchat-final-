@@ -49,7 +49,14 @@ type Filter = (typeof FILTERS)[number]
 
 function StatusBadge({ f }: { f: ListItem }) {
   return f.kind === 'embed' ? (
-    <WebsiteFormStatusBadge status={f.status as FormStatus} lastSeenAt={f.embed_last_seen_at} />
+    <WebsiteFormStatusBadge
+      status={f.status as FormStatus}
+      connection={f.connection}
+      lastSeenAt={f.embed_last_seen_at}
+      lastResponseAt={f.last_response_at}
+      lastRejectedAt={f.embed_last_rejected_at}
+      lastRejectedReason={f.embed_last_rejected_reason}
+    />
   ) : (
     <FormStatusBadge status={f.status as FormStatus} />
   )

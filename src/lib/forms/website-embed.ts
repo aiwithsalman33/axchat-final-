@@ -107,6 +107,88 @@ export function isAllowedOrigin(origin: string | null, allowed: readonly string[
   })
 }
 
+/**
+ * The other spelling of a site people forget: https://example.com ↔
+ * https://www.example.com, and the bare domain of a "*." entry (which
+ * "*." does not include). Only those not on the list yet.
+ */
+export function originSuggestions(allowed: readonly string[]): string[] {
+  const out: string[] = []
+  const add = (o: string) => {
+    if (!allowed.includes(o) && !out.includes(o)) out.push(o)
+  }
+  for (const a of allowed) {
+    const m = /^(https?:\/\/)(\*\.)?([^:/]+)(:\d+)?$/.exec(a)
+    if (!m) continue
+    const [, scheme, wildcard, host, port = ''] = m
+    if (host === 'localhost' || /^[\d.]+$/.test(host) || host.startsWith('[')) continue
+    if (wildcard) {
+      // "*.example.com" covers www.example.com but not example.com itself.
+      if (!isAllowedOrigin(`${scheme}${host}${port}`, allowed)) add(`${scheme}${host}${port}`)
+      continue
+    }
+    const other = host.startsWith('www.') ? host.slice(4) : `www.${host}`
+    if (other.includes('.') && !isAllowedOrigin(`${scheme}${other}${port}`, allowed)) add(`${scheme}${other}${port}`)
+  }
+  return out
+}
+
+/** Why a page's address is or isn't accepted, for the "Test from this domain" checker. */
+export type OriginCheck =
+  | { ok: true; origin: string; matched: string }
+  | { ok: false; origin: null; why: 'invalid' }
+  | { ok: false; origin: string; why: 'other_www' | 'wildcard_bare' | 'scheme' | 'port' | 'not_listed'; fix: string }
+
+/**
+ * What the browser sends as Origin from a page at `url` (scheme://host[:port],
+ * never the path), and whether the form accepts it; when not, the likely
+ * slip (www vs bare domain, http vs https, a port, "*." without the bare
+ * domain) and the exact entry to add.
+ */
+export function checkPageOrigin(url: string, allowed: readonly string[]): OriginCheck {
+  const origin = normalizeOrigin(url)
+  if (!origin || origin.includes('*')) return { ok: false, origin: null, why: 'invalid' }
+  if (isAllowedOrigin(origin, allowed)) {
+    const matched = allowed.includes(origin) ? origin : (allowed.find((a) => a.includes('*') && isAllowedOrigin(origin, [a])) ?? origin)
+    return { ok: true, origin, matched }
+  }
+  const m = /^(https?:\/\/)([^:/]+)(:\d+)?$/.exec(origin)!
+  const [, scheme, host, port = ''] = m
+  const hosts = allowed.map((a) => /^(https?:\/\/)(\*\.)?([^:/]+)(:\d+)?$/.exec(a)).filter((x): x is RegExpExecArray => Boolean(x))
+  const bare = (h: string) => h.replace(/^www\./, '')
+  let why: 'other_www' | 'wildcard_bare' | 'scheme' | 'port' | 'not_listed' = 'not_listed'
+  if (hosts.some((h) => h[2] && h[3] === host)) why = 'wildcard_bare'
+  else if (hosts.some((h) => !h[2] && h[3] !== host && bare(h[3]) === bare(host) && h[1] === scheme)) why = 'other_www'
+  else if (hosts.some((h) => h[3] === host && h[1] !== scheme)) why = 'scheme'
+  else if (hosts.some((h) => h[3] === host && h[1] === scheme && (h[4] ?? '') !== port)) why = 'port'
+  return { ok: false, origin, why, fix: origin }
+}
+
+/** A website form's status chip. */
+export type WebsiteFormState = 'paused' | 'blocked' | 'receiving' | 'not_detected' | 'waiting'
+
+/**
+ * Paused; the newest request was refused (newer than the newest
+ * response); receiving; or nothing yet: the script was never seen on the
+ * site ("not detected") or is installed / the server is set up and no
+ * submission has come ("waiting").
+ */
+export function websiteFormState(f: {
+  status: string
+  connection?: 'script' | 'webhook'
+  lastSeenAt?: string | null
+  lastResponseAt?: string | null
+  lastRejectedAt?: string | null
+}): WebsiteFormState {
+  if (f.status === 'closed') return 'paused'
+  const response = f.lastResponseAt ? Date.parse(f.lastResponseAt) : null
+  const rejected = f.lastRejectedAt ? Date.parse(f.lastRejectedAt) : null
+  if (rejected !== null && (response === null || rejected > response)) return 'blocked'
+  if (response !== null) return 'receiving'
+  if ((f.connection ?? 'script') === 'script' && !f.lastSeenAt) return 'not_detected'
+  return 'waiting'
+}
+
 /** CORS headers for an allowed origin: echoed back, never "*". */
 export function corsHeaders(origin: string): Record<string, string> {
   return {
@@ -260,7 +342,12 @@ export function decodeEmbedBody(text: string, contentType: string | null): Recor
  * error. Fields come from `fields`, or (a plain form post) from every
  * key that isn't one of the envelope's own.
  */
-export function parseEmbedBody(raw: Record<string, unknown>, now: number = Date.now()): EmbedInput {
+export function parseEmbedBody(
+  raw: Record<string, unknown>,
+  now: number = Date.now(),
+  opts: { maxFields?: number } = {},
+): EmbedInput {
+  const maxFields = opts.maxFields ?? EMBED_MAX_FIELDS
   const b = bodySchema.parse(raw)
   const source: Record<string, unknown> =
     b.fields ?? Object.fromEntries(Object.entries(raw).filter(([k]) => !RESERVED.has(k) && !k.startsWith('utm_')))
@@ -270,7 +357,7 @@ export function parseEmbedBody(raw: Record<string, unknown>, now: number = Date.
   const hints: Record<string, FieldHint> = {}
   const seen = new Set<string>()
   for (const [rawKey, rawValue] of Object.entries(source)) {
-    if (fields.length >= EMBED_MAX_FIELDS) break
+    if (fields.length >= maxFields) break
     const key = cleanText(rawKey, EMBED_MAX_KEY)
     if (!key || seen.has(key) || SENSITIVE_KEY.test(key)) continue
     const hint = cleanHint(metaIn[rawKey])
@@ -438,14 +525,14 @@ export function embedEntries(input: Pick<EmbedInput, 'fields' | 'hints'>): Embed
 /**
  * Merge a later call of the same submission into the stored one: the
  * latest value per key wins, new keys are added at the end, keys the
- * later call left out are kept. At most EMBED_MAX_FIELDS fields.
+ * later call left out are kept. At most `max` fields.
  */
-export function mergeEntries(previous: EmbedEntry[], next: EmbedEntry[]): EmbedEntry[] {
+export function mergeEntries(previous: EmbedEntry[], next: EmbedEntry[], max = EMBED_MAX_FIELDS): EmbedEntry[] {
   const out = previous.map((e) => ({ ...e }))
   for (const e of next) {
     const i = out.findIndex((p) => p.key === e.key)
     if (i >= 0) out[i] = { ...out[i], value: e.value, label: e.hint?.label ? e.label : out[i].label, hint: e.hint ?? out[i].hint }
-    else if (out.length < EMBED_MAX_FIELDS) out.push(e)
+    else if (out.length < max) out.push(e)
   }
   return out
 }

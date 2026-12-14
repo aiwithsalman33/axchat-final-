@@ -2,6 +2,7 @@ import { after, NextResponse } from 'next/server'
 import { refuseCron } from '@/lib/api/cron-secret'
 import { serviceDb } from '@/lib/db/server'
 import { applyRetention, purgeDeletedFiles, retryPendingResponses } from '@/lib/forms/forms-cron'
+import { pruneRejections } from '@/lib/forms/rejections'
 import { objectStore } from '@/lib/storage/s3'
 import { logText } from '@/lib/forms/log'
 
@@ -25,7 +26,8 @@ async function step(name: string, job: () => Promise<void>) {
  * (x-cron-secret). Answers at once and works after the response:
  *   1. responses whose CRM step failed are retried;
  *   2. forms with a retention period lose their older responses;
- *   3. stored files of deleted responses are removed from storage.
+ *   3. stored files of deleted responses are removed from storage;
+ *   4. website forms' "Blocked requests" older than 30 days are removed.
  * Logs carry ids and counts only, never answers.
  */
 export async function GET(request: Request) {
@@ -48,6 +50,9 @@ export async function GET(request: Request) {
         if (r.purged || r.failed || r.gaveUp) {
           console.log(`[forms] stored files removed: ${r.purged}, to retry: ${r.failed}, given up: ${r.gaveUp}`)
         }
+      })
+      await step('blocked requests', async () => {
+        await pruneRejections(db)
       })
     } finally {
       running = false

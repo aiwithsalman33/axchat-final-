@@ -64,10 +64,20 @@ export async function GET(request: Request) {
         }),
       ),
     )
+    // …and how each is connected (the status chip says "Script not detected" only for the script).
+    const { data: settingsRows } = embedIds.length
+      ? await db.from('forms').select('id, settings').eq('account_id', accountId).in('id', embedIds)
+      : { data: [] }
+    const connections = new Map(
+      ((settingsRows ?? []) as { id: string; settings: { embed_connection?: unknown } | null }[]).map((r) => [
+        r.id,
+        r.settings?.embed_connection === 'webhook' ? ('webhook' as const) : ('script' as const),
+      ]),
+    )
     const forms = rows.map((f) => ({
       ...f,
       created_by_name: f.created_by ? (names.get(f.created_by) ?? null) : null,
-      ...(f.kind === 'embed' ? { spam_count: spamCounts.get(f.id) ?? null } : {}),
+      ...(f.kind === 'embed' ? { spam_count: spamCounts.get(f.id) ?? null, connection: connections.get(f.id) ?? 'script' } : {}),
     }))
     return NextResponse.json(
       { forms, canEdit: hasMinRole(role, 'admin'), canExport: hasMinRole(role, 'agent') },

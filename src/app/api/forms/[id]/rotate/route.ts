@@ -46,7 +46,7 @@ export async function POST(request: Request, { params }: { params: Promise<{ id:
         .select('public_id')
         .maybeSingle<{ public_id: string }>()
       if (!updateError && data) {
-        await auditFormEvent({ accountId, formId: id, actorId: userId, action: 'rotate' })
+        await auditFormEvent({ accountId, formId: id, actorId: userId, action: 'rotate', details: { target: 'public_id' } })
         return NextResponse.json({ public_id: data.public_id })
       }
       if (!isUniqueViolation(updateError)) throw new Error(updateError?.message ?? 'rotate failed')
