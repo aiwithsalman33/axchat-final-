@@ -9,6 +9,7 @@ import {
   type FormSchema,
   type FormSettings,
 } from './schema'
+import { nameByLabel } from './name-detect'
 
 /** Largest submit body accepted (answers are text; files are uploaded separately). */
 export const SUBMIT_MAX_BYTES = 256 * 1024
@@ -101,7 +102,11 @@ export function contactFromAnswers(
     for (const s of schema.sections) for (const f of s.fields) if (f.maps_to === t) return asText(answers[f.id])
     return ''
   }
-  const name = (ids.name ? asText(answers[ids.name]) : '') || [byTarget('first_name'), byTarget('last_name')].filter(Boolean).join(' ')
+  const mapped = Boolean(ids.name) || schema.sections.some((s) => s.fields.some((f) => f.maps_to === 'first_name' || f.maps_to === 'last_name'))
+  const name = mapped
+    ? (ids.name ? asText(answers[ids.name]) : '') || [byTarget('first_name'), byTarget('last_name')].filter(Boolean).join(' ')
+    : // Nothing mapped to the name: find the question by its label ("Full name" …).
+      nameByLabel(schema, (id) => asText(answers[id]))
   const email = ids.email ? asText(answers[ids.email]).toLowerCase() : ''
   const typed = ids.phone ? asText(answers[ids.phone]) : ''
   const fieldCountry = ids.phone ? findField(schema, ids.phone)?.defaultCountry : undefined
