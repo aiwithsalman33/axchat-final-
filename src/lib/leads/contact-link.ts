@@ -15,6 +15,14 @@ export interface ContactDetails {
   company: string | null
 }
 
+/** A contact named after its own number (what a lead without a name used to create) has no real name yet. */
+export function isPlaceholderName(name: string | null | undefined, phone: string | null | undefined): boolean {
+  const n = (name ?? '').trim()
+  if (!n) return true
+  const digits = n.replace(/\D/g, '')
+  return digits.length >= 6 && n.replace(/[\d\s()+.-]/g, '') === '' && (!phone || phone.replace(/\D/g, '').endsWith(digits) || digits.endsWith(phone.replace(/\D/g, '')))
+}
+
 export interface LinkedContact {
   id: string
   created: boolean
@@ -24,8 +32,8 @@ export interface LinkedContact {
  * Match by phone (the same helper as the inbox and CSV import), then by
  * email. A new contact is created only when there's a phone number:
  * contacts are WhatsApp-first and phone is required. Blank name / email
- * / company on an existing contact are filled in; nothing is
- * overwritten. Shared by Meta leads, manual leads and form responses.
+ * / company on an existing contact are filled in (and a name that is just
+ * the phone number); nothing else is overwritten. Shared by Meta leads, manual leads and form responses.
  */
 export async function linkContact(
   db: DbClient,
@@ -33,12 +41,12 @@ export async function linkContact(
   auditUserId: string,
   details: ContactDetails,
 ): Promise<LinkedContact | null> {
-  type Row = { id: string; name?: string | null; email?: string | null; company?: string | null }
+  type Row = { id: string; name?: string | null; phone?: string | null; email?: string | null; company?: string | null }
   let existing: Row | null = details.phone ? await findExistingContact(db, accountId, details.phone) : null
   if (!existing && details.email) {
     const { data } = await db
       .from('contacts')
-      .select('id, name, email, company')
+      .select('id, name, phone, email, company')
       .eq('account_id', accountId)
       .ilike('email', escapeLike(details.email))
       .limit(1)
@@ -46,7 +54,8 @@ export async function linkContact(
   }
   if (existing) {
     const patch: Record<string, string> = {}
-    if (!existing.name && details.fullName) patch.name = details.fullName
+    // A name that is only the phone number is a placeholder: the real name replaces it.
+    if (details.fullName && isPlaceholderName(existing.name, existing.phone ?? details.phone)) patch.name = details.fullName
     if (!existing.email && details.email) patch.email = details.email
     if (!existing.company && details.company) patch.company = details.company
     if (Object.keys(patch).length) {

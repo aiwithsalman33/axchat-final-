@@ -78,6 +78,26 @@ describe('contactFromAnswers', () => {
     expect(c).toMatchObject({ phone: null, phoneRaw: '12345', whatsappConsent: false, consentText: null, name: null })
   })
 
+  it('finds the name by its label when no question is mapped to it', () => {
+    const unmapped = (...fields: FormSchema['sections'][number]['fields']): FormSchema => ({
+      sections: [{ id: 's1', title: '', fields: [...fields, { id: 'ph', type: 'phone', label: 'Phone', maps_to: 'phone' }] }],
+    })
+    const q = (id: string, label: string) => ({ id, type: 'short_text' as const, label })
+    const nameOf = (s: FormSchema, answers: Record<string, string>) => contactFromAnswers(s, {}, { ph: '9876543210', ...answers }, '91').name
+
+    expect(nameOf(unmapped(q('a', 'Full Name')), { a: ' Asha Rao ' })).toBe('Asha Rao')
+    // A website form's field without a label is labelled with its key.
+    expect(nameOf(unmapped(q('a', 'applicant_name')), { a: 'Ravi' })).toBe('Ravi')
+    expect(nameOf(unmapped(q('a', "Father's name"), q('b', 'Applicant Name')), { a: 'Mohan', b: 'Ravi' })).toBe('Ravi')
+    expect(nameOf(unmapped(q('a', 'First name'), q('b', 'Surname')), { a: 'Priya', b: 'Shah' })).toBe('Priya Shah')
+    expect(nameOf(unmapped(q('a', 'Company name'), q('b', 'College Name')), { a: 'Acme', b: 'IIT' })).toBeNull()
+    expect(nameOf(unmapped(q('a', 'Name')), { a: '98765 43210' })).toBeNull()
+    // A mapped name wins, even when it's empty: the label guess is only a fallback.
+    expect(contactFromAnswers(schema, {}, { fn: 'Asha' }, '91').name).toBe('Asha')
+    const mapped = unmapped({ id: 'n', type: 'short_text', label: 'Name', maps_to: 'name' }, q('a', 'Your name'))
+    expect(nameOf(mapped, { a: 'Not this' })).toBeNull()
+  })
+
   it('normalises numbers from the country picker and typed ones', () => {
     expect(normalisePhone('+1 415 555 0100', '91')).toBe('+14155550100')
     expect(normalisePhone('+44 7911 123456', '91')).toBe('+447911123456')
