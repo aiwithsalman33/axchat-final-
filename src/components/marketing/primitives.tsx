@@ -6,7 +6,6 @@
  */
 import Link from 'next/link';
 import type { ComponentProps, ReactNode } from 'react';
-import { originOf } from '@/config/brand';
 import { cn } from '@/lib/utils';
 
 export function Container({
@@ -181,17 +180,4 @@ export function JsonLd({ data }: { data: object }) {
       }}
     />
   );
-}
-
-/**
- * App URLs for Sign in / Start free. The website and the app share one
- * domain, so these stay on the host the visitor is already on; a stale
- * NEXT_PUBLIC_APP_URL in a build can't send them elsewhere. Only the
- * optional two-domain setup (NEXT_PUBLIC_MARKETING_URL on a different
- * origin) needs the absolute app URL.
- */
-export function appUrl(path: string): string {
-  const app = originOf(process.env.NEXT_PUBLIC_APP_URL);
-  const marketing = originOf(process.env.NEXT_PUBLIC_MARKETING_URL);
-  return app && marketing && app !== marketing ? `${app}${path}` : path;
 }

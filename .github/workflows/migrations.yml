@@ -17,7 +17,7 @@ on:
       - 'vitest.db.config.mts'
       - '.github/workflows/migrations.yml'
   push:
-    branches: [main]
+    branches: [main, stage-axchat, dev-axchat]
     paths:
       - 'tests/db/**'
       - 'db/**'

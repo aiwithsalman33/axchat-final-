@@ -20,7 +20,6 @@ import {
   type HeroMockLabels,
 } from '@/components/marketing/mocks';
 import {
-  appUrl,
   Badge,
   Container,
   JsonLd,
@@ -148,7 +147,7 @@ export default async function HomePage() {
               {t('hero.subtitle')}
             </p>
             <div className="mt-8 flex flex-col gap-3 sm:flex-row">
-              <MkButton href={appUrl('/signup')} size="lg">
+              <MkButton href="/signup" size="lg">
                 {t('hero.primaryCta')}{' '}
                 <ArrowRight aria-hidden className="h-4 w-4" />
               </MkButton>
@@ -287,7 +286,7 @@ export default async function HomePage() {
       <CtaBand
         title={t('cta.title')}
         subtitle={t('cta.subtitle')}
-        primary={{ label: t('cta.primary'), href: appUrl('/signup') }}
+        primary={{ label: t('cta.primary'), href: '/signup' }}
         secondary={{ label: t('cta.secondary'), href: '/contact?topic=demo' }}
       />
 

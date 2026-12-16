@@ -14,7 +14,6 @@ import {
   Steps,
 } from '@/components/marketing/page-blocks';
 import {
-  appUrl,
   JsonLd,
   Section,
   SectionHeader,
@@ -145,7 +144,7 @@ export default async function SolutionPage({
       <CtaBand
         title={t('cta.title')}
         subtitle={t('cta.subtitle')}
-        primary={{ label: t('cta.primary'), href: appUrl('/signup') }}
+        primary={{ label: t('cta.primary'), href: '/signup' }}
         secondary={{ label: t('cta.secondary'), href: '/contact?topic=demo' }}
       />
     </>

@@ -33,7 +33,7 @@ import {
   RATE_LIMITS,
 } from "@/lib/rate-limit";
 import { getT } from "@/lib/i18n/translate";
-import { appOrigin } from "@/config/brand";
+import { appOrigin, configuredAppOrigin } from "@/config/brand";
 import { mailer } from "@/lib/email/mailer";
 import { inviteMessage } from "@/lib/email/templates";
 
@@ -44,8 +44,8 @@ const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 //
 // Resolution order, first match wins:
 //
-//   1. `NEXT_PUBLIC_SITE_URL` — admin's explicit config. Trumps
-//      everything; if you set this, that's where links point.
+//   1. The app URL from env (`NEXT_PUBLIC_APP_URL`, or the older
+//      `NEXT_PUBLIC_SITE_URL`), read at runtime. Trumps everything.
 //   2. `X-Forwarded-Host` (+ `X-Forwarded-Proto`) — set by every
 //      reverse proxy in front of the app: Hostinger Managed
 //      Node.js, Vercel, Cloudflare, nginx. This is what makes
@@ -77,7 +77,7 @@ const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 //
 // Previous implementation hard-defaulted to `https://wacrm.tech`
 // (the docs/marketing site, a different repo). Forks that didn't
-// set `NEXT_PUBLIC_SITE_URL` got invite links pointing at the
+// set the app URL got invite links pointing at the
 // marketing site, which 404s on `/join/<token>`. This resolution
 // chain removes the foot-gun.
 function parseAllowedHosts(): readonly string[] | null {
@@ -99,8 +99,8 @@ function isHostAllowed(
 }
 
 function getBaseUrl(request: Request): string {
-  const explicit = process.env.NEXT_PUBLIC_SITE_URL?.trim();
-  if (explicit) return explicit.replace(/\/+$/, "");
+  const configured = configuredAppOrigin();
+  if (configured) return configured;
 
   const allowList = parseAllowedHosts();
   const forwardedHost = request.headers

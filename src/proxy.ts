@@ -1,6 +1,6 @@
 import { getSessionCookie } from 'better-auth/cookies';
 import { NextResponse, type NextRequest } from 'next/server';
-import { originOf } from '@/config/brand';
+import { configuredAppOrigin, configuredMarketingOrigin } from '@/config/brand';
 import { decideHostRouting } from '@/lib/marketing/host-routing';
 import { getNativeSessionUser } from '@/lib/auth/native/session';
 
@@ -58,8 +58,8 @@ export async function proxy(request: NextRequest) {
       search: request.nextUrl.search,
     },
     {
-      marketingOrigin: originOf(process.env.NEXT_PUBLIC_MARKETING_URL),
-      appOrigin: originOf(process.env.NEXT_PUBLIC_APP_URL),
+      marketingOrigin: configuredMarketingOrigin(),
+      appOrigin: configuredAppOrigin(),
     }
   );
   if (hostDecision.kind === 'redirect') {
