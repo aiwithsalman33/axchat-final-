@@ -17,6 +17,7 @@ export interface VerificationRow {
   email: string;
   name: string;
   email_verified: boolean;
+  approved: boolean;
   disabled: boolean;
   created_at: string;
   account_name: string | null;
@@ -108,7 +109,7 @@ export function VerificationTable({ rows }: { rows: VerificationRow[] }) {
                       </div>
                     </div>
                   </td>
-                  <td className="px-4 py-3"><StatusPill verified={r.email_verified} disabled={r.disabled} /></td>
+                  <td className="px-4 py-3"><StatusPill verified={r.email_verified} approved={r.approved} disabled={r.disabled} /></td>
                   <td className="hidden px-4 py-3 whitespace-nowrap text-muted-foreground md:table-cell" title={fmtDateTime(r.created_at)}>
                     {fmtRelative(r.created_at)}
                   </td>
@@ -127,12 +128,12 @@ export function VerificationTable({ rows }: { rows: VerificationRow[] }) {
                             <Mail /> <span className="hidden sm:inline">Resend</span>
                           </Button>
                           <Button size="sm" disabled={pending} onClick={() => run(r.id, () => verifyUsers([r.id]))}>
-                            <BadgeCheck /> {busyId === r.id ? 'Working…' : 'Give access'}
+                            <BadgeCheck /> {busyId === r.id ? 'Working…' : 'Verify'}
                           </Button>
                         </>
                       ) : (
                         <span className="text-xs text-muted-foreground">
-                          {r.disabled ? 'Disabled' : 'Has access'}
+                          {r.disabled ? 'Disabled' : r.approved ? 'Has access' : <Link href="/admin/approvals" className="text-primary hover:underline">Needs approval</Link>}
                         </span>
                       )}
                     </div>

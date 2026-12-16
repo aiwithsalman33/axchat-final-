@@ -12,7 +12,7 @@
  * named in PLATFORM_ADMIN_EMAIL is granted the admin role. Each user gets
  * their own workspace through the signup trigger, like any sign-up.
  *
- * Users are written directly (verified, with a Better Auth credential
+ * Users are written directly (verified and approved, with a Better Auth credential
  * hashed by the same scrypt function sign-in verifies against), so first
  * boot needs no working SMTP and sends no emails.
  */
@@ -94,8 +94,8 @@ export async function ensureAccounts(
           continue;
         }
         const { rows } = await c.query<{ id: string }>(
-          `INSERT INTO auth.users (email, name, email_verified)
-           VALUES ($1, $2, true) RETURNING id`,
+          `INSERT INTO auth.users (email, name, email_verified, approved_at)
+           VALUES ($1, $2, true, now()) RETURNING id`,
           [a.email, a.name]
         );
         userId = rows[0].id;

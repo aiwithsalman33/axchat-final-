@@ -17,6 +17,8 @@
     "linkInvalid": "No se pudo iniciar sesión con ese enlace. Si estabas confirmando tu correo, es posible que ya esté verificado; inicia sesión abajo. Para restablecer la contraseña, pide un enlace nuevo y ábrelo en el mismo navegador desde el que lo solicitaste.",
     "emailNotVerified": "Please verify your email first. We sent you a link when you signed up — check your inbox (and spam).",
     "accountDisabled": "This account has been disabled. Contact the administrator for help.",
+    "accountPendingApproval": "Tu cuenta está pendiente de aprobación por un administrador. Te enviaremos un correo en cuanto esté aprobada.",
+    "emailConfirmed": "Tu correo está confirmado. Un administrador revisa las cuentas nuevas; te enviaremos un correo cuando la tuya esté aprobada y podrás iniciar sesión aquí.",
     "tooManyAttempts": "Too many sign-in attempts. Wait a minute and try again.",
     "signInFailed": "Invalid email or password."
   },
@@ -2861,6 +2863,7 @@
     "passwordTooShort": "La contraseña debe tener al menos 6 caracteres",
     "checkEmailTitle": "Revisa tu correo",
     "checkEmailDesc": "Enviamos un enlace de confirmación a <strong>{email}</strong>. Revisa tu bandeja de entrada y haz clic en el enlace para verificar tu cuenta.",
+    "approvalNote": "Cuando confirmes tu correo, un administrador revisará tu cuenta. Te enviaremos un correo cuando esté aprobada.",
     "backToSignIn": "Volver a iniciar sesión",
     "titleJoin": "Crear cuenta y unirse",
     "title": "Crear cuenta",

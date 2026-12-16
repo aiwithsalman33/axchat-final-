@@ -17,6 +17,8 @@
     "linkInvalid": "이 링크로는 로그인할 수 없습니다. 이메일 인증 중이었다면 이미 인증이 완료되었을 수 있으니 아래에서 로그인하세요. 비밀번호 재설정은 새 링크를 요청한 뒤 요청한 브라우저에서 열어 주세요.",
     "emailNotVerified": "Please verify your email first. We sent you a link when you signed up — check your inbox (and spam).",
     "accountDisabled": "This account has been disabled. Contact the administrator for help.",
+    "accountPendingApproval": "계정이 관리자의 승인을 기다리고 있습니다. 승인되는 대로 이메일로 알려 드립니다.",
+    "emailConfirmed": "이메일이 인증되었습니다. 새 계정은 관리자가 검토합니다. 승인되면 이메일로 알려 드리며, 이후 여기에서 로그인할 수 있습니다.",
     "tooManyAttempts": "Too many sign-in attempts. Wait a minute and try again.",
     "signInFailed": "Invalid email or password."
   },
@@ -2861,6 +2863,7 @@
     "passwordTooShort": "비밀번호는 6자 이상이어야 합니다",
     "checkEmailTitle": "이메일을 확인하세요",
     "checkEmailDesc": "<strong>{email}</strong>로 확인 링크를 보냈습니다. 받은 편지함에서 링크를 클릭해 계정을 인증하세요.",
+    "approvalNote": "이메일을 인증하면 관리자가 계정을 검토합니다. 승인되면 이메일로 알려 드립니다.",
     "backToSignIn": "로그인으로 돌아가기",
     "titleJoin": "계정 만들고 참여하기",
     "title": "계정 만들기",

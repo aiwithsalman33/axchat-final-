@@ -14,7 +14,7 @@ import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { createNativeAuth } from '@/lib/auth/native/auth';
 import { createAuthPool } from '@/lib/auth/native/db';
 import { createMailer } from '@/lib/email/mailer';
-import { inviteMessage } from '@/lib/email/templates';
+import { accountApprovedMessage, inviteMessage } from '@/lib/email/templates';
 import { DATABASE_URL, selectedAdapter } from './harness';
 
 const SMTP_HOST = process.env.TEST_SMTP_HOST ?? '';
@@ -139,6 +139,13 @@ describe.runIf(selectedAdapter().name === 'app' && SMTP_HOST && MAILPIT)(
       expect(res.status).toBe(200);
       const text = await waitForMail(addr, /Reset your .* password/);
       expect(text).toMatch(/\/api\/auth\/reset-password\//);
+    });
+
+    it('an approved account is emailed the sign-in link', async () => {
+      const addr = `approved.${randomUUID().slice(0, 8)}@smtp.test`;
+      await mailer.send(accountApprovedMessage(addr, `${ORIGIN}/login`, 'Ada'));
+      const text = await waitForMail(addr, /account is approved/);
+      expect(text).toContain(`${ORIGIN}/login`);
     });
 
     it('team invites are emailed with the join link', async () => {

@@ -152,8 +152,9 @@ No domain is built into the images. Each deployment sets its own with
 
 4. **Change both passwords** (Settings → Profile → Password). Then you can
    delete the two `*_PASSWORD` lines from the Dokploy environment.
-5. New customers sign up at `/signup` (verification email), and teammates
-   join via Settings → Members → Invite.
+5. New customers sign up at `/signup`, confirm their email and then wait for
+   you to approve them in **Admin → Account approvals**. Teammates
+   join via Settings → Members → Invite, and need the same approval.
 
 ## 8. Connect WhatsApp
 

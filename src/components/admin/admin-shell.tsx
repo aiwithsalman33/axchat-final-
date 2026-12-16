@@ -12,6 +12,7 @@ import {
   LogOut,
   Settings,
   ShieldCheck,
+  UserCheck,
   Users,
 } from 'lucide-react';
 
@@ -26,6 +27,7 @@ import { cn } from '@/lib/utils';
 const NAV = [
   { href: '/admin', label: 'Dashboard', icon: LayoutDashboard, exact: true },
   { href: '/admin/users', label: 'Users', icon: Users },
+  { href: '/admin/approvals', label: 'Account approvals', icon: UserCheck, badge: 'approvals' as const },
   { href: '/admin/verification', label: 'Verification', icon: BadgeCheck, badge: 'pending' as const },
   { href: '/admin/logos', label: 'Logo approvals', icon: ImageIcon, badge: 'logos' as const },
   { href: '/admin/support', label: 'Support', icon: LifeBuoy, badge: 'support' as const },
@@ -41,11 +43,12 @@ async function signOut() {
   window.location.href = '/login';
 }
 
-type BadgeKey = 'pending' | 'logos' | 'support';
+type BadgeKey = 'approvals' | 'pending' | 'logos' | 'support';
 
 export function AdminShell({
   user,
   pendingCount,
+  pendingApprovals = 0,
   pendingLogos = 0,
   openTickets = 0,
   children,
@@ -53,6 +56,8 @@ export function AdminShell({
   user: { name: string; email: string };
   /** Users waiting for email verification. */
   pendingCount: number;
+  /** New accounts waiting for an admin's approval. */
+  pendingApprovals?: number;
   /** Workspace logos waiting for approval. */
   pendingLogos?: number;
   /** Support tickets nobody has picked up yet. */
@@ -60,9 +65,9 @@ export function AdminShell({
   children: ReactNode;
 }) {
   const pathname = usePathname();
-  // Badges and lists follow new verifications, logos and tickets.
+  // Badges and lists follow new accounts, verifications, logos and tickets.
   useLiveRefresh();
-  const counts: Record<BadgeKey, number> = { pending: pendingCount, logos: pendingLogos, support: openTickets };
+  const counts: Record<BadgeKey, number> = { approvals: pendingApprovals, pending: pendingCount, logos: pendingLogos, support: openTickets };
 
   const badge = (key?: BadgeKey) =>
     key && counts[key] > 0 ? (

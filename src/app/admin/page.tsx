@@ -66,11 +66,11 @@ export default async function AdminDashboardPage() {
           hint={`${verifiedPct}% of users`}
         />
         <StatTile
-          label="Pending"
-          value={t.pendingUsers}
+          label="Needs approval"
+          value={t.awaitingApproval}
           icon={Clock}
           tone="warning"
-          hint={t.pendingUsers ? <Link className="text-primary hover:underline" href="/admin/verification">Review →</Link> : 'All clear'}
+          hint={t.awaitingApproval ? <Link className="text-primary hover:underline" href="/admin/approvals">Review →</Link> : 'All clear'}
         />
         <StatTile label="Disabled" value={t.disabledUsers} icon={Ban} tone="critical" hint={`${t.admins} platform admin${t.admins === 1 ? '' : 's'}`} />
         <StatTile
@@ -119,8 +119,9 @@ export default async function AdminDashboardPage() {
               label="Users"
               total={t.users}
               parts={[
-                { label: 'Verified', value: t.verifiedUsers, className: 'bg-status-good' },
-                { label: 'Pending', value: t.pendingUsers, className: 'bg-status-warning' },
+                { label: 'Active', value: t.verifiedUsers - t.awaitingApproval, className: 'bg-status-good' },
+                { label: 'Needs approval', value: t.awaitingApproval, className: 'bg-status-warning' },
+                { label: 'Email not confirmed', value: t.pendingUsers, className: 'bg-muted-foreground/50' },
                 { label: 'Disabled', value: t.disabledUsers, className: 'bg-status-critical' },
               ]}
             />
@@ -179,7 +180,7 @@ export default async function AdminDashboardPage() {
                       <span className="block truncate text-sm font-medium text-foreground">{u.name || u.email}</span>
                       <span className="block truncate text-xs text-muted-foreground">{fmtRelative(u.created_at)}</span>
                     </span>
-                    <StatusPill verified={u.email_verified} disabled={!!u.disabled_at} />
+                    <StatusPill verified={u.email_verified} approved={u.approved} disabled={!!u.disabled_at} />
                   </Link>
                 </li>
               ))}

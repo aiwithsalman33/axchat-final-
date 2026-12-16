@@ -17,6 +17,8 @@
     "linkInvalid": "That link couldn’t be used to sign you in. If you were confirming your email, it may already be verified — just sign in below. For a password reset, request a new link and open it in the same browser you requested it from.",
     "emailNotVerified": "Please verify your email first. We sent you a link when you signed up — check your inbox (and spam).",
     "accountDisabled": "This account has been disabled. Contact the administrator for help.",
+    "accountPendingApproval": "Your account is waiting for approval by an administrator. We'll email you as soon as it's approved.",
+    "emailConfirmed": "Your email is confirmed. New accounts are reviewed by an administrator; we'll email you when yours is approved, and then you can sign in here.",
     "tooManyAttempts": "Too many sign-in attempts. Wait a minute and try again.",
     "signInFailed": "Invalid email or password."
   },
@@ -2861,6 +2863,7 @@
     "passwordTooShort": "Password must be at least 6 characters",
     "checkEmailTitle": "Check your email",
     "checkEmailDesc": "We've sent a confirmation link to <strong>{email}</strong>. Please check your inbox and click the link to verify your account.",
+    "approvalNote": "After you confirm your email, an administrator reviews your account. We'll email you when it's approved.",
     "backToSignIn": "Back to sign in",
     "titleJoin": "Create account & join",
     "title": "Create account",

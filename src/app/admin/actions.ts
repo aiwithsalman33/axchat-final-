@@ -20,6 +20,9 @@ import type { PoolClient } from 'pg';
 
 import { approveLogoRequest, rejectLogoRequest } from '@/lib/account-logo/server';
 import { isTicketStatus, setTicketStatus, type TicketStatus } from '@/lib/support/tickets';
+import { appOrigin } from '@/config/brand';
+import { mailer } from '@/lib/email/mailer';
+import { accountApprovedMessage } from '@/lib/email/templates';
 import { AdminForbiddenError, requireAdminAction } from '@/lib/admin/guard';
 import { isUuid, loadDeletePlan } from '@/lib/admin/queries';
 import {
@@ -64,12 +67,17 @@ interface Target {
   email: string;
   email_verified: boolean;
   disabled_at: string | null;
+  approved: boolean;
 }
 
 async function loadTarget(userId: unknown): Promise<Target> {
   if (typeof userId !== 'string' || !isUuid(userId)) fail('Unknown user.');
   const { rows } = await authPool().query<Target>(
-    'SELECT id, email, email_verified, disabled_at FROM auth.users WHERE id = $1',
+    `SELECT u.id, u.email, u.email_verified, u.disabled_at,
+            (u.approved_at IS NOT NULL OR p.user_id IS NOT NULL) AS approved
+       FROM auth.users u
+       LEFT JOIN auth.platform_admins p ON p.user_id = u.id
+      WHERE u.id = $1`,
     [userId]
   );
   return rows[0] ?? fail('This user no longer exists.');
@@ -160,11 +168,59 @@ export async function setUserDisabled(
     await audit(authPool(), admin, disabled ? 'user.disable' : 'user.enable', target);
     return disabled
       ? `${target.email} is disabled and was signed out everywhere.`
-      : `${target.email} can sign in again.`;
+      : target.approved
+        ? `${target.email} can sign in again.`
+        : `${target.email} is enabled, but still needs approval to sign in.`;
   });
 }
 
-/** Mark users' email as verified so they can sign in ("give access"). */
+/**
+ * Approve new accounts so they can sign in, and email each of them.
+ * A failed email never undoes the approval: the admin is told instead.
+ */
+export async function approveUsers(userIds: string[]): Promise<ActionResult> {
+  return run('approveUsers', async (admin) => {
+    const ids = Array.isArray(userIds) ? userIds.filter((id) => isUuid(id)) : [];
+    if (ids.length === 0) fail('Select at least one account.');
+    if (ids.length > 100) fail('Approve at most 100 accounts at a time.');
+    const { rows } = await authPool().query<{
+      id: string;
+      email: string;
+      name: string | null;
+      email_verified: boolean;
+    }>(
+      `UPDATE auth.users SET approved_at = now(), updated_at = now()
+        WHERE id = ANY($1::uuid[]) AND approved_at IS NULL AND disabled_at IS NULL
+        RETURNING id, email, name, email_verified`,
+      [ids]
+    );
+    if (rows.length === 0) return 'Nothing to approve: already approved, disabled or deleted.';
+    for (const r of rows) await audit(authPool(), admin, 'user.approve', r);
+
+    // Someone who hasn't confirmed their email can't sign in yet: the
+    // confirmation email they already have is their next step.
+    const loginUrl = `${appOrigin()}/login`;
+    const sent = await Promise.allSettled(
+      rows
+        .filter((r) => r.email_verified)
+        .map((r) => mailer().send(accountApprovedMessage(r.email, loginUrl, r.name)))
+    );
+    const failed = sent.filter((s) => s.status === 'rejected');
+    for (const f of failed) console.error('[admin] approval email failed:', f.reason);
+
+    const who =
+      rows.length === 1
+        ? rows[0].email_verified
+          ? `${rows[0].email} is approved and can sign in now.`
+          : `${rows[0].email} is approved. They can sign in once they confirm their email.`
+        : `${rows.length} accounts approved.`;
+    return failed.length > 0
+      ? `${who} ${failed.length === 1 ? 'The approval email' : `${failed.length} approval emails`} could not be sent.`
+      : who;
+  });
+}
+
+/** Mark users' email as verified (skips the email step; approval is separate). */
 export async function verifyUsers(userIds: string[]): Promise<ActionResult> {
   return run('verifyUsers', async (admin) => {
     const ids = Array.isArray(userIds) ? userIds.filter((id) => isUuid(id)) : [];
@@ -172,16 +228,18 @@ export async function verifyUsers(userIds: string[]): Promise<ActionResult> {
     if (ids.length > 500) fail('Verify at most 500 users at a time.');
     // Unverified users have no sessions (sign-in requires verification),
     // so there is no cached session to refresh: SQL is enough.
-    const { rows } = await authPool().query<{ id: string; email: string }>(
+    const { rows } = await authPool().query<{ id: string; email: string; approved: boolean }>(
       `UPDATE auth.users SET email_verified = true, updated_at = now()
         WHERE id = ANY($1::uuid[]) AND NOT email_verified
-        RETURNING id, email`,
+        RETURNING id, email, (approved_at IS NOT NULL) AS approved`,
       [ids]
     );
     for (const r of rows) await audit(authPool(), admin, 'user.verify', r);
     if (rows.length === 0) return 'Already verified.';
     return rows.length === 1
-      ? `${rows[0].email} is verified and can sign in now.`
+      ? rows[0].approved
+        ? `${rows[0].email} is verified and can sign in now.`
+        : `${rows[0].email} is verified. Approve the account to let them sign in.`
       : `${rows.length} users verified.`;
   });
 }
@@ -192,7 +250,7 @@ export async function resendVerification(userId: string): Promise<ActionResult> 
     const target = await loadTarget(userId);
     if (target.email_verified) fail(`${target.email} is already verified.`);
     await nativeAuth().api.sendVerificationEmail({
-      body: { email: target.email, callbackURL: '/dashboard' },
+      body: { email: target.email, callbackURL: '/login?verified=1' },
     });
     await audit(authPool(), admin, 'user.resend_verification', target);
     return `Verification email sent to ${target.email}.`;
@@ -222,6 +280,11 @@ export async function setPlatformAdmin(
       await authPool().query(
         `INSERT INTO auth.platform_admins (user_id) VALUES ($1)
          ON CONFLICT (user_id) DO NOTHING`,
+        [target.id]
+      );
+      // So they keep access if the admin role is removed later.
+      await authPool().query(
+        'UPDATE auth.users SET approved_at = coalesce(approved_at, now()) WHERE id = $1',
         [target.id]
       );
     } else {

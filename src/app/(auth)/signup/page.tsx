@@ -33,9 +33,8 @@ function SignupPageInner() {
   const searchParams = useSearchParams();
   // When the user lands here from `/join/<token>` we carry the
   // invite token in the query so it survives the signup → email
-  // verification → redirect round-trip. `emailRedirectTo` below
-  // sends the verified user to /join/<token> so they land on the
-  // redeem step instead of being dropped on /dashboard.
+  // verification → sign-in round-trip (`callbackURL` below), and the
+  // user lands on the redeem step instead of on /dashboard.
   const inviteToken = searchParams.get("invite");
   const t = useTranslations("SignupPage");
 
@@ -66,13 +65,14 @@ function SignupPageInner() {
     setLoading(true);
 
     // The verification email links to /api/auth/verify-email, which
-    // signs the user in (autoSignInAfterVerification) and redirects to
-    // this relative callback: the dashboard, or the invite's join page
-    // so they land on the accept step. Relative, so it can only ever
-    // point back at this app (Better Auth checks trusted origins too).
+    // confirms the address and redirects to this relative callback: the
+    // login page, with a note that an admin approves new accounts. The
+    // invite token stays in the URL so signing in leads to the accept
+    // step. Relative, so it can only ever point back at this app
+    // (Better Auth checks trusted origins too).
     const callbackURL = inviteToken
-      ? `/join/${encodeURIComponent(inviteToken)}`
-      : "/dashboard";
+      ? `/login?verified=1&invite=${encodeURIComponent(inviteToken)}`
+      : "/login?verified=1";
 
     const { error } = await authClient.signUp.email({
       email,
@@ -119,7 +119,10 @@ function SignupPageInner() {
               })}
             </CardDescription>
           </CardHeader>
-          <CardContent>
+          <CardContent className="flex flex-col gap-4">
+            <p className="rounded-lg border border-border bg-muted/50 px-4 py-3 text-sm text-muted-foreground">
+              {t("approvalNote")}
+            </p>
             <Link
               href={
                 inviteToken

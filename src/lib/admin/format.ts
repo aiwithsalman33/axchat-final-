@@ -92,6 +92,7 @@ export const AUDIT_LABELS: Record<string, string> = {
   'user.disable': 'Disabled user',
   'user.enable': 'Enabled user',
   'user.verify': 'Verified email',
+  'user.approve': 'Approved account',
   'user.resend_verification': 'Resent verification email',
   'user.sign_out_everywhere': 'Signed user out everywhere',
   'user.delete': 'Deleted user',
