@@ -926,6 +926,11 @@
         "imported": "{count, plural, =0 {추가할 새 리드가 없습니다} other {리드 #개를 거래에 추가했습니다}}",
         "more": "리드가 더 남아 있습니다. 나머지를 추가하려면 다시 클릭하세요.",
         "importFailed": "리드를 추가하지 못했습니다. 다시 시도하세요."
+      },
+      "view": {
+        "label": "보기",
+        "board": "보드",
+        "list": "목록"
       }
     },
     "board": {
@@ -940,6 +945,26 @@
       "dropToLose": "딜을 여기에 놓으면 실패로 표시됩니다",
       "viewAllClosed": "모두 보기 ({count})",
       "showRecent": "최근 {days}일만 보기"
+    },
+    "list": {
+      "all": "전체",
+      "filterByStage": "단계별 필터",
+      "columns": {
+        "deal": "거래",
+        "stage": "단계",
+        "value": "금액",
+        "source": "출처",
+        "assignee": "담당자",
+        "closeDate": "예상 종료일",
+        "created": "생성일"
+      },
+      "changeStage": "{deal} 단계",
+      "closeAs": "종료 처리",
+      "empty": "조건에 맞는 거래가 없습니다",
+      "showing": "{total}개 중 {start}–{end} 표시",
+      "pageCount": "{total}페이지 중 {page}페이지",
+      "previousPage": "이전 페이지",
+      "nextPage": "다음 페이지"
     },
     "card": {
       "noContact": "연락처 없음",
