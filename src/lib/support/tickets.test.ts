@@ -10,7 +10,7 @@ const valid = {
   category: 'whatsapp',
   subject: '  Number   disconnected ',
   message: '  Messages stopped sending this morning.\nPlease help.  ',
-  page: 'https://chat.axxeler.in',
+  page: 'https://axchat.axxeler.in',
 };
 
 describe('parseTicketInput', () => {
@@ -25,7 +25,7 @@ describe('parseTicketInput', () => {
         category: 'whatsapp',
         subject: 'Number disconnected',
         message: 'Messages stopped sending this morning.\nPlease help.',
-        page: 'https://chat.axxeler.in',
+        page: 'https://axchat.axxeler.in',
       },
     });
   });

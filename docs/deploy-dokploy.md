@@ -1,12 +1,12 @@
 # Deploy on Dokploy
 
 From an empty VPS to a running Ax Chat. One domain,
-**`chat.axxeler.in`**, and one Compose stack (`docker-compose.prod.yml`). Nothing
+**`axchat.axxeler.in`**, and one Compose stack (`docker-compose.prod.yml`). Nothing
 is hosted elsewhere except your SMTP provider and Meta.
 
 ```
 Internet ──HTTPS──▶ Dokploy (Traefik, Let's Encrypt)
-                      │  chat.axxeler.in → caddy:8080
+                      │  axchat.axxeler.in → caddy:8080
                       ▼
                    caddy :8080 ──▶ app :3000 ──▶ postgrest ─▶ db
                                     │  └──────▶ redis, minio
@@ -59,13 +59,13 @@ Open `http://<server-ip>:3000` and create the Dokploy admin user.
 
 One record at your DNS provider for `axxeler.in`:
 
-| Name   | Type | Value         |
-| ------ | ---- | ------------- |
-| `chat` | A    | `<server-ip>` |
+| Name     | Type | Value         |
+| -------- | ---- | ------------- |
+| `axchat` | A    | `<server-ip>` |
 
 If you use Cloudflare, set the record to DNS-only (grey cloud) so
 Let's Encrypt can issue the certificate. Check with
-`nslookup chat.axxeler.in`.
+`nslookup axchat.axxeler.in`.
 
 ## 4. SMTP (sign-up and password reset need it)
 
@@ -79,7 +79,7 @@ Meta for Developers → your app → **App settings → Basic → App secret**.
 
 ## 6a. Images are built by GitHub (once per push)
 
-Every push to `main` runs **Actions → Docker images**
+Every push to `main` (and to `stage-axchat` and `dev-axchat`, §15) runs **Actions → Docker images**
 (`.github/workflows/docker-images.yml`, about 5–8 minutes). It pushes:
 
 - `ghcr.io/aiwithsalman33/axchat-app:latest` (and `:sha-<commit>`)
@@ -98,10 +98,8 @@ One-time setup after the first run (green tick in the **Actions** tab):
    Autodeploy in Dokploy (otherwise it deploys before the new image is
    ready).
 
-The public URLs (`NEXT_PUBLIC_*`) are baked in by the workflow and default
-to `https://chat.axxeler.in`. To change them, set repository **variables**
-(Settings → Variables → Actions) `NEXT_PUBLIC_APP_URL` and
-`NEXT_PUBLIC_SITE_URL`, then re-run the workflow.
+No domain is built into the images. Each deployment sets its own with
+`NEXT_PUBLIC_APP_URL` in Dokploy → Environment (see §15 for dev and stage).
 
 ## 6. Create the app in Dokploy
 
@@ -117,9 +115,9 @@ to `https://chat.axxeler.in`. To change them, set repository **variables**
    (template with every variable explained: `.env.example`).
 5. **Domains → Add domain:**
 
-   | Host              | Path | Service | Container port | HTTPS             |
-   | ----------------- | ---- | ------- | -------------- | ----------------- |
-   | `chat.axxeler.in` | `/`  | `caddy` | **8080**       | on, Let's Encrypt |
+   | Host                | Path | Service | Container port | HTTPS             |
+   | ------------------- | ---- | ------- | -------------- | ----------------- |
+   | `axchat.axxeler.in` | `/`  | `caddy` | **8080**       | on, Let's Encrypt |
 
    That's the only domain.
 
@@ -136,12 +134,12 @@ to `https://chat.axxeler.in`. To change them, set repository **variables**
 
 ## 7. First sign-in
 
-1. `https://chat.axxeler.in/api/health` → `{"ok":true}`
-2. `https://chat.axxeler.in` → the website; **Sign in** →
-   `https://chat.axxeler.in/login`.
+1. `https://axchat.axxeler.in/api/health` → `{"ok":true}`
+2. `https://axchat.axxeler.in` → the website; **Sign in** →
+   `https://axchat.axxeler.in/login`.
 3. Sign in with the accounts from `.env.dokploy`:
    - `PLATFORM_ADMIN_EMAIL` / `PLATFORM_ADMIN_PASSWORD`: a platform admin.
-     Opens **`https://chat.axxeler.in/admin`** (every workspace and user)
+     Opens **`https://axchat.axxeler.in/admin`** (every workspace and user)
      and has its own workspace at `/dashboard`.
    - `SEED_USER_EMAIL` / `SEED_USER_PASSWORD`: a normal user with their own
      workspace.
@@ -161,7 +159,7 @@ to `https://chat.axxeler.in`. To change them, set repository **variables**
 
 Meta for Developers → your app → **WhatsApp → Configuration → Webhook**:
 
-- Callback URL: `https://chat.axxeler.in/api/whatsapp/webhook`
+- Callback URL: `https://axchat.axxeler.in/api/whatsapp/webhook`
 - Verify token: the one shown in the app under **Settings → WhatsApp**
 - Subscribe to **messages** (and `message_template_status_update`)
 
@@ -224,6 +222,41 @@ Environment, then redeploy.
 - Database passwords: change them inside Postgres too (`ALTER ROLE …`).
 - `ENCRYPTION_KEY`: **never** on a live install (stored WhatsApp/AI tokens
   become unreadable).
+
+## 15. Dev, stage and production
+
+Same code, same Compose file, three Dokploy apps. Only the branch and the
+Environment differ.
+
+|                       | Dev                          | Stage                          | Production                  |
+| --------------------- | ---------------------------- | ------------------------------ | --------------------------- |
+| Branch                | `dev-axchat`                 | `stage-axchat`                 | `main`                      |
+| `IMAGE_TAG`           | `dev`                        | `stage`                        | `latest`                    |
+| `NEXT_PUBLIC_APP_URL` | `https://<dev domain>`       | `https://<stage domain>`       | `https://axchat.axxeler.in` |
+| Webhook secret (§6a)  | `DOKPLOY_DEPLOY_WEBHOOK_DEV` | `DOKPLOY_DEPLOY_WEBHOOK_STAGE` | `DOKPLOY_DEPLOY_WEBHOOK`    |
+
+**Add an environment:**
+
+1. Add a DNS A record for its domain (§3).
+2. Push to its branch once and wait for **Actions → Docker images**.
+3. Create the Compose app as in §6, choosing that **branch**. Make a new
+   Environment with fresh secrets: `npm run secrets -- --file .env.stage`.
+   Never reuse production's passwords or `ENCRYPTION_KEY`. Set
+   `NEXT_PUBLIC_APP_URL` and `IMAGE_TAG` from the table.
+4. Domains → its own domain → service `caddy`, port **8080**. Deploy.
+
+Each app has its own database, files and users; nothing is shared. Each is
+also a full stack, so check the server has the memory for it (§1).
+
+**Release:** merge `dev-axchat` → `stage-axchat` → `main`. Nothing in the
+code changes on the way.
+
+**Change a domain:** update DNS, the Dokploy domain and
+`NEXT_PUBLIC_APP_URL`, then redeploy. Sign-in, redirects, invite links,
+emails, canonical links and the sitemap all follow. Outside the app, also
+update: the Meta webhook and the Facebook Login domains, the Cloudflare
+Turnstile hostname, and embed snippets or webhook URLs already on
+customers' websites.
 
 ## Troubleshooting
 

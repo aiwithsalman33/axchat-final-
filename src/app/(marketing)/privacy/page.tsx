@@ -1,6 +1,6 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
-import { brand } from '@/config/brand';
+import { appOrigin, brand } from '@/config/brand';
 import { LegalPage } from '@/components/marketing/legal-page';
 
 export const metadata: Metadata = {
@@ -19,7 +19,7 @@ export default function PrivacyPage() {
       <h2>1. Who we are</h2>
       <p>
         {brand.name} (“we”, “us”) provides a WhatsApp customer messaging and
-        CRM service at {brand.urls.app}. For your customers’ data that you
+        CRM service at {appOrigin()}. For your customers’ data that you
         store in the service, you are the controller and we act as your
         processor.
       </p>

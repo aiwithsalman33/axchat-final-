@@ -9,7 +9,7 @@ Sign-in is native (Better Auth, served by the app at `/api/auth/*`). The app sen
 | Confirm your new email | Settings → Profile, email change (sent to the OLD address first) | `/api/auth/verify-email?token=…`; the new address is then verified the same way           |
 | Team invite            | Settings → Members → Invite, when an email is entered            | `/join/<token>` (the invite link the admin can also copy)                                 |
 
-Every link is built from the app origin (`NEXT_PUBLIC_APP_URL`, e.g. `https://chat.axxeler.in`), never from the request's Host header. Better Auth only redirects to that origin.
+Every link is built from the app origin (`NEXT_PUBLIC_APP_URL`, e.g. `https://axchat.axxeler.in`), never from the request's Host header. Better Auth only redirects to that origin.
 
 ## Configure SMTP
 

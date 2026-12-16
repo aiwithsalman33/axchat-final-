@@ -5,6 +5,11 @@ import { Footer } from '@/components/marketing/footer';
 import { Navbar } from '@/components/marketing/navbar';
 import { IntlProvider } from '@/components/intl-provider';
 
+// Rendered per request: these pages carry the deployment's domain
+// (canonical links, social cards, JSON-LD, the docs' webhook URL), which is
+// only known from env while the server runs, not when the image is built.
+export const dynamic = 'force-dynamic';
+
 export async function generateMetadata(): Promise<Metadata> {
   const t = await getTranslations('Marketing');
   return {

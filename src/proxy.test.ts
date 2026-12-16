@@ -127,7 +127,7 @@ describe('proxy — every dashboard route requires a session', () => {
 
 describe('proxy — one deployment, two domains', () => {
   const MK = 'https://automatepanuai.axxeler.in';
-  const APP = 'https://chat.axxeler.in';
+  const APP = 'https://axchat.axxeler.in';
 
   beforeEach(() => {
     process.env.NEXT_PUBLIC_MARKETING_URL = MK;

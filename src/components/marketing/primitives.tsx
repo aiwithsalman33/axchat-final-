@@ -181,9 +181,3 @@ export function JsonLd({ data }: { data: object }) {
     />
   );
 }
-
-/** App URLs for Sign in / Start free (NEXT_PUBLIC_APP_URL, else same host). */
-export function appUrl(path: string): string {
-  const base = (process.env.NEXT_PUBLIC_APP_URL ?? '').replace(/\/$/, '');
-  return `${base}${path}`;
-}

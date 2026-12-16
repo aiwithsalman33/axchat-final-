@@ -17,14 +17,14 @@ import {
 const env = (e: Record<string, string>) => e as unknown as NodeJS.ProcessEnv;
 
 function opts(
-  trustedOrigins = ['https://chat.axxeler.in'],
+  trustedOrigins = ['https://axchat.axxeler.in'],
   captcha: AuthCaptchaConfig | null = null
 ) {
   return nativeAuthOptions({
     pool: {} as Pool,
     mailer: { send: async () => {} },
     secret: 'x'.repeat(40),
-    baseURL: 'https://chat.axxeler.in',
+    baseURL: 'https://axchat.axxeler.in',
     trustedOrigins,
     production: true,
     captcha,
@@ -50,23 +50,23 @@ describe('CSRF protection can never be disabled', () => {
 });
 
 describe('trusted origins: only the real app domain', () => {
-  it('production env → exactly https://chat.axxeler.in', () => {
+  it('production env → exactly https://axchat.axxeler.in', () => {
     expect(
       authTrustedOrigins(
         env({
           NODE_ENV: 'production',
-          NEXT_PUBLIC_APP_URL: 'https://chat.axxeler.in',
+          NEXT_PUBLIC_APP_URL: 'https://axchat.axxeler.in',
           NEXT_PUBLIC_MARKETING_URL: 'https://automatepanuai.axxeler.in',
         })
       )
-    ).toEqual(['https://chat.axxeler.in']);
+    ).toEqual(['https://axchat.axxeler.in']);
   });
 
   it('defaults to the brand app domain', () => {
     expect(authTrustedOrigins(env({ NODE_ENV: 'production' }))).toEqual([
       brand.urls.app,
     ]);
-    expect(brand.urls.app).toBe('https://chat.axxeler.in');
+    expect(brand.urls.app).toBe('https://axchat.axxeler.in');
   });
 
   it('never includes the marketing domain or a wildcard', () => {
@@ -86,10 +86,10 @@ describe('trusted origins: only the real app domain', () => {
       authTrustedOrigins(
         env({
           NODE_ENV: 'production',
-          NEXT_PUBLIC_APP_URL: 'https://chat.axxeler.in/login?x=1',
+          NEXT_PUBLIC_APP_URL: 'https://axchat.axxeler.in/login?x=1',
         })
       )
-    ).toEqual(['https://chat.axxeler.in']);
+    ).toEqual(['https://axchat.axxeler.in']);
   });
 
   it('refuses plain http in production', () => {
@@ -97,18 +97,18 @@ describe('trusted origins: only the real app domain', () => {
       authTrustedOrigins(
         env({
           NODE_ENV: 'production',
-          NEXT_PUBLIC_APP_URL: 'http://chat.axxeler.in',
+          NEXT_PUBLIC_APP_URL: 'http://axchat.axxeler.in',
         })
       )
     ).toThrow(/https/);
   });
 
   it('the options pass the list through unchanged', () => {
-    expect(opts().trustedOrigins).toEqual(['https://chat.axxeler.in']);
+    expect(opts().trustedOrigins).toEqual(['https://axchat.axxeler.in']);
   });
 });
 
-describe('session cookies are host-only (chat.axxeler.in, not .axxeler.in)', () => {
+describe('session cookies are host-only (axchat.axxeler.in, not .axxeler.in)', () => {
   const advanced = opts().advanced as Record<string, unknown>;
 
   it('cross-subdomain cookies are explicitly disabled', () => {
@@ -153,8 +153,8 @@ describe('Cloudflare Turnstile on login, sign-up and password reset', () => {
 
   it('production tokens are pinned to the app hostname', () => {
     expect(
-      authCaptchaConfig(env({ ...keys, NODE_ENV: 'production', NEXT_PUBLIC_APP_URL: 'https://chat.axxeler.in' }))
-    ).toEqual({ secretKey: 'secret', allowedHostnames: ['chat.axxeler.in'] });
+      authCaptchaConfig(env({ ...keys, NODE_ENV: 'production', NEXT_PUBLIC_APP_URL: 'https://axchat.axxeler.in' }))
+    ).toEqual({ secretKey: 'secret', allowedHostnames: ['axchat.axxeler.in'] });
   });
 
   it('outside production any hostname is accepted (Turnstile test keys report example.com)', () => {

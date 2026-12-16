@@ -9,8 +9,8 @@
 
 ---
 
-- **App and website:** <https://chat.axxeler.in> (website at `/`, the CRM after sign-in)
-- **Admin panel:** <https://chat.axxeler.in/admin> (platform admins only)
+- **App and website:** <https://axchat.axxeler.in> (website at `/`, the CRM after sign-in)
+- **Admin panel:** <https://axchat.axxeler.in/admin> (platform admins only)
 
 ## Features
 
@@ -70,7 +70,7 @@ More docs: [public API](./docs/public-api.md) ·
 ## Editing the marketing site
 
 The public site lives in `src/app/(marketing)/` and is served at `/` on
-`chat.axxeler.in`, the same domain as the CRM (`/login`, `/dashboard`, …).
+`axchat.axxeler.in`, the same domain as the CRM (`/login`, `/dashboard`, …).
 
 | What                                                          | Where                                   |
 | ------------------------------------------------------------- | --------------------------------------- |
@@ -88,6 +88,10 @@ A separate website domain is optional: setting `NEXT_PUBLIC_MARKETING_URL`
 (next to `NEXT_PUBLIC_APP_URL`) turns on host-based routing
 ([src/lib/marketing/host-routing.ts](./src/lib/marketing/host-routing.ts));
 `/api/*` is never redirected.
+
+The domain itself comes from `NEXT_PUBLIC_APP_URL`, read when the app starts:
+[dev, stage and production](./docs/deploy-dokploy.md#15-dev-stage-and-production)
+run the same code with a different value.
 
 ## Brand assets
 

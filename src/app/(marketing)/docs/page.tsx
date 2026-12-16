@@ -1,8 +1,8 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
-import { brand } from '@/config/brand';
+import { appOrigin } from '@/config/brand';
 import { PageHero, Prose } from '@/components/marketing/page-blocks';
-import { appUrl, Container } from '@/components/marketing/primitives';
+import { Container } from '@/components/marketing/primitives';
 
 export const metadata: Metadata = {
   title: 'Getting started guide',
@@ -24,7 +24,7 @@ const SECTIONS = [
 ] as const;
 
 export default function DocsPage() {
-  const webhook = `${brand.urls.app}/api/whatsapp/webhook`;
+  const webhook = `${appOrigin()}/api/whatsapp/webhook`;
   return (
     <>
       <PageHero
@@ -53,7 +53,7 @@ export default function DocsPage() {
           <Prose>
             <h2 id="account">1. Create your account</h2>
             <p>
-              <a href={appUrl('/signup')}>Sign up</a> with your email and
+              <a href="/signup">Sign up</a> with your email and
               confirm it from the link we send you. A workspace is created for
               you automatically; you are its owner.
             </p>

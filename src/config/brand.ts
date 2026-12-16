@@ -3,9 +3,13 @@
  * and social links. Used by the marketing site, metadata/JSON-LD, emails
  * and auth (trusted origins).
  *
- * Domains are overridable per deployment through env (see
- * .env.example): NEXT_PUBLIC_APP_URL and NEXT_PUBLIC_MARKETING_URL.
- * The values below are the production defaults.
+ * Domains come from each deployment's env (NEXT_PUBLIC_APP_URL, see
+ * .env.example), read while the server runs, so dev, stage and
+ * production can share the same code and image. Server code must get
+ * them from appOrigin() / marketingOrigin() below and never from
+ * `process.env.NEXT_PUBLIC_…_URL` directly: Next.js replaces that
+ * expression at build time, which would freeze the domain in the image.
+ * Browser code uses relative links or window.location.origin.
  */
 export const brand = {
   name: 'Ax Chat',
@@ -15,14 +19,8 @@ export const brand = {
     'Shared team inbox, contacts, sales pipelines, broadcasts, no-code automations, chatbot flows and an AI reply assistant on the official WhatsApp Business API.',
 
   urls: {
-    /**
-     * Marketing site (this repo's (marketing) route group). Served at `/`
-     * on the app's own domain; a separate website domain is optional
-     * (NEXT_PUBLIC_MARKETING_URL turns on the two-domain split).
-     */
-    marketing: 'https://chat.axxeler.in',
-    /** The CRM app (sign in / sign up live here). */
-    app: 'https://chat.axxeler.in',
+    /** Fallback when no URL is configured; the app container refuses to start then. */
+    app: 'https://axchat.axxeler.in',
   },
 
   contact: {
@@ -60,16 +58,29 @@ export function originOf(url: string | undefined | null): string | null {
   }
 }
 
-/** App origin for this deployment: env first, then the brand default. */
-export function appOrigin(env: NodeJS.ProcessEnv = process.env): string {
-  return (
-    originOf(env.NEXT_PUBLIC_APP_URL) ??
-    originOf(env.NEXT_PUBLIC_SITE_URL) ??
-    brand.urls.app
-  );
+/** The app origin set in env, or null when none is configured. */
+export function configuredAppOrigin(
+  env: NodeJS.ProcessEnv = process.env
+): string | null {
+  return originOf(env.NEXT_PUBLIC_APP_URL) ?? originOf(env.NEXT_PUBLIC_SITE_URL);
 }
 
-/** Marketing origin for this deployment: env first, then the brand default. */
+/** The separate website origin set in env, or null (one domain, the default). */
+export function configuredMarketingOrigin(
+  env: NodeJS.ProcessEnv = process.env
+): string | null {
+  return originOf(env.NEXT_PUBLIC_MARKETING_URL);
+}
+
+/** App origin for this deployment: env first, then the brand default. */
+export function appOrigin(env: NodeJS.ProcessEnv = process.env): string {
+  return configuredAppOrigin(env) ?? brand.urls.app;
+}
+
+/**
+ * Website origin for this deployment. The website is served at `/` on the
+ * app's own domain unless NEXT_PUBLIC_MARKETING_URL names another one.
+ */
 export function marketingOrigin(env: NodeJS.ProcessEnv = process.env): string {
-  return originOf(env.NEXT_PUBLIC_MARKETING_URL) ?? brand.urls.marketing;
+  return configuredMarketingOrigin(env) ?? appOrigin(env);
 }

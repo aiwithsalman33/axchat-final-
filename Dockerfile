@@ -21,24 +21,17 @@ WORKDIR /app
 COPY --from=deps /app/node_modules ./node_modules
 COPY . .
 
-ARG NEXT_PUBLIC_SITE_URL
+# No domain here: NEXT_PUBLIC_APP_URL is read when the container runs
+# (src/config/brand.ts), so one image works on any domain.
 ARG NEXT_PUBLIC_APP_LOCALE=en
-ARG NEXT_PUBLIC_APP_URL
 # Small-server defaults: one build worker and a capped heap keep
 # `next build` under ~2.5 GB. Raise both on a bigger build machine.
 ARG NEXT_BUILD_CPUS=1
 ARG BUILD_MAX_OLD_SPACE=2048
-ENV NEXT_PUBLIC_SITE_URL=$NEXT_PUBLIC_SITE_URL \
-    NEXT_PUBLIC_APP_LOCALE=$NEXT_PUBLIC_APP_LOCALE \
-    NEXT_PUBLIC_APP_URL=$NEXT_PUBLIC_APP_URL \
+ENV NEXT_PUBLIC_APP_LOCALE=$NEXT_PUBLIC_APP_LOCALE \
     NEXT_TELEMETRY_DISABLED=1 \
     NEXT_BUILD_CPUS=$NEXT_BUILD_CPUS \
     NODE_OPTIONS=--max-old-space-size=$BUILD_MAX_OLD_SPACE
-
-# Fail fast (seconds, not minutes into `next build`) on a malformed or
-# placeholder public URL. They're optional (brand defaults apply), but
-# when set they are inlined into every page, so a typo would ship.
-RUN node -e 'const bad=[];for(const k of ["NEXT_PUBLIC_APP_URL","NEXT_PUBLIC_SITE_URL"]){const v=process.env[k]||"";if(v&&(!/^https?:\/\/[^\s<>\/]+(\/[^\s<>]*)?$/.test(v)||/FILL|change-me/i.test(v)))bad.push(k)}if(bad.length){console.error("\n  x Build stopped: "+bad.join(", ")+" is not a valid URL (or still a placeholder).\n    Fix it in Dokploy -> Environment (or .env), then redeploy.\n");process.exit(1)}'
 
 RUN npm run build
 

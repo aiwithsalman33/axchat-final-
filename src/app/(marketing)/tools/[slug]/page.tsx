@@ -6,7 +6,6 @@ import { findTool, TOOLS, toolHref } from '@/content/marketing/tools';
 import { CtaBand, FaqAccordion, ToolCard } from '@/components/marketing/cards';
 import { PageHero, Steps } from '@/components/marketing/page-blocks';
 import {
-  appUrl,
   Container,
   JsonLd,
   Section,
@@ -132,7 +131,7 @@ export default async function ToolPage({
       <CtaBand
         title="Ready for more than a link?"
         subtitle="Reply to every WhatsApp chat as a team, automate the routine and send personalised broadcasts."
-        primary={{ label: t('cta.primary'), href: appUrl('/signup') }}
+        primary={{ label: t('cta.primary'), href: '/signup' }}
         secondary={{ label: t('cta.secondary'), href: '/contact?topic=demo' }}
       />
     </>

@@ -36,6 +36,18 @@ for (const [key, check] of Object.entries(REQUIRED)) {
   const ok = check(v);
   if (ok !== true) problems.push(`${key} ${ok}`);
 }
+// Every link, email and sign-in check is built on this deployment's own
+// domain. Without it they would silently point at production.
+const appUrl = (
+  process.env.NEXT_PUBLIC_APP_URL || process.env.NEXT_PUBLIC_SITE_URL || ''
+).trim();
+if (!appUrl) {
+  problems.push(
+    'NEXT_PUBLIC_APP_URL is not set (this deployment\'s own address, e.g. https://chat.your-domain)'
+  );
+} else if (PLACEHOLDER.test(appUrl) || !/^https?:\/\/[^\s/]+/.test(appUrl)) {
+  problems.push('NEXT_PUBLIC_APP_URL must be a full URL, e.g. https://chat.your-domain');
+}
 if (process.env.SMTP_HOST && !process.env.SMTP_FROM) {
   problems.push(
     'SMTP_FROM is not set (e.g. "Ax Chat <no-reply@your-domain>")'

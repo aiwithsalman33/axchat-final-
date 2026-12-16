@@ -396,7 +396,7 @@ describe.runIf(isApp)(
       expect(d.some((p) => p.startsWith('domain='))).toBe(false);
 
       // Production instance on the real https origin.
-      const PROD = 'https://chat.axxeler.in';
+      const PROD = 'https://axchat.axxeler.in';
       const prod = createNativeAuth({
         pool,
         mailer,
