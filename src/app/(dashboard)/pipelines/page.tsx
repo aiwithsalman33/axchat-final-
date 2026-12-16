@@ -6,6 +6,7 @@ import { createClient } from "@/lib/data/client";
 import { getCurrentUser } from "@/lib/auth/client";
 import type { Pipeline, PipelineStage, Deal } from "@/types";
 import { PipelineBoard } from "@/components/pipelines/pipeline-board";
+import { DealsList } from "@/components/pipelines/deals-list";
 import { PipelineSettings } from "@/components/pipelines/pipeline-settings";
 import { DealForm } from "@/components/pipelines/deal-form";
 import { PipelineAnalytics } from "@/components/pipelines/pipeline-analytics";
@@ -21,7 +22,7 @@ import {
 } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { Download, FileInput, GitBranch, Loader2, Plus, Search, Settings } from "lucide-react";
+import { Download, FileInput, GitBranch, Kanban, List, Loader2, Plus, Search, Settings } from "lucide-react";
 import { SegmentedControl } from "@/components/ui/segmented-control";
 import { EmptyState } from "@/components/ui/empty-state";
 import {
@@ -37,6 +38,7 @@ import { GatedButton } from "@/components/ui/gated-button";
 import { useTranslations } from "next-intl";
 import { createPipelineWithStages, type CreatedPipeline } from "@/lib/pipelines/create-pipeline";
 import { dealSource, type DealSourceFilter } from "@/lib/pipelines/deal-source";
+import { readDealsView, saveDealsView, type DealsView } from "@/lib/pipelines/deals-view";
 
 // Pipeline creation is admin-class (settings-tier write under
 // the new RLS); deal creation is operational and only requires
@@ -117,6 +119,9 @@ export default function PipelinesPage() {
   const [formFilter, setFormFilter] = useState("");
   const [search, setSearch] = useState("");
   const [exportOpen, setExportOpen] = useState(false);
+  // Board or list, remembered in this browser. The first render is always
+  // the loading skeleton, so reading it here can't mismatch on hydration.
+  const [view, setView] = useState<DealsView>(readDealsView);
   const [pendingFormLeads, setPendingFormLeads] = useState(0);
   const [importing, setImporting] = useState(false);
 
@@ -420,7 +425,7 @@ export default function PipelinesPage() {
   }
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-4">
       {/* Deep links: "+ New → Deal" (?new=1) and search results
           (?pipeline=<id>&deal=<id>). */}
       <Suspense fallback={null}>
@@ -510,6 +515,19 @@ export default function PipelinesPage() {
           <div className="flex flex-wrap items-center gap-2">
             <SegmentedControl
               size="sm"
+              aria-label={t("view.label")}
+              value={view}
+              onValueChange={(v) => {
+                setView(v);
+                saveDealsView(v);
+              }}
+              options={[
+                { value: "board", label: t("view.board"), icon: <Kanban aria-hidden /> },
+                { value: "list", label: t("view.list"), icon: <List aria-hidden /> },
+              ]}
+            />
+            <SegmentedControl
+              size="sm"
               aria-label={t("filters.label")}
               value={sourceFilter}
               onValueChange={(v) => setSourceFilter(v as "all" | DealSourceFilter)}
@@ -571,13 +589,24 @@ export default function PipelinesPage() {
             </div>
           </div>
           <PipelineAnalytics stages={stages} deals={visibleDeals} />
-          <PipelineBoard
-            stages={stages}
-            deals={visibleDeals}
-            onDrop={handleDrop}
-            onAddDeal={handleAddDeal}
-            onEditDeal={handleEditDeal}
-          />
+          {view === "list" ? (
+            <DealsList
+              stages={stages}
+              deals={visibleDeals}
+              resetKey={[selectedPipelineId, sourceFilter, formFilter, search].join("|")}
+              canEdit={canCreateDeals}
+              onStageChange={handleDrop}
+              onEditDeal={handleEditDeal}
+            />
+          ) : (
+            <PipelineBoard
+              stages={stages}
+              deals={visibleDeals}
+              onDrop={handleDrop}
+              onAddDeal={handleAddDeal}
+              onEditDeal={handleEditDeal}
+            />
+          )}
         </DealFormTitlesContext.Provider>
       )}
 

@@ -1,11 +1,12 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useMemo, useState, type ReactNode } from "react";
 import {
   DndContext,
   DragOverlay,
   KeyboardSensor,
-  PointerSensor,
+  MouseSensor,
+  TouchSensor,
   useSensor,
   useSensors,
   useDroppable,
@@ -42,16 +43,20 @@ interface PipelineBoardProps {
   onEditDeal: (deal: Deal) => void;
 }
 
+// A column is never taller than the screen: its cards scroll inside it,
+// with the header and "Add deal" always in view. On desktop the height
+// leaves room for the page's header, filters and totals.
 const COLUMN =
-  "flex w-[85vw] min-w-[260px] max-w-[320px] shrink-0 snap-start flex-col rounded-2xl p-3 lg:w-auto lg:min-w-[220px] lg:max-w-none lg:flex-1 lg:basis-[240px] lg:shrink lg:snap-none";
+  "max-h-[max(24rem,calc(100dvh-3.5rem-var(--tabbar-h)-env(safe-area-inset-bottom)-2rem))] lg:max-h-[max(28rem,calc(100dvh-var(--topbar-h)-18rem))] flex w-[85vw] min-w-[260px] max-w-[320px] shrink-0 snap-start flex-col rounded-2xl p-3 lg:w-auto lg:min-w-[200px] lg:max-w-none lg:flex-1 lg:basis-[240px] lg:shrink lg:snap-none";
 
 /**
  * Kanban (docs/design/deals.png): one column per stage with the open
  * deals, then a Won | Lost column driven by status (not a stage) with
  * the deals closed in the last 30 days. Drag a card onto a stage to
  * move it, onto the end column to mark it won or lost, or a closed card
- * onto a stage to reopen it there. Pointer and keyboard (Space to pick
- * up, arrows to move, Space to drop, Escape to cancel).
+ * onto a stage to reopen it there. Mouse, touch (press and hold) and
+ * keyboard (Space to pick up, arrows to move, Space to drop, Escape to
+ * cancel). Long columns scroll on their own.
  */
 export function PipelineBoard({ stages, deals, onDrop, onAddDeal, onEditDeal }: PipelineBoardProps) {
   const { defaultCurrency } = useAuth();
@@ -85,7 +90,9 @@ export function PipelineBoard({ stages, deals, onDrop, onAddDeal, onEditDeal }: 
 
   const sensors = useSensors(
     // 5px activation distance avoids clicks being read as drags.
-    useSensor(PointerSensor, { activationConstraint: { distance: 5 } }),
+    useSensor(MouseSensor, { activationConstraint: { distance: 5 } }),
+    // Touch: a swipe scrolls the column; press and hold to drag.
+    useSensor(TouchSensor, { activationConstraint: { delay: 220, tolerance: 8 } }),
     useSensor(KeyboardSensor),
   );
 
@@ -179,6 +186,34 @@ export function PipelineBoard({ stages, deals, onDrop, onAddDeal, onEditDeal }: 
   );
 }
 
+/**
+ * A column's card area. The drop target is the outer box, not the part
+ * that scrolls: dnd-kit shifts a target's position by its own scroll.
+ */
+function ColumnCards({
+  dropRef,
+  className,
+  children,
+}: {
+  dropRef: (element: HTMLElement | null) => void;
+  className?: string;
+  children: ReactNode;
+}) {
+  return (
+    <div
+      ref={dropRef}
+      className={cn(
+        "-mx-1.5 mt-2 flex min-h-0 flex-auto flex-col rounded-xl outline-2 outline-transparent outline-dashed transition-colors",
+        className,
+      )}
+    >
+      <div className="flex min-h-0 flex-auto flex-col gap-2 overflow-y-auto p-1.5 [scrollbar-color:var(--border)_transparent] [scrollbar-width:thin]">
+        {children}
+      </div>
+    </div>
+  );
+}
+
 function StageColumn({
   stage,
   deals,
@@ -210,13 +245,7 @@ function StageColumn({
 
       {/* Only the card area is the drop target, so hovering the header
           doesn't light up the whole column. */}
-      <div
-        ref={setNodeRef}
-        className={cn(
-          "mt-3 flex flex-1 flex-col gap-2.5 rounded-xl transition-colors",
-          isOver && "bg-primary-soft outline-2 outline-offset-2 outline-primary outline-dashed",
-        )}
-      >
+      <ColumnCards dropRef={setNodeRef} className={isOver ? "bg-primary-soft outline-primary" : undefined}>
         {deals.length === 0 ? (
           <div className="flex flex-1 items-center justify-center rounded-xl border-2 border-dashed border-input/50 py-10 text-xs text-muted-foreground">
             {t("dropDealHere")}
@@ -224,13 +253,13 @@ function StageColumn({
         ) : (
           deals.map((deal) => <DraggableDealCard key={deal.id} deal={deal} stage={stage} onEdit={onEditDeal} />)
         )}
-      </div>
+      </ColumnCards>
 
       <Button
         variant="ghost"
         size="sm"
         onClick={() => onAddDeal(stage.id)}
-        className="mt-3 w-full justify-start text-muted-foreground hover:bg-card hover:text-foreground"
+        className="mt-2 w-full justify-start text-muted-foreground hover:bg-card hover:text-foreground"
       >
         <Plus aria-hidden />
         {t("addDeal")}
@@ -280,13 +309,7 @@ function ClosedColumn({
         {showAll ? t("closedAll") : t("closedRecent", { days: RECENT_CLOSED_DAYS })}
       </p>
 
-      <div
-        ref={setNodeRef}
-        className={cn(
-          "mt-3 flex flex-1 flex-col gap-2.5 rounded-xl transition-colors",
-          isOver && "bg-card/70 outline-2 outline-offset-2 outline-primary outline-dashed",
-        )}
-      >
+      <ColumnCards dropRef={setNodeRef} className={isOver ? "bg-card/70 outline-primary" : undefined}>
         {deals.length === 0 ? (
           <div className="flex flex-1 items-center justify-center rounded-xl border-2 border-dashed border-primary/25 px-4 py-10 text-center text-xs text-primary-soft-foreground">
             {side === "won" ? t("dropToWin") : t("dropToLose")}
@@ -301,14 +324,14 @@ function ClosedColumn({
             />
           ))
         )}
-      </div>
+      </ColumnCards>
 
       {allCount > counts[side] || showAll ? (
         <Button
           variant="ghost"
           size="sm"
           onClick={() => onShowAllChange(!showAll)}
-          className="mt-3 w-full text-primary-soft-foreground hover:bg-card"
+          className="mt-2 w-full text-primary-soft-foreground hover:bg-card"
         >
           {showAll ? t("showRecent", { days: RECENT_CLOSED_DAYS }) : t("viewAllClosed", { count: allCount })}
         </Button>
@@ -333,8 +356,8 @@ function DraggableDealCard({
       ref={setNodeRef}
       {...listeners}
       {...attributes}
-      className="rounded-2xl"
-      style={{ opacity: isDragging ? 0.3 : 1, touchAction: "none" }}
+      className="shrink-0 rounded-2xl select-none [-webkit-touch-callout:none]"
+      style={{ opacity: isDragging ? 0.3 : 1, touchAction: "manipulation" }}
     >
       <DealCard deal={deal} stage={stage} onEdit={onEdit} />
     </div>

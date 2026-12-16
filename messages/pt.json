@@ -926,6 +926,11 @@
         "imported": "{count, plural, =0 {Nenhum lead novo} one {# lead adicionado a Negócios} other {# leads adicionados a Negócios}}",
         "more": "Há mais leads. Clique de novo para adicionar o restante.",
         "importFailed": "Não foi possível adicionar os leads. Tente novamente."
+      },
+      "view": {
+        "label": "Visualização",
+        "board": "Quadro",
+        "list": "Lista"
       }
     },
     "board": {
@@ -940,6 +945,26 @@
       "dropToLose": "Solte um negócio aqui para marcá-lo como perdido",
       "viewAllClosed": "Ver todos ({count})",
       "showRecent": "Mostrar últimos {days} dias"
+    },
+    "list": {
+      "all": "Todos",
+      "filterByStage": "Filtrar por etapa",
+      "columns": {
+        "deal": "Negócio",
+        "stage": "Etapa",
+        "value": "Valor",
+        "source": "Origem",
+        "assignee": "Atribuído a",
+        "closeDate": "Fechamento previsto",
+        "created": "Criado"
+      },
+      "changeStage": "Etapa de {deal}",
+      "closeAs": "Fechar como",
+      "empty": "Nenhum negócio corresponde a estes filtros",
+      "showing": "Mostrando {start}–{end} de {total}",
+      "pageCount": "Página {page} de {total}",
+      "previousPage": "Página anterior",
+      "nextPage": "Próxima página"
     },
     "card": {
       "noContact": "Sem contato",
