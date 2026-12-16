@@ -1,12 +1,12 @@
 # Deploy on Dokploy
 
 From an empty VPS to a running Ax Chat. One domain,
-**`chat.axxeler.in`**, and one Compose stack (`docker-compose.prod.yml`). Nothing
+**`axchat.axxeler.in`**, and one Compose stack (`docker-compose.prod.yml`). Nothing
 is hosted elsewhere except your SMTP provider and Meta.
 
 ```
 Internet ──HTTPS──▶ Dokploy (Traefik, Let's Encrypt)
-                      │  chat.axxeler.in → caddy:8080
+                      │  axchat.axxeler.in → caddy:8080
                       ▼
                    caddy :8080 ──▶ app :3000 ──▶ postgrest ─▶ db
                                     │  └──────▶ redis, minio
@@ -59,13 +59,13 @@ Open `http://<server-ip>:3000` and create the Dokploy admin user.
 
 One record at your DNS provider for `axxeler.in`:
 
-| Name   | Type | Value         |
-| ------ | ---- | ------------- |
-| `chat` | A    | `<server-ip>` |
+| Name     | Type | Value         |
+| -------- | ---- | ------------- |
+| `axchat` | A    | `<server-ip>` |
 
 If you use Cloudflare, set the record to DNS-only (grey cloud) so
 Let's Encrypt can issue the certificate. Check with
-`nslookup chat.axxeler.in`.
+`nslookup axchat.axxeler.in`.
 
 ## 4. SMTP (sign-up and password reset need it)
 
@@ -99,7 +99,7 @@ One-time setup after the first run (green tick in the **Actions** tab):
    ready).
 
 The public URLs (`NEXT_PUBLIC_*`) are baked in by the workflow and default
-to `https://chat.axxeler.in`. To change them, set repository **variables**
+to `https://axchat.axxeler.in`. To change them, set repository **variables**
 (Settings → Variables → Actions) `NEXT_PUBLIC_APP_URL` and
 `NEXT_PUBLIC_SITE_URL`, then re-run the workflow.
 
@@ -117,9 +117,9 @@ to `https://chat.axxeler.in`. To change them, set repository **variables**
    (template with every variable explained: `.env.example`).
 5. **Domains → Add domain:**
 
-   | Host              | Path | Service | Container port | HTTPS             |
-   | ----------------- | ---- | ------- | -------------- | ----------------- |
-   | `chat.axxeler.in` | `/`  | `caddy` | **8080**       | on, Let's Encrypt |
+   | Host                | Path | Service | Container port | HTTPS             |
+   | ------------------- | ---- | ------- | -------------- | ----------------- |
+   | `axchat.axxeler.in` | `/`  | `caddy` | **8080**       | on, Let's Encrypt |
 
    That's the only domain.
 
@@ -136,12 +136,12 @@ to `https://chat.axxeler.in`. To change them, set repository **variables**
 
 ## 7. First sign-in
 
-1. `https://chat.axxeler.in/api/health` → `{"ok":true}`
-2. `https://chat.axxeler.in` → the website; **Sign in** →
-   `https://chat.axxeler.in/login`.
+1. `https://axchat.axxeler.in/api/health` → `{"ok":true}`
+2. `https://axchat.axxeler.in` → the website; **Sign in** →
+   `https://axchat.axxeler.in/login`.
 3. Sign in with the accounts from `.env.dokploy`:
    - `PLATFORM_ADMIN_EMAIL` / `PLATFORM_ADMIN_PASSWORD`: a platform admin.
-     Opens **`https://chat.axxeler.in/admin`** (every workspace and user)
+     Opens **`https://axchat.axxeler.in/admin`** (every workspace and user)
      and has its own workspace at `/dashboard`.
    - `SEED_USER_EMAIL` / `SEED_USER_PASSWORD`: a normal user with their own
      workspace.
@@ -161,7 +161,7 @@ to `https://chat.axxeler.in`. To change them, set repository **variables**
 
 Meta for Developers → your app → **WhatsApp → Configuration → Webhook**:
 
-- Callback URL: `https://chat.axxeler.in/api/whatsapp/webhook`
+- Callback URL: `https://axchat.axxeler.in/api/whatsapp/webhook`
 - Verify token: the one shown in the app under **Settings → WhatsApp**
 - Subscribe to **messages** (and `message_template_status_update`)
 

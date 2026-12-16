@@ -1,6 +1,6 @@
 # Caddy: the stack's single entry point, plain HTTP on :8080.
 #
-# Dokploy (Traefik) terminates HTTPS for chat.axxeler.in and forwards to
+# Dokploy (Traefik) terminates HTTPS for axchat.axxeler.in and forwards to
 # caddy:8080. Caddy then proxies to the app and adds compression and
 # security headers. Nothing else in the stack is reachable from outside.
 {
@@ -41,7 +41,7 @@
 			# The real client IP, for Better Auth's per-IP rate limits.
 			header_up X-Real-IP {client_ip}
 			# X-Forwarded-Host / -Proto: Caddy passes Traefik's values on
-			# (trusted proxy), so the app sees https://chat.axxeler.in.
+			# (trusted proxy), so the app sees https://axchat.axxeler.in.
 		}
 	}
 

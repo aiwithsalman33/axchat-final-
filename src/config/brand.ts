@@ -20,9 +20,9 @@ export const brand = {
      * on the app's own domain; a separate website domain is optional
      * (NEXT_PUBLIC_MARKETING_URL turns on the two-domain split).
      */
-    marketing: 'https://chat.axxeler.in',
+    marketing: 'https://axchat.axxeler.in',
     /** The CRM app (sign in / sign up live here). */
-    app: 'https://chat.axxeler.in',
+    app: 'https://axchat.axxeler.in',
   },
 
   contact: {

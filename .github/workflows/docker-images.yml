@@ -57,8 +57,8 @@ jobs:
           # NEXT_PUBLIC_* are inlined into the build. Override with
           # repository variables (Settings → Variables) if the domain changes.
           build-args: |
-            NEXT_PUBLIC_APP_URL=${{ vars.NEXT_PUBLIC_APP_URL || 'https://chat.axxeler.in' }}
-            NEXT_PUBLIC_SITE_URL=${{ vars.NEXT_PUBLIC_SITE_URL || 'https://chat.axxeler.in' }}
+            NEXT_PUBLIC_APP_URL=${{ vars.NEXT_PUBLIC_APP_URL || 'https://axchat.axxeler.in' }}
+            NEXT_PUBLIC_SITE_URL=${{ vars.NEXT_PUBLIC_SITE_URL || 'https://axchat.axxeler.in' }}
             NEXT_PUBLIC_APP_LOCALE=${{ vars.NEXT_PUBLIC_APP_LOCALE || 'en' }}
             NEXT_BUILD_CPUS=4
             BUILD_MAX_OLD_SPACE=6144

@@ -13,7 +13,7 @@ describe('buildSupportMessage', () => {
       category: 'whatsapp',
       subject: 'Number disconnected',
       message: 'Since this morning messages are not sending.\nPlease help.',
-      page: 'https://chat.axxeler.in/settings',
+      page: 'https://axchat.axxeler.in/settings',
     });
     expect(text).toContain('*Topic:* WhatsApp connection');
     expect(text).toContain('*Subject:* Number disconnected');
@@ -23,7 +23,7 @@ describe('buildSupportMessage', () => {
     expect(text).toContain('Phone: +91 98765 43210');
     expect(text).toContain('Workspace: Acme');
     expect(text).toContain('Workspace ID: acc-1');
-    expect(text).toContain('Page: https://chat.axxeler.in/settings');
+    expect(text).toContain('Page: https://axchat.axxeler.in/settings');
   });
 
   it('leaves out optional lines that are empty and caps the issue', () => {

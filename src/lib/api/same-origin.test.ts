@@ -10,8 +10,8 @@ describe('isSameOrigin', () => {
     expect(
       isSameOrigin(
         req({
-          origin: 'https://chat.axxeler.in',
-          'x-forwarded-host': 'chat.axxeler.in',
+          origin: 'https://axchat.axxeler.in',
+          'x-forwarded-host': 'axchat.axxeler.in',
           host: 'app:3000',
         })
       )
@@ -35,7 +35,7 @@ describe('isSameOrigin', () => {
     ]) {
       expect(
         isSameOrigin(
-          req({ ...(origin ? { origin } : {}), host: 'chat.axxeler.in' })
+          req({ ...(origin ? { origin } : {}), host: 'axchat.axxeler.in' })
         ),
         origin
       ).toBe(false);
