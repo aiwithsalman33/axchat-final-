@@ -66,7 +66,7 @@ export default async function AdminUserPage({ params }: { params: Promise<{ id: 
           <div className="min-w-0 flex-1">
             <div className="flex flex-wrap items-center gap-2">
               <h1 className="truncate text-xl font-semibold tracking-tight text-foreground sm:text-2xl">{u.name || u.email}</h1>
-              <StatusPill verified={u.email_verified} disabled={!!u.disabled_at} />
+              <StatusPill verified={u.email_verified} approved={u.approved} disabled={!!u.disabled_at} />
               {u.platform_admin ? <AdminPill /> : null}
               {u.id === admin.id ? <span className="text-xs text-muted-foreground">(you)</span> : null}
             </div>
@@ -108,6 +108,7 @@ export default async function AdminUserPage({ params }: { params: Promise<{ id: 
                   ['Email', u.email],
                   ['Email verified', u.email_verified ? 'Yes' : 'No'],
                   ['Status', u.disabled_at ? `Disabled ${fmtDateTime(u.disabled_at)}` : 'Active'],
+                  ['Approved', u.approved_at ? fmtDateTime(u.approved_at) : u.platform_admin ? 'Not needed (platform admin)' : 'No, waiting for approval'],
                   ['Platform admin', u.platform_admin ? `Yes, since ${fmtDate(u.admin_since)}` : 'No'],
                   ['Created', fmtDateTime(u.created_at)],
                   ['Updated', fmtDateTime(u.updated_at)],
@@ -182,7 +183,7 @@ export default async function AdminUserPage({ params }: { params: Promise<{ id: 
                         <span className="block truncate text-sm font-medium text-foreground">{m.full_name || m.email}{m.user_id === u.id ? ' (this user)' : ''}</span>
                         <span className="block truncate text-xs text-muted-foreground">{m.email}</span>
                       </span>
-                      {m.disabled ? <StatusPill verified disabled /> : null}
+                      {m.disabled ? <StatusPill verified approved disabled /> : null}
                       <RolePill role={m.account_role} />
                     </Link>
                   </li>
@@ -200,6 +201,7 @@ export default async function AdminUserPage({ params }: { params: Promise<{ id: 
                 id: u.id,
                 email: u.email,
                 verified: u.email_verified,
+                approved: u.approved,
                 disabled: !!u.disabled_at,
                 platformAdmin: u.platform_admin,
                 isSelf: u.id === admin.id,

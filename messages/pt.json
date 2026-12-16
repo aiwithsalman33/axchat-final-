@@ -17,6 +17,8 @@
     "linkInvalid": "Não foi possível entrar com esse link. Se estava confirmando seu e-mail, ele já pode estar verificado — basta entrar abaixo. Para redefinir a senha, peça um novo link e abra-o no mesmo navegador em que o solicitou.",
     "emailNotVerified": "Please verify your email first. We sent you a link when you signed up — check your inbox (and spam).",
     "accountDisabled": "This account has been disabled. Contact the administrator for help.",
+    "accountPendingApproval": "Sua conta está aguardando a aprovação de um administrador. Enviaremos um e-mail assim que ela for aprovada.",
+    "emailConfirmed": "Seu e-mail está confirmado. Um administrador analisa as contas novas; enviaremos um e-mail quando a sua for aprovada e você poderá entrar aqui.",
     "tooManyAttempts": "Too many sign-in attempts. Wait a minute and try again.",
     "signInFailed": "Invalid email or password."
   },
@@ -2861,6 +2863,7 @@
     "passwordTooShort": "A senha deve ter pelo menos 6 caracteres",
     "checkEmailTitle": "Verifique seu e-mail",
     "checkEmailDesc": "Enviamos um link de confirmação para <strong>{email}</strong>. Verifique sua caixa de entrada e clique no link para confirmar sua conta.",
+    "approvalNote": "Depois que você confirmar seu e-mail, um administrador analisará sua conta. Enviaremos um e-mail quando ela for aprovada.",
     "backToSignIn": "Voltar ao login",
     "titleJoin": "Criar conta e entrar na equipe",
     "title": "Criar conta",

@@ -1,5 +1,5 @@
 // /admin/verification: who has confirmed their email, who is waiting, and
-// one-click "give access" (marks the email verified so they can sign in).
+// one-click "verify" (skips the email step; approval is /admin/approvals).
 import type { Metadata } from 'next';
 import { Suspense } from 'react';
 import { BadgeCheck, Clock, Hourglass, Percent } from 'lucide-react';
@@ -51,11 +51,11 @@ export default async function AdminVerificationPage({
     <>
       <PageHeader
         title="Verification"
-        description="New accounts must confirm their email before they can sign in. Give access here to skip the email step."
+        description="New accounts confirm their email first, then wait in Account approvals. Verify someone here to skip the email step."
       />
 
       <section className="grid grid-cols-2 gap-3 lg:grid-cols-4">
-        <StatTile label="Waiting for access" value={counts.pending} icon={Clock} tone="warning" />
+        <StatTile label="Email not confirmed" value={counts.pending} icon={Clock} tone="warning" />
         <StatTile label="Verified users" value={counts.verified} icon={BadgeCheck} tone="good" />
         <StatTile label="Verification rate" value={`${rate}%`} icon={Percent} tone="neutral" hint="of all users" />
         <StatTile
@@ -63,7 +63,7 @@ export default async function AdminVerificationPage({
           value={s?.oldest_pending ? fmtRelative(s.oldest_pending) : '—'}
           icon={Hourglass}
           tone="neutral"
-          hint={`${s?.verified_today ?? 0} approved by admins today`}
+          hint={`${s?.verified_today ?? 0} verified by admins today`}
         />
       </section>
 
@@ -97,6 +97,7 @@ export default async function AdminVerificationPage({
               email: r.email,
               name: r.name,
               email_verified: r.email_verified,
+              approved: r.approved,
               disabled: !!r.disabled_at,
               created_at: new Date(r.created_at).toISOString(),
               account_name: r.account_name,

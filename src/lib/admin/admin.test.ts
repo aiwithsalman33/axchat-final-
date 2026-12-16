@@ -1,25 +1,40 @@
 import { describe, expect, it } from 'vitest';
 
-import { ACCOUNT_DISABLED_CODE, blockDisabledUsers } from '@/lib/auth/native/auth';
+import {
+  ACCOUNT_DISABLED_CODE,
+  ACCOUNT_PENDING_APPROVAL_CODE,
+  blockUsersWithoutAccess,
+} from '@/lib/auth/native/auth';
 import { describeUserAgent, fmtRelative, initials, weekChange } from './format';
 import { isUuid, likePattern, parseUserFilter } from './queries';
 import { systemChecks } from './system';
 
 const env = (e: Record<string, string>) => e as unknown as NodeJS.ProcessEnv;
 
-describe('blockDisabledUsers (session create hook)', () => {
-  const pool = (disabled_at: Date | null) => ({
-    query: async () => ({ rows: [{ disabled_at }] }),
+describe('blockUsersWithoutAccess (session create hook)', () => {
+  const gate = (rows: { disabled_at: Date | null; approved: boolean }[]) =>
+    blockUsersWithoutAccess({ query: async () => ({ rows }) } as never)({ userId: 'u' });
+
+  it('lets an enabled, approved user through', async () => {
+    await expect(gate([{ disabled_at: null, approved: true }])).resolves.toBeUndefined();
   });
 
-  it('lets an enabled user through', async () => {
-    await expect(blockDisabledUsers(pool(null) as never)({ userId: 'u' })).resolves.toBeUndefined();
+  it('rejects a user nobody approved yet', async () => {
+    await expect(gate([{ disabled_at: null, approved: false }])).rejects.toMatchObject({
+      body: { code: ACCOUNT_PENDING_APPROVAL_CODE },
+    });
   });
 
-  it('rejects a disabled user with the ACCOUNT_DISABLED code', async () => {
-    await expect(
-      blockDisabledUsers(pool(new Date()) as never)({ userId: 'u' })
-    ).rejects.toMatchObject({ body: { code: ACCOUNT_DISABLED_CODE } });
+  it('rejects a disabled user, approved or not', async () => {
+    for (const approved of [true, false]) {
+      await expect(gate([{ disabled_at: new Date(), approved }])).rejects.toMatchObject({
+        body: { code: ACCOUNT_DISABLED_CODE },
+      });
+    }
+  });
+
+  it('fails closed when the user row is missing', async () => {
+    await expect(gate([])).rejects.toBeTruthy();
   });
 });
 

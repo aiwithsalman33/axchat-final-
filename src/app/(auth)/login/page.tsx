@@ -48,10 +48,14 @@ function LoginPageInner() {
       : linkError === "link_invalid" || linkError === "INVALID_TOKEN"
         ? t("linkInvalid")
         : null;
+  // The emailed confirmation link lands here: the address is confirmed,
+  // and an admin still has to approve a new account.
+  const justVerified = searchParams.get("verified") === "1" && !linkError;
 
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [error, setError] = useState<string | null>(null);
+  const [pendingApproval, setPendingApproval] = useState(false);
   const [loading, setLoading] = useState(false);
   const captcha = useAuthCaptcha();
 
@@ -59,6 +63,7 @@ function LoginPageInner() {
     e.preventDefault();
     if (!captcha.ready) return;
     setError(null);
+    setPendingApproval(false);
     setLoading(true);
 
     const { error } = await authClient.signIn.email({
@@ -70,6 +75,13 @@ function LoginPageInner() {
     if (error) {
       // The token is spent either way: fetch a fresh one for the retry.
       captcha.reset();
+      // Right password, but no admin has approved the account yet: that
+      // is a status to explain, not a mistake to correct.
+      if (error.code === "ACCOUNT_PENDING_APPROVAL") {
+        setPendingApproval(true);
+        setLoading(false);
+        return;
+      }
       setError(
         // Checked before the generic 403s: a failed bot check and a
         // disabled account (set in the admin panel) are 403s too, but
@@ -120,7 +132,17 @@ function LoginPageInner() {
         </CardHeader>
         <CardContent>
           <form onSubmit={handleLogin} className="flex flex-col gap-4">
-            {linkErrorMessage && !error && (
+            {justVerified && !error && !pendingApproval && (
+              <div role="status" className="rounded-lg border border-status-good/20 bg-status-good/10 px-4 py-3 text-sm text-status-good">
+                {t("emailConfirmed")}
+              </div>
+            )}
+            {pendingApproval && (
+              <div role="status" className="rounded-lg border border-status-warning/20 bg-status-warning-bg px-4 py-3 text-sm text-status-warning">
+                {t("accountPendingApproval")}
+              </div>
+            )}
+            {linkErrorMessage && !error && !pendingApproval && (
               <div className="rounded-lg border border-status-warning/20 bg-status-warning-bg px-4 py-3 text-sm text-status-warning">
                 {linkErrorMessage}
               </div>

@@ -54,8 +54,9 @@ export default function DocsPage() {
             <h2 id="account">1. Create your account</h2>
             <p>
               <a href="/signup">Sign up</a> with your email and
-              confirm it from the link we send you. A workspace is created for
-              you automatically; you are its owner.
+              confirm it from the link we send you. We review each new account
+              and email you when yours is approved. Your workspace is created
+              automatically; you are its owner.
             </p>
 
             <h2 id="connect">2. Connect your WhatsApp number</h2>

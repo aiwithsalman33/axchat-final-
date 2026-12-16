@@ -52,6 +52,23 @@ export function verifyEmailMessage(
   };
 }
 
+export function accountApprovedMessage(
+  to: string,
+  url: string,
+  name?: string | null
+): EmailMessage {
+  return {
+    to,
+    subject: `Your ${APP_NAME} account is approved`,
+    text: `${greet(name)}\n\nYour ${APP_NAME} account has been approved. You can sign in now:\n${url}\n\nIf you didn't sign up, ignore this email.`,
+    html: layout(
+      'Your account is approved',
+      `${escapeHtml(greet(name))} your ${APP_NAME} account has been approved. You can sign in now.`,
+      { label: 'Sign in', url }
+    ),
+  };
+}
+
 export function resetPasswordMessage(
   to: string,
   url: string,

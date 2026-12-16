@@ -119,6 +119,7 @@ describe.runIf(isApp)(
         json: json as AuthJson | null,
         cookie: sessionCookie,
         rawSetCookie: setCookie,
+        location: res.headers.get('location'),
       };
     }
 
@@ -128,6 +129,10 @@ describe.runIf(isApp)(
       if (!url) throw new Error(`no email with a link sent to ${to}`);
       return new URL(url);
     };
+
+    /** What a platform admin does in /admin/approvals. */
+    const approve = (addr: string) =>
+      admin.query('UPDATE auth.users SET approved_at = now() WHERE email = $1', [addr]);
 
     async function signUpAndVerify(tag: string, password = 'S3cure-pass') {
       const addr = email(tag);
@@ -143,6 +148,7 @@ describe.runIf(isApp)(
         }
       );
       expect([200, 302]).toContain(verified.status);
+      await approve(addr);
       return addr;
     }
 
@@ -218,10 +224,10 @@ describe.runIf(isApp)(
       ).toBe(true);
     });
 
-    it('sign-in is refused until the email is verified, then succeeds and creates a DB session', async () => {
+    it('sign-in is refused until the email is verified and an admin approved, then creates a DB session', async () => {
       const addr = email('verify');
       await call('/sign-up/email', {
-        body: { email: addr, password: 'S3cure-pass', name: 'V' },
+        body: { email: addr, password: 'S3cure-pass', name: 'V', callbackURL: '/login?verified=1&invite=tok_1' },
       });
 
       const early = await call('/sign-in/email', {
@@ -230,9 +236,22 @@ describe.runIf(isApp)(
       expect(early.status).toBe(403);
 
       const link = lastLinkTo(addr);
-      await call(`${link.pathname.replace(/^\/api\/auth/, '')}${link.search}`, {
+      const opened = await call(`${link.pathname.replace(/^\/api\/auth/, '')}${link.search}`, {
         method: 'GET',
       });
+      // The link confirms the address and lands on the login page (invite
+      // kept). It never signs in: that would skip, or trip over, approval.
+      expect(opened.status).toBe(302);
+      expect(opened.location).toBe('/login?verified=1&invite=tok_1');
+      expect(opened.cookie).toBe('');
+
+      const waiting = await call('/sign-in/email', {
+        body: { email: addr, password: 'S3cure-pass' },
+      });
+      expect(waiting.status).toBe(403);
+      expect(waiting.json?.code).toBe('ACCOUNT_PENDING_APPROVAL');
+      expect(waiting.cookie).toBe('');
+      await approve(addr);
 
       const ok = await call('/sign-in/email', {
         body: { email: addr, password: 'S3cure-pass' },
@@ -248,9 +267,7 @@ describe.runIf(isApp)(
 
       const me = await call('/get-session', { cookie: ok.cookie });
       expect(me.json?.user?.email).toBe(addr);
-      // The session behind the sign-in cookie is a real DB row. (Opening the
-      // verify link also signs the user in, autoSignInAfterVerification, so
-      // there are two rows; that's intended.)
+      // The session behind the sign-in cookie is a real DB row.
       const token = decodeURIComponent(ok.cookie.split('=')[1]).split('.')[0];
       const { rows } = await admin.query(
         'SELECT u.email FROM auth.sessions s JOIN auth.users u ON u.id = s.user_id WHERE s.token = $1',
@@ -273,7 +290,7 @@ describe.runIf(isApp)(
       async (_label, hash) => {
         const addr = email('migrated-cost');
         const { rows } = await admin.query(
-          `INSERT INTO auth.users (email, name, email_verified) VALUES ($1, 'Migrated', true) RETURNING id`,
+          `INSERT INTO auth.users (email, name, email_verified, approved_at) VALUES ($1, 'Migrated', true, now()) RETURNING id`,
           [addr]
         );
         const userId = rows[0].id;
@@ -311,7 +328,7 @@ describe.runIf(isApp)(
     it('an imported Supabase user signs in with their GoTrue bcrypt password, which is then upgraded to scrypt', async () => {
       const addr = email('imported');
       const { rows } = await admin.query(
-        `INSERT INTO auth.users (email, name, email_verified) VALUES ($1, 'Imported', true) RETURNING id`,
+        `INSERT INTO auth.users (email, name, email_verified, approved_at) VALUES ($1, 'Imported', true, now()) RETURNING id`,
         [addr]
       );
       const userId = rows[0].id;

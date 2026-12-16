@@ -32,6 +32,7 @@ const LABELS: Record<UserFilter, string> = {
   all: 'All',
   verified: 'Verified',
   pending: 'Pending',
+  approval: 'Needs approval',
   disabled: 'Disabled',
   admins: 'Admins',
 };
@@ -103,7 +104,7 @@ export default async function AdminUsersPage({
                         {u.platform_admin ? <AdminPill /> : null}
                       </div>
                     </td>
-                    <td className="px-4 py-3"><StatusPill verified={u.email_verified} disabled={!!u.disabled_at} /></td>
+                    <td className="px-4 py-3"><StatusPill verified={u.email_verified} approved={u.approved} disabled={!!u.disabled_at} /></td>
                     <td className="hidden max-w-48 truncate px-4 py-3 text-muted-foreground md:table-cell">{u.account_name ?? '—'}</td>
                     <td className="hidden px-4 py-3 sm:table-cell"><RolePill role={u.account_role} /></td>
                     <td className="hidden px-4 py-3 whitespace-nowrap text-muted-foreground lg:table-cell">{fmtRelative(u.last_seen_at)}</td>

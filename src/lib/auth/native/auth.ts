@@ -117,18 +117,29 @@ export const rehashAfterSignIn = createAuthMiddleware(async (ctx) => {
 /** Error code a disabled user gets from sign-in (the login page maps it). */
 export const ACCOUNT_DISABLED_CODE = 'ACCOUNT_DISABLED';
 
+/** Error code a user gets from sign-in while an admin hasn't approved them. */
+export const ACCOUNT_PENDING_APPROVAL_CODE = 'ACCOUNT_PENDING_APPROVAL';
+
 /**
- * Session-create gate: a user whose auth.users.disabled_at is set (by a
- * platform admin, /admin/users) can't get a new session by any path
- * (password sign-in, auto sign-in after email verification). Runs only
- * after Better Auth accepted the credentials, so it reveals nothing to
- * someone guessing passwords. Existing sessions are revoked when the
- * account is disabled (src/lib/admin/actions.ts).
+ * Session-create gate: no new session, by any path, for a user who
+ *   - was disabled by a platform admin (auth.users.disabled_at), or
+ *   - has not been approved by one yet (auth.users.approved_at is NULL;
+ *     platform admins themselves never need approval).
+ * Runs only after Better Auth accepted the credentials, so it reveals
+ * nothing to someone guessing passwords. Existing sessions are revoked
+ * when an account is disabled (src/app/admin/actions.ts).
  */
-export function blockDisabledUsers(pool: Pick<Pool, 'query'>) {
+export function blockUsersWithoutAccess(pool: Pick<Pool, 'query'>) {
   return async (session: { userId: string }) => {
-    const { rows } = await pool.query<{ disabled_at: Date | null }>(
-      'SELECT disabled_at FROM auth.users WHERE id = $1',
+    const { rows } = await pool.query<{
+      disabled_at: Date | null;
+      approved: boolean;
+    }>(
+      `SELECT u.disabled_at,
+              (u.approved_at IS NOT NULL OR EXISTS (
+                SELECT 1 FROM auth.platform_admins p WHERE p.user_id = u.id
+              )) AS approved
+         FROM auth.users u WHERE u.id = $1`,
       [session.userId]
     );
     if (rows[0]?.disabled_at) {
@@ -136,6 +147,13 @@ export function blockDisabledUsers(pool: Pick<Pool, 'query'>) {
         message:
           'This account has been disabled. Contact the administrator for help.',
         code: ACCOUNT_DISABLED_CODE,
+      });
+    }
+    if (!rows[0]?.approved) {
+      throw new APIError('FORBIDDEN', {
+        message:
+          'Your account is waiting for approval by an administrator.',
+        code: ACCOUNT_PENDING_APPROVAL_CODE,
       });
     }
   };
@@ -251,7 +269,10 @@ export function nativeAuthOptions(deps: NativeAuthDeps) {
     },
     emailVerification: {
       sendOnSignUp: true,
-      autoSignInAfterVerification: true,
+      // Never sign in from the emailed link: a new account still needs an
+      // admin's approval, and the refused session would show as a raw
+      // error page. The link lands on /login?verified=1 instead.
+      autoSignInAfterVerification: false,
       sendVerificationEmail: async ({ user, url }) => {
         await deps.mailer.send(verifyEmailMessage(user.email, url, user.name));
       },
@@ -283,7 +304,7 @@ export function nativeAuthOptions(deps: NativeAuthDeps) {
 
     hooks: { after: rehashAfterSignIn },
     databaseHooks: {
-      session: { create: { before: blockDisabledUsers(deps.pool) } },
+      session: { create: { before: blockUsersWithoutAccess(deps.pool) } },
     },
 
     plugins: [

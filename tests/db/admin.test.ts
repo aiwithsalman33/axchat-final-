@@ -13,13 +13,18 @@ import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 
 import {
   USER_FILTERS,
+  countAwaitingApproval,
   listUsers,
   loadAdminDashboard,
   loadAdminSettings,
   loadDeletePlan,
   loadUserDetail,
 } from '@/lib/admin/queries';
-import { ACCOUNT_DISABLED_CODE, createNativeAuth } from '@/lib/auth/native/auth';
+import {
+  ACCOUNT_DISABLED_CODE,
+  ACCOUNT_PENDING_APPROVAL_CODE,
+  createNativeAuth,
+} from '@/lib/auth/native/auth';
 import { createAuthPool } from '@/lib/auth/native/db';
 import { DATABASE_URL, selectedAdapter } from './harness';
 
@@ -58,15 +63,16 @@ describe.runIf(selectedAdapter().name === 'app')('platform admin panel', () => {
     return { status: res.status, json };
   }
 
-  /** Signed-up user with a verified email; returns its id. */
-  async function makeUser(name: string): Promise<{ id: string; email: string }> {
+  /** Signed-up user with a verified email, approved by default. */
+  async function makeUser(name: string, approved = true): Promise<{ id: string; email: string }> {
     const email = `${name}.${tag}@admin.test`;
     emails.push(email);
     const up = await call('/sign-up/email', { email, password: PASSWORD, name });
     expect(up.status, JSON.stringify(up.json)).toBe(200);
     const { rows } = await su.query<{ id: string }>(
-      'UPDATE auth.users SET email_verified = true WHERE email = $1 RETURNING id',
-      [email]
+      `UPDATE auth.users SET email_verified = true, approved_at = CASE WHEN $2 THEN now() END
+        WHERE email = $1 RETURNING id`,
+      [email, approved]
     );
     return { id: rows[0].id, email };
   }
@@ -114,6 +120,55 @@ describe.runIf(selectedAdapter().name === 'app')('platform admin panel', () => {
 
     await su.query('UPDATE auth.users SET disabled_at = NULL WHERE id = $1', [u.id]);
     expect((await call('/sign-in/email', { email: u.email, password: PASSWORD })).status).toBe(200);
+  });
+
+  it('a new account cannot sign in until it is approved', async () => {
+    const before = await countAwaitingApproval(pool);
+    const u = await makeUser('waiting', false);
+    const signIn = (password = PASSWORD) => call('/sign-in/email', { email: u.email, password });
+
+    const blocked = await signIn();
+    expect(blocked.status).toBe(403);
+    expect(blocked.json?.code).toBe(ACCOUNT_PENDING_APPROVAL_CODE);
+    // A wrong password learns nothing about the account's status.
+    expect((await signIn('nope-nope-1')).status).toBe(401);
+    const sessions = await su.query('SELECT 1 FROM auth.sessions WHERE user_id = $1', [u.id]);
+    expect(sessions.rowCount).toBe(0);
+
+    // It shows up in the admin list, the badge and the user's page.
+    expect(await countAwaitingApproval(pool)).toBe(before + 1);
+    expect((await loadAdminDashboard(pool)).totals.awaitingApproval).toBe(before + 1);
+    const list = await listUsers(pool, { filter: 'approval', q: u.email });
+    expect(list.rows.map((r) => [r.id, r.approved])).toEqual([[u.id, false]]);
+    expect((await loadUserDetail(pool, u.id))?.user.approved_at).toBeNull();
+
+    await pool.query('UPDATE auth.users SET approved_at = now() WHERE id = $1', [u.id]);
+    expect((await signIn()).status).toBe(200);
+    expect(await countAwaitingApproval(pool)).toBe(before);
+  });
+
+  it('a platform admin never needs approval; a rejected account leaves the list', async () => {
+    const boss = await makeUser('boss', false);
+    await su.query('INSERT INTO auth.platform_admins (user_id) VALUES ($1)', [boss.id]);
+    expect((await call('/sign-in/email', { email: boss.email, password: PASSWORD })).status).toBe(200);
+    expect((await listUsers(pool, { filter: 'approval', q: boss.email })).total).toBe(0);
+
+    const no = await makeUser('rejected', false);
+    await su.query('UPDATE auth.users SET disabled_at = now() WHERE id = $1', [no.id]);
+    const res = await call('/sign-in/email', { email: no.email, password: PASSWORD });
+    expect(res.json?.code).toBe(ACCOUNT_DISABLED_CODE);
+    expect((await listUsers(pool, { filter: 'approval', q: no.email })).total).toBe(0);
+  });
+
+  it('sign-up cannot approve itself', async () => {
+    const email = `sneaky.${tag}@admin.test`;
+    emails.push(email);
+    await call('/sign-up/email', {
+      email, password: PASSWORD, name: 'sneaky',
+      approved_at: new Date().toISOString(), approvedAt: new Date().toISOString(), approved: true,
+    });
+    const { rows } = await su.query('SELECT approved_at FROM auth.users WHERE email = $1', [email]);
+    expect(rows.every((r) => r.approved_at === null)).toBe(true);
   });
 
   it('dashboard, user list (every filter + search), detail and settings queries run', async () => {

@@ -25,6 +25,8 @@ export interface AdminDashboard {
     users: number;
     verifiedUsers: number;
     pendingUsers: number;
+    /** Email confirmed, waiting for an admin to approve the account. */
+    awaitingApproval: number;
     disabledUsers: number;
     admins: number;
     accounts: number;
@@ -75,6 +77,9 @@ export interface AdminUserRow {
   image: string | null;
   email_verified: boolean;
   disabled_at: string | null;
+  /** Approved by an admin, or a platform admin (who never needs it). */
+  approved: boolean;
+  approved_at: string | null;
   created_at: string;
   account_id: string | null;
   account_name: string | null;
@@ -87,6 +92,7 @@ export const USER_FILTERS = [
   'all',
   'verified',
   'pending',
+  'approval',
   'disabled',
   'admins',
 ] as const;
@@ -98,11 +104,16 @@ export function parseUserFilter(v: string | undefined | null): UserFilter {
     : 'all';
 }
 
+/** Waiting for approval: confirmed their email, not approved, not disabled. */
+const AWAITING_APPROVAL = `u.email_verified AND u.disabled_at IS NULL
+  AND u.approved_at IS NULL AND p.user_id IS NULL`;
+
 /** WHERE fragments per filter. Fixed strings only: never user input. */
 const FILTER_SQL: Record<UserFilter, string> = {
   all: 'TRUE',
   verified: 'u.email_verified AND u.disabled_at IS NULL',
   pending: 'NOT u.email_verified AND u.disabled_at IS NULL',
+  approval: AWAITING_APPROVAL,
   disabled: 'u.disabled_at IS NOT NULL',
   admins: 'p.user_id IS NOT NULL',
 };
@@ -210,7 +221,8 @@ export function likePattern(q: string): string {
 }
 
 const USER_COLUMNS = `u.id, u.email, u.name, u.image, u.email_verified,
-  u.disabled_at, u.created_at,
+  u.disabled_at, u.approved_at, u.created_at,
+  (u.approved_at IS NOT NULL OR p.user_id IS NOT NULL) AS approved,
   a.id AS account_id, a.name AS account_name,
   m.account_role::text AS account_role,
   (p.user_id IS NOT NULL) AS platform_admin,
@@ -230,6 +242,8 @@ export async function loadAdminDashboard(pool: Pool): Promise<AdminDashboard> {
         (SELECT count(*) FROM auth.users)::int AS users,
         (SELECT count(*) FROM auth.users WHERE email_verified AND disabled_at IS NULL)::int AS "verifiedUsers",
         (SELECT count(*) FROM auth.users WHERE NOT email_verified AND disabled_at IS NULL)::int AS "pendingUsers",
+        (SELECT count(*) FROM auth.users u LEFT JOIN auth.platform_admins p ON p.user_id = u.id
+          WHERE ${AWAITING_APPROVAL})::int AS "awaitingApproval",
         (SELECT count(*) FROM auth.users WHERE disabled_at IS NOT NULL)::int AS "disabledUsers",
         (SELECT count(*) FROM auth.platform_admins)::int AS admins,
         (SELECT count(*) FROM public.accounts)::int AS accounts,
@@ -321,6 +335,18 @@ export async function loadAdminDashboard(pool: Pool): Promise<AdminDashboard> {
 // -------------------------------------------------------------- users
 
 export const USERS_PAGE_SIZE = 25;
+
+/** Accounts waiting for approval (the admin menu badge). */
+export async function countAwaitingApproval(
+  pool: Pick<Pool, 'query'>
+): Promise<number> {
+  const { rows } = await pool.query<{ n: number }>(
+    `SELECT count(*)::int AS n
+       FROM auth.users u LEFT JOIN auth.platform_admins p ON p.user_id = u.id
+      WHERE ${AWAITING_APPROVAL}`
+  );
+  return rows[0]?.n ?? 0;
+}
 
 export async function listUsers(
   pool: Pool,

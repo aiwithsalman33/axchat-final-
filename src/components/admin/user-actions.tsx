@@ -20,6 +20,7 @@ import {
 } from 'lucide-react';
 
 import {
+  approveUsers,
   deleteUser,
   resendVerification,
   revokeUserSessions,
@@ -47,6 +48,7 @@ export interface ActionTarget {
   id: string;
   email: string;
   verified: boolean;
+  approved: boolean;
   disabled: boolean;
   platformAdmin: boolean;
   isSelf: boolean;
@@ -155,10 +157,15 @@ export function UserActions({ target }: { target: ActionTarget }) {
 
   return (
     <div className="flex flex-col gap-2">
+      {!target.approved && !target.disabled ? (
+        <Button onClick={() => run(() => approveUsers([target.id]))} disabled={pending}>
+          <UserCheck /> Approve account
+        </Button>
+      ) : null}
       {!target.verified ? (
         <div className="grid gap-2 sm:grid-cols-2">
-          <Button onClick={() => run(() => verifyUsers([target.id]))} disabled={pending}>
-            <BadgeCheck /> Verify &amp; give access
+          <Button variant="outline" onClick={() => run(() => verifyUsers([target.id]))} disabled={pending}>
+            <BadgeCheck /> Verify email
           </Button>
           <Button variant="outline" onClick={() => run(() => resendVerification(target.id))} disabled={pending}>
             <Mail /> Resend email
@@ -304,7 +311,11 @@ export function UserActions({ target }: { target: ActionTarget }) {
         title={target.disabled ? 'Enable this user?' : 'Disable this user?'}
         description={
           target.disabled ? (
-            <><strong>{target.email}</strong> will be able to sign in again. Their data was kept.</>
+            target.approved ? (
+              <><strong>{target.email}</strong> will be able to sign in again. Their data was kept.</>
+            ) : (
+              <><strong>{target.email}</strong> goes back to Account approvals. They can sign in once you approve them.</>
+            )
           ) : (
             <><strong>{target.email}</strong> is signed out everywhere and can&apos;t sign in until you enable them again. Nothing is deleted.</>
           )

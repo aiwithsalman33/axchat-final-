@@ -144,15 +144,23 @@ const PILL = 'inline-flex items-center gap-1 rounded-full border px-2 py-0.5 tex
 
 export function StatusPill({
   verified,
+  approved,
   disabled,
 }: {
   verified: boolean;
+  approved: boolean;
   disabled: boolean;
 }) {
   if (disabled)
     return (
       <span className={cn(PILL, 'border-status-critical/30 bg-status-critical/10 text-status-critical')}>
         <Ban className="size-3" /> Disabled
+      </span>
+    );
+  if (verified && !approved)
+    return (
+      <span className={cn(PILL, 'border-status-warning/30 bg-status-warning/10 text-status-warning')}>
+        <Clock className="size-3" /> Needs approval
       </span>
     );
   if (verified)
