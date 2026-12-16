@@ -13,7 +13,7 @@ Production deployment, step by step: [deploy-dokploy.md](./deploy-dokploy.md).
 
 | Service      | Image                                      | Role                                                                                                                                  |
 | ------------ | ------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------- |
-| `caddy`      | `caddy:2.10.2-alpine`                      | The only entry point: HTTP on **8080** → `app`. Compression, security headers, real client IP. Dokploy routes `chat.axxeler.in` here. |
+| `caddy`      | `caddy:2.10.2-alpine`                      | The only entry point: HTTP on **8080** → `app`. Compression, security headers, real client IP. Dokploy routes `axchat.axxeler.in` here. |
 | `app`        | `ghcr.io/aiwithsalman33/axchat-app` (built by GitHub Actions from the `runner` target) | Next.js standalone, non-root, read-only filesystem. CRM, website at `/`, API, webhook, `/admin`.                                      |
 | `cron`       | `curlimages/curl:8.11.1`                   | Calls `/api/{automations,flows,meta,forms}/cron` every minute (`x-cron-secret`).                                                      |
 | `db`         | `pgvector/pgvector:0.8.1-pg17`             | PostgreSQL 17 + pgvector, volume `db-data`, tuned via `PG_*` variables.                                                               |

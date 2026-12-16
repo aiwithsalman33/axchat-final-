@@ -9,8 +9,8 @@
 
 ---
 
-- **App and website:** <https://chat.axxeler.in> (website at `/`, the CRM after sign-in)
-- **Admin panel:** <https://chat.axxeler.in/admin> (platform admins only)
+- **App and website:** <https://axchat.axxeler.in> (website at `/`, the CRM after sign-in)
+- **Admin panel:** <https://axchat.axxeler.in/admin> (platform admins only)
 
 ## Features
 
@@ -70,7 +70,7 @@ More docs: [public API](./docs/public-api.md) ·
 ## Editing the marketing site
 
 The public site lives in `src/app/(marketing)/` and is served at `/` on
-`chat.axxeler.in`, the same domain as the CRM (`/login`, `/dashboard`, …).
+`axchat.axxeler.in`, the same domain as the CRM (`/login`, `/dashboard`, …).
 
 | What                                                          | Where                                   |
 | ------------------------------------------------------------- | --------------------------------------- |

@@ -84,7 +84,7 @@ export async function proxy(request: NextRequest) {
     getSessionCookie(request, { cookiePrefix: COOKIE_PREFIX }) !== null &&
     (await getNativeSessionUser(request.headers).catch(() => null)) !== null;
 
-  // App host root (chat.axxeler.in/): straight into the app.
+  // App host root (axchat.axxeler.in/): straight into the app.
   // /auth/continue picks /admin for platform admins, else /dashboard.
   if (isAppRoot) {
     const url = request.nextUrl.clone();

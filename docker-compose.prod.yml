@@ -7,7 +7,7 @@ name: axchat
 # started as one unit (one Dokploy service). Dokploy → General → Compose
 # path: ./docker-compose.prod.yml
 #
-#   caddy      the only entry point: http :8080 → app (Dokploy: chat.axxeler.in → caddy:8080)
+#   caddy      the only entry point: http :8080 → app (Dokploy: axchat.axxeler.in → caddy:8080)
 #   app        Next.js: the CRM (+ the website at /), one domain
 #   cron       calls the automation / flow / Meta schedulers every minute
 #   db         PostgreSQL 17 + pgvector
@@ -283,7 +283,7 @@ services:
       resources:
         limits: { memory: '${APP_MEMORY_LIMIT:-1024m}' }
 
-  # The single entry point. Dokploy → Domains: chat.axxeler.in → service
+  # The single entry point. Dokploy → Domains: axchat.axxeler.in → service
   # `caddy`, port 8080 (Traefik does HTTPS, Caddy proxies to the app).
   caddy:
     image: caddy:2.10.2-alpine

@@ -7,10 +7,10 @@ import {
 
 const cfg = {
   marketingOrigin: 'https://automatepanuai.axxeler.in',
-  appOrigin: 'https://chat.axxeler.in',
+  appOrigin: 'https://axchat.axxeler.in',
 };
 const MK = 'automatepanuai.axxeler.in';
-const APP = 'chat.axxeler.in';
+const APP = 'axchat.axxeler.in';
 const at = (host: string | null, pathname: string, search = '') =>
   decideHostRouting({ host, pathname, search }, cfg);
 
@@ -81,7 +81,7 @@ describe('marketing host', () => {
     (path, search) => {
       expect(at(MK, path, search)).toEqual({
         kind: 'redirect',
-        location: `https://chat.axxeler.in${path}${search}`,
+        location: `https://axchat.axxeler.in${path}${search}`,
         status: 308,
       });
     }
@@ -140,7 +140,7 @@ describe('single-domain mode and unknown hosts never redirect', () => {
   it('either origin unset → single-domain', () => {
     const single = {
       marketingOrigin: null,
-      appOrigin: 'https://chat.axxeler.in',
+      appOrigin: 'https://axchat.axxeler.in',
     };
     expect(
       decideHostRouting({ host: APP, pathname: '/features/inbox', search: '' }, single)

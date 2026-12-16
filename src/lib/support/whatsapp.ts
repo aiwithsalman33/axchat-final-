@@ -36,7 +36,7 @@ export interface SupportRequest {
   category: SupportCategory;
   subject: string;
   message: string;
-  /** Where the user was, e.g. https://chat.axxeler.in/settings. */
+  /** Where the user was, e.g. https://axchat.axxeler.in/settings. */
   page?: string | null;
   /** The saved ticket's number (#1001…), when saving it worked. */
   ticketNumber?: number | null;

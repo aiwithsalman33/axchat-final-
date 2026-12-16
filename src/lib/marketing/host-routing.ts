@@ -2,7 +2,7 @@
  * Host-based routing for ONE deployment serving two domains:
  *
  *   marketing host (automatepanuai.axxeler.in)  → public site
- *   app host       (chat.axxeler.in)            → the CRM
+ *   app host       (axchat.axxeler.in)          → the CRM
  *
  * Pure function so every rule is unit-tested; src/proxy.ts applies it.
  *
@@ -66,7 +66,7 @@ export function isAlwaysPassPath(pathname: string): boolean {
 export interface HostRoutingConfig {
   /** e.g. https://automatepanuai.axxeler.in (null = not configured) */
   marketingOrigin: string | null;
-  /** e.g. https://chat.axxeler.in (null = not configured) */
+  /** e.g. https://axchat.axxeler.in (null = not configured) */
   appOrigin: string | null;
 }
 

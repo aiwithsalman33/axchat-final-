@@ -8,7 +8,7 @@ import type { Pool } from 'pg';
 import { isCaptchaError } from '@/components/auth/auth-captcha';
 import { nativeAuthOptions } from './auth';
 
-const ORIGIN = 'https://chat.axxeler.in';
+const ORIGIN = 'https://axchat.axxeler.in';
 
 const options = nativeAuthOptions({
   pool: {} as Pool,
@@ -17,7 +17,7 @@ const options = nativeAuthOptions({
   baseURL: ORIGIN,
   trustedOrigins: [ORIGIN],
   production: true,
-  captcha: { secretKey: 'secret', allowedHostnames: ['chat.axxeler.in'] },
+  captcha: { secretKey: 'secret', allowedHostnames: ['axchat.axxeler.in'] },
 });
 
 type OnRequest = (
@@ -106,7 +106,7 @@ describe('sign-in needs a Turnstile token', () => {
   });
 
   it('a valid token on the app hostname passes (the request goes on to Better Auth)', async () => {
-    const spy = siteverify({ success: true, hostname: 'chat.axxeler.in' });
+    const spy = siteverify({ success: true, hostname: 'axchat.axxeler.in' });
     expect(await signIn({ 'x-captcha-response': 'token' })).toBeUndefined();
     const sent = JSON.parse(String(spy.mock.calls[0][1]?.body));
     expect(sent.remoteip).toBe('203.0.113.9');

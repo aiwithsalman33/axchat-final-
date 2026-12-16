@@ -161,7 +161,7 @@ export interface NativeAuthDeps {
 /**
  * Trusted origins for this deployment: exactly the app origin
  * (NEXT_PUBLIC_APP_URL / NEXT_PUBLIC_SITE_URL, else the brand default
- * https://chat.axxeler.in). Never the marketing domain, never a
+ * https://axchat.axxeler.in). Never the marketing domain, never a
  * wildcard, and never plain http in production.
  */
 export function authTrustedOrigins(
@@ -274,7 +274,7 @@ export function nativeAuthOptions(deps: NativeAuthDeps) {
       database: { generateId: 'uuid' },
       cookiePrefix: 'wacrm',
       // Host-only session cookies (no Domain attribute): they belong to
-      // chat.axxeler.in alone and are never sent to the marketing site or
+      // axchat.axxeler.in alone and are never sent to the marketing site or
       // any other *.axxeler.in host. Pinned by native-auth tests.
       crossSubDomainCookies: { enabled: false },
       useSecureCookies: deps.production ?? false,
