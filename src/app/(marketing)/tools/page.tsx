@@ -3,7 +3,7 @@ import { getTranslations } from 'next-intl/server';
 import { TOOLS, toolHref } from '@/content/marketing/tools';
 import { CtaBand, ToolCard } from '@/components/marketing/cards';
 import { PageHero } from '@/components/marketing/page-blocks';
-import { appUrl, Container } from '@/components/marketing/primitives';
+import { Container } from '@/components/marketing/primitives';
 
 export async function generateMetadata(): Promise<Metadata> {
   const t = await getTranslations('Marketing');
@@ -44,7 +44,7 @@ export default async function ToolsHub() {
       <CtaBand
         title={t('cta.title')}
         subtitle={t('cta.subtitle')}
-        primary={{ label: t('cta.primary'), href: appUrl('/signup') }}
+        primary={{ label: t('cta.primary'), href: '/signup' }}
         secondary={{ label: t('cta.secondary'), href: '/contact?topic=demo' }}
       />
     </>

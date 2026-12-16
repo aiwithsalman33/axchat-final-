@@ -13,7 +13,7 @@ import {
 import { TOOLS, toolHref } from '@/content/marketing/tools';
 import { Logo } from './logo';
 import { ThemeToggle } from './theme-toggle';
-import { appUrl, mkButtonClass } from './primitives';
+import { mkButtonClass } from './primitives';
 
 type MenuId = 'product' | 'solutions' | 'resources' | 'tools';
 
@@ -196,11 +196,11 @@ export function Navbar() {
 
         <div className="ml-auto hidden items-center gap-2 lg:flex">
           <ThemeToggle />
-          <a href={appUrl('/login')} className={mkButtonClass('ghost', 'sm')}>
+          <a href="/login" className={mkButtonClass('ghost', 'sm')}>
             {t('nav.signIn')}
           </a>
           <a
-            href={appUrl('/signup')}
+            href="/signup"
             className={mkButtonClass('primary', 'sm')}
           >
             {t('nav.startFree')}
@@ -257,13 +257,13 @@ export function Navbar() {
             ))}
             <div className="grid gap-2 pt-3">
               <a
-                href={appUrl('/signup')}
+                href="/signup"
                 className={mkButtonClass('primary', 'md')}
               >
                 {t('nav.startFree')}
               </a>
               <a
-                href={appUrl('/login')}
+                href="/login"
                 className={mkButtonClass('secondary', 'md')}
               >
                 {t('nav.signIn')}

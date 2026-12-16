@@ -79,7 +79,7 @@ Meta for Developers → your app → **App settings → Basic → App secret**.
 
 ## 6a. Images are built by GitHub (once per push)
 
-Every push to `main` runs **Actions → Docker images**
+Every push to `main` (and to `stage-axchat` and `dev-axchat`, §15) runs **Actions → Docker images**
 (`.github/workflows/docker-images.yml`, about 5–8 minutes). It pushes:
 
 - `ghcr.io/aiwithsalman33/axchat-app:latest` (and `:sha-<commit>`)
@@ -98,10 +98,8 @@ One-time setup after the first run (green tick in the **Actions** tab):
    Autodeploy in Dokploy (otherwise it deploys before the new image is
    ready).
 
-The public URLs (`NEXT_PUBLIC_*`) are baked in by the workflow and default
-to `https://axchat.axxeler.in`. To change them, set repository **variables**
-(Settings → Variables → Actions) `NEXT_PUBLIC_APP_URL` and
-`NEXT_PUBLIC_SITE_URL`, then re-run the workflow.
+No domain is built into the images. Each deployment sets its own with
+`NEXT_PUBLIC_APP_URL` in Dokploy → Environment (see §15 for dev and stage).
 
 ## 6. Create the app in Dokploy
 
@@ -224,6 +222,41 @@ Environment, then redeploy.
 - Database passwords: change them inside Postgres too (`ALTER ROLE …`).
 - `ENCRYPTION_KEY`: **never** on a live install (stored WhatsApp/AI tokens
   become unreadable).
+
+## 15. Dev, stage and production
+
+Same code, same Compose file, three Dokploy apps. Only the branch and the
+Environment differ.
+
+|                       | Dev                          | Stage                          | Production                  |
+| --------------------- | ---------------------------- | ------------------------------ | --------------------------- |
+| Branch                | `dev-axchat`                 | `stage-axchat`                 | `main`                      |
+| `IMAGE_TAG`           | `dev`                        | `stage`                        | `latest`                    |
+| `NEXT_PUBLIC_APP_URL` | `https://<dev domain>`       | `https://<stage domain>`       | `https://axchat.axxeler.in` |
+| Webhook secret (§6a)  | `DOKPLOY_DEPLOY_WEBHOOK_DEV` | `DOKPLOY_DEPLOY_WEBHOOK_STAGE` | `DOKPLOY_DEPLOY_WEBHOOK`    |
+
+**Add an environment:**
+
+1. Add a DNS A record for its domain (§3).
+2. Push to its branch once and wait for **Actions → Docker images**.
+3. Create the Compose app as in §6, choosing that **branch**. Make a new
+   Environment with fresh secrets: `npm run secrets -- --file .env.stage`.
+   Never reuse production's passwords or `ENCRYPTION_KEY`. Set
+   `NEXT_PUBLIC_APP_URL` and `IMAGE_TAG` from the table.
+4. Domains → its own domain → service `caddy`, port **8080**. Deploy.
+
+Each app has its own database, files and users; nothing is shared. Each is
+also a full stack, so check the server has the memory for it (§1).
+
+**Release:** merge `dev-axchat` → `stage-axchat` → `main`. Nothing in the
+code changes on the way.
+
+**Change a domain:** update DNS, the Dokploy domain and
+`NEXT_PUBLIC_APP_URL`, then redeploy. Sign-in, redirects, invite links,
+emails, canonical links and the sitemap all follow. Outside the app, also
+update: the Meta webhook and the Facebook Login domains, the Cloudflare
+Turnstile hostname, and embed snippets or webhook URLs already on
+customers' websites.
 
 ## Troubleshooting
 

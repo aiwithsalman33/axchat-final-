@@ -1,6 +1,9 @@
 import type { MetadataRoute } from 'next';
 import { marketingOrigin } from '@/config/brand';
 
+// Per request: the domain comes from this deployment's env.
+export const dynamic = 'force-dynamic';
+
 // The CRM and auth screens (they also send noindex).
 const PRIVATE = [
   '/api/',

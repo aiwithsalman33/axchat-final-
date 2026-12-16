@@ -3,6 +3,9 @@ import { marketingOrigin } from '@/config/brand';
 import { FEATURE_SLUGS, SOLUTION_SLUGS } from '@/content/marketing/nav';
 import { TOOLS, toolHref } from '@/content/marketing/tools';
 
+// Per request: the domain comes from this deployment's env.
+export const dynamic = 'force-dynamic';
+
 /** Public website pages only (the CRM itself is noindex). */
 export default function sitemap(): MetadataRoute.Sitemap {
   const origin = marketingOrigin();

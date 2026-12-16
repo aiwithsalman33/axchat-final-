@@ -1,14 +1,17 @@
 import { readFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { ImageResponse } from 'next/og';
-import { brand } from '@/config/brand';
+import { brand, marketingOrigin } from '@/config/brand';
+
+export const dynamic = 'force-dynamic';
 
 export const alt = `${brand.name} — WhatsApp CRM`;
 export const size = { width: 1200, height: 630 };
 export const contentType = 'image/png';
 
 /**
- * Default social card for the marketing site (static, built once): the
+ * Default social card for the marketing site (drawn per request: it shows this
+ * deployment's domain): the
  * logo mark and name, the tagline, the product areas and the domain, on
  * white with neutral type and one indigo accent.
  */
@@ -54,7 +57,7 @@ export default async function OpengraphImage() {
         </div>
       </div>
       <div style={{ display: 'flex', fontSize: 26, color: '#4f46e5', fontWeight: 600 }}>
-        {brand.urls.marketing.replace('https://', '')}
+        {new URL(marketingOrigin()).host}
       </div>
     </div>,
     size

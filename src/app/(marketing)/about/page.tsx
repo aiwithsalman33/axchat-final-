@@ -3,7 +3,6 @@ import { brand } from '@/config/brand';
 import { CtaBand } from '@/components/marketing/cards';
 import { PageHero, PointGrid } from '@/components/marketing/page-blocks';
 import {
-  appUrl,
   Section,
   SectionHeader,
 } from '@/components/marketing/primitives';
@@ -68,7 +67,7 @@ export default function AboutPage() {
       <CtaBand
         title="Let’s bring your WhatsApp team together"
         subtitle="Start free, or talk to us about what you need."
-        primary={{ label: 'Start free', href: appUrl('/signup') }}
+        primary={{ label: 'Start free', href: '/signup' }}
         secondary={{ label: 'Contact us', href: '/contact' }}
       />
     </>

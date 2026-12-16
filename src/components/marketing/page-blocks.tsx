@@ -45,7 +45,7 @@ import {
   PipelineVisual,
   WorkspaceVisual,
 } from './page-visuals';
-import { appUrl, Badge, Container, MkButton } from './primitives';
+import { Badge, Container, MkButton } from './primitives';
 
 export const ICONS: Record<IconName, LucideIcon> = {
   inbox: Inbox,
@@ -144,7 +144,7 @@ export function PageHero({
           )}
           {actions && (
             <div className="mt-8 flex flex-col gap-3 sm:flex-row">
-              <MkButton href={appUrl('/signup')} size="lg">
+              <MkButton href="/signup" size="lg">
                 Start free <ArrowRight aria-hidden className="h-4 w-4" />
               </MkButton>
               <MkButton href="/contact?topic=demo" variant="secondary" size="lg">
