@@ -102,6 +102,8 @@ export const AUDIT_LABELS: Record<string, string> = {
   'workspace.logo_remove': 'Removed workspace logo',
   'workspace.logo_approve': 'Approved workspace logo',
   'workspace.logo_reject': 'Rejected workspace logo',
+  'workspace.branding_approve': 'Approved logo & theme',
+  'workspace.branding_reject': 'Rejected logo & theme',
   'support.status': 'Updated support ticket',
 };
 

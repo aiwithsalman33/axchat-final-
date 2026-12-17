@@ -79,6 +79,8 @@ export interface OverviewKpis {
   dealsWon: number
   dealsWonPrevious: number
   dealsWonValue: number
+  /** Won value per currency; '' is a deal saved without one (0035). */
+  dealsWonByCurrency: Record<string, number>
   broadcastDelivered: number
   broadcastRead: number
   broadcastDeliveredPrevious: number
@@ -92,6 +94,8 @@ export interface PipelineStageStat {
   color: string
   dealCount: number
   totalValue: number
+  /** Open value per currency; '' is a deal saved without one (0035). */
+  valueByCurrency: Record<string, number>
 }
 
 export interface PipelineStats {

@@ -20,6 +20,7 @@
 
 import type { DbClient } from '@/lib/db/types'
 import { isUniqueViolation } from '@/lib/contacts/dedupe'
+import { DEFAULT_CURRENCY } from '@/lib/currency'
 import { getT } from '@/lib/i18n/translate'
 import { WEBSITE_FORM_SOURCE } from '@/lib/meta/leads-query'
 
@@ -116,7 +117,7 @@ export async function profileIdsByUser(db: DbClient, accountId: string, userIds:
 /** The workspace's deal currency. */
 export async function accountCurrency(db: DbClient, accountId: string): Promise<string> {
   const { data } = await db.from('accounts').select('default_currency').eq('id', accountId).maybeSingle<{ default_currency: string | null }>()
-  return data?.default_currency || 'USD'
+  return data?.default_currency || DEFAULT_CURRENCY
 }
 
 /** The deal's title: the person's name, else phone, else email. */

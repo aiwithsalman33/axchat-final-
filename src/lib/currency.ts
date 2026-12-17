@@ -13,7 +13,7 @@
 import { getT } from "@/lib/i18n/translate";
 
 /** App-wide fallback when no account/deal currency is available. */
-export const DEFAULT_CURRENCY = "USD";
+export const DEFAULT_CURRENCY = "INR";
 
 export interface CurrencyOption {
   /** ISO-4217 code, e.g. "USD". Stored verbatim in the DB. */
@@ -32,10 +32,10 @@ const t = getT("Currency");
  * list to offer more — nothing else needs to change.
  */
 export const CURRENCIES: CurrencyOption[] = [
+  { code: "INR", label: t("INR"), symbol: "₹" },
   { code: "USD", label: t("USD"), symbol: "$" },
   { code: "EUR", label: t("EUR"), symbol: "€" },
   { code: "GBP", label: t("GBP"), symbol: "£" },
-  { code: "INR", label: t("INR"), symbol: "₹" },
   { code: "AUD", label: t("AUD"), symbol: "A$" },
   { code: "CAD", label: t("CAD"), symbol: "C$" },
   { code: "BRL", label: t("BRL"), symbol: "R$" },
@@ -52,7 +52,7 @@ export const CURRENCIES: CurrencyOption[] = [
 /**
  * Format a deal value as a currency string. Whole-number output
  * (no minor units) — deal values are tracked to the dollar across
- * the app. `currency` defaults to USD so callers with nothing better
+ * the app. `currency` defaults to INR so callers with nothing better
  * stay safe, but pass the account/deal currency wherever known.
  *
  * Total by design: `Intl.NumberFormat` throws a RangeError on a
@@ -82,6 +82,49 @@ export function formatCurrency(
       maximumFractionDigits: 0,
     }).format(amount)}`;
   }
+}
+
+/** The symbol shown beside an amount field: "₹", "$", or the code itself. */
+export function currencySymbol(currency: string): string {
+  return CURRENCIES.find((c) => c.code === currency)?.symbol ?? currency;
+}
+
+/** Deal values added up per currency, e.g. `{ INR: 50000, USD: 200 }`. */
+export type CurrencyTotals = Record<string, number>;
+
+/**
+ * Add up amounts per currency: deals can each have their own, and ₹500
+ * plus $500 is not 1,000 of anything. No currency counts as `fallback`.
+ */
+export function sumByCurrency(
+  items: Iterable<{ value?: number | null; currency?: string | null }>,
+  fallback: string = DEFAULT_CURRENCY,
+): CurrencyTotals {
+  const totals: CurrencyTotals = {};
+  for (const { value, currency } of items) {
+    const code = (currency || fallback).trim();
+    totals[code] = (totals[code] ?? 0) + (Number(value) || 0);
+  }
+  return totals;
+}
+
+/**
+ * Totals as text, the workspace's own currency first and then the
+ * largest: "₹50,000 + $200". Nothing to show reads as zero in `main`.
+ */
+export function formatCurrencyTotals(
+  totals: CurrencyTotals,
+  main: string = DEFAULT_CURRENCY,
+): string {
+  const merged = sumByCurrency(
+    Object.entries(totals).map(([currency, value]) => ({ currency, value })),
+    main,
+  );
+  const parts = Object.entries(merged)
+    .filter(([, value]) => value !== 0)
+    .sort(([a, x], [b, y]) => Number(b === main) - Number(a === main) || y - x);
+  if (parts.length === 0) return formatCurrency(0, main);
+  return parts.map(([code, value]) => formatCurrency(value, code)).join(" + ");
 }
 
 /**

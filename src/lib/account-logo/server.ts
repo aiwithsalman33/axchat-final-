@@ -5,11 +5,14 @@
  *
  * Bytes live in public.account_logos (migration 0024);
  * accounts.logo_updated_at mirrors whether one exists and when it
- * last changed.
+ * last changed. The theme colour is accounts.brand_color. A workspace
+ * changes either one through a single request a platform admin approves
+ * (public.account_logo_requests, migrations 0025 and 0036).
  */
 import { NextResponse } from 'next/server';
 import type { Pool, PoolClient } from 'pg';
 
+import { normalizeBrandColor } from '@/lib/brand-color';
 import { readCappedBytes } from '@/lib/whatsapp/webhook-body';
 import { LOGO_MAX_BYTES, type LogoErrorCode, type LogoMime } from './shared';
 
@@ -74,31 +77,85 @@ export async function readImageUpload<M extends ImageMime>(
   request: Request,
   opts: { maxBytes: number; sniff: (b: Uint8Array) => M | null },
 ): Promise<ParsedImage<M>> {
+  const form = await readUploadForm(request, opts.maxBytes);
+  if (!form.ok) return form;
+  const f = form.data.get('file');
+  if (!(f instanceof File)) return { ok: false, response: logoError('invalid_body', 400) };
+  return readImageFile(f, opts);
+}
+
+/** The multipart form itself, refused once it outgrows `maxBytes` plus its envelope. */
+async function readUploadForm(
+  request: Request,
+  maxBytes: number,
+): Promise<{ ok: true; data: FormData } | { ok: false; response: NextResponse }> {
   const contentType = request.headers.get('content-type') ?? '';
   if (!contentType.startsWith('multipart/form-data')) {
     return { ok: false, response: logoError('invalid_body', 400) };
   }
-  const raw = await readCappedBytes(request, opts.maxBytes + ENVELOPE_BYTES);
+  const raw = await readCappedBytes(request, maxBytes + ENVELOPE_BYTES);
   if (raw === null) return { ok: false, response: logoError('too_large', 413) };
-
-  let file: File;
   try {
     const data = await new Response(new Uint8Array(raw), {
       headers: { 'content-type': contentType },
     }).formData();
-    const f = data.get('file');
-    if (!(f instanceof File)) return { ok: false, response: logoError('invalid_body', 400) };
-    file = f;
+    return { ok: true, data };
   } catch {
     return { ok: false, response: logoError('invalid_body', 400) };
   }
+}
 
+async function readImageFile<M extends ImageMime>(
+  file: File,
+  opts: { maxBytes: number; sniff: (b: Uint8Array) => M | null },
+): Promise<ParsedImage<M>> {
   if (file.size === 0) return { ok: false, response: logoError('empty', 400) };
   if (file.size > opts.maxBytes) return { ok: false, response: logoError('too_large', 413) };
   const bytes = Buffer.from(await file.arrayBuffer());
   const mime = opts.sniff(bytes);
   if (!mime) return { ok: false, response: logoError('file_type', 415) };
   return { ok: true, bytes, mime };
+}
+
+/** What a workspace asks to change. A missing key leaves that part alone. */
+export interface BrandingChange {
+  /** A new logo, or 'remove' to go back to the product mark. */
+  logo?: { bytes: Buffer; mime: LogoMime } | 'remove';
+  /** `#rrggbb`, or null for the product default. */
+  color?: string | null;
+}
+
+/**
+ * Read a branding request (multipart): `file` is a new logo, `logo=remove`
+ * takes the current one away, `color` is a hex colour or `default`. At
+ * least one of them.
+ */
+export async function readBrandingRequest(
+  request: Request,
+): Promise<{ ok: true; change: BrandingChange } | { ok: false; response: NextResponse }> {
+  const form = await readUploadForm(request, LOGO_MAX_BYTES);
+  if (!form.ok) return form;
+  const invalid = { ok: false as const, response: logoError('invalid_body', 400) };
+  const change: BrandingChange = {};
+
+  const file = form.data.get('file');
+  if (file instanceof File) {
+    const image = await readImageFile(file, { maxBytes: LOGO_MAX_BYTES, sniff: sniffLogoMime });
+    if (!image.ok) return image;
+    change.logo = { bytes: image.bytes, mime: image.mime };
+  } else if (form.data.get('logo') === 'remove') {
+    change.logo = 'remove';
+  }
+
+  const color = form.data.get('color');
+  if (color !== null) {
+    const hex = color === 'default' ? null : normalizeBrandColor(color);
+    if (hex === null && color !== 'default') return invalid;
+    change.color = hex;
+  }
+
+  if (change.logo === undefined && change.color === undefined) return invalid;
+  return { ok: true, change };
 }
 
 type Db = Pick<Pool, 'query'> | Pick<PoolClient, 'query'>;
@@ -176,20 +233,26 @@ export async function saveLogo(
 
 // ------------------------------------------------- approval requests
 
-export type LogoRequestStatus = 'pending' | 'rejected';
+export type BrandingRequestStatus = 'pending' | 'rejected';
 
 /** What the workspace may see about its latest request (no bytes). */
-export interface LogoRequestInfo {
-  status: LogoRequestStatus;
+export interface BrandingRequestInfo {
+  status: BrandingRequestStatus;
   requested_at: string;
   reviewed_at: string | null;
   review_note: string | null;
+  logo_change: 'set' | 'remove' | null;
+  color_change: boolean;
+  /** The colour asked for; null with color_change means the default. */
+  brand_color: string | null;
 }
 
-export async function loadLogoRequest(db: Db, accountId: string): Promise<LogoRequestInfo | null> {
-  const { rows } = await db.query<LogoRequestInfo>(
-    `SELECT status, requested_at, reviewed_at, review_note
-       FROM public.account_logo_requests WHERE account_id = $1`,
+const REQUEST_COLUMNS =
+  'status, requested_at, reviewed_at, review_note, logo_change, color_change, brand_color';
+
+export async function loadBrandingRequest(db: Db, accountId: string): Promise<BrandingRequestInfo | null> {
+  const { rows } = await db.query<BrandingRequestInfo>(
+    `SELECT ${REQUEST_COLUMNS} FROM public.account_logo_requests WHERE account_id = $1`,
     [accountId],
   );
   return rows[0] ?? null;
@@ -200,41 +263,60 @@ export async function loadPendingLogo(db: Db, accountId: string): Promise<Stored
   const { rows } = await db.query<StoredLogo>(
     `SELECT data, mime, requested_at AS updated_at
        FROM public.account_logo_requests
-      WHERE account_id = $1 AND status = 'pending'`,
+      WHERE account_id = $1 AND status = 'pending' AND data IS NOT NULL`,
     [accountId],
   );
   return rows[0] ?? null;
 }
 
 /**
- * Ask for a new logo (workspace admins). Replaces any earlier request.
- * Returns the request, or null when the workspace doesn't exist.
+ * Ask for a new logo, a new colour or both (workspace admins). A request
+ * that is still pending keeps the part this one doesn't mention, so the
+ * platform admin always has a single request to decide on; a rejected
+ * one is replaced. Returns the request, or null when the workspace
+ * doesn't exist.
  */
-export async function submitLogoRequest(
+export async function submitBrandingRequest(
   db: Db,
   accountId: string,
-  bytes: Buffer,
-  mime: LogoMime,
+  change: BrandingChange,
   userId: string,
-): Promise<LogoRequestInfo | null> {
-  const { rows } = await db.query<LogoRequestInfo>(
-    `INSERT INTO public.account_logo_requests
-            (account_id, status, data, mime, requested_by, requested_at,
-             reviewed_by, reviewed_at, review_note)
-     SELECT a.id, 'pending', $2, $3, $4, now(), NULL, NULL, NULL
+): Promise<BrandingRequestInfo | null> {
+  const logo = change.logo;
+  const image = logo && logo !== 'remove' ? logo : null;
+  const { rows } = await db.query<BrandingRequestInfo>(
+    `INSERT INTO public.account_logo_requests AS r
+            (account_id, status, logo_change, data, mime, color_change, brand_color,
+             requested_by, requested_at)
+     SELECT a.id, 'pending', $2::text, $3::bytea, $4::text, $5::boolean, $6::text, $7::uuid, now()
        FROM public.accounts a WHERE a.id = $1
-     ON CONFLICT (account_id) DO UPDATE
-       SET status = 'pending', data = EXCLUDED.data, mime = EXCLUDED.mime,
-           requested_by = EXCLUDED.requested_by, requested_at = EXCLUDED.requested_at,
-           reviewed_by = NULL, reviewed_at = NULL, review_note = NULL
-     RETURNING status, requested_at, reviewed_at, review_note`,
-    [accountId, bytes, mime, userId],
+     ON CONFLICT (account_id) DO UPDATE SET
+       logo_change = CASE WHEN $2::text IS NULL AND r.status = 'pending'
+                          THEN r.logo_change ELSE EXCLUDED.logo_change END,
+       data = CASE WHEN $2::text IS NULL AND r.status = 'pending' THEN r.data ELSE EXCLUDED.data END,
+       mime = CASE WHEN $2::text IS NULL AND r.status = 'pending' THEN r.mime ELSE EXCLUDED.mime END,
+       color_change = EXCLUDED.color_change OR (r.status = 'pending' AND r.color_change),
+       brand_color = CASE WHEN NOT EXCLUDED.color_change AND r.status = 'pending'
+                          THEN r.brand_color ELSE EXCLUDED.brand_color END,
+       status = 'pending',
+       requested_by = EXCLUDED.requested_by, requested_at = EXCLUDED.requested_at,
+       reviewed_by = NULL, reviewed_at = NULL, review_note = NULL
+     RETURNING ${REQUEST_COLUMNS}`,
+    [
+      accountId,
+      logo === undefined ? null : logo === 'remove' ? 'remove' : 'set',
+      image?.bytes ?? null,
+      image?.mime ?? null,
+      change.color !== undefined,
+      change.color ?? null,
+      userId,
+    ],
   );
   return rows[0] ?? null;
 }
 
 /** Withdraw a pending request, or clear a rejection notice. */
-export async function clearLogoRequest(db: Db, accountId: string): Promise<boolean> {
+export async function clearBrandingRequest(db: Db, accountId: string): Promise<boolean> {
   const { rowCount } = await db.query(
     'DELETE FROM public.account_logo_requests WHERE account_id = $1',
     [accountId],
@@ -242,49 +324,80 @@ export async function clearLogoRequest(db: Db, accountId: string): Promise<boole
   return (rowCount ?? 0) > 0;
 }
 
+/** What an approval put live. */
+export interface AppliedBranding {
+  logo: 'set' | 'remove' | null;
+  color: boolean;
+}
+
 /**
- * Approve the pending request: it becomes the live logo. Returns the new
- * logo_updated_at, or null when there is no pending request.
+ * Approve the pending request: its logo and colour go live together.
+ * `requestedAt` is the version the admin looked at; a request that was
+ * changed since (or is gone) is left alone and this returns null.
  */
-export async function approveLogoRequest(
+export async function approveBrandingRequest(
   pool: Pool,
   accountId: string,
   adminId: string,
-): Promise<string | null> {
+  requestedAt: string,
+): Promise<AppliedBranding | null> {
   return inTransaction(pool, async (client) => {
-    const { rows } = await client.query<{ data: Buffer; mime: string; requested_by: string | null }>(
-      `SELECT data, mime, requested_by FROM public.account_logo_requests
+    const { rows } = await client.query<{
+      logo_change: 'set' | 'remove' | null;
+      data: Buffer | null;
+      mime: string | null;
+      color_change: boolean;
+      brand_color: string | null;
+      requested_by: string | null;
+    }>(
+      `SELECT logo_change, data, mime, color_change, brand_color, requested_by
+         FROM public.account_logo_requests
         WHERE account_id = $1 AND status = 'pending'
+          AND date_trunc('milliseconds', requested_at) = $2::timestamptz
         FOR UPDATE`,
-      [accountId],
+      [accountId, requestedAt],
     );
     const req = rows[0];
     if (!req) return null;
-    const at = await writeLogo(client, accountId, req.data, req.mime, req.requested_by ?? adminId);
-    if (!at) return null;
+    if (req.logo_change === 'set' && req.data && req.mime) {
+      await writeLogo(client, accountId, req.data, req.mime, req.requested_by ?? adminId);
+    } else if (req.logo_change === 'remove') {
+      await deleteLogo(client, accountId);
+    }
+    if (req.color_change) {
+      await client.query(
+        'UPDATE public.accounts SET brand_color = $2, updated_at = now() WHERE id = $1',
+        [accountId, req.brand_color],
+      );
+    }
     await client.query('DELETE FROM public.account_logo_requests WHERE account_id = $1', [accountId]);
-    return at;
+    return { logo: req.logo_change, color: req.color_change };
   });
 }
 
-/** Reject the pending request. Returns whether there was one. */
-export async function rejectLogoRequest(
+/**
+ * Reject the pending request, logo and colour alike. Returns whether the
+ * version the admin looked at was still the one waiting.
+ */
+export async function rejectBrandingRequest(
   db: Db,
   accountId: string,
   adminId: string,
   note: string | null,
+  requestedAt: string,
 ): Promise<boolean> {
   const { rowCount } = await db.query(
     `UPDATE public.account_logo_requests
         SET status = 'rejected', data = NULL, mime = NULL,
             reviewed_by = $2, reviewed_at = now(), review_note = $3
-      WHERE account_id = $1 AND status = 'pending'`,
-    [accountId, adminId, note],
+      WHERE account_id = $1 AND status = 'pending'
+        AND date_trunc('milliseconds', requested_at) = $4::timestamptz`,
+    [accountId, adminId, note, requestedAt],
   );
   return (rowCount ?? 0) > 0;
 }
 
-export interface PendingLogoRow {
+export interface PendingBrandingRow {
   account_id: string;
   workspace_name: string;
   owner_user_id: string;
@@ -293,17 +406,25 @@ export interface PendingLogoRow {
   requester_email: string | null;
   requester_name: string | null;
   requested_at: string;
-  size: number;
+  /** Size of the new image; null when the logo isn't being replaced. */
+  size: number | null;
+  logo_change: 'set' | 'remove' | null;
+  color_change: boolean;
+  /** The colour asked for, and the one in use now (null = default). */
+  brand_color: string | null;
+  current_color: string | null;
   logo_updated_at: string | null;
 }
 
 /** Every pending request, oldest first (admin console). */
-export async function listPendingLogoRequests(db: Db): Promise<PendingLogoRow[]> {
-  const { rows } = await db.query<PendingLogoRow>(
+export async function listPendingBrandingRequests(db: Db): Promise<PendingBrandingRow[]> {
+  const { rows } = await db.query<PendingBrandingRow>(
     `SELECT r.account_id, a.name AS workspace_name, a.owner_user_id,
             o.email AS owner_email, r.requested_by,
             q.email AS requester_email, q.name AS requester_name,
-            r.requested_at, octet_length(r.data)::int AS size, a.logo_updated_at
+            r.requested_at, octet_length(r.data)::int AS size,
+            r.logo_change, r.color_change, r.brand_color,
+            a.brand_color AS current_color, a.logo_updated_at
        FROM public.account_logo_requests r
        JOIN public.accounts a ON a.id = r.account_id
        LEFT JOIN auth.users o ON o.id = a.owner_user_id
@@ -314,35 +435,30 @@ export async function listPendingLogoRequests(db: Db): Promise<PendingLogoRow[]>
   return rows;
 }
 
-export async function countPendingLogoRequests(db: Db): Promise<number> {
+export async function countPendingBrandingRequests(db: Db): Promise<number> {
   const { rows } = await db.query<{ n: number }>(
     `SELECT count(*)::int AS n FROM public.account_logo_requests WHERE status = 'pending'`,
   );
   return rows[0]?.n ?? 0;
 }
 
-/** Remove a workspace's logo. Returns whether there was one. */
+/** Remove the live logo inside an open transaction. Returns whether there was one. */
+async function deleteLogo(client: PoolClient, accountId: string): Promise<boolean> {
+  const { rowCount } = await client.query(
+    'DELETE FROM public.account_logos WHERE account_id = $1',
+    [accountId],
+  );
+  await client.query(
+    `UPDATE public.accounts SET logo_updated_at = NULL, updated_at = now()
+      WHERE id = $1 AND logo_updated_at IS NOT NULL`,
+    [accountId],
+  );
+  return (rowCount ?? 0) > 0;
+}
+
+/** Remove a workspace's logo right away (platform admins). Returns whether there was one. */
 export async function removeLogo(pool: Pool, accountId: string): Promise<boolean> {
-  const client = await pool.connect();
-  try {
-    await client.query('BEGIN');
-    const { rowCount } = await client.query(
-      'DELETE FROM public.account_logos WHERE account_id = $1',
-      [accountId],
-    );
-    await client.query(
-      `UPDATE public.accounts SET logo_updated_at = NULL, updated_at = now()
-        WHERE id = $1 AND logo_updated_at IS NOT NULL`,
-      [accountId],
-    );
-    await client.query('COMMIT');
-    return (rowCount ?? 0) > 0;
-  } catch (err) {
-    await client.query('ROLLBACK').catch(() => {});
-    throw err;
-  } finally {
-    client.release();
-  }
+  return inTransaction(pool, (client) => deleteLogo(client, accountId));
 }
 
 /**

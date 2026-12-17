@@ -11,7 +11,7 @@ import {
   TooltipTrigger,
 } from "@/components/ui/tooltip";
 import { useAuth } from "@/hooks/use-auth";
-import { formatCurrency } from "@/lib/currency";
+import { formatCurrencyTotals, sumByCurrency, type CurrencyTotals } from "@/lib/currency";
 import { useTranslations } from "next-intl";
 
 interface PipelineAnalyticsProps {
@@ -52,16 +52,22 @@ export function PipelineAnalytics({ stages, deals }: PipelineAnalyticsProps) {
     const openDeals = active.filter((d) => d.status !== "won");
 
     const totalCount = active.length;
-    const totalValue = active.reduce((sum, d) => sum + Number(d.value || 0), 0);
-    const avgValue = totalCount > 0 ? totalValue / totalCount : 0;
+    // Per currency: each deal can have its own.
+    const totalValue = sumByCurrency(active, defaultCurrency);
+    const counts = sumByCurrency(active.map((d) => ({ value: 1, currency: d.currency })), defaultCurrency);
+    const avgValue: CurrencyTotals = Object.fromEntries(
+      Object.entries(totalValue).map(([code, total]) => [code, total / counts[code]]),
+    );
 
     const stageById = new Map(sortedStages.map((s) => [s.id, s]));
-    const weightedValue = openDeals.reduce((sum, d) => {
-      const stage = stageById.get(d.stage_id);
-      if (!stage) return sum;
-      const prob = computeStageProbability(stage, sortedStages);
-      return sum + Number(d.value || 0) * prob;
-    }, 0);
+    const weightedValue = sumByCurrency(
+      openDeals.map((d) => {
+        const stage = stageById.get(d.stage_id);
+        const prob = stage ? computeStageProbability(stage, sortedStages) : 0;
+        return { value: Number(d.value || 0) * prob, currency: d.currency };
+      }),
+      defaultCurrency,
+    );
 
     const now = new Date();
     const monthStart = new Date(now.getFullYear(), now.getMonth(), 1);
@@ -84,7 +90,7 @@ export function PipelineAnalytics({ stages, deals }: PipelineAnalyticsProps) {
       wonThisMonth,
       lostThisMonth,
     };
-  }, [deals, sortedStages]);
+  }, [deals, sortedStages, defaultCurrency]);
 
   const info = (label: string, tooltip: string) => (
     <Tooltip>
@@ -118,17 +124,17 @@ export function PipelineAnalytics({ stages, deals }: PipelineAnalyticsProps) {
         <StatTile
           label={t("pipelineValue")}
           info={info(t("pipelineValue"), t("pipelineValueTooltip"))}
-          value={formatCurrency(stats.totalValue, defaultCurrency)}
+          value={formatCurrencyTotals(stats.totalValue, defaultCurrency)}
         />
         <StatTile
           label={t("avgDealSize")}
           info={info(t("avgDealSize"), t("avgDealSizeTooltip"))}
-          value={formatCurrency(stats.avgValue, defaultCurrency)}
+          value={formatCurrencyTotals(stats.avgValue, defaultCurrency)}
         />
         <StatTile
           label={t("weightedValue")}
           info={info(t("weightedValue"), t("weightedValueTooltip"))}
-          value={formatCurrency(stats.weightedValue, defaultCurrency)}
+          value={formatCurrencyTotals(stats.weightedValue, defaultCurrency)}
         />
         <StatTile
           label={t("wonLost")}

@@ -29,7 +29,7 @@ const NAV = [
   { href: '/admin/users', label: 'Users', icon: Users },
   { href: '/admin/approvals', label: 'Account approvals', icon: UserCheck, badge: 'approvals' as const },
   { href: '/admin/verification', label: 'Verification', icon: BadgeCheck, badge: 'pending' as const },
-  { href: '/admin/logos', label: 'Logo approvals', icon: ImageIcon, badge: 'logos' as const },
+  { href: '/admin/logos', label: 'Logo & theme approvals', icon: ImageIcon, badge: 'logos' as const },
   { href: '/admin/support', label: 'Support', icon: LifeBuoy, badge: 'support' as const },
   { href: '/admin/settings', label: 'Settings', icon: Settings },
 ];
@@ -58,7 +58,7 @@ export function AdminShell({
   pendingCount: number;
   /** New accounts waiting for an admin's approval. */
   pendingApprovals?: number;
-  /** Workspace logos waiting for approval. */
+  /** Logo and theme colour requests waiting for approval. */
   pendingLogos?: number;
   /** Support tickets nobody has picked up yet. */
   openTickets?: number;

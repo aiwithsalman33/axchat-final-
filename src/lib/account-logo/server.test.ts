@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import { readImageUpload, readLogoUpload, sniffImageMime, sniffLogoMime } from './server';
+import { readBrandingRequest, readImageUpload, readLogoUpload, sniffImageMime, sniffLogoMime } from './server';
 import { AVATAR_MAX_BYTES, avatarUrl } from '@/lib/avatars/server';
 import { adminLogoUrl, LOGO_MAX_BYTES, ownLogoUrl } from './shared';
 
@@ -129,5 +129,47 @@ describe('avatarUrl', () => {
   it('versions the photo URL by its update time', () => {
     const at = '2026-12-11T17:49:00.000Z';
     expect(avatarUrl('u-1', at)).toBe(`/api/profile/avatar/u-1?v=${new Date(at).getTime()}`);
+  });
+});
+
+describe('readBrandingRequest', () => {
+  async function ask(fields: Record<string, string | File>): Promise<Request> {
+    const form = new FormData();
+    for (const [k, v] of Object.entries(fields)) form.append(k, v);
+    const encoded = new Response(form);
+    return new Request('http://localhost/api/account/branding', {
+      method: 'POST',
+      headers: { 'content-type': encoded.headers.get('content-type')! },
+      body: await encoded.arrayBuffer(),
+    });
+  }
+  const logo = () => new File([PNG], 'logo.png', { type: 'image/png' });
+
+  it('reads a logo and a colour from one request', async () => {
+    const r = await readBrandingRequest(await ask({ file: logo(), color: '#DC2626' }));
+    expect(r.ok).toBe(true);
+    if (!r.ok) return;
+    expect(r.change.color).toBe('#dc2626');
+    expect(r.change.logo).toMatchObject({ mime: 'image/png' });
+  });
+
+  it('leaves out what was not asked for', async () => {
+    const r = await readBrandingRequest(await ask({ color: 'default' }));
+    expect(r).toEqual({ ok: true, change: { color: null } });
+    const removal = await readBrandingRequest(await ask({ logo: 'remove' }));
+    expect(removal).toEqual({ ok: true, change: { logo: 'remove' } });
+  });
+
+  it('refuses an empty request, a bad colour and a bad image', async () => {
+    for (const [fields, status] of [
+      [{ note: 'hi' }, 400],
+      [{ color: 'red' }, 400],
+      [{ color: '' }, 400],
+      [{ file: new File([SVG], 'logo.png', { type: 'image/png' }), color: '#dc2626' }, 415],
+    ] as const) {
+      const r = await readBrandingRequest(await ask(fields));
+      expect(r.ok).toBe(false);
+      if (!r.ok) expect(r.response.status).toBe(status);
+    }
   });
 });

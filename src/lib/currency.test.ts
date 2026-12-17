@@ -3,7 +3,10 @@ import {
   CURRENCIES,
   DEFAULT_CURRENCY,
   formatCurrency,
+  currencySymbol,
   formatCurrencyShort,
+  formatCurrencyTotals,
+  sumByCurrency,
 } from "./currency";
 
 describe("formatCurrency", () => {
@@ -14,7 +17,9 @@ describe("formatCurrency", () => {
     expect(out).not.toContain(".00");
   });
 
-  it("defaults to USD when no currency is given", () => {
+  it("defaults to Indian rupees when no currency is given", () => {
+    expect(DEFAULT_CURRENCY).toBe("INR");
+    expect(CURRENCIES[0].code).toBe("INR");
     expect(formatCurrency(10)).toBe(formatCurrency(10, DEFAULT_CURRENCY));
   });
 
@@ -61,5 +66,40 @@ describe("formatCurrencyShort", () => {
 
   it("falls back to the code prefix for unknown currencies (no throw)", () => {
     expect(formatCurrencyShort(1_000, "ZZZ")).toBe("ZZZ 1.0k");
+  });
+});
+
+describe("per-currency totals", () => {
+  const deals = [
+    { value: 500, currency: "USD" },
+    { value: 40_000, currency: "INR" },
+    { value: 10_000, currency: null },
+    { value: null, currency: "EUR" },
+  ];
+
+  it("never adds different currencies together", () => {
+    expect(sumByCurrency(deals, "INR")).toEqual({ USD: 500, INR: 50_000, EUR: 0 });
+  });
+
+  it("shows the workspace currency first, then the rest, without zeros", () => {
+    const inr = formatCurrency(50_000, "INR");
+    const usd = formatCurrency(500, "USD");
+    const totals = sumByCurrency(deals, "INR");
+    expect(formatCurrencyTotals(totals, "INR")).toBe(`${inr} + ${usd}`);
+    expect(formatCurrencyTotals(totals, "USD")).toBe(`${usd} + ${inr}`);
+  });
+
+  it("reads as zero in the workspace currency when there is nothing", () => {
+    expect(formatCurrencyTotals({}, "INR")).toBe(formatCurrency(0, "INR"));
+    expect(formatCurrencyTotals({ USD: 0 }, "INR")).toBe(formatCurrency(0, "INR"));
+  });
+
+  it("counts values saved without a currency as the workspace's", () => {
+    expect(formatCurrencyTotals({ "": 100, INR: 50 }, "INR")).toBe(formatCurrency(150, "INR"));
+  });
+
+  it("has a symbol for every offered currency and the code for others", () => {
+    expect(currencySymbol("INR")).toBe("₹");
+    expect(currencySymbol("ZZZ")).toBe("ZZZ");
   });
 });

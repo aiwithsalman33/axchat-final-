@@ -15,7 +15,7 @@ import {
   CardTitle,
 } from '@/components/ui/card'
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
-import { formatCurrency } from '@/lib/currency'
+import { formatCurrencyTotals, sumByCurrency } from '@/lib/currency'
 import { ratio, type DashboardOverview } from '@/lib/dashboard/overview'
 import { EmptyState } from '@/components/ui/empty-state'
 import { Skeleton } from '@/components/ui/skeleton'
@@ -34,8 +34,14 @@ export function PipelineCard({
   const pipelines = data?.pipeline.pipelines ?? []
   const pipelineId = chosen && pipelines.some((p) => p.id === chosen) ? chosen : (pipelines[0]?.id ?? null)
   const stages = (data?.pipeline.stages ?? []).filter((s) => s.pipelineId === pipelineId)
-  const maxValue = Math.max(1, ...stages.map((s) => s.totalValue))
-  const openValue = stages.reduce((sum, s) => sum + s.totalValue, 0)
+  const openValue = sumByCurrency(
+    stages.flatMap((s) => Object.entries(s.valueByCurrency).map(([code, value]) => ({ currency: code, value }))),
+    currency,
+  )
+  // Amounts in different currencies don't compare, so the bars then show deal counts.
+  const mixed = Object.values(openValue).filter((v) => v !== 0).length > 1
+  const barSize = (s: (typeof stages)[number]) => (mixed ? s.dealCount : s.totalValue)
+  const maxBar = Math.max(1, ...stages.map(barSize))
   const openDeals = stages.reduce((sum, s) => sum + s.dealCount, 0)
   const stats = data?.pipeline.stats.find((s) => s.pipelineId === pipelineId) ?? null
   const winRate = stats ? ratio(stats.won, stats.won + stats.lost) : null
@@ -86,11 +92,11 @@ export function PipelineCard({
                 <div className="h-4 rounded bg-muted">
                   <div
                     className="h-full rounded bg-primary"
-                    style={{ width: `${(s.totalValue / maxValue) * 100}%` }}
+                    style={{ width: `${(barSize(s) / maxBar) * 100}%` }}
                   />
                 </div>
                 <span className="text-right font-medium text-foreground tabular-nums">
-                  {formatCurrency(s.totalValue, currency)}
+                  {formatCurrencyTotals(s.valueByCurrency, currency)}
                 </span>
               </li>
             ))}
@@ -101,7 +107,7 @@ export function PipelineCard({
             <div className="flex flex-wrap justify-between gap-x-4 gap-y-1">
               <span>
                 {t('open')}{' '}
-                <b className="font-semibold text-foreground tabular-nums">{formatCurrency(openValue, currency)}</b>
+                <b className="font-semibold text-foreground tabular-nums">{formatCurrencyTotals(openValue, currency)}</b>
               </span>
               <span>
                 {t('winRate')}{' '}

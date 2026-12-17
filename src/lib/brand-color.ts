@@ -1,7 +1,8 @@
 /**
  * Workspace theme colour (accounts.brand_color, migration 0028).
  *
- * A workspace admin picks one colour in Settings → Workspace logo. It
+ * A workspace admin picks one colour in Settings → Logo & theme; a
+ * platform admin approves it together with the logo (/admin/logos). It
  * replaces the product's indigo everywhere in the user panel for every
  * member of that workspace: buttons, links, focus rings, the active
  * sidebar item, soft badges and charts. Surfaces stay white and the
