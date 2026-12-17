@@ -18,7 +18,7 @@ import { revalidatePath } from 'next/cache';
 import { headers } from 'next/headers';
 import type { PoolClient } from 'pg';
 
-import { approveLogoRequest, rejectLogoRequest } from '@/lib/account-logo/server';
+import { approveBrandingRequest, rejectBrandingRequest } from '@/lib/account-logo/server';
 import { isTicketStatus, setTicketStatus, type TicketStatus } from '@/lib/support/tickets';
 import { appOrigin } from '@/config/brand';
 import { mailer } from '@/lib/email/mailer';
@@ -395,7 +395,7 @@ export async function changeOwnPassword(
   });
 }
 
-// ---------------------------------------------------- workspace logos
+// ---------------------------------------------------- workspace logo & theme
 
 interface LogoWorkspace {
   id: string;
@@ -416,33 +416,52 @@ async function loadLogoWorkspace(accountId: unknown): Promise<LogoWorkspace> {
   return rows[0] ?? fail('This workspace no longer exists.');
 }
 
-/** Approve a workspace's pending logo: it replaces the live one. */
-export async function approveWorkspaceLogo(accountId: string): Promise<ActionResult> {
-  return run('approveWorkspaceLogo', async (admin) => {
+const BRANDING_GONE = 'This request was changed or withdrawn. Check the latest version and try again.';
+
+function validRequestedAt(v: unknown): string {
+  if (typeof v !== 'string' || Number.isNaN(Date.parse(v))) fail('Unknown request.');
+  return new Date(v).toISOString();
+}
+
+/**
+ * Approve a workspace's pending request: its new logo and theme colour go
+ * live together. `requestedAt` is the version shown to the admin.
+ */
+export async function approveWorkspaceBranding(accountId: string, requestedAt: string): Promise<ActionResult> {
+  return run('approveWorkspaceBranding', async (admin) => {
+    const at = validRequestedAt(requestedAt);
     const ws = await loadLogoWorkspace(accountId);
-    const at = await approveLogoRequest(authPool(), ws.id, admin.id);
-    if (!at) fail('There is no logo waiting for approval in this workspace.');
-    await audit(authPool(), admin, 'workspace.logo_approve', { id: ws.owner_user_id, email: ws.owner_email }, {
+    const applied = await approveBrandingRequest(authPool(), ws.id, admin.id, at);
+    if (!applied) fail(BRANDING_GONE);
+    await audit(authPool(), admin, 'workspace.branding_approve', { id: ws.owner_user_id, email: ws.owner_email }, {
       workspace_id: ws.id,
       workspace_name: ws.name,
+      logo: applied.logo,
+      color: applied.color,
     });
-    return `The new logo for ${ws.name} is live.`;
+    const what = applied.logo && applied.color ? 'logo and theme colour' : applied.logo ? 'logo' : 'theme colour';
+    return `The new ${what} for ${ws.name} ${applied.logo && applied.color ? 'are' : 'is'} live.`;
   });
 }
 
-/** Reject a workspace's pending logo, with an optional note for them. */
-export async function rejectWorkspaceLogo(accountId: string, note: string): Promise<ActionResult> {
-  return run('rejectWorkspaceLogo', async (admin) => {
+/** Reject a workspace's pending request, with an optional note for them. */
+export async function rejectWorkspaceBranding(
+  accountId: string,
+  requestedAt: string,
+  note: string,
+): Promise<ActionResult> {
+  return run('rejectWorkspaceBranding', async (admin) => {
+    const at = validRequestedAt(requestedAt);
     const ws = await loadLogoWorkspace(accountId);
     const clean = typeof note === 'string' ? note.trim().slice(0, 500) : '';
-    const done = await rejectLogoRequest(authPool(), ws.id, admin.id, clean || null);
-    if (!done) fail('There is no logo waiting for approval in this workspace.');
-    await audit(authPool(), admin, 'workspace.logo_reject', { id: ws.owner_user_id, email: ws.owner_email }, {
+    const done = await rejectBrandingRequest(authPool(), ws.id, admin.id, clean || null, at);
+    if (!done) fail(BRANDING_GONE);
+    await audit(authPool(), admin, 'workspace.branding_reject', { id: ws.owner_user_id, email: ws.owner_email }, {
       workspace_id: ws.id,
       workspace_name: ws.name,
       note: clean || null,
     });
-    return `The logo for ${ws.name} was rejected.`;
+    return `The request from ${ws.name} was rejected.`;
   });
 }
 

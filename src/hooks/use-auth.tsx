@@ -51,8 +51,8 @@ interface Profile {
 interface AccountSummary {
   id: string;
   name: string;
-  /** Default deal currency (ISO-4217). NOT NULL DEFAULT 'USD' in the
-   *  DB (migration 021); narrowed to DEFAULT_CURRENCY when absent. */
+  /** Default deal currency (ISO-4217). NOT NULL DEFAULT 'INR' in the
+   *  DB (migration 0035); narrowed to DEFAULT_CURRENCY when absent. */
   default_currency: string;
   /** When the workspace logo last changed; null when it has none
    *  (migration 0024). See ownLogoUrl() in @/lib/account-logo/shared. */
@@ -255,7 +255,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
           const { data: account, error: accountErr } = await db
             .from("accounts")
             // default_currency added in migration 021; narrowed to the
-            // USD fallback below for older schemas where it reads null.
+            // INR fallback below for older schemas where it reads null.
             .select("id, name, default_currency, logo_updated_at, brand_color")
             .eq("id", data.account_id)
             .maybeSingle();

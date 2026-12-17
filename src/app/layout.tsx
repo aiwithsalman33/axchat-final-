@@ -121,7 +121,7 @@ const THEME_BOOT_SCRIPT = `
   for (var i = 0; i < APP.length; i++) {
     if (p === APP[i] || p.indexOf(APP[i] + "/") === 0) { d.dataset.surface = "app"; break; }
   }
-  // The workspace's theme colour (Settings → Workspace logo), as this
+  // The workspace's theme colour (Settings → Logo & theme), as this
   // browser last saw it, so it's on screen before the first paint.
   // <BrandTheme> corrects it once the account has loaded.
   try {

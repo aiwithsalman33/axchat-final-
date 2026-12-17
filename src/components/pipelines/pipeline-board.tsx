@@ -21,7 +21,7 @@ import { Button } from "@/components/ui/button";
 import { SegmentedControl } from "@/components/ui/segmented-control";
 import { Plus } from "lucide-react";
 import { useAuth } from "@/hooks/use-auth";
-import { formatCurrency } from "@/lib/currency";
+import { formatCurrencyTotals, sumByCurrency } from "@/lib/currency";
 import { useTranslations } from "next-intl";
 import { cn } from "@/lib/utils";
 import {
@@ -131,8 +131,7 @@ export function PipelineBoard({ stages, deals, onDrop, onAddDeal, onEditDeal }: 
               key={stage.id}
               stage={stage}
               deals={stageDeals}
-              totalValue={stageDeals.reduce((s, d) => s + Number(d.value || 0), 0)}
-              currency={defaultCurrency}
+              total={formatCurrencyTotals(sumByCurrency(stageDeals, defaultCurrency), defaultCurrency)}
               onAddDeal={onAddDeal}
               onEditDeal={onEditDeal}
             />
@@ -217,15 +216,14 @@ function ColumnCards({
 function StageColumn({
   stage,
   deals,
-  totalValue,
-  currency,
+  total,
   onAddDeal,
   onEditDeal,
 }: {
   stage: PipelineStage;
   deals: Deal[];
-  totalValue: number;
-  currency: string;
+  /** The column's deals added up, per currency. */
+  total: string;
   onAddDeal: (stageId: string) => void;
   onEditDeal: (deal: Deal) => void;
 }) {
@@ -241,7 +239,7 @@ function StageColumn({
           <span className="font-medium text-muted-foreground"> · {deals.length}</span>
         </h3>
       </div>
-      <p className="px-1 text-xs text-muted-foreground tabular-nums">{formatCurrency(totalValue, currency)}</p>
+      <p className="px-1 text-xs text-muted-foreground tabular-nums">{total}</p>
 
       {/* Only the card area is the drop target, so hovering the header
           doesn't light up the whole column. */}

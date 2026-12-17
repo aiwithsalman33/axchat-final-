@@ -11,7 +11,7 @@ import type { ReactNode } from 'react';
 
 import { AdminShell } from '@/components/admin/admin-shell';
 import { IntlProvider } from '@/components/intl-provider';
-import { countPendingLogoRequests } from '@/lib/account-logo/server';
+import { countPendingBrandingRequests } from '@/lib/account-logo/server';
 import { requireAdminPage } from '@/lib/admin/guard';
 import { countAwaitingApproval } from '@/lib/admin/queries';
 import { countOpenTickets } from '@/lib/support/tickets';
@@ -32,7 +32,7 @@ export default async function AdminLayout({ children }: { children: ReactNode })
       'SELECT count(*)::int AS n FROM auth.users WHERE NOT email_verified AND disabled_at IS NULL'
     ),
     countAwaitingApproval(authPool()),
-    countPendingLogoRequests(authPool()),
+    countPendingBrandingRequests(authPool()),
     countOpenTickets(authPool()),
   ]);
   return (

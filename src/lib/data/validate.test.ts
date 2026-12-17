@@ -127,6 +127,16 @@ describe('validateRequest', () => {
         filters: [['eq', 'id', '1']],
       }).values
     ).toEqual({ default_currency: 'INR' });
+    // The theme colour needs a platform admin's approval (/api/account/branding).
+    bad(
+      () =>
+        validateRequest('accounts', {
+          op: 'update',
+          values: { brand_color: '#dc2626' },
+          filters: [['eq', 'id', '1']],
+        }),
+      /not writable/
+    );
   });
 
   it('validates filters', () => {

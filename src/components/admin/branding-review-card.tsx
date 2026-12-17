@@ -6,7 +6,7 @@ import { useRouter } from 'next/navigation';
 import { toast } from 'sonner';
 import { ArrowRight, Check, Loader2, X } from 'lucide-react';
 
-import { approveWorkspaceLogo, rejectWorkspaceLogo, type ActionResult } from '@/app/admin/actions';
+import { approveWorkspaceBranding, rejectWorkspaceBranding, type ActionResult } from '@/app/admin/actions';
 import { BrandMark } from '@/components/brand-logo';
 import { Button } from '@/components/ui/button';
 import {
@@ -20,8 +20,9 @@ import {
 import { Label } from '@/components/ui/label';
 import { Textarea } from '@/components/ui/textarea';
 import { adminLogoUrl } from '@/lib/account-logo/shared';
+import { DEFAULT_BRAND_COLOR } from '@/lib/brand-color';
 
-export interface LogoReviewItem {
+export interface BrandingReviewItem {
   accountId: string;
   workspaceName: string;
   ownerUserId: string;
@@ -29,8 +30,14 @@ export interface LogoReviewItem {
   requester: string | null;
   requestedAt: string;
   requestedAgo: string;
-  sizeKb: number;
+  logoChange: 'set' | 'remove' | null;
+  /** Size of the new image, when there is one. */
+  sizeKb: number | null;
   logoUpdatedAt: string | null;
+  colorChange: boolean;
+  /** Null: the product's default colour. */
+  requestedColor: string | null;
+  currentColor: string | null;
 }
 
 function Preview({ src, label }: { src: string | null; label: string }) {
@@ -49,8 +56,30 @@ function Preview({ src, label }: { src: string | null; label: string }) {
   );
 }
 
-/** One workspace's pending logo: current vs requested, approve or reject. */
-export function LogoReviewCard({ item }: { item: LogoReviewItem }) {
+function Swatch({ color, label }: { color: string | null; label: string }) {
+  const hex = color ?? DEFAULT_BRAND_COLOR;
+  return (
+    <figure className="flex w-24 flex-col items-center gap-1.5">
+      <div
+        role="img"
+        aria-label={`${label} colour ${hex}`}
+        className="size-12 rounded-full border border-border"
+        style={{ background: hex }}
+      />
+      <figcaption className="text-center text-xs text-muted-foreground">
+        {label}
+        <span className="block font-mono uppercase">{hex}</span>
+        {color === null ? <span className="block">(default)</span> : null}
+      </figcaption>
+    </figure>
+  );
+}
+
+/**
+ * One workspace's pending request: current vs requested for whatever it
+ * changes (logo, theme colour or both), approved or rejected as a whole.
+ */
+export function BrandingReviewCard({ item }: { item: BrandingReviewItem }) {
   const router = useRouter();
   const [pending, start] = useTransition();
   const [rejectOpen, setRejectOpen] = useState(false);
@@ -75,10 +104,30 @@ export function LogoReviewCard({ item }: { item: LogoReviewItem }) {
 
   return (
     <li className="flex flex-col gap-4 px-4 py-4 md:flex-row md:items-center">
-      <div className="flex items-center gap-3">
-        <Preview src={current} label="Current" />
-        <ArrowRight className="size-4 shrink-0 text-muted-foreground" aria-hidden />
-        <Preview src={requested} label="Requested" />
+      <div className="flex flex-wrap gap-x-8 gap-y-4">
+        {item.logoChange ? (
+          <div>
+            <p className="mb-1.5 text-xs font-medium text-foreground">Logo</p>
+            <div className="flex items-center gap-3">
+              <Preview src={current} label="Current" />
+              <ArrowRight className="size-4 shrink-0 text-muted-foreground" aria-hidden />
+              <Preview
+                src={item.logoChange === 'set' ? requested : null}
+                label={item.logoChange === 'set' ? 'Requested' : 'Remove logo'}
+              />
+            </div>
+          </div>
+        ) : null}
+        {item.colorChange ? (
+          <div>
+            <p className="mb-1.5 text-xs font-medium text-foreground">Theme colour</p>
+            <div className="flex items-center gap-1">
+              <Swatch color={item.currentColor} label="Current" />
+              <ArrowRight className="size-4 shrink-0 text-muted-foreground" aria-hidden />
+              <Swatch color={item.requestedColor} label="Requested" />
+            </div>
+          </div>
+        ) : null}
       </div>
 
       <div className="min-w-0 flex-1 text-sm">
@@ -91,7 +140,8 @@ export function LogoReviewCard({ item }: { item: LogoReviewItem }) {
         </p>
         <p className="truncate text-xs text-muted-foreground" title={item.requestedAt}>
           Requested {item.requestedAgo}
-          {item.requester ? ` by ${item.requester}` : ''} · {item.sizeKb} KB
+          {item.requester ? ` by ${item.requester}` : ''}
+          {item.sizeKb ? ` · logo ${item.sizeKb} KB` : ''}
         </p>
       </div>
 
@@ -107,7 +157,7 @@ export function LogoReviewCard({ item }: { item: LogoReviewItem }) {
         <Button
           type="button"
           disabled={pending}
-          onClick={() => run(() => approveWorkspaceLogo(item.accountId))}
+          onClick={() => run(() => approveWorkspaceBranding(item.accountId, item.requestedAt))}
         >
           {pending ? <Loader2 className="size-4 animate-spin" /> : <Check className="size-4" />} Approve
         </Button>
@@ -116,9 +166,10 @@ export function LogoReviewCard({ item }: { item: LogoReviewItem }) {
       <Dialog open={rejectOpen} onOpenChange={setRejectOpen}>
         <DialogContent>
           <DialogHeader>
-            <DialogTitle>Reject this logo?</DialogTitle>
+            <DialogTitle>Reject this request?</DialogTitle>
             <DialogDescription>
-              {item.workspaceName} keeps its current logo. They see your note in Settings and can upload another.
+              {item.workspaceName} keeps its current logo and theme colour. They see your note in Settings and can send
+              another request.
             </DialogDescription>
           </DialogHeader>
           <div className="space-y-2">
@@ -141,13 +192,13 @@ export function LogoReviewCard({ item }: { item: LogoReviewItem }) {
               variant="destructive"
               disabled={pending}
               onClick={() =>
-                run(() => rejectWorkspaceLogo(item.accountId, note), () => {
+                run(() => rejectWorkspaceBranding(item.accountId, item.requestedAt, note), () => {
                   setRejectOpen(false);
                   setNote('');
                 })
               }
             >
-              {pending ? <Loader2 className="size-4 animate-spin" /> : null} Reject logo
+              {pending ? <Loader2 className="size-4 animate-spin" /> : null} Reject request
             </Button>
           </DialogFooter>
         </DialogContent>

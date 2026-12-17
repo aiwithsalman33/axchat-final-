@@ -1,16 +1,13 @@
 'use client';
 
-import { useEffect, useId, useState } from 'react';
-import { Check, Loader2, Palette, RotateCcw, TriangleAlert } from 'lucide-react';
+import { useId } from 'react';
+import { Check, Palette, RotateCcw, TriangleAlert } from 'lucide-react';
 import { useTranslations } from 'next-intl';
-import { toast } from 'sonner';
 
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
-import { useAuth } from '@/hooks/use-auth';
-import { createClient } from '@/lib/data/client';
 import {
   BRAND_COLOR_PRESETS,
   brandThemeCss,
@@ -21,50 +18,37 @@ import {
 import { cn } from '@/lib/utils';
 
 /**
- * Settings → Logo & theme → Theme colour. One colour (a hex code, the
- * picker or a preset) replaces the default indigo across the user panel
- * for everyone in the workspace; backgrounds stay white. The whole app
- * previews the colour while it's being picked, and keeps it once saved.
- * Admins and owners only (the accounts_update policy enforces the same).
+ * Settings → Logo & theme → Theme colour: the picker. One colour (a hex
+ * code, the picker or a preset) replaces the default indigo across the
+ * user panel for everyone in the workspace; backgrounds stay white. The
+ * whole app previews the colour while it's being picked, for this person
+ * only. WorkspaceLogoSettings owns the draft and sends it for approval
+ * together with the logo.
  */
-export function WorkspaceThemeSettings() {
+export function WorkspaceThemeSettings({
+  current,
+  text,
+  onTextChange,
+  canEdit,
+}: {
+  /** The colour in use now. */
+  current: string;
+  /** The draft, as typed. */
+  text: string;
+  onTextChange: (text: string) => void;
+  canEdit: boolean;
+}) {
   const t = useTranslations('Settings.logo.theme');
-  const db = createClient();
-  const { account, accountId, canEditSettings, profileLoading, refreshProfile } = useAuth();
-  const saved = normalizeBrandColor(account?.brand_color);
-  const current = saved ?? DEFAULT_BRAND_COLOR;
-  const [text, setText] = useState(current);
-  const [saving, setSaving] = useState(false);
   const hexId = useId();
-
-  // Follow the saved colour once the account loads, and after a save.
-  useEffect(() => {
-    setText(current);
-  }, [current]);
-
-  const canEdit = canEditSettings && !profileLoading;
   const picked = normalizeBrandColor(text);
-  const dirty = picked !== null && picked !== current;
   const lowContrast = picked !== null && contrastOnWhite(picked) < 3;
-
-  async function save(next: string | null) {
-    if (!accountId) return;
-    setSaving(true);
-    const { error } = await db.from('accounts').update({ brand_color: next }).eq('id', accountId);
-    if (error) {
-      setSaving(false);
-      toast.error(t('saveFailed'));
-      return;
-    }
-    await refreshProfile();
-    setSaving(false);
-    toast.success(next ? t('saved') : t('resetDone'));
-  }
 
   return (
     <Card>
       {/* Live preview: the whole app takes the colour while it's picked. */}
-      {canEdit && dirty && picked ? <style dangerouslySetInnerHTML={{ __html: brandThemeCss(picked) }} /> : null}
+      {canEdit && picked && picked !== current ? (
+        <style dangerouslySetInnerHTML={{ __html: brandThemeCss(picked) }} />
+      ) : null}
       <CardHeader>
         <CardTitle className="flex items-center gap-2 text-foreground">
           <Palette className="size-4 text-primary" />
@@ -81,7 +65,7 @@ export function WorkspaceThemeSettings() {
               aria-label={t('pickerLabel')}
               value={picked ?? current}
               disabled={!canEdit}
-              onChange={(e) => setText(e.target.value)}
+              onChange={(e) => onTextChange(e.target.value)}
               className="size-9 shrink-0 cursor-pointer rounded-lg border border-border bg-card p-0.5 disabled:cursor-not-allowed disabled:opacity-60"
             />
             <Input
@@ -93,7 +77,7 @@ export function WorkspaceThemeSettings() {
               disabled={!canEdit}
               placeholder="#4f46e5"
               aria-invalid={picked === null || undefined}
-              onChange={(e) => setText(e.target.value)}
+              onChange={(e) => onTextChange(e.target.value)}
               className="font-mono uppercase"
             />
           </div>
@@ -110,7 +94,7 @@ export function WorkspaceThemeSettings() {
                   key={hex}
                   type="button"
                   disabled={!canEdit}
-                  onClick={() => setText(hex)}
+                  onClick={() => onTextChange(hex)}
                   aria-label={hex === DEFAULT_BRAND_COLOR ? `${hex} (${t('default')})` : hex}
                   aria-pressed={on}
                   title={hex}
@@ -146,27 +130,12 @@ export function WorkspaceThemeSettings() {
           </p>
         ) : null}
 
-        {canEdit ? (
-          <div className="flex flex-wrap gap-2">
-            <Button onClick={() => picked && void save(picked)} disabled={saving || !dirty}>
-              {saving ? <Loader2 className="size-4 animate-spin" /> : null}
-              {saving ? t('saving') : t('save')}
-            </Button>
-            {dirty ? (
-              <Button variant="ghost" onClick={() => setText(current)} disabled={saving}>
-                {t('discard')}
-              </Button>
-            ) : null}
-            {saved ? (
-              <Button variant="outline" onClick={() => void save(null)} disabled={saving}>
-                <RotateCcw className="size-4" aria-hidden />
-                {t('reset')}
-              </Button>
-            ) : null}
-          </div>
-        ) : (
-          <p className="text-xs text-muted-foreground">{t('adminOnlyHint')}</p>
-        )}
+        {canEdit && current !== DEFAULT_BRAND_COLOR && picked !== DEFAULT_BRAND_COLOR ? (
+          <Button type="button" variant="outline" onClick={() => onTextChange(DEFAULT_BRAND_COLOR)}>
+            <RotateCcw className="size-4" aria-hidden />
+            {t('reset')}
+          </Button>
+        ) : null}
       </CardContent>
     </Card>
   );

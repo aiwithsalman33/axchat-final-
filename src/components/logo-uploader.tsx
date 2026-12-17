@@ -28,8 +28,8 @@ export interface LogoUploaderLabels {
 }
 
 /**
- * Preview + upload/replace/remove for a workspace logo. Used by the user
- * panel (Settings → Workspace logo) and the admin console. Uploads go
+ * Preview + upload/replace/remove for a workspace logo that changes at
+ * once (the admin console). Uploads go
  * straight to `endpoint` (POST multipart `file`, DELETE to remove); the
  * server re-checks type and size, this only saves a pointless round trip.
  */
@@ -84,8 +84,6 @@ export function LogoUploader({
         toast.error(await errorFor(res));
         return;
       }
-      // Direct uploads answer with the new logo_updated_at; uploads that
-      // need approval answer { pending: true } and change nothing yet.
       const data = (await res.json()) as { logo_updated_at?: string | null };
       await onChanged(data.logo_updated_at ?? null);
       toast.success(labels.uploaded);

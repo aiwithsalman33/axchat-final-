@@ -2,7 +2,7 @@
 
 import { useFormatter, useTranslations } from 'next-intl'
 
-import { formatCurrency } from '@/lib/currency'
+import { formatCurrencyTotals } from '@/lib/currency'
 import { compare, seriesValues, type DashboardOverview } from '@/lib/dashboard/overview'
 import { CheckCircle2, MessageSquarePlus, Timer, Trophy } from 'lucide-react'
 import { KpiPanel, KpiTile, KpiTileSkeleton, TargetBar } from './kpi-tile'
@@ -79,7 +79,7 @@ export function KpiRow({
         tone="amber"
         info={t('dealsWonInfo')}
         value={format.number(kpis.dealsWon)}
-        unit={formatCurrency(kpis.dealsWonValue, currency)}
+        unit={formatCurrencyTotals(kpis.dealsWonByCurrency, currency)}
         change={compare(kpis.dealsWon, kpis.dealsWonPrevious)}
         comparisonLabel={comparisonLabel}
         footer={<Sparkline values={seriesValues(volume.series, 'dealsWon')} />}

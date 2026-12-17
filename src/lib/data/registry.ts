@@ -43,7 +43,9 @@ const stampBoth = { account: true, user: true } as const;
 export const DATA_TABLES: Record<string, TableSpec> = {
   accounts: {
     ops: ['select', 'update'],
-    writable: ['default_currency', 'reply_target_minutes', 'brand_color'],
+    // Not brand_color: the theme colour, like the logo, goes through a
+    // platform admin's approval (/api/account/branding).
+    writable: ['default_currency', 'reply_target_minutes'],
   },
   automations: { ops: ['select'] },
   automation_logs: { ops: ['select'], embeds: ['contacts'] },

@@ -5,6 +5,7 @@ import Link from "next/link";
 import { createClient } from "@/lib/data/client";
 import { getCurrentUser } from "@/lib/auth/client";
 import { useAuth } from "@/hooks/use-auth";
+import { DEFAULT_CURRENCY } from "@/lib/currency";
 import { cn } from "@/lib/utils";
 import type { Contact, Conversation, Deal, ContactNote, Tag } from "@/types";
 import {
@@ -46,7 +47,7 @@ function money(value: number, currency: string | null | undefined, locale: strin
   try {
     return new Intl.NumberFormat(locale, {
       style: "currency",
-      currency: currency || "USD",
+      currency: currency || DEFAULT_CURRENCY,
       maximumFractionDigits: 0,
     }).format(value);
   } catch {
