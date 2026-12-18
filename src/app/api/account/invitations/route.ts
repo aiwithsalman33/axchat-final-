@@ -156,6 +156,8 @@ export async function GET() {
       )
       .eq("account_id", ctx.accountId)
       .is("accepted_at", null)
+      // Claimed links wait under /api/account/members/requests instead.
+      .is("claimed_by_user_id", null)
       .gt("expires_at", new Date().toISOString())
       .order("created_at", { ascending: false });
 

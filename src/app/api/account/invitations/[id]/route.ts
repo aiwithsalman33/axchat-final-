@@ -49,7 +49,10 @@ export async function DELETE(
     const { error, count } = await ctx.db
       .from("account_invitations")
       .delete({ count: "exact" })
-      .eq("id", id);
+      .eq("id", id)
+      // Someone already signed up with a claimed link: that is a request
+      // to approve or reject, not an invitation to revoke.
+      .is("claimed_by_user_id", null);
 
     if (error) {
       console.error("[DELETE /api/account/invitations/[id]] error:", error);

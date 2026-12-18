@@ -64,6 +64,7 @@ import {
 } from '@/components/ui/select';
 import { useTranslations } from 'next-intl';
 import { RequireRole } from '@/components/auth/require-role';
+import { StaffRequests } from './staff-requests';
 import { useAuth } from '@/hooks/use-auth';
 import { usePresence } from '@/hooks/use-presence';
 import type { AccountRole } from '@/lib/auth/roles';
@@ -294,6 +295,11 @@ export function MembersTab() {
           </RequireRole>
         }
       />
+
+      {/* Staff who signed up with an invite link and wait for us. */}
+      <RequireRole min="admin">
+        <StaffRequests onApproved={() => void loadEverything()} />
+      </RequireRole>
 
       {/* Live presence summary across the roster. Updates without a
           full refresh as heartbeats and the local re-derive tick land. */}

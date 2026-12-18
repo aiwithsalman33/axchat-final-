@@ -27,6 +27,7 @@ import { turnstileKeys } from '@/lib/forms/turnstile';
 import { authPool } from './db';
 import { hashPassword, needsRehash, verifyPassword } from './password';
 import { redisSecondaryStorage } from './secondary-storage';
+import { claimInvitation, inviteTokenFromCallback } from './staff';
 
 export const SESSION_EXPIRES_IN_S = 60 * 60 * 24 * 30; // 30 days
 export const SESSION_UPDATE_AGE_S = 60 * 60 * 24; // token refreshed daily
@@ -89,12 +90,14 @@ export function isNativeAuthConfigured(
   );
 }
 
+type AfterHookContext = Parameters<Parameters<typeof createAuthMiddleware>[0]>[0];
+
 /**
  * Upgrade migrated bcrypt hashes to scrypt after a successful password
  * sign-in. Runs after Better Auth verified the password, so the
  * plaintext is known-good. Failures are logged and never block sign-in.
  */
-export const rehashAfterSignIn = createAuthMiddleware(async (ctx) => {
+async function rehashPassword(ctx: AfterHookContext) {
   if (ctx.path !== '/sign-in/email') return;
   const session = ctx.context.newSession;
   const password = (ctx.body as { password?: unknown } | undefined)?.password;
@@ -112,13 +115,43 @@ export const rehashAfterSignIn = createAuthMiddleware(async (ctx) => {
   } catch (err) {
     console.error('[auth] password rehash failed (sign-in unaffected):', err);
   }
-});
+}
+
+export const rehashAfterSignIn = createAuthMiddleware(rehashPassword);
+
+/**
+ * Sign-ups through a workspace's invite link claim the invitation at once,
+ * so the workspace (not the platform admin) approves them (staff.ts).
+ * The sign-up page carries the token in callbackURL. A claim that fails
+ * (expired, already used) leaves an ordinary sign-up; it never fails the
+ * sign-up itself.
+ */
+export async function claimInviteAfterSignUp(
+  pool: Pick<Pool, 'query'>,
+  ctx: Pick<AfterHookContext, 'path' | 'body' | 'context'>
+) {
+  if (ctx.path !== '/sign-up/email') return;
+  const token = inviteTokenFromCallback(
+    (ctx.body as { callbackURL?: unknown } | undefined)?.callbackURL
+  );
+  const returned = ctx.context.returned as { user?: { id?: unknown } } | undefined;
+  const userId = returned && !(returned instanceof Error) ? returned.user?.id : undefined;
+  if (!token || typeof userId !== 'string') return;
+  try {
+    await claimInvitation(pool, userId, token);
+  } catch (err) {
+    console.error('[auth] invitation claim failed (sign-up unaffected):', err);
+  }
+}
 
 /** Error code a disabled user gets from sign-in (the login page maps it). */
 export const ACCOUNT_DISABLED_CODE = 'ACCOUNT_DISABLED';
 
 /** Error code a user gets from sign-in while an admin hasn't approved them. */
 export const ACCOUNT_PENDING_APPROVAL_CODE = 'ACCOUNT_PENDING_APPROVAL';
+
+/** The same, for a staff sign-up its workspace hasn't approved yet. */
+export const ACCOUNT_PENDING_TEAM_APPROVAL_CODE = 'ACCOUNT_PENDING_TEAM_APPROVAL';
 
 /**
  * Session-create gate: no new session, by any path, for a user who
@@ -134,11 +167,16 @@ export function blockUsersWithoutAccess(pool: Pick<Pool, 'query'>) {
     const { rows } = await pool.query<{
       disabled_at: Date | null;
       approved: boolean;
+      staff: boolean;
     }>(
       `SELECT u.disabled_at,
               (u.approved_at IS NOT NULL OR EXISTS (
                 SELECT 1 FROM auth.platform_admins p WHERE p.user_id = u.id
-              )) AS approved
+              )) AS approved,
+              EXISTS (
+                SELECT 1 FROM public.account_invitations i
+                 WHERE i.claimed_by_user_id = u.id AND i.accepted_at IS NULL
+              ) AS staff
          FROM auth.users u WHERE u.id = $1`,
       [session.userId]
     );
@@ -147,6 +185,13 @@ export function blockUsersWithoutAccess(pool: Pick<Pool, 'query'>) {
         message:
           'This account has been disabled. Contact the administrator for help.',
         code: ACCOUNT_DISABLED_CODE,
+      });
+    }
+    if (!rows[0]?.approved && rows[0]?.staff) {
+      throw new APIError('FORBIDDEN', {
+        message:
+          'Your account is waiting for approval by the workspace that invited you.',
+        code: ACCOUNT_PENDING_TEAM_APPROVAL_CODE,
       });
     }
     if (!rows[0]?.approved) {
@@ -302,7 +347,12 @@ export function nativeAuthOptions(deps: NativeAuthDeps) {
       ipAddress: { ipAddressHeaders: ['x-real-ip', 'x-forwarded-for'] },
     },
 
-    hooks: { after: rehashAfterSignIn },
+    hooks: {
+      after: createAuthMiddleware(async (ctx) => {
+        await rehashPassword(ctx);
+        await claimInviteAfterSignUp(deps.pool, ctx);
+      }),
+    },
     databaseHooks: {
       session: { create: { before: blockUsersWithoutAccess(deps.pool) } },
     },

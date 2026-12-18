@@ -146,15 +146,27 @@ export function StatusPill({
   verified,
   approved,
   disabled,
+  teamApproval = false,
 }: {
   verified: boolean;
   approved: boolean;
   disabled: boolean;
+  /** A staff sign-up: their own workspace approves them, not us. */
+  teamApproval?: boolean;
 }) {
   if (disabled)
     return (
       <span className={cn(PILL, 'border-status-critical/30 bg-status-critical/10 text-status-critical')}>
         <Ban className="size-3" /> Disabled
+      </span>
+    );
+  if (!approved && teamApproval)
+    return (
+      <span
+        className={cn(PILL, 'border-border bg-muted text-muted-foreground')}
+        title="Waiting for their workspace's owner to approve them"
+      >
+        <Clock className="size-3" /> Workspace approval
       </span>
     );
   if (verified && !approved)

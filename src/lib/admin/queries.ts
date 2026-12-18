@@ -6,6 +6,8 @@
  */
 import type { Pool } from 'pg';
 
+import { listStaffRequests, type StaffRequest } from '@/lib/auth/native/staff';
+
 // ---------------------------------------------------------------- types
 
 export interface DayCount {
@@ -86,6 +88,12 @@ export interface AdminUserRow {
   account_role: string | null;
   platform_admin: boolean;
   last_seen_at: string | null;
+  /** Owners only: members of their workspace besides them (staff). */
+  staff_count: number | null;
+  /** Owners only: staff sign-ups waiting for the workspace's approval. */
+  staff_waiting: number | null;
+  /** A staff sign-up: the workspace whose approval they are waiting for. */
+  requested_workspace: string | null;
 }
 
 export const USER_FILTERS = [
@@ -93,6 +101,8 @@ export const USER_FILTERS = [
   'verified',
   'pending',
   'approval',
+  'owners',
+  'staff',
   'disabled',
   'admins',
 ] as const;
@@ -104,9 +114,21 @@ export function parseUserFilter(v: string | undefined | null): UserFilter {
     : 'all';
 }
 
-/** Waiting for approval: confirmed their email, not approved, not disabled. */
+/**
+ * Signed up through a workspace's invite link and waiting for that
+ * workspace to let them in (migration 0037): its owner approves them, not
+ * the platform.
+ */
+const STAFF_SIGN_UP = `EXISTS (SELECT 1 FROM public.account_invitations ci
+  WHERE ci.claimed_by_user_id = u.id AND ci.accepted_at IS NULL)`;
+
+/**
+ * Waiting for a platform admin's approval: confirmed their email, not
+ * approved, not disabled, and not a staff sign-up (their workspace
+ * approves those).
+ */
 const AWAITING_APPROVAL = `u.email_verified AND u.disabled_at IS NULL
-  AND u.approved_at IS NULL AND p.user_id IS NULL`;
+  AND u.approved_at IS NULL AND p.user_id IS NULL AND NOT ${STAFF_SIGN_UP}`;
 
 /** WHERE fragments per filter. Fixed strings only: never user input. */
 const FILTER_SQL: Record<UserFilter, string> = {
@@ -114,6 +136,8 @@ const FILTER_SQL: Record<UserFilter, string> = {
   verified: 'u.email_verified AND u.disabled_at IS NULL',
   pending: 'NOT u.email_verified AND u.disabled_at IS NULL',
   approval: AWAITING_APPROVAL,
+  owners: `m.account_role = 'owner' AND NOT ${STAFF_SIGN_UP}`,
+  staff: `(m.account_role <> 'owner' OR ${STAFF_SIGN_UP})`,
   disabled: 'u.disabled_at IS NOT NULL',
   admins: 'p.user_id IS NOT NULL',
 };
@@ -185,6 +209,8 @@ export interface UserDetail {
     flows: number;
   };
   deletePlan: DeletePlan;
+  /** Owners only: staff sign-ups waiting for this workspace's approval. */
+  staffRequests: StaffRequest[];
   audit: AuditEntry[];
 }
 
@@ -226,7 +252,14 @@ const USER_COLUMNS = `u.id, u.email, u.name, u.image, u.email_verified,
   a.id AS account_id, a.name AS account_name,
   m.account_role::text AS account_role,
   (p.user_id IS NOT NULL) AS platform_admin,
-  (SELECT max(s.updated_at) FROM auth.sessions s WHERE s.user_id = u.id) AS last_seen_at`;
+  (SELECT max(s.updated_at) FROM auth.sessions s WHERE s.user_id = u.id) AS last_seen_at,
+  CASE WHEN a.owner_user_id = u.id THEN (SELECT count(*) FROM public.account_members sm
+    WHERE sm.account_id = a.id AND sm.user_id <> u.id)::int END AS staff_count,
+  CASE WHEN a.owner_user_id = u.id THEN (SELECT count(*) FROM public.account_invitations si
+    WHERE si.account_id = a.id AND si.claimed_by_user_id IS NOT NULL AND si.accepted_at IS NULL)::int
+  END AS staff_waiting,
+  (SELECT ra.name FROM public.account_invitations ri JOIN public.accounts ra ON ra.id = ri.account_id
+    WHERE ri.claimed_by_user_id = u.id AND ri.accepted_at IS NULL LIMIT 1) AS requested_workspace`;
 
 const USER_JOINS = `FROM auth.users u
   LEFT JOIN public.account_members m ON m.user_id = u.id
@@ -447,6 +480,7 @@ export async function loadUserDetail(
     sessions,
     createdRows,
     deletePlan,
+    staffRequests,
     audit,
   ] = await Promise.all([
     pool.query(
@@ -536,6 +570,7 @@ export async function loadUserDetail(
       [userId]
     ),
     loadDeletePlan(pool, userId),
+    accountId ? listStaffRequests(pool, accountId) : [],
     pool.query<AuditEntry>(
       `SELECT id, admin_email, action, target_user_id, target_email, details, created_at
          FROM auth.admin_audit_log
@@ -557,6 +592,8 @@ export async function loadUserDetail(
     sessions: sessions.rows,
     createdRows: createdRows.rows[0],
     deletePlan,
+    // Only the owner's page lists who waits for their workspace.
+    staffRequests: user.staff_count === null ? [] : staffRequests,
     audit: audit.rows,
   };
 }

@@ -18,6 +18,7 @@
     "emailNotVerified": "Please verify your email first. We sent you a link when you signed up — check your inbox (and spam).",
     "accountDisabled": "This account has been disabled. Contact the administrator for help.",
     "accountPendingApproval": "Tu cuenta está pendiente de aprobación por un administrador. Te enviaremos un correo en cuanto esté aprobada.",
+    "accountPendingTeamApproval": "El administrador de tu espacio de trabajo debe aprobar tu cuenta antes de que puedas iniciar sesión. Te avisaremos por correo en cuanto lo haga.",
     "emailConfirmed": "Tu correo está confirmado. Un administrador revisa las cuentas nuevas; te enviaremos un correo cuando la tuya esté aprobada y podrás iniciar sesión aquí.",
     "tooManyAttempts": "Too many sign-in attempts. Wait a minute and try again.",
     "signInFailed": "Invalid email or password."
@@ -2035,7 +2036,22 @@
       "removeDialogDesc": "¿Quitar a <bold>{name}</bold> de la cuenta? Se cerrará su sesión en esta cuenta y recibirá una cuenta personal nueva en su próximo inicio de sesión. Su acceso no se elimina.",
       "cancel": "Cancelar",
       "removing": "Quitando...",
-      "removeBtn": "Quitar miembro"
+      "removeBtn": "Quitar miembro",
+      "requests": {
+        "title": "Esperando tu aprobación",
+        "hint": "Se registraron con uno de tus enlaces de invitación. No pueden iniciar sesión hasta que los apruebes; al aprobarlos se unen al equipo con el rol de la invitación.",
+        "meta": "{role} · se registró {time}",
+        "emailNotConfirmed": "correo aún sin confirmar",
+        "approve": "Aprobar",
+        "reject": "Rechazar",
+        "approvedToast": "{name} ya puede iniciar sesión",
+        "rejectedToast": "Se eliminó el registro de {name}",
+        "failed": "No se pudo actualizar la solicitud. Inténtalo de nuevo.",
+        "rejectTitle": "¿Rechazar este registro?",
+        "rejectDesc": "{name} no podrá iniciar sesión y se eliminará su registro. Puedes volver a invitarle más tarde.",
+        "rejectConfirm": "Rechazar",
+        "cancel": "Cancelar"
+      }
     },
     "invite": {
       "inviteCreated": "Invitación creada",
@@ -2864,6 +2880,7 @@
     "checkEmailTitle": "Revisa tu correo",
     "checkEmailDesc": "Enviamos un enlace de confirmación a <strong>{email}</strong>. Revisa tu bandeja de entrada y haz clic en el enlace para verificar tu cuenta.",
     "approvalNote": "Cuando confirmes tu correo, un administrador revisará tu cuenta. Te enviaremos un correo cuando esté aprobada.",
+    "approvalNoteTeam": "Después de confirmar tu correo, el espacio de trabajo que te invitó aprueba tu cuenta. Te avisaremos por correo cuando esté aprobada.",
     "backToSignIn": "Volver a iniciar sesión",
     "titleJoin": "Crear cuenta y unirse",
     "title": "Crear cuenta",
@@ -3521,7 +3538,9 @@
         "loadFailed": "Error al cargar los miembros",
         "updateFailed": "Error al actualizar el miembro",
         "roleInvalid": "El rol debe ser owner, admin, agent o viewer",
-        "useTransferOwnership": "Usa POST /api/account/transfer-ownership para promover a un miembro a propietario"
+        "useTransferOwnership": "Usa POST /api/account/transfer-ownership para promover a un miembro a propietario",
+        "requestInvalid": "Solicitud no válida.",
+        "requestGone": "Esta solicitud ya se gestionó o se retiró."
       },
       "nameMustBeString": "El nombre debe ser un texto",
       "nameEmpty": "El nombre de la cuenta no puede estar vacío",

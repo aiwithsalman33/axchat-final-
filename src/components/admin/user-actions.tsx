@@ -49,6 +49,8 @@ export interface ActionTarget {
   email: string;
   verified: boolean;
   approved: boolean;
+  /** Workspace that must approve this staff sign-up, when it is one. */
+  teamApproval?: string | null;
   disabled: boolean;
   platformAdmin: boolean;
   isSelf: boolean;
@@ -157,7 +159,12 @@ export function UserActions({ target }: { target: ActionTarget }) {
 
   return (
     <div className="flex flex-col gap-2">
-      {!target.approved && !target.disabled ? (
+      {!target.approved && !target.disabled && target.teamApproval ? (
+        <p className="rounded-md border border-border bg-muted/40 px-3 py-2 text-xs text-muted-foreground">
+          Staff sign-up: <strong>{target.teamApproval}</strong> approves this person from Settings → Team members.
+        </p>
+      ) : null}
+      {!target.approved && !target.disabled && !target.teamApproval ? (
         <Button onClick={() => run(() => approveUsers([target.id]))} disabled={pending}>
           <UserCheck /> Approve account
         </Button>
@@ -313,6 +320,8 @@ export function UserActions({ target }: { target: ActionTarget }) {
           target.disabled ? (
             target.approved ? (
               <><strong>{target.email}</strong> will be able to sign in again. Their data was kept.</>
+            ) : target.teamApproval ? (
+              <><strong>{target.email}</strong> goes back to waiting for {target.teamApproval} to approve them.</>
             ) : (
               <><strong>{target.email}</strong> goes back to Account approvals. They can sign in once you approve them.</>
             )

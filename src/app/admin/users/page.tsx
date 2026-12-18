@@ -33,6 +33,8 @@ const LABELS: Record<UserFilter, string> = {
   verified: 'Verified',
   pending: 'Pending',
   approval: 'Needs approval',
+  owners: 'Main users',
+  staff: 'Staff',
   disabled: 'Disabled',
   admins: 'Admins',
 };
@@ -53,7 +55,10 @@ export default async function AdminUsersPage({
 
   return (
     <>
-      <PageHeader title="Users" description="Everyone with an account on this server. Select a user to see their data and manage access." />
+      <PageHeader
+        title="Users"
+        description="Everyone with an account on this server. Main users own a workspace; their staff joined it through an invite and are approved by them. Select a user to see their data and manage access."
+      />
 
       <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
         <FilterTabs
@@ -81,6 +86,7 @@ export default async function AdminUsersPage({
                   <th className="px-4 py-2.5 font-medium">Status</th>
                   <th className="hidden px-4 py-2.5 font-medium md:table-cell">Workspace</th>
                   <th className="hidden px-4 py-2.5 font-medium sm:table-cell">Role</th>
+                  <th className="hidden px-4 py-2.5 font-medium sm:table-cell">Staff</th>
                   <th className="hidden px-4 py-2.5 font-medium lg:table-cell">Last active</th>
                   <th className="hidden px-4 py-2.5 font-medium lg:table-cell">Joined</th>
                   <th className="w-8 px-2 py-2.5"><span className="sr-only">Open</span></th>
@@ -104,9 +110,27 @@ export default async function AdminUsersPage({
                         {u.platform_admin ? <AdminPill /> : null}
                       </div>
                     </td>
-                    <td className="px-4 py-3"><StatusPill verified={u.email_verified} approved={u.approved} disabled={!!u.disabled_at} /></td>
-                    <td className="hidden max-w-48 truncate px-4 py-3 text-muted-foreground md:table-cell">{u.account_name ?? '—'}</td>
-                    <td className="hidden px-4 py-3 sm:table-cell"><RolePill role={u.account_role} /></td>
+                    <td className="px-4 py-3"><StatusPill verified={u.email_verified} approved={u.approved} disabled={!!u.disabled_at} teamApproval={!!u.requested_workspace} /></td>
+                    <td className="hidden max-w-48 px-4 py-3 text-muted-foreground md:table-cell">
+                      {u.requested_workspace ? (
+                        <span className="block truncate" title={u.requested_workspace}>Wants to join {u.requested_workspace}</span>
+                      ) : (
+                        <span className="block truncate">
+                          {u.account_role && u.account_role !== 'owner' && u.account_name ? `Staff of ${u.account_name}` : (u.account_name ?? '—')}
+                        </span>
+                      )}
+                    </td>
+                    <td className="hidden px-4 py-3 sm:table-cell">{u.requested_workspace ? <RolePill role={null} /> : <RolePill role={u.account_role} />}</td>
+                    <td className="hidden px-4 py-3 whitespace-nowrap tabular-nums text-muted-foreground sm:table-cell">
+                      {u.staff_count === null ? (
+                        '—'
+                      ) : (
+                        <>
+                          <span className="font-medium text-foreground">{u.staff_count}</span>
+                          {u.staff_waiting ? <span className="text-status-warning"> +{u.staff_waiting} waiting</span> : null}
+                        </>
+                      )}
+                    </td>
                     <td className="hidden px-4 py-3 whitespace-nowrap text-muted-foreground lg:table-cell">{fmtRelative(u.last_seen_at)}</td>
                     <td className="hidden px-4 py-3 whitespace-nowrap text-muted-foreground lg:table-cell">{fmtDate(u.created_at)}</td>
                     <td className="px-2 py-3 text-muted-foreground"><ChevronRight className="size-4 transition-transform group-hover:translate-x-0.5" /></td>

@@ -121,7 +121,7 @@ function SignupPageInner() {
           </CardHeader>
           <CardContent className="flex flex-col gap-4">
             <p className="rounded-lg border border-border bg-muted/50 px-4 py-3 text-sm text-muted-foreground">
-              {t("approvalNote")}
+              {inviteToken ? t("approvalNoteTeam") : t("approvalNote")}
             </p>
             <Link
               href={

@@ -208,8 +208,17 @@ export default function JoinPage() {
     }
   }, [t]);
 
+  // A staff sign-up's link is used up once their workspace approves them
+  // (migration 0037). Signed in from that link afterwards (the
+  // verification email's /login?invite=…), they belong in the app, not
+  // on an "already used" card.
+  const usedWhileSignedIn = peek?.ok === false && peek.reason === 'used' && !!authedUserId;
+  useEffect(() => {
+    if (usedWhileSignedIn) window.location.href = '/auth/continue';
+  }, [usedWhileSignedIn]);
+
   // ----- Loading state (peek pending OR auth not yet resolved) -----
-  if (peek === null || authedUserId === undefined) {
+  if (peek === null || authedUserId === undefined || usedWhileSignedIn) {
     return (
       <Card className="w-full max-w-md rounded-2xl border-border bg-card px-2 py-7 shadow-soft sm:px-4">
         <CardContent className="flex flex-col items-center gap-3 py-12">

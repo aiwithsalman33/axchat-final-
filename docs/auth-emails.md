@@ -5,7 +5,7 @@ Sign-in is native (Better Auth, served by the app at `/api/auth/*`). The app sen
 | Email                  | When                                                             | Link goes to                                                                              |
 | ---------------------- | ---------------------------------------------------------------- | ----------------------------------------------------------------------------------------- |
 | Confirm your email     | sign-up                                                          | `/api/auth/verify-email?token=…` → `/login?verified=1` (keeps `invite=` for a team invite)  |
-| Your account is approved | a platform admin approves the account                        | `/login`                                                                                  |
+| Your account is approved | a platform admin approves the account, or a workspace approves its staff | `/login`                                                                                  |
 | Reset your password    | "Forgot password"                                                | `/api/auth/reset-password/<token>` → `/reset-password?token=…` (expires in 1 hour)        |
 | Confirm your new email | Settings → Profile, email change (sent to the OLD address first) | `/api/auth/verify-email?token=…`; the new address is then verified the same way           |
 | Team invite            | Settings → Members → Invite, when an email is entered            | `/join/<token>` (the invite link the admin can also copy)                                 |
@@ -37,7 +37,8 @@ SMTP_FROM="Ax Chat <helpaxxeler@gmail.com>"
 ## Behaviour worth knowing
 
 - **Verification is required.** Sign-in returns 403 until the address is confirmed. The login page explains this.
-- **New accounts need approval.** After the email is confirmed, a platform admin approves the account under Admin → Account approvals (`auth.users.approved_at`). Until then sign-in returns 403 `ACCOUNT_PENDING_APPROVAL`, only after a correct password. Invited teammates need it too. Platform admins and the first-start accounts don't. Rejecting an account disables it.
+- **New accounts need approval.** After the email is confirmed, a platform admin approves the account under Admin → Account approvals (`auth.users.approved_at`). Until then sign-in returns 403 `ACCOUNT_PENDING_APPROVAL`, only after a correct password. Platform admins and the first-start accounts don't. Rejecting an account disables it.
+- **Staff are approved by their workspace.** Someone who signs up through a workspace's invite link claims that invitation at sign-up (`account_invitations.claimed_by_user_id`, migration 0037). They never reach the platform admin's queue: an owner or admin of the workspace approves them under Settings → Team members, which adds them with the invite's role and sets `approved_at`. Until then sign-in returns 403 `ACCOUNT_PENDING_TEAM_APPROVAL`. Rejecting removes the sign-up. The admin console lists main users with their staff count.
 - **Resetting a password signs out every session**, and so does "Sign out of all devices" (Settings → Profile). Changing the password from Settings signs out every _other_ device.
 - **Rate limits (per IP):** 5 sign-ins per minute, 10 sign-ups per hour, 5 reset requests per hour. They are shared across app instances through Redis.
 - **The forgot-password page doesn't reveal whether an address is registered.**

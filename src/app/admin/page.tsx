@@ -180,7 +180,7 @@ export default async function AdminDashboardPage() {
                       <span className="block truncate text-sm font-medium text-foreground">{u.name || u.email}</span>
                       <span className="block truncate text-xs text-muted-foreground">{fmtRelative(u.created_at)}</span>
                     </span>
-                    <StatusPill verified={u.email_verified} approved={u.approved} disabled={!!u.disabled_at} />
+                    <StatusPill verified={u.email_verified} approved={u.approved} disabled={!!u.disabled_at} teamApproval={!!u.requested_workspace} />
                   </Link>
                 </li>
               ))}

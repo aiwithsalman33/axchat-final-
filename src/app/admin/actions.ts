@@ -191,10 +191,15 @@ export async function approveUsers(userIds: string[]): Promise<ActionResult> {
     }>(
       `UPDATE auth.users SET approved_at = now(), updated_at = now()
         WHERE id = ANY($1::uuid[]) AND approved_at IS NULL AND disabled_at IS NULL
+          -- Staff sign-ups are their workspace's to approve (0037).
+          AND NOT EXISTS (SELECT 1 FROM public.account_invitations ci
+                           WHERE ci.claimed_by_user_id = auth.users.id AND ci.accepted_at IS NULL)
         RETURNING id, email, name, email_verified`,
       [ids]
     );
-    if (rows.length === 0) return 'Nothing to approve: already approved, disabled or deleted.';
+    if (rows.length === 0) {
+      return 'Nothing to approve: already approved, disabled, deleted, or staff waiting for their own workspace.';
+    }
     for (const r of rows) await audit(authPool(), admin, 'user.approve', r);
 
     // Someone who hasn't confirmed their email can't sign in yet: the

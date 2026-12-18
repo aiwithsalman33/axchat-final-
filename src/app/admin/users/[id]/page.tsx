@@ -66,7 +66,7 @@ export default async function AdminUserPage({ params }: { params: Promise<{ id: 
           <div className="min-w-0 flex-1">
             <div className="flex flex-wrap items-center gap-2">
               <h1 className="truncate text-xl font-semibold tracking-tight text-foreground sm:text-2xl">{u.name || u.email}</h1>
-              <StatusPill verified={u.email_verified} approved={u.approved} disabled={!!u.disabled_at} />
+              <StatusPill verified={u.email_verified} approved={u.approved} disabled={!!u.disabled_at} teamApproval={!!u.requested_workspace} />
               {u.platform_admin ? <AdminPill /> : null}
               {u.id === admin.id ? <span className="text-xs text-muted-foreground">(you)</span> : null}
             </div>
@@ -108,7 +108,7 @@ export default async function AdminUserPage({ params }: { params: Promise<{ id: 
                   ['Email', u.email],
                   ['Email verified', u.email_verified ? 'Yes' : 'No'],
                   ['Status', u.disabled_at ? `Disabled ${fmtDateTime(u.disabled_at)}` : 'Active'],
-                  ['Approved', u.approved_at ? fmtDateTime(u.approved_at) : u.platform_admin ? 'Not needed (platform admin)' : 'No, waiting for approval'],
+                  ['Approved', u.approved_at ? fmtDateTime(u.approved_at) : u.platform_admin ? 'Not needed (platform admin)' : u.requested_workspace ? `No, waiting for ${u.requested_workspace} to approve them` : 'No, waiting for approval'],
                   ['Platform admin', u.platform_admin ? `Yes, since ${fmtDate(u.admin_since)}` : 'No'],
                   ['Created', fmtDateTime(u.created_at)],
                   ['Updated', fmtDateTime(u.updated_at)],
@@ -170,7 +170,34 @@ export default async function AdminUserPage({ params }: { params: Promise<{ id: 
             )}
           </Panel>
 
-          <Panel title={`Team (${d.team.length})`} bodyClassName="p-0">
+          <Panel
+            title={u.staff_count === null ? `Team (${d.team.length})` : `Staff users (${u.staff_count})`}
+            description={
+              u.staff_count === null
+                ? u.requested_workspace
+                  ? `Signed up through an invite from ${u.requested_workspace}; that workspace approves them.`
+                  : undefined
+                : 'People this main user added to their workspace. They approve their own staff.'
+            }
+            bodyClassName="p-0"
+          >
+            {d.staffRequests.length > 0 ? (
+              <div className="border-b border-border bg-status-warning/5 px-4 py-2.5">
+                <p className="text-xs font-medium text-status-warning">
+                  Waiting for this user&apos;s approval ({d.staffRequests.length})
+                </p>
+                <ul className="mt-1.5 space-y-1">
+                  {d.staffRequests.map((r) => (
+                    <li key={r.invitation_id} className="flex items-center gap-2 text-sm">
+                      <Link href={`/admin/users/${r.user_id}`} className="min-w-0 flex-1 truncate text-foreground hover:underline">
+                        {r.name || r.email} <span className="text-xs text-muted-foreground">{r.email}</span>
+                      </Link>
+                      <RolePill role={r.role} />
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            ) : null}
             {d.team.length === 0 ? (
               <div className="p-4"><EmptyState>No team members.</EmptyState></div>
             ) : (
@@ -202,6 +229,7 @@ export default async function AdminUserPage({ params }: { params: Promise<{ id: 
                 email: u.email,
                 verified: u.email_verified,
                 approved: u.approved,
+                teamApproval: u.requested_workspace,
                 disabled: !!u.disabled_at,
                 platformAdmin: u.platform_admin,
                 isSelf: u.id === admin.id,

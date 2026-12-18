@@ -18,6 +18,7 @@
     "emailNotVerified": "Please verify your email first. We sent you a link when you signed up — check your inbox (and spam).",
     "accountDisabled": "This account has been disabled. Contact the administrator for help.",
     "accountPendingApproval": "Sua conta está aguardando a aprovação de um administrador. Enviaremos um e-mail assim que ela for aprovada.",
+    "accountPendingTeamApproval": "O administrador do seu espaço de trabalho precisa aprovar sua conta antes que você possa entrar. Avisaremos por e-mail assim que ele aprovar.",
     "emailConfirmed": "Seu e-mail está confirmado. Um administrador analisa as contas novas; enviaremos um e-mail quando a sua for aprovada e você poderá entrar aqui.",
     "tooManyAttempts": "Too many sign-in attempts. Wait a minute and try again.",
     "signInFailed": "Invalid email or password."
@@ -2035,7 +2036,22 @@
       "removeDialogDesc": "Remover <bold>{name}</bold> da conta? A pessoa será desconectada desta conta e receberá uma nova conta pessoal no próximo login. O login dela não é excluído.",
       "cancel": "Cancelar",
       "removing": "Removendo...",
-      "removeBtn": "Remover membro"
+      "removeBtn": "Remover membro",
+      "requests": {
+        "title": "Aguardando sua aprovação",
+        "hint": "Essas pessoas se cadastraram com um dos seus links de convite. Elas só podem entrar depois da sua aprovação; ao aprovar, entram na equipe com a função do convite.",
+        "meta": "{role} · cadastro {time}",
+        "emailNotConfirmed": "e-mail ainda não confirmado",
+        "approve": "Aprovar",
+        "reject": "Recusar",
+        "approvedToast": "{name} já pode entrar",
+        "rejectedToast": "O cadastro de {name} foi removido",
+        "failed": "Não foi possível atualizar o pedido. Tente novamente.",
+        "rejectTitle": "Recusar este cadastro?",
+        "rejectDesc": "{name} não poderá entrar e o cadastro será removido. Você pode convidar de novo depois.",
+        "rejectConfirm": "Recusar",
+        "cancel": "Cancelar"
+      }
     },
     "invite": {
       "inviteCreated": "Convite criado",
@@ -2864,6 +2880,7 @@
     "checkEmailTitle": "Verifique seu e-mail",
     "checkEmailDesc": "Enviamos um link de confirmação para <strong>{email}</strong>. Verifique sua caixa de entrada e clique no link para confirmar sua conta.",
     "approvalNote": "Depois que você confirmar seu e-mail, um administrador analisará sua conta. Enviaremos um e-mail quando ela for aprovada.",
+    "approvalNoteTeam": "Depois que você confirmar seu e-mail, o espaço de trabalho que convidou você aprova sua conta. Avisaremos por e-mail quando for aprovada.",
     "backToSignIn": "Voltar ao login",
     "titleJoin": "Criar conta e entrar na equipe",
     "title": "Criar conta",
@@ -3521,7 +3538,9 @@
         "loadFailed": "Falha ao carregar os membros",
         "updateFailed": "Falha ao atualizar o membro",
         "roleInvalid": "A função deve ser owner, admin, agent ou viewer",
-        "useTransferOwnership": "Use POST /api/account/transfer-ownership para promover um membro a proprietário"
+        "useTransferOwnership": "Use POST /api/account/transfer-ownership para promover um membro a proprietário",
+        "requestInvalid": "Pedido inválido.",
+        "requestGone": "Este pedido já foi tratado ou retirado."
       },
       "nameMustBeString": "O nome deve ser um texto",
       "nameEmpty": "O nome da conta não pode ficar vazio",

@@ -55,7 +55,9 @@ function LoginPageInner() {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [error, setError] = useState<string | null>(null);
-  const [pendingApproval, setPendingApproval] = useState(false);
+  // Who still has to approve the account: the platform's admins, or the
+  // workspace that invited them (a staff sign-up).
+  const [pendingApproval, setPendingApproval] = useState<false | "admin" | "team">(false);
   const [loading, setLoading] = useState(false);
   const captcha = useAuthCaptcha();
 
@@ -77,8 +79,8 @@ function LoginPageInner() {
       captcha.reset();
       // Right password, but no admin has approved the account yet: that
       // is a status to explain, not a mistake to correct.
-      if (error.code === "ACCOUNT_PENDING_APPROVAL") {
-        setPendingApproval(true);
+      if (error.code === "ACCOUNT_PENDING_APPROVAL" || error.code === "ACCOUNT_PENDING_TEAM_APPROVAL") {
+        setPendingApproval(error.code === "ACCOUNT_PENDING_APPROVAL" ? "admin" : "team");
         setLoading(false);
         return;
       }
@@ -139,7 +141,7 @@ function LoginPageInner() {
             )}
             {pendingApproval && (
               <div role="status" className="rounded-lg border border-status-warning/20 bg-status-warning-bg px-4 py-3 text-sm text-status-warning">
-                {t("accountPendingApproval")}
+                {pendingApproval === "team" ? t("accountPendingTeamApproval") : t("accountPendingApproval")}
               </div>
             )}
             {linkErrorMessage && !error && !pendingApproval && (

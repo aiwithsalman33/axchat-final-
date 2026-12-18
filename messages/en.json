@@ -18,6 +18,7 @@
     "emailNotVerified": "Please verify your email first. We sent you a link when you signed up — check your inbox (and spam).",
     "accountDisabled": "This account has been disabled. Contact the administrator for help.",
     "accountPendingApproval": "Your account is waiting for approval by an administrator. We'll email you as soon as it's approved.",
+    "accountPendingTeamApproval": "Your workspace admin needs to approve your account before you can sign in. We'll email you as soon as they do.",
     "emailConfirmed": "Your email is confirmed. New accounts are reviewed by an administrator; we'll email you when yours is approved, and then you can sign in here.",
     "tooManyAttempts": "Too many sign-in attempts. Wait a minute and try again.",
     "signInFailed": "Invalid email or password."
@@ -2035,7 +2036,22 @@
       "removeDialogDesc": "Remove <bold>{name}</bold> from the account? They'll be signed out of this account and given a fresh personal account on their next sign-in. Their login isn't deleted.",
       "cancel": "Cancel",
       "removing": "Removing...",
-      "removeBtn": "Remove member"
+      "removeBtn": "Remove member",
+      "requests": {
+        "title": "Waiting for your approval",
+        "hint": "They signed up with one of your invite links. They can't sign in until you approve them; approving adds them to the team with the invite's role.",
+        "meta": "{role} · signed up {time}",
+        "emailNotConfirmed": "email not confirmed yet",
+        "approve": "Approve",
+        "reject": "Reject",
+        "approvedToast": "{name} can sign in now",
+        "rejectedToast": "{name}'s sign-up was removed",
+        "failed": "Couldn't update the request. Please try again.",
+        "rejectTitle": "Reject this sign-up?",
+        "rejectDesc": "{name} won't be able to sign in, and their sign-up is removed. You can invite them again later.",
+        "rejectConfirm": "Reject",
+        "cancel": "Cancel"
+      }
     },
     "invite": {
       "inviteCreated": "Invite created",
@@ -2864,6 +2880,7 @@
     "checkEmailTitle": "Check your email",
     "checkEmailDesc": "We've sent a confirmation link to <strong>{email}</strong>. Please check your inbox and click the link to verify your account.",
     "approvalNote": "After you confirm your email, an administrator reviews your account. We'll email you when it's approved.",
+    "approvalNoteTeam": "After you confirm your email, the workspace that invited you approves your account. We'll email you when it's approved.",
     "backToSignIn": "Back to sign in",
     "titleJoin": "Create account & join",
     "title": "Create account",
@@ -3521,7 +3538,9 @@
         "loadFailed": "Failed to load members",
         "updateFailed": "Failed to update member",
         "roleInvalid": "'role' must be one of owner, admin, agent, viewer",
-        "useTransferOwnership": "Use POST /api/account/transfer-ownership to promote a member to owner"
+        "useTransferOwnership": "Use POST /api/account/transfer-ownership to promote a member to owner",
+        "requestInvalid": "Invalid request.",
+        "requestGone": "This request was already handled or withdrawn."
       },
       "nameMustBeString": "'name' must be a string",
       "nameEmpty": "Account name cannot be empty",
