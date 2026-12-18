@@ -5,6 +5,7 @@ import { Kanban, Megaphone, Plus, Route, User, Zap } from "lucide-react";
 import { useTranslations } from "next-intl";
 
 import { useCan } from "@/hooks/use-can";
+import { useFeatures } from "@/hooks/use-features";
 import { Button } from "@/components/ui/button";
 import {
   DropdownMenu,
@@ -27,14 +28,19 @@ export function NewMenu({ compact = false }: { compact?: boolean }) {
   const t = useTranslations("Shell");
   const tGate = useTranslations("GatedButton");
   const canCreate = useCan("send-messages");
+  const { canSee } = useFeatures();
 
-  const items = [
-    { href: "/contacts?new=1", label: t("new.contact"), icon: User, reason: "addOrImportContacts" },
-    { href: "/pipelines?new=1", label: t("new.deal"), icon: Kanban, reason: "createDeals" },
-    { href: "/broadcasts/new", label: t("new.broadcast"), icon: Megaphone, reason: "createBroadcasts" },
-    { href: "/automations/new", label: t("new.automation"), icon: Zap, reason: "createAutomations" },
-    { href: "/flows?new=1", label: t("new.flow"), icon: Route, reason: "createFlows" },
-  ];
+  const items = (
+    [
+      { href: "/contacts?new=1", label: t("new.contact"), icon: User, reason: "addOrImportContacts", feature: "contacts" },
+      { href: "/pipelines?new=1", label: t("new.deal"), icon: Kanban, reason: "createDeals", feature: "deals" },
+      { href: "/broadcasts/new", label: t("new.broadcast"), icon: Megaphone, reason: "createBroadcasts", feature: "broadcasts" },
+      { href: "/automations/new", label: t("new.automation"), icon: Zap, reason: "createAutomations", feature: "automations" },
+      { href: "/flows?new=1", label: t("new.flow"), icon: Route, reason: "createFlows", feature: "flows" },
+    ] as const
+  ).filter((i) => canSee(i.feature));
+
+  if (items.length === 0) return null;
 
   return (
     <DropdownMenu>

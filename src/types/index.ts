@@ -75,6 +75,8 @@ export interface AccountMember {
   avatar_url: string | null;
   role: AccountRole;
   joined_at: string;
+  /** Features they can see; null = all (migration 0038). */
+  allowed_features: string[] | null;
 }
 
 /**
@@ -94,6 +96,8 @@ export interface AccountInvitation {
   expires_at: string;
   accepted_at: string | null;
   accepted_by_user_id: string | null;
+  /** Features the person gets when they join; null = all (0038). */
+  allowed_features?: string[] | null;
 }
 
 export interface Contact {

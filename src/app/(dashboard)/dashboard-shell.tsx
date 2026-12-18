@@ -12,6 +12,7 @@ import { MobileTabs } from "@/components/layout/mobile-tabs";
 import { NumberFilterProvider } from "@/components/layout/number-switcher";
 import { isFillRoute } from "@/components/layout/nav-config";
 import { AccountAccessAlert } from "@/components/layout/account-access-alert";
+import { FeatureGate } from "@/components/layout/feature-gate";
 import { PresenceHeartbeat } from "@/components/presence/presence-heartbeat";
 import { BrowserNotificationsListener } from "@/components/notifications/browser-notifications-listener";
 import { cn } from "@/lib/utils";
@@ -97,7 +98,7 @@ function ShellFrame({ children }: { children: React.ReactNode }) {
             <div className={fill ? "px-4 pt-4 empty:hidden sm:px-6 lg:px-8" : undefined}>
               <AccountAccessAlert />
             </div>
-            {children}
+            <FeatureGate>{children}</FeatureGate>
             {/* Fill routes (inbox, …) own the whole viewport: no footer. */}
             {fill ? null : <MadeByAxxeler className="mt-10" />}
           </main>

@@ -14,6 +14,7 @@ import {
   ShieldCheck,
   UserCheck,
   Users,
+  UsersRound,
 } from 'lucide-react';
 
 import { BrandLogo } from '@/components/brand-logo';
@@ -26,7 +27,8 @@ import { cn } from '@/lib/utils';
 
 const NAV = [
   { href: '/admin', label: 'Dashboard', icon: LayoutDashboard, exact: true },
-  { href: '/admin/users', label: 'Users', icon: Users },
+  { href: '/admin/users', label: 'Main users', icon: Users },
+  { href: '/admin/staff', label: 'Staff users', icon: UsersRound },
   { href: '/admin/approvals', label: 'Account approvals', icon: UserCheck, badge: 'approvals' as const },
   { href: '/admin/verification', label: 'Verification', icon: BadgeCheck, badge: 'pending' as const },
   { href: '/admin/logos', label: 'Logo & theme approvals', icon: ImageIcon, badge: 'logos' as const },

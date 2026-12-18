@@ -6,6 +6,7 @@ import { useTranslations } from 'next-intl'
 
 import { createClient } from '@/lib/data/client';
 import { useAuth } from '@/hooks/use-auth'
+import { useFeatures } from '@/hooks/use-features'
 import { useRealtime } from '@/hooks/use-realtime'
 import { ErrorState } from '@/components/ui/error-state'
 import { loadActivity } from '@/lib/dashboard/queries'
@@ -50,6 +51,9 @@ function DashboardPageInner() {
   const searchParams = useSearchParams()
   const range = parseOverviewRange(searchParams.get('range'))
   const { defaultCurrency } = useAuth()
+  // Staff only see the cards of the features their workspace gave them.
+  const { canSee } = useFeatures()
+  const pipelineCards = canSee('leads') || canSee('deals') || canSee('broadcasts')
 
   const [overview, setOverview] = useState<DashboardOverview | null>(null)
   const [failed, setFailed] = useState(false)
@@ -171,6 +175,7 @@ function DashboardPageInner() {
             <KpiRow data={data} currency={defaultCurrency} bare />
           </section>
 
+          {canSee('inbox') ? (
           <section aria-labelledby="home-conversations" className="pt-2">
             <SectionHeading
               id="home-conversations"
@@ -182,7 +187,9 @@ function DashboardPageInner() {
               <ReplyQueueCard data={data} now={now} />
             </div>
           </section>
+          ) : null}
 
+          {pipelineCards ? (
           <section aria-labelledby="home-pipeline" className="pt-2">
             <SectionHeading
               id="home-pipeline"
@@ -192,11 +199,12 @@ function DashboardPageInner() {
             {/* Leads hides itself for workspaces without Meta leads; the
                 remaining cards then share the row. */}
             <div className="grid grid-cols-1 gap-5 md:grid-cols-2 xl:grid-flow-col xl:auto-cols-fr xl:grid-cols-none">
-              <LeadsCard />
-              <PipelineCard data={data} currency={defaultCurrency} />
-              <CampaignsCard data={data} compact />
+              {canSee('leads') ? <LeadsCard /> : null}
+              {canSee('deals') ? <PipelineCard data={data} currency={defaultCurrency} /> : null}
+              {canSee('broadcasts') ? <CampaignsCard data={data} compact /> : null}
             </div>
           </section>
+          ) : null}
 
           <section aria-labelledby="home-workspace" className="pt-2">
             <SectionHeading

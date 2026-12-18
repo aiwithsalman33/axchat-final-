@@ -38,6 +38,8 @@ import {
 } from '@/components/ui/select';
 import { useTranslations } from 'next-intl';
 import { useAuth } from '@/hooks/use-auth';
+import type { Feature } from '@/lib/auth/features';
+import { FeaturePicker } from './feature-picker';
 
 type InviteRole = 'admin' | 'agent' | 'viewer';
 
@@ -76,11 +78,13 @@ export function InviteMemberDialog({
 }: InviteMemberDialogProps) {
   const t = useTranslations('Settings.invite');
   const tRoles = useTranslations('Settings.roles');
+  const tAccess = useTranslations('Settings.members.access');
   const { account } = useAuth();
   const [role, setRole] = useState<InviteRole>('agent');
   const [expiry, setExpiry] = useState<string>('7');
   const [label, setLabel] = useState('');
   const [inviteEmail, setInviteEmail] = useState('');
+  const [features, setFeatures] = useState<Feature[] | null>(null);
   const [submitting, setSubmitting] = useState(false);
   const [result, setResult] = useState<CreatedInvite | null>(null);
 
@@ -89,6 +93,7 @@ export function InviteMemberDialog({
     setExpiry('7');
     setLabel('');
     setInviteEmail('');
+    setFeatures(null);
     setResult(null);
     setSubmitting(false);
   }
@@ -115,6 +120,7 @@ export function InviteMemberDialog({
           expiresInDays: Number(expiry),
           label: trimmedLabel || undefined,
           email: inviteEmail.trim() || undefined,
+          features,
         }),
       });
 
@@ -188,7 +194,7 @@ export function InviteMemberDialog({
         onOpenChange(next);
       }}
     >
-      <DialogContent className="bg-popover border-border sm:max-w-md">
+      <DialogContent className="bg-popover border-border max-h-[90dvh] overflow-y-auto sm:max-w-lg">
         {result ? (
           <>
             <DialogHeader>
@@ -293,6 +299,12 @@ export function InviteMemberDialog({
                 <p className="text-xs text-muted-foreground">
                   {tRoles(`${role}Hint` as 'adminHint' | 'agentHint' | 'viewerHint')}
                 </p>
+              </div>
+
+              <div className="space-y-2">
+                <Label className="text-muted-foreground">{tAccess('inviteLabel')}</Label>
+                <p className="text-xs text-muted-foreground">{tAccess('inviteHint')}</p>
+                <FeaturePicker value={features} onChange={setFeatures} disabled={submitting} />
               </div>
 
               <div className="space-y-2">

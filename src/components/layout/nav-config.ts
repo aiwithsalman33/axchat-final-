@@ -15,6 +15,8 @@ import {
   type LucideIcon,
 } from "lucide-react";
 
+import type { Feature } from "@/lib/auth/features";
+
 /**
  * The user panel's navigation, in one place: the desktop sidebar, the
  * mobile tab bar + "More" sheet, the top bar title and the command
@@ -31,6 +33,8 @@ export interface NavEntry {
   title: string;
   icon: LucideIcon;
   group?: NavGroup;
+  /** Hidden for members who don't have this feature (features.ts). */
+  feature?: Feature;
 }
 
 export type NavGroup = "crm" | "marketing" | "automation";
@@ -38,16 +42,16 @@ export const NAV_GROUPS: readonly NavGroup[] = ["crm", "marketing", "automation"
 
 export const PRIMARY_NAV: NavEntry[] = [
   { href: "/dashboard", nav: "home", title: "home", icon: LayoutDashboard },
-  { href: "/inbox", nav: "inbox", title: "inbox", icon: MessageSquare },
-  { href: "/contacts", nav: "contacts", title: "contacts", icon: Users, group: "crm" },
-  { href: "/leads", nav: "leads", title: "leads", icon: Magnet, group: "crm" },
-  { href: "/forms", nav: "forms", title: "forms", icon: ClipboardList, group: "crm" },
-  { href: "/pipelines", nav: "deals", title: "deals", icon: Kanban, group: "crm" },
-  { href: "/broadcasts", nav: "broadcasts", title: "broadcasts", icon: Megaphone, group: "marketing" },
-  { href: "/ads", nav: "ads", title: "ads", icon: ChartColumn, group: "marketing" },
-  { href: "/automations", nav: "automate", title: "automations", icon: Zap, group: "automation" },
-  { href: "/flows", nav: "flows", title: "flows", icon: Route, group: "automation" },
-  { href: "/agents", nav: "aiAgent", title: "aiAgent", icon: Bot, group: "automation" },
+  { href: "/inbox", nav: "inbox", title: "inbox", icon: MessageSquare, feature: "inbox" },
+  { href: "/contacts", nav: "contacts", title: "contacts", icon: Users, group: "crm", feature: "contacts" },
+  { href: "/leads", nav: "leads", title: "leads", icon: Magnet, group: "crm", feature: "leads" },
+  { href: "/forms", nav: "forms", title: "forms", icon: ClipboardList, group: "crm", feature: "forms" },
+  { href: "/pipelines", nav: "deals", title: "deals", icon: Kanban, group: "crm", feature: "deals" },
+  { href: "/broadcasts", nav: "broadcasts", title: "broadcasts", icon: Megaphone, group: "marketing", feature: "broadcasts" },
+  { href: "/ads", nav: "ads", title: "ads", icon: ChartColumn, group: "marketing", feature: "ads" },
+  { href: "/automations", nav: "automate", title: "automations", icon: Zap, group: "automation", feature: "automations" },
+  { href: "/flows", nav: "flows", title: "flows", icon: Route, group: "automation", feature: "flows" },
+  { href: "/agents", nav: "aiAgent", title: "aiAgent", icon: Bot, group: "automation", feature: "agents" },
 ];
 
 export const SETTINGS_NAV: NavEntry = {

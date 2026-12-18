@@ -29,6 +29,7 @@ import {
   Mail,
   MailX,
   Plus,
+  SlidersHorizontal,
   Trash2,
   UsersRound,
 } from 'lucide-react';
@@ -74,6 +75,9 @@ import {
   PresenceDot,
 } from '@/components/presence/presence-dot';
 import { InviteMemberDialog } from './invite-member-dialog';
+import { MemberAccessDialog } from './member-access-dialog';
+import { useFeatureSummary } from './feature-picker';
+import type { Feature } from '@/lib/auth/features';
 import { SettingsPanelHead } from './settings-panel-head';
 import { ROLE_META } from './role-meta';
 
@@ -84,6 +88,8 @@ interface Member {
   avatar_url: string | null;
   role: AccountRole;
   joined_at: string;
+  /** Features they can see; null = all. */
+  allowed_features: string[] | null;
 }
 
 interface Invitation {
@@ -92,6 +98,7 @@ interface Invitation {
   label: string | null;
   created_at: string;
   expires_at: string;
+  allowed_features?: string[] | null;
 }
 
 // These roles are translated via `useTranslations("Settings.roles")` where they are used.
@@ -137,6 +144,9 @@ export function MembersTab() {
 
   const [inviteOpen, setInviteOpen] = useState(false);
   const [removingMember, setRemovingMember] = useState<Member | null>(null);
+  const [accessMember, setAccessMember] = useState<Member | null>(null);
+  const tAccess = useTranslations('Settings.members.access');
+  const featureSummary = useFeatureSummary();
   const [pendingMemberAction, setPendingMemberAction] = useState<string | null>(
     null,
   );
@@ -227,6 +237,31 @@ export function MembersTab() {
     } finally {
       setPendingMemberAction(null);
     }
+  }
+
+  async function saveAccess(member: Member, features: Feature[] | null) {
+    const name = member.full_name || t('unnamed');
+    try {
+      const res = await fetch(`/api/account/members/${member.user_id}/features`, {
+        method: 'PUT',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ features }),
+      });
+      if (!res.ok) {
+        const payload = await res.json().catch(() => ({}));
+        toast.error(payload.error || tAccess('saveFailed'));
+        throw new Error('save failed');
+      }
+    } catch (err) {
+      if (!(err instanceof Error && err.message === 'save failed')) {
+        toast.error(t('networkError'));
+      }
+      throw err;
+    }
+    setMembers((prev) =>
+      prev.map((m) => (m.user_id === member.user_id ? { ...m, allowed_features: features } : m)),
+    );
+    toast.success(tAccess('savedToast', { name }));
   }
 
   async function handleRemove() {
@@ -402,6 +437,12 @@ export function MembersTab() {
                           {member.email}
                         </p>
                       )}
+                      {canManageMembers && !isOwnerRow ? (
+                        <p className="truncate text-xs text-muted-foreground" title={featureSummary(member.allowed_features)}>
+                          <span className="text-foreground/70">{tAccess('canSee')}</span>{' '}
+                          {featureSummary(member.allowed_features)}
+                        </p>
+                      ) : null}
                     </div>
                   </div>
 
@@ -460,6 +501,18 @@ export function MembersTab() {
                         user moused over. Now red is the default
                         state with a darker shade on hover so the
                         affordance reads at-a-glance. */}
+                    {canManageMembers && !isOwnerRow && !isSelf && (
+                      <Button
+                        variant="outline"
+                        size="sm"
+                        onClick={() => setAccessMember(member)}
+                        disabled={isBusy}
+                        title={tAccess('editButtonHint')}
+                      >
+                        <SlidersHorizontal className="size-4" />
+                        {tAccess('editButton')}
+                      </Button>
+                    )}
                     {canManageMembers && !isOwnerRow && !isSelf && (
                       <Button
                         variant="outline"
@@ -541,6 +594,10 @@ export function MembersTab() {
                         <p className="mt-0.5 text-xs text-muted-foreground">
                           {t('created', { date: fmtDate(inv.created_at) })} · {fmtExpiresIn(inv.expires_at, t)}
                         </p>
+                        <p className="mt-0.5 truncate text-xs text-muted-foreground">
+                          <span className="text-foreground/70">{tAccess('canSee')}</span>{' '}
+                          {featureSummary(inv.allowed_features ?? null)}
+                        </p>
                       </div>
 
                       {/* Revoke: red default state, mirrors the
@@ -570,6 +627,16 @@ export function MembersTab() {
         open={inviteOpen}
         onOpenChange={setInviteOpen}
         onCreated={loadEverything}
+      />
+
+      <MemberAccessDialog
+        open={accessMember !== null}
+        onOpenChange={(open) => {
+          if (!open) setAccessMember(null);
+        }}
+        name={accessMember?.full_name || accessMember?.email || t('unnamed')}
+        initial={accessMember?.allowed_features ?? null}
+        onSubmit={(features) => (accessMember ? saveAccess(accessMember, features) : Promise.resolve())}
       />
 
       <Dialog

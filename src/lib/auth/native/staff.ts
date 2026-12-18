@@ -69,13 +69,15 @@ export interface StaffRequest {
   role: string;
   label: string | null;
   claimed_at: string;
+  /** Features they get when approved; null = all (migration 0038). */
+  allowed_features: string[] | null;
 }
 
 /** The workspace's open requests, oldest first. */
 export async function listStaffRequests(db: Db, accountId: string): Promise<StaffRequest[]> {
   const { rows } = await db.query<StaffRequest>(
     `SELECT i.id AS invitation_id, u.id AS user_id, u.name, u.email, u.email_verified,
-            i.role::text AS role, i.label, i.claimed_at
+            i.role::text AS role, i.label, i.claimed_at, i.allowed_features
        FROM public.account_invitations i
        JOIN auth.users u ON u.id = i.claimed_by_user_id
       WHERE i.account_id = $1 AND i.accepted_at IS NULL AND u.disabled_at IS NULL
@@ -122,17 +124,26 @@ async function lockClaim(c: PoolClient, accountId: string, invitationId: string)
 
 /**
  * Approve a request: the person joins the workspace with the invitation's
- * role (redeem_invitation, run as them) and can sign in. Returns who was
- * approved, or null when the request no longer exists.
+ * role (redeem_invitation, run as them) and can sign in. `features`, when
+ * given, replaces the features chosen on the invitation (null = all);
+ * redeeming hands them to the new member (migration 0038). Returns who
+ * was approved, or null when the request no longer exists.
  */
 export async function approveStaffRequest(
   pool: Pool,
   accountId: string,
-  invitationId: string
+  invitationId: string,
+  features?: readonly string[] | null
 ): Promise<{ user_id: string; email: string; name: string } | null> {
   return inTransaction(pool, async (c) => {
     const claim = await lockClaim(c, accountId, invitationId);
     if (!claim) return null;
+    if (features !== undefined) {
+      await c.query('UPDATE public.account_invitations SET allowed_features = $2 WHERE id = $1', [
+        invitationId,
+        features,
+      ]);
+    }
     await c.query(`SELECT set_config('app.user_id', $1, true)`, [claim.user_id]);
     await c.query('SELECT public.redeem_invitation($1)', [claim.token_hash]);
     await c.query(`SELECT set_config('app.user_id', '', true)`);

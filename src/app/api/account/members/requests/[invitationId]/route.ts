@@ -1,6 +1,6 @@
 // ============================================================
 // POST /api/account/members/requests/<invitationId>
-//   { action: "approve" | "reject" }
+//   { action: "approve" | "reject", features?: string[] | null }
 //
 // Admin+. Approve: the person joins this workspace with the invitation's
 // role and can sign in; they get an email saying so. Reject: their
@@ -16,6 +16,7 @@ import { requireRole, toErrorResponse } from "@/lib/auth/account";
 import { isUuid } from "@/lib/admin/queries";
 import { authPool } from "@/lib/auth/native/db";
 import { approveStaffRequest, rejectStaffRequest } from "@/lib/auth/native/staff";
+import { parseFeatures } from "@/lib/auth/features";
 import { mailer } from "@/lib/email/mailer";
 import { accountApprovedMessage } from "@/lib/email/templates";
 import { checkRateLimit, rateLimitResponse, RATE_LIMITS } from "@/lib/rate-limit";
@@ -39,9 +40,17 @@ export async function POST(
     if (!limit.success) return rateLimitResponse(limit);
 
     const { invitationId } = await params;
-    const body = (await request.json().catch(() => null)) as { action?: unknown } | null;
+    const body = (await request.json().catch(() => null)) as
+      | { action?: unknown; features?: unknown }
+      | null;
     const action = body?.action;
-    if (!isUuid(invitationId) || (action !== "approve" && action !== "reject")) {
+    // Absent: keep the features chosen on the invitation.
+    const features = body?.features === undefined ? undefined : parseFeatures(body.features);
+    if (
+      !isUuid(invitationId) ||
+      (action !== "approve" && action !== "reject") ||
+      (body?.features !== undefined && features === undefined)
+    ) {
       return NextResponse.json({ error: t("account.members.requestInvalid") }, { status: 400 });
     }
 
@@ -53,7 +62,7 @@ export async function POST(
       return NextResponse.json({ ok: true });
     }
 
-    const approved = await approveStaffRequest(authPool(), ctx.accountId, invitationId);
+    const approved = await approveStaffRequest(authPool(), ctx.accountId, invitationId, features);
     if (!approved) {
       return NextResponse.json({ error: t("account.members.requestGone") }, { status: 404 });
     }

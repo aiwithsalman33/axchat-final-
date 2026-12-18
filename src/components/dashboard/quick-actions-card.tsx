@@ -7,6 +7,8 @@ import { useTranslations } from 'next-intl'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 import { IconTile, type IconTileTone } from '@/components/ui/icon-tile'
 import { useCan } from '@/hooks/use-can'
+import { useFeatures } from '@/hooks/use-features'
+import type { Feature } from '@/lib/auth/features'
 
 /**
  * Home shortcuts to the create flows the "+ New" menu also opens
@@ -16,14 +18,16 @@ import { useCan } from '@/hooks/use-can'
 export function QuickActionsCard() {
   const t = useTranslations('Dashboard.overview.quickActions')
   const canCreate = useCan('send-messages')
-  if (!canCreate) return null
+  const { canSee } = useFeatures()
 
-  const items: { href: string; label: string; icon: typeof User; tone: IconTileTone }[] = [
-    { href: '/contacts?new=1', label: t('contact'), icon: User, tone: 'indigo' },
-    { href: '/broadcasts/new', label: t('broadcast'), icon: Megaphone, tone: 'violet' },
-    { href: '/automations/new', label: t('automation'), icon: Zap, tone: 'amber' },
-    { href: '/pipelines?new=1', label: t('deal'), icon: Kanban, tone: 'emerald' },
+  const all: { href: string; label: string; icon: typeof User; tone: IconTileTone; feature: Feature }[] = [
+    { href: '/contacts?new=1', label: t('contact'), icon: User, tone: 'indigo', feature: 'contacts' },
+    { href: '/broadcasts/new', label: t('broadcast'), icon: Megaphone, tone: 'violet', feature: 'broadcasts' },
+    { href: '/automations/new', label: t('automation'), icon: Zap, tone: 'amber', feature: 'automations' },
+    { href: '/pipelines?new=1', label: t('deal'), icon: Kanban, tone: 'emerald', feature: 'deals' },
   ]
+  const items = all.filter((i) => canSee(i.feature))
+  if (!canCreate || items.length === 0) return null
 
   return (
     <Card className="rounded-2xl">

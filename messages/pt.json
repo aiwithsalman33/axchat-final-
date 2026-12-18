@@ -2051,6 +2051,27 @@
         "rejectDesc": "{name} não poderá entrar e o cadastro será removido. Você pode convidar de novo depois.",
         "rejectConfirm": "Recusar",
         "cancel": "Cancelar"
+      },
+      "access": {
+        "canSee": "Pode ver:",
+        "summaryAll": "Todos os recursos",
+        "summaryNone": "Somente o início",
+        "allFeatures": "Todos os recursos",
+        "allFeaturesHint": "Inclui recursos adicionados depois.",
+        "alwaysOn": "Início, notificações e configurações estão sempre disponíveis. As funções continuam decidindo o que a pessoa pode alterar.",
+        "title": "O que {name} pode ver",
+        "desc": "Desative as partes do app de que essa pessoa não precisa. Elas somem do menu dela e não podem ser abertas.",
+        "approveTitle": "Aprovar {name}",
+        "approveDesc": "Escolha o que a pessoa pode ver e aprove. Ela poderá entrar na hora, e você pode mudar isso depois.",
+        "approveConfirm": "Aprovar",
+        "save": "Salvar",
+        "cancel": "Cancelar",
+        "saveFailed": "Não foi possível salvar o acesso. Tente novamente.",
+        "savedToast": "O que {name} pode ver foi atualizado",
+        "editButton": "Acesso",
+        "editButtonHint": "Escolha quais recursos a pessoa pode ver",
+        "inviteLabel": "O que a pessoa pode ver",
+        "inviteHint": "Você pode mudar isso depois ou ao aprovar."
       }
     },
     "invite": {
@@ -3532,7 +3553,8 @@
         "roleInvalid": "A função deve ser admin, agent ou viewer",
         "labelTooLong": "O rótulo deve ter no máximo {max} caracteres",
         "createFailed": "Falha ao criar o convite",
-        "emailInvalid": "Enter a valid email address, or leave it empty to only copy the link."
+        "emailInvalid": "Enter a valid email address, or leave it empty to only copy the link.",
+        "featuresInvalid": "Lista de recursos inválida."
       },
       "members": {
         "loadFailed": "Falha ao carregar os membros",
@@ -3540,7 +3562,11 @@
         "roleInvalid": "A função deve ser owner, admin, agent ou viewer",
         "useTransferOwnership": "Use POST /api/account/transfer-ownership para promover um membro a proprietário",
         "requestInvalid": "Pedido inválido.",
-        "requestGone": "Este pedido já foi tratado ou retirado."
+        "requestGone": "Este pedido já foi tratado ou retirado.",
+        "featuresInvalid": "Lista de recursos inválida.",
+        "featuresSelf": "Você não pode alterar o seu próprio acesso.",
+        "featuresOwner": "O proprietário sempre tem todos os recursos.",
+        "notInAccount": "Esta pessoa não é membro do seu espaço de trabalho."
       },
       "nameMustBeString": "O nome deve ser um texto",
       "nameEmpty": "O nome da conta não pode ficar vazio",
@@ -4194,7 +4220,12 @@
     },
     "collapse": "Recolher",
     "collapseSidebar": "Recolher a barra lateral",
-    "expandSidebar": "Expandir a barra lateral"
+    "expandSidebar": "Expandir a barra lateral",
+    "noAccess": {
+      "title": "Você não tem acesso a isto",
+      "body": "O administrador do seu espaço de trabalho não ativou {feature} para você. Peça a ele se precisar.",
+      "home": "Ir para o início"
+    }
   },
   "Ads": {
     "subtitle": "Investimento, leads e custo por lead dos seus anúncios da Meta.",
@@ -5684,5 +5715,47 @@
     "label": "Verificação de segurança",
     "waiting": "Concluindo uma verificação de segurança rápida…",
     "failed": "A verificação de segurança não foi concluída. Aguarde ela terminar e tente novamente."
+  },
+  "Features": {
+    "inbox": {
+      "label": "Caixa de entrada",
+      "hint": "Conversas com clientes"
+    },
+    "contacts": {
+      "label": "Contatos",
+      "hint": "Lista de contatos e importação"
+    },
+    "leads": {
+      "label": "Leads",
+      "hint": "Leads de anúncios da Meta"
+    },
+    "forms": {
+      "label": "Formulários",
+      "hint": "Formulários do site e de leads"
+    },
+    "deals": {
+      "label": "Negócios",
+      "hint": "Funis e negócios"
+    },
+    "broadcasts": {
+      "label": "Transmissões",
+      "hint": "Campanhas em massa no WhatsApp"
+    },
+    "ads": {
+      "label": "Anúncios",
+      "hint": "Desempenho dos anúncios"
+    },
+    "automations": {
+      "label": "Automações",
+      "hint": "Regras que rodam sozinhas"
+    },
+    "flows": {
+      "label": "Fluxos",
+      "hint": "Fluxos de chatbot"
+    },
+    "agents": {
+      "label": "Agente de IA",
+      "hint": "Respostas de IA e conhecimento"
+    }
   }
 }

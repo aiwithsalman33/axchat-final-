@@ -13,6 +13,8 @@ import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 
 import {
   USER_FILTERS,
+  STAFF_FILTERS,
+  listStaff,
   countAwaitingApproval,
   listUsers,
   loadAdminDashboard,
@@ -183,6 +185,10 @@ describe.runIf(selectedAdapter().name === 'app')('platform admin panel', () => {
 
     for (const filter of USER_FILTERS) {
       const res = await listUsers(pool, { filter });
+      expect(res.total).toBeGreaterThanOrEqual(res.rows.length);
+    }
+    for (const filter of STAFF_FILTERS) {
+      const res = await listStaff(pool, { filter });
       expect(res.total).toBeGreaterThanOrEqual(res.rows.length);
     }
     const found = await listUsers(pool, { q: `detail.${tag}` });

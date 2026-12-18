@@ -27,6 +27,7 @@ import {
   inviteUrl,
 } from "@/lib/auth/invitations";
 import { isAccountRole } from "@/lib/auth/roles";
+import { parseFeatures } from "@/lib/auth/features";
 import {
   checkRateLimit,
   rateLimitResponse,
@@ -152,7 +153,7 @@ export async function GET() {
     const { data, error } = await ctx.db
       .from("account_invitations")
       .select(
-        "id, role, label, created_by_user_id, created_at, expires_at, accepted_at, accepted_by_user_id",
+        "id, role, label, created_by_user_id, created_at, expires_at, accepted_at, accepted_by_user_id, allowed_features",
       )
       .eq("account_id", ctx.accountId)
       .is("accepted_at", null)
@@ -196,6 +197,8 @@ export async function POST(request: Request) {
           label?: unknown;
           /** Optional: also email the link to this address. */
           email?: unknown;
+          /** Features the person gets; null or absent = all. */
+          features?: unknown;
         }
       | null;
 
@@ -243,6 +246,14 @@ export async function POST(request: Request) {
       label = trimmed === "" ? null : trimmed;
     }
 
+    const features = body?.features === undefined ? null : parseFeatures(body.features);
+    if (features === undefined) {
+      return NextResponse.json(
+        { error: t("account.invitations.featuresInvalid") },
+        { status: 400 },
+      );
+    }
+
     const { token, hash } = generateInviteToken();
 
     const { data, error } = await ctx.db
@@ -254,8 +265,9 @@ export async function POST(request: Request) {
         created_by_user_id: ctx.userId,
         label,
         expires_at: expiresAt.toISOString(),
+        allowed_features: features,
       })
-      .select("id, role, label, expires_at, created_at")
+      .select("id, role, label, expires_at, created_at, allowed_features")
       .single();
 
     if (error || !data) {

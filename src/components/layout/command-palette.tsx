@@ -7,6 +7,7 @@ import { useTranslations } from "next-intl";
 
 import { Command, CommandDialog, type CommandGroup } from "@/components/ui/command";
 import { createClient } from "@/lib/data/client";
+import { useFeatures } from "@/hooks/use-features";
 import { ALL_NAV } from "./nav-config";
 
 const MIN_QUERY = 2;
@@ -122,14 +123,15 @@ export function CommandPalette({
   };
 
   const remote = term.length >= MIN_QUERY ? results : EMPTY;
+  const { canSee } = useFeatures();
   const groups: CommandGroup[] = useMemo(() => {
     const q = term.toLowerCase();
-    const pages = ALL_NAV.filter((e) => !q || t(`title.${e.title}`).toLowerCase().includes(q));
+    const pages = ALL_NAV.filter((e) => canSee(e.feature) && (!q || t(`title.${e.title}`).toLowerCase().includes(q)));
     return [
       {
         id: "chats",
         label: t("search.chats"),
-        items: remote.chats.map((c) => ({
+        items: (canSee("inbox") ? remote.chats : []).map((c) => ({
           id: `chat-${c.id}`,
           label: c.name,
           hint: c.preview ?? undefined,
@@ -140,7 +142,7 @@ export function CommandPalette({
       {
         id: "contacts",
         label: t("search.contacts"),
-        items: remote.contacts.map((c) => ({
+        items: (canSee("contacts") ? remote.contacts : []).map((c) => ({
           id: `contact-${c.id}`,
           label: c.name || c.phone || "—",
           hint: c.name ? (c.phone ?? undefined) : undefined,
@@ -151,7 +153,7 @@ export function CommandPalette({
       {
         id: "deals",
         label: t("search.deals"),
-        items: remote.deals.map((d) => ({
+        items: (canSee("deals") ? remote.deals : []).map((d) => ({
           id: `deal-${d.id}`,
           label: d.title,
           icon: <Handshake />,
@@ -174,7 +176,7 @@ export function CommandPalette({
     ];
     // go is stable enough (router + setters); listing it re-creates per render.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [remote, term, t]);
+  }, [remote, term, t, canSee]);
 
   return (
     <CommandDialog

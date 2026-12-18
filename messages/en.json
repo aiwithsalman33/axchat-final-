@@ -2051,6 +2051,27 @@
         "rejectDesc": "{name} won't be able to sign in, and their sign-up is removed. You can invite them again later.",
         "rejectConfirm": "Reject",
         "cancel": "Cancel"
+      },
+      "access": {
+        "canSee": "Can see:",
+        "summaryAll": "All features",
+        "summaryNone": "Home only",
+        "allFeatures": "All features",
+        "allFeaturesHint": "Includes features added later.",
+        "alwaysOn": "Home, notifications and settings are always available. Roles still decide what they can change.",
+        "title": "What {name} can see",
+        "desc": "Turn off the parts of the app this person doesn't need. They disappear from their menu and can't be opened.",
+        "approveTitle": "Approve {name}",
+        "approveDesc": "Choose what they can see, then approve. They can sign in right away and you can change this later.",
+        "approveConfirm": "Approve",
+        "save": "Save",
+        "cancel": "Cancel",
+        "saveFailed": "Couldn't save their access. Please try again.",
+        "savedToast": "Updated what {name} can see",
+        "editButton": "Access",
+        "editButtonHint": "Choose which features they can see",
+        "inviteLabel": "What they can see",
+        "inviteHint": "You can change this later, or when you approve them."
       }
     },
     "invite": {
@@ -3532,7 +3553,8 @@
         "roleInvalid": "'role' must be one of admin, agent, viewer",
         "labelTooLong": "Label must be {max} characters or fewer",
         "createFailed": "Failed to create invitation",
-        "emailInvalid": "Enter a valid email address, or leave it empty to only copy the link."
+        "emailInvalid": "Enter a valid email address, or leave it empty to only copy the link.",
+        "featuresInvalid": "Invalid feature list."
       },
       "members": {
         "loadFailed": "Failed to load members",
@@ -3540,7 +3562,11 @@
         "roleInvalid": "'role' must be one of owner, admin, agent, viewer",
         "useTransferOwnership": "Use POST /api/account/transfer-ownership to promote a member to owner",
         "requestInvalid": "Invalid request.",
-        "requestGone": "This request was already handled or withdrawn."
+        "requestGone": "This request was already handled or withdrawn.",
+        "featuresInvalid": "Invalid feature list.",
+        "featuresSelf": "You can't change your own access.",
+        "featuresOwner": "The owner always has every feature.",
+        "notInAccount": "This person isn't a member of your workspace."
       },
       "nameMustBeString": "'name' must be a string",
       "nameEmpty": "Account name cannot be empty",
@@ -4194,7 +4220,12 @@
     },
     "collapse": "Collapse",
     "collapseSidebar": "Collapse sidebar",
-    "expandSidebar": "Expand sidebar"
+    "expandSidebar": "Expand sidebar",
+    "noAccess": {
+      "title": "You don't have access to this",
+      "body": "Your workspace admin hasn't turned on {feature} for you. Ask them if you need it.",
+      "home": "Go to Home"
+    }
   },
   "Ads": {
     "subtitle": "Spend, leads and cost per lead from your Meta ads.",
@@ -5684,5 +5715,47 @@
     "label": "Security check",
     "waiting": "Completing a quick security check…",
     "failed": "The security check didn’t go through. Please wait for it to finish and try again."
+  },
+  "Features": {
+    "inbox": {
+      "label": "Inbox",
+      "hint": "Chats with customers"
+    },
+    "contacts": {
+      "label": "Contacts",
+      "hint": "Contact list and import"
+    },
+    "leads": {
+      "label": "Leads",
+      "hint": "Meta ad leads"
+    },
+    "forms": {
+      "label": "Forms",
+      "hint": "Website and lead forms"
+    },
+    "deals": {
+      "label": "Deals",
+      "hint": "Pipelines and deals"
+    },
+    "broadcasts": {
+      "label": "Broadcasts",
+      "hint": "Bulk WhatsApp campaigns"
+    },
+    "ads": {
+      "label": "Ads",
+      "hint": "Ad performance"
+    },
+    "automations": {
+      "label": "Automations",
+      "hint": "Rules that run on their own"
+    },
+    "flows": {
+      "label": "Flows",
+      "hint": "Chatbot flows"
+    },
+    "agents": {
+      "label": "AI agent",
+      "hint": "AI replies and knowledge"
+    }
   }
 }

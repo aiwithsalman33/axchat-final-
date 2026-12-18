@@ -24,7 +24,8 @@ import {
   listStaffRequests,
   rejectStaffRequest,
 } from '@/lib/auth/native/staff';
-import { countAwaitingApproval, listUsers } from '@/lib/admin/queries';
+import { countAwaitingApproval, listStaff, listUsers } from '@/lib/admin/queries';
+import { setMemberFeatures } from '@/lib/account/member-features';
 import { DATABASE_URL, PRIVILEGE_ERROR, selectedAdapter } from './harness';
 
 type AuthJson = { code?: string; message?: string } & Record<string, unknown>;
@@ -122,12 +123,12 @@ describe.runIf(isApp)('staff approval by the inviting workspace', () => {
 
   const signIn = (addr: string) => call('/sign-in/email', { email: addr, password: PASSWORD });
 
-  async function invite(role = 'agent') {
+  async function invite(role = 'agent', features: string[] | null = null) {
     const { token, hash } = generateInviteToken();
     const { rows } = await admin.query<{ id: string }>(
-      `INSERT INTO account_invitations (account_id, token_hash, role, created_by_user_id, expires_at)
-       VALUES ($1, $2, $3, $4, now() + interval '7 days') RETURNING id`,
-      [owner.accountId, hash, role, owner.id]
+      `INSERT INTO account_invitations (account_id, token_hash, role, created_by_user_id, expires_at, allowed_features)
+       VALUES ($1, $2, $3, $4, now() + interval '7 days', $5) RETURNING id`,
+      [owner.accountId, hash, role, owner.id, features]
     );
     return { token, hash, id: rows[0].id };
   }
@@ -179,10 +180,13 @@ describe.runIf(isApp)('staff approval by the inviting workspace', () => {
     // Not in the platform admin's approval queue.
     expect(await countAwaitingApproval(pool)).toBe(before);
     expect((await listUsers(pool, { filter: 'approval', q: staff.email })).total).toBe(0);
-    const staffRow = await listUsers(pool, { filter: 'staff', q: staff.email });
+    // Listed as staff of the main user, never among main users.
+    const staffRow = await listStaff(pool, { filter: 'waiting', q: staff.email });
     expect(staffRow.total).toBe(1);
+    expect(staffRow.rows[0]).toMatchObject({ main_user_id: owner.id, main_user_email: owner.email });
     expect(staffRow.rows[0].requested_workspace).not.toBeNull();
-    expect((await listUsers(pool, { filter: 'owners', q: staff.email })).total).toBe(0);
+    expect((await listUsers(pool, { q: staff.email })).total).toBe(0);
+    expect((await listStaff(pool, { mainUserId: owner.id })).rows.map((r) => r.id)).toContain(staff.id);
 
     // The link is spent; nobody else can claim it.
     const peek = await admin.query('SELECT public.peek_invitation($1) AS r', [inv.hash]);
@@ -214,16 +218,21 @@ describe.runIf(isApp)('staff approval by the inviting workspace', () => {
 
     const ok = await signIn(staff.email);
     expect(ok.status, JSON.stringify(ok.json)).toBe(200);
+    expect((await listStaff(pool, { filter: 'active', q: staff.email })).rows[0]).toMatchObject({
+      account_role: 'agent',
+      main_user_id: owner.id,
+    });
+    expect((await listUsers(pool, { q: staff.email })).total).toBe(0);
 
     // The main user's row in the platform admin counts their staff.
-    const ownerRow = await listUsers(pool, { filter: 'owners', q: owner.email });
+    const ownerRow = await listUsers(pool, { q: owner.email });
     expect(ownerRow.rows[0]).toMatchObject({ staff_count: 1, staff_waiting: 0 });
   });
 
   it('rejecting a request removes the sign-up', async () => {
     const inv = await invite('viewer');
     const staff = await signUp('rejected', staffCallback(inv.token));
-    const ownerRow = await listUsers(pool, { filter: 'owners', q: owner.email });
+    const ownerRow = await listUsers(pool, { q: owner.email });
     expect(ownerRow.rows[0].staff_waiting).toBe(1);
 
     expect(await rejectStaffRequest(pool, randomUUID(), inv.id)).toBe(false);
@@ -264,5 +273,51 @@ describe.runIf(isApp)('staff approval by the inviting workspace', () => {
     // The workspace still sees its own invitation (RLS let the UPDATE reach the trigger).
     const { rows } = await admin.query('SELECT claimed_by_user_id FROM account_invitations WHERE id = $1', [inv.id]);
     expect(rows[0].claimed_by_user_id).toBeNull();
+  });
+
+  it('features: chosen on the invite, changed on approval, then by the main user only', async () => {
+    const inv = await invite('agent', ['inbox', 'contacts']);
+    const staff = await signUp('features', staffCallback(inv.token));
+    const [req] = (await listStaffRequests(pool, owner.accountId)).filter((r) => r.user_id === staff.id);
+    expect(req.allowed_features).toEqual(['inbox', 'contacts']);
+
+    // The approver narrows it down; redeeming hands it to the member.
+    expect(await approveStaffRequest(pool, owner.accountId, inv.id, ['inbox'])).not.toBeNull();
+    const features = async (id: string) =>
+      (await admin.query('SELECT allowed_features FROM account_members WHERE user_id = $1', [id])).rows[0]
+        .allowed_features;
+    expect(await features(staff.id)).toEqual(['inbox']);
+
+    // The members API rules.
+    expect(await setMemberFeatures(pool, owner.accountId, owner.id, staff.id, ['deals'])).toBe('ok');
+    expect(await features(staff.id)).toEqual(['deals']);
+    expect(await setMemberFeatures(pool, owner.accountId, owner.id, owner.id, [])).toBe('self');
+    expect(await setMemberFeatures(pool, owner.accountId, staff.id, owner.id, [])).toBe('owner');
+    expect(await setMemberFeatures(pool, randomUUID(), owner.id, staff.id, [])).toBe('not_found');
+    expect(await features(owner.id)).toBeNull();
+
+    // A member can't grant themselves features through their own row.
+    await admin.query('BEGIN');
+    try {
+      await admin.query('SET LOCAL ROLE wacrm_app');
+      await admin.query("SELECT set_config('app.user_id', $1, true)", [staff.id]);
+      const err = await admin
+        .query('UPDATE profiles SET allowed_features = NULL WHERE user_id = $1', [staff.id])
+        .then(() => null, (e: { code?: string }) => e);
+      expect(err?.code).toBe(PRIVILEGE_ERROR);
+    } finally {
+      await admin.query('ROLLBACK');
+    }
+    // They can still edit their own name.
+    await admin.query('BEGIN');
+    try {
+      await admin.query('SET LOCAL ROLE wacrm_app');
+      await admin.query("SELECT set_config('app.user_id', $1, true)", [staff.id]);
+      const ok = await admin.query("UPDATE profiles SET full_name = 'Renamed' WHERE user_id = $1", [staff.id]);
+      expect(ok.rowCount).toBe(1);
+    } finally {
+      await admin.query('ROLLBACK');
+    }
+    expect(await features(staff.id)).toEqual(['deals']);
   });
 });

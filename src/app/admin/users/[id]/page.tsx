@@ -1,5 +1,6 @@
 // /admin/users/[id]: everything about one user, plus the admin actions.
 import type { Metadata } from 'next';
+import type { ReactNode } from 'react';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import {
@@ -55,8 +56,8 @@ export default async function AdminUserPage({ params }: { params: Promise<{ id: 
 
   return (
     <>
-      <Link href="/admin/users" className="inline-flex items-center gap-1.5 text-sm text-muted-foreground transition-colors hover:text-foreground">
-        <ArrowLeft className="size-4" /> All users
+      <Link href={u.main_user_id ? '/admin/staff' : '/admin/users'} className="inline-flex items-center gap-1.5 text-sm text-muted-foreground transition-colors hover:text-foreground">
+        <ArrowLeft className="size-4" /> {u.main_user_id ? 'All staff users' : 'All main users'}
       </Link>
 
       {/* Profile header */}
@@ -105,6 +106,14 @@ export default async function AdminUserPage({ params }: { params: Promise<{ id: 
               <DetailList
                 items={[
                   ['Name', u.name || '—'],
+                  ...(u.main_user_id
+                    ? ([[
+                        'Main user',
+                        <Link key="main" href={`/admin/users/${u.main_user_id}`} className="text-foreground hover:underline">
+                          {u.main_user_name || u.main_user_email}
+                        </Link>,
+                      ]] as [string, ReactNode][])
+                    : []),
                   ['Email', u.email],
                   ['Email verified', u.email_verified ? 'Yes' : 'No'],
                   ['Status', u.disabled_at ? `Disabled ${fmtDateTime(u.disabled_at)}` : 'Active'],
@@ -172,6 +181,13 @@ export default async function AdminUserPage({ params }: { params: Promise<{ id: 
 
           <Panel
             title={u.staff_count === null ? `Team (${d.team.length})` : `Staff users (${u.staff_count})`}
+            action={
+              u.staff_count ? (
+                <Link href={`/admin/staff?owner=${u.id}`} className="text-xs font-medium text-primary hover:underline">
+                  View in Staff users →
+                </Link>
+              ) : undefined
+            }
             description={
               u.staff_count === null
                 ? u.requested_workspace

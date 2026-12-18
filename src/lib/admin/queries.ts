@@ -94,15 +94,20 @@ export interface AdminUserRow {
   staff_waiting: number | null;
   /** A staff sign-up: the workspace whose approval they are waiting for. */
   requested_workspace: string | null;
+  /** Staff only: the main user (workspace owner) they work for. */
+  main_user_id: string | null;
+  main_user_name: string | null;
+  main_user_email: string | null;
+  /** Staff only: the workspace they belong to, or asked to join. */
+  staff_workspace: string | null;
 }
 
+/** Filters of /admin/users, which lists main users (not staff). */
 export const USER_FILTERS = [
   'all',
   'verified',
   'pending',
   'approval',
-  'owners',
-  'staff',
   'disabled',
   'admins',
 ] as const;
@@ -111,6 +116,16 @@ export type UserFilter = (typeof USER_FILTERS)[number];
 export function parseUserFilter(v: string | undefined | null): UserFilter {
   return (USER_FILTERS as readonly string[]).includes(v ?? '')
     ? (v as UserFilter)
+    : 'all';
+}
+
+/** Filters of /admin/staff. */
+export const STAFF_FILTERS = ['all', 'active', 'waiting', 'disabled'] as const;
+export type StaffFilter = (typeof STAFF_FILTERS)[number];
+
+export function parseStaffFilter(v: string | undefined | null): StaffFilter {
+  return (STAFF_FILTERS as readonly string[]).includes(v ?? '')
+    ? (v as StaffFilter)
     : 'all';
 }
 
@@ -130,16 +145,27 @@ const STAFF_SIGN_UP = `EXISTS (SELECT 1 FROM public.account_invitations ci
 const AWAITING_APPROVAL = `u.email_verified AND u.disabled_at IS NULL
   AND u.approved_at IS NULL AND p.user_id IS NULL AND NOT ${STAFF_SIGN_UP}`;
 
+/**
+ * Staff: a member of someone else's workspace, or a sign-up waiting for a
+ * workspace to approve them. Everyone else is a main user.
+ */
+const IS_STAFF = `((m.account_role IS NOT NULL AND m.account_role <> 'owner') OR ${STAFF_SIGN_UP})`;
+
 /** WHERE fragments per filter. Fixed strings only: never user input. */
 const FILTER_SQL: Record<UserFilter, string> = {
   all: 'TRUE',
   verified: 'u.email_verified AND u.disabled_at IS NULL',
   pending: 'NOT u.email_verified AND u.disabled_at IS NULL',
   approval: AWAITING_APPROVAL,
-  owners: `m.account_role = 'owner' AND NOT ${STAFF_SIGN_UP}`,
-  staff: `(m.account_role <> 'owner' OR ${STAFF_SIGN_UP})`,
   disabled: 'u.disabled_at IS NOT NULL',
   admins: 'p.user_id IS NOT NULL',
+};
+
+const STAFF_FILTER_SQL: Record<StaffFilter, string> = {
+  all: 'TRUE',
+  active: `u.disabled_at IS NULL AND NOT ${STAFF_SIGN_UP}`,
+  waiting: `u.disabled_at IS NULL AND ${STAFF_SIGN_UP}`,
+  disabled: 'u.disabled_at IS NOT NULL',
 };
 
 export interface UserDetail {
@@ -253,18 +279,28 @@ const USER_COLUMNS = `u.id, u.email, u.name, u.image, u.email_verified,
   m.account_role::text AS account_role,
   (p.user_id IS NOT NULL) AS platform_admin,
   (SELECT max(s.updated_at) FROM auth.sessions s WHERE s.user_id = u.id) AS last_seen_at,
-  CASE WHEN a.owner_user_id = u.id THEN (SELECT count(*) FROM public.account_members sm
+  CASE WHEN a.owner_user_id = u.id AND rq.id IS NULL THEN (SELECT count(*) FROM public.account_members sm
     WHERE sm.account_id = a.id AND sm.user_id <> u.id)::int END AS staff_count,
-  CASE WHEN a.owner_user_id = u.id THEN (SELECT count(*) FROM public.account_invitations si
+  CASE WHEN a.owner_user_id = u.id AND rq.id IS NULL THEN (SELECT count(*) FROM public.account_invitations si
     WHERE si.account_id = a.id AND si.claimed_by_user_id IS NOT NULL AND si.accepted_at IS NULL)::int
   END AS staff_waiting,
-  (SELECT ra.name FROM public.account_invitations ri JOIN public.accounts ra ON ra.id = ri.account_id
-    WHERE ri.claimed_by_user_id = u.id AND ri.accepted_at IS NULL LIMIT 1) AS requested_workspace`;
+  rq.name AS requested_workspace,
+  ow.id AS main_user_id, ow.name AS main_user_name, ow.email AS main_user_email,
+  CASE WHEN rq.id IS NOT NULL THEN rq.name WHEN m.account_role <> 'owner' THEN a.name END AS staff_workspace`;
 
 const USER_JOINS = `FROM auth.users u
   LEFT JOIN public.account_members m ON m.user_id = u.id
   LEFT JOIN public.accounts a ON a.id = m.account_id
-  LEFT JOIN auth.platform_admins p ON p.user_id = u.id`;
+  LEFT JOIN auth.platform_admins p ON p.user_id = u.id
+  LEFT JOIN LATERAL (SELECT ra.id, ra.name, ra.owner_user_id
+      FROM public.account_invitations ri JOIN public.accounts ra ON ra.id = ri.account_id
+     WHERE ri.claimed_by_user_id = u.id AND ri.accepted_at IS NULL LIMIT 1) rq ON TRUE
+  LEFT JOIN auth.users ow ON ow.id = CASE WHEN rq.id IS NOT NULL THEN rq.owner_user_id
+                                          WHEN m.account_role <> 'owner' THEN a.owner_user_id END`;
+
+/** Workspaces that are only a waiting staff sign-up's placeholder. */
+const NOT_STAFF_PLACEHOLDER = `NOT EXISTS (SELECT 1 FROM public.account_invitations pi
+  WHERE pi.claimed_by_user_id = a.owner_user_id AND pi.accepted_at IS NULL)`;
 
 // ---------------------------------------------------------- dashboard
 
@@ -345,11 +381,12 @@ export async function loadAdminDashboard(pool: Pool): Promise<AdminDashboard> {
                 a.created_at
            FROM public.accounts a
            LEFT JOIN auth.users u ON u.id = a.owner_user_id
+          WHERE ${NOT_STAFF_PLACEHOLDER}
           ORDER BY a.created_at DESC
           LIMIT 8`
       ),
       pool.query<AdminUserRow>(
-        `SELECT ${USER_COLUMNS} ${USER_JOINS} ORDER BY u.created_at DESC LIMIT 6`
+        `SELECT ${USER_COLUMNS} ${USER_JOINS} WHERE NOT ${IS_STAFF} ORDER BY u.created_at DESC LIMIT 6`
       ),
     ]);
 
@@ -381,19 +418,22 @@ export async function countAwaitingApproval(
   return rows[0]?.n ?? 0;
 }
 
-export async function listUsers(
+async function queryUsers<F extends string>(
   pool: Pool,
-  opts: { q?: string; filter?: UserFilter; page?: number; pageSize?: number }
-): Promise<{ rows: AdminUserRow[]; total: number; counts: Record<UserFilter, number> }> {
+  scope: string,
+  filters: readonly F[],
+  filterSql: Record<F, string>,
+  opts: { q?: string; filter: F; page?: number; pageSize?: number; mainUserId?: string | null }
+): Promise<{ rows: AdminUserRow[]; total: number; counts: Record<F, number> }> {
   const q = (opts.q ?? '').trim().slice(0, 200);
-  const filter = opts.filter ?? 'all';
   const pageSize = opts.pageSize ?? USERS_PAGE_SIZE;
   const page = Math.max(1, Math.floor(opts.page ?? 1));
   const search = q
-    ? `(u.email ILIKE $1 OR u.name ILIKE $1 OR a.name ILIKE $1)`
+    ? `(u.email ILIKE $1 OR u.name ILIKE $1 OR a.name ILIKE $1 OR rq.name ILIKE $1 OR ow.email ILIKE $1)`
     : `($1::text IS NULL)`;
-  const params = [q ? likePattern(q) : null];
-  const where = `WHERE ${search} AND ${FILTER_SQL[filter]}`;
+  const params = [q ? likePattern(q) : null, opts.mainUserId ?? null];
+  const base = `WHERE ${scope} AND ${search} AND ($2::uuid IS NULL OR ow.id = $2::uuid)`;
+  const where = `${base} AND ${filterSql[opts.filter]}`;
 
   const [rows, total, counts] = await Promise.all([
     pool.query<AdminUserRow>(
@@ -402,22 +442,37 @@ export async function listUsers(
         LIMIT ${pageSize} OFFSET ${(page - 1) * pageSize}`,
       params
     ),
-    pool.query<{ n: number }>(
-      `SELECT count(*)::int AS n ${USER_JOINS} ${where}`,
-      params
-    ),
+    pool.query<{ n: number }>(`SELECT count(*)::int AS n ${USER_JOINS} ${where}`, params),
     pool.query(
-      `SELECT ${USER_FILTERS.map(
-        (f) => `count(*) FILTER (WHERE ${FILTER_SQL[f]})::int AS ${f}`
-      ).join(', ')} ${USER_JOINS} WHERE ${search}`,
+      `SELECT ${filters
+        .map((f) => `count(*) FILTER (WHERE ${filterSql[f]})::int AS ${f}`)
+        .join(', ')} ${USER_JOINS} ${base}`,
       params
     ),
   ]);
-  return {
-    rows: rows.rows,
-    total: total.rows[0]?.n ?? 0,
-    counts: counts.rows[0],
-  };
+  return { rows: rows.rows, total: total.rows[0]?.n ?? 0, counts: counts.rows[0] };
+}
+
+/** Main users: they own a workspace. Their staff are listed by listStaff. */
+export function listUsers(
+  pool: Pool,
+  opts: { q?: string; filter?: UserFilter; page?: number; pageSize?: number }
+) {
+  return queryUsers(pool, `NOT ${IS_STAFF}`, USER_FILTERS, FILTER_SQL, {
+    ...opts,
+    filter: opts.filter ?? 'all',
+  });
+}
+
+/** Staff: members of a main user's workspace, and sign-ups waiting for one. */
+export function listStaff(
+  pool: Pool,
+  opts: { q?: string; filter?: StaffFilter; page?: number; pageSize?: number; mainUserId?: string | null }
+) {
+  return queryUsers(pool, IS_STAFF, STAFF_FILTERS, STAFF_FILTER_SQL, {
+    ...opts,
+    filter: opts.filter ?? 'all',
+  });
 }
 
 const UUID_RE =

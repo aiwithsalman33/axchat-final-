@@ -1,4 +1,5 @@
-// /admin/users: every user, searchable and filterable. Click a row for details.
+// /admin/users: main users (workspace owners), searchable and filterable.
+// Their staff are on /admin/staff. Click a row for details.
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { Suspense } from 'react';
@@ -33,8 +34,6 @@ const LABELS: Record<UserFilter, string> = {
   verified: 'Verified',
   pending: 'Pending',
   approval: 'Needs approval',
-  owners: 'Main users',
-  staff: 'Staff',
   disabled: 'Disabled',
   admins: 'Admins',
 };
@@ -56,8 +55,8 @@ export default async function AdminUsersPage({
   return (
     <>
       <PageHeader
-        title="Users"
-        description="Everyone with an account on this server. Main users own a workspace; their staff joined it through an invite and are approved by them. Select a user to see their data and manage access."
+        title="Main users"
+        description="People who signed up for the product and own a workspace. Their staff (people they invited and approved) are under Staff users. Select a user to see their data and manage access."
       />
 
       <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
@@ -75,7 +74,7 @@ export default async function AdminUsersPage({
       <Panel bodyClassName="p-0">
         {rows.length === 0 ? (
           <div className="p-4">
-            <EmptyState>{q ? `No users match “${q}”.` : 'No users in this view.'}</EmptyState>
+            <EmptyState>{q ? `No main users match “${q}”.` : 'No main users in this view.'}</EmptyState>
           </div>
         ) : (
           <div className="overflow-x-auto">
@@ -110,25 +109,23 @@ export default async function AdminUsersPage({
                         {u.platform_admin ? <AdminPill /> : null}
                       </div>
                     </td>
-                    <td className="px-4 py-3"><StatusPill verified={u.email_verified} approved={u.approved} disabled={!!u.disabled_at} teamApproval={!!u.requested_workspace} /></td>
+                    <td className="px-4 py-3"><StatusPill verified={u.email_verified} approved={u.approved} disabled={!!u.disabled_at} /></td>
                     <td className="hidden max-w-48 px-4 py-3 text-muted-foreground md:table-cell">
-                      {u.requested_workspace ? (
-                        <span className="block truncate" title={u.requested_workspace}>Wants to join {u.requested_workspace}</span>
-                      ) : (
-                        <span className="block truncate">
-                          {u.account_role && u.account_role !== 'owner' && u.account_name ? `Staff of ${u.account_name}` : (u.account_name ?? '—')}
-                        </span>
-                      )}
+                      <span className="block truncate">{u.account_name ?? '—'}</span>
                     </td>
-                    <td className="hidden px-4 py-3 sm:table-cell">{u.requested_workspace ? <RolePill role={null} /> : <RolePill role={u.account_role} />}</td>
+                    <td className="hidden px-4 py-3 sm:table-cell"><RolePill role={u.account_role} /></td>
                     <td className="hidden px-4 py-3 whitespace-nowrap tabular-nums text-muted-foreground sm:table-cell">
                       {u.staff_count === null ? (
                         '—'
                       ) : (
-                        <>
+                        <Link
+                          href={`/admin/staff?owner=${u.id}`}
+                          className="relative z-10 rounded hover:underline"
+                          title="Show this user's staff"
+                        >
                           <span className="font-medium text-foreground">{u.staff_count}</span>
                           {u.staff_waiting ? <span className="text-status-warning"> +{u.staff_waiting} waiting</span> : null}
-                        </>
+                        </Link>
                       )}
                     </td>
                     <td className="hidden px-4 py-3 whitespace-nowrap text-muted-foreground lg:table-cell">{fmtRelative(u.last_seen_at)}</td>

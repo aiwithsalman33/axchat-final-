@@ -8,6 +8,7 @@ import { ChevronsLeft, ChevronsRight } from "lucide-react";
 import { WorkspaceMark, useWorkspaceTitle } from "@/components/workspace-logo";
 import { useRailCollapsed } from "@/hooks/use-rail-collapsed";
 import { cn } from "@/lib/utils";
+import { useFeatures } from "@/hooks/use-features";
 import { NAV_GROUPS, PRIMARY_NAV, SETTINGS_NAV, isActive, type NavEntry } from "./nav-config";
 import { ProfileMenu } from "./profile-menu";
 
@@ -65,7 +66,9 @@ export function Rail({ unread }: { unread: number }) {
   const pathname = usePathname();
   const [collapsed, toggleCollapsed] = useRailCollapsed();
   const title = useWorkspaceTitle();
-  const top = PRIMARY_NAV.filter((e) => !e.group);
+  const { canSee } = useFeatures();
+  const visible = PRIMARY_NAV.filter((e) => canSee(e.feature));
+  const top = visible.filter((e) => !e.group);
 
   const renderEntry = (entry: NavEntry) => (
     <li key={entry.href}>
@@ -89,8 +92,9 @@ export function Rail({ unread }: { unread: number }) {
         <div className="min-h-0 flex-1 overflow-y-auto px-3 pt-1 pb-3">
           <ul className="space-y-1">{top.map(renderEntry)}</ul>
           {NAV_GROUPS.map((group) => {
-            const entries = PRIMARY_NAV.filter((e) => e.group === group);
+            const entries = visible.filter((e) => e.group === group);
             const labelId = `nav-group-${group}`;
+            if (entries.length === 0) return null;
             return (
               <div key={group} className="mt-6 in-data-[rail=collapsed]:mt-3 in-data-[rail=collapsed]:border-t in-data-[rail=collapsed]:border-sidebar-border in-data-[rail=collapsed]:pt-3">
                 <p

@@ -19,9 +19,10 @@ import {
   type NavEntry,
 } from "./nav-config";
 import { WorkspaceLine } from "./profile-menu";
+import { useFeatures } from "@/hooks/use-features";
 
-const tabEntries = MOBILE_TABS.map((href) => PRIMARY_NAV.find((e) => e.href === href)!);
-const moreEntries: NavEntry[] = [
+const allTabEntries = MOBILE_TABS.map((href) => PRIMARY_NAV.find((e) => e.href === href)!);
+const allMoreEntries: NavEntry[] = [
   ...PRIMARY_NAV.filter((e) => !(MOBILE_TABS as readonly string[]).includes(e.href)),
   NOTIFICATIONS_NAV,
   SETTINGS_NAV,
@@ -41,6 +42,9 @@ export function MobileTabs({ unreadChats, unreadNotifications }: { unreadChats: 
   const pathname = usePathname();
   const { user, profile, signOut } = useAuth();
   const [moreOpen, setMoreOpen] = useState(false);
+  const { canSee } = useFeatures();
+  const tabEntries = allTabEntries.filter((e) => canSee(e.feature));
+  const moreEntries = allMoreEntries.filter((e) => canSee(e.feature));
   const moreActive = moreEntries.some((e) => isActive(e.href, pathname));
   const name = profile?.full_name ?? user?.name ?? ts("defaultUser");
 

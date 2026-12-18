@@ -164,8 +164,8 @@ export default async function AdminDashboardPage() {
         </Panel>
 
         <Panel
-          title="Latest sign-ups"
-          action={<Link href="/admin/users" className="text-xs font-medium text-primary hover:underline">All users →</Link>}
+          title="Latest main users"
+          action={<Link href="/admin/users" className="text-xs font-medium text-primary hover:underline">All main users →</Link>}
           bodyClassName="p-0"
         >
           {d.latestUsers.length === 0 ? (
@@ -180,7 +180,7 @@ export default async function AdminDashboardPage() {
                       <span className="block truncate text-sm font-medium text-foreground">{u.name || u.email}</span>
                       <span className="block truncate text-xs text-muted-foreground">{fmtRelative(u.created_at)}</span>
                     </span>
-                    <StatusPill verified={u.email_verified} approved={u.approved} disabled={!!u.disabled_at} teamApproval={!!u.requested_workspace} />
+                    <StatusPill verified={u.email_verified} approved={u.approved} disabled={!!u.disabled_at} />
                   </Link>
                 </li>
               ))}
