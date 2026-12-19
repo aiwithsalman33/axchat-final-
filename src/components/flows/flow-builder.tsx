@@ -52,7 +52,6 @@ import {
   NODE_META,
   NodeIconChip,
   groupNodeTypesByCategory,
-  nodeColors,
   slugify,
   summarizeNode,
   type BuilderNode,
@@ -401,7 +400,6 @@ function NodeCard({
   onSetEntry: () => void;
   t: ReturnType<typeof useTranslations>;
 }) {
-  const c = nodeColors(node.node_type);
   const hasError = issues.some((i) => i.severity === 'error');
   const tSummary = useTranslations('Flows.summary');
   const preview = summarizeNode(node, tSummary);
@@ -418,11 +416,6 @@ function NodeCard({
         isFlashed && 'ring-primary ring-offset-background ring-2 ring-offset-2'
       )}
     >
-      {/* type-colored left rail, ties the list row to the canvas hue */}
-      <span
-        className="absolute inset-y-0 left-0 w-[3px]"
-        style={{ background: c.solid }}
-      />
       <button
         type="button"
         onClick={onToggle}
@@ -432,8 +425,7 @@ function NodeCard({
         <div className="min-w-0 flex-1">
           <div className="flex items-center gap-2">
             <span
-              className="truncate text-xs font-semibold"
-              style={{ color: c.text }}
+              className="text-foreground truncate text-sm font-semibold"
             >
               {t(`nodes.${node.node_type}.label`)}
             </span>
@@ -615,7 +607,7 @@ function AddNodeButton({ onAdd, t }: { onAdd: (type: NodeType) => void; t: Retur
                 const meta = NODE_META[t_type];
                 return (
                   <DropdownMenuItem key={t_type} onClick={() => onAdd(t_type)}>
-                    <meta.icon className={cn('size-4', meta.color)} />
+                    <meta.icon className="size-4 text-primary" />
                     {t(`nodes.${t_type}.label`)}
                   </DropdownMenuItem>
                 );

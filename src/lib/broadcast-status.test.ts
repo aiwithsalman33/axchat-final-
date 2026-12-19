@@ -3,6 +3,7 @@ import {
   RECIPIENT_STATUSES,
   allowedPredecessors,
   broadcastStatusConfig,
+  displayStatus,
   getBroadcastStatus,
   getRecipientStatus,
   isValidRecipientTransition,
@@ -37,6 +38,18 @@ describe("getBroadcastStatus", () => {
       expect(v.classes).toMatch(/text-[a-z]+(-\d+)?/);
       expect(v.classes).toMatch(/border-[a-z-]+(-\d+)?\/20/);
     }
+  });
+});
+
+describe("displayStatus", () => {
+  it("calls a sent broadcast with failures partial", () => {
+    expect(displayStatus({ status: "sent", failed_count: 2 })).toBe("partial");
+    expect(displayStatus({ status: "sent", failed_count: 0 })).toBe("sent");
+  });
+
+  it("leaves every other status alone", () => {
+    expect(displayStatus({ status: "sending", failed_count: 2 })).toBe("sending");
+    expect(displayStatus({ status: "failed", failed_count: 2 })).toBe("failed");
   });
 });
 

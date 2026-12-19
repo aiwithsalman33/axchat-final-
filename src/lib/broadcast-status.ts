@@ -7,7 +7,7 @@
  *
  * Badge shape: a /10 tint + a text colour + a /20 border. Text colours
  * meet AA on white: status tokens (warning, critical), the primary,
- * and -700 shades for blue/purple.
+ * and its deep tone. Green means it arrived, amber and red that it needs a look.
  */
 
 import type { BroadcastStatus, RecipientStatus } from "@/types";
@@ -22,14 +22,17 @@ export interface StatusDisplay {
   pulse?: boolean;
 }
 
-export const broadcastStatusConfig: Record<BroadcastStatus, StatusDisplay> = {
+/** The stored statuses, plus "partial": sent, but some recipients failed. */
+export type BroadcastDisplayStatus = BroadcastStatus | "partial";
+
+export const broadcastStatusConfig: Record<BroadcastDisplayStatus, StatusDisplay> = {
   draft: {
     label: "draft",
     classes: "bg-muted-foreground/10 text-muted-foreground border-muted-foreground/20",
   },
   scheduled: {
     label: "scheduled",
-    classes: "bg-blue-500/10 text-blue-700 border-blue-500/20",
+    classes: "bg-primary/10 text-primary-soft-foreground border-primary/20",
   },
   sending: {
     label: "sending",
@@ -38,13 +41,22 @@ export const broadcastStatusConfig: Record<BroadcastStatus, StatusDisplay> = {
   },
   sent: {
     label: "sent",
-    classes: "bg-primary/10 text-primary border-primary/20",
+    classes: "bg-status-good/10 text-status-good-text border-status-good/20",
+  },
+  partial: {
+    label: "partial",
+    classes: "bg-status-warning/10 text-status-warning border-status-warning/20",
   },
   failed: {
     label: "failed",
     classes: "bg-status-critical/10 text-status-critical border-status-critical/20",
   },
 };
+
+/** The status to show for a broadcast. "Partial" is worked out here, never stored. */
+export function displayStatus(b: { status: BroadcastStatus; failed_count: number }): BroadcastDisplayStatus {
+  return b.status === "sent" && b.failed_count > 0 ? "partial" : b.status;
+}
 
 export const recipientStatusConfig: Record<RecipientStatus, StatusDisplay> = {
   pending: {
@@ -53,11 +65,11 @@ export const recipientStatusConfig: Record<RecipientStatus, StatusDisplay> = {
   },
   sent: {
     label: "sent",
-    classes: "bg-blue-500/10 text-blue-700 border-blue-500/20",
+    classes: "bg-primary/10 text-primary-soft-foreground border-primary/20",
   },
   delivered: {
     label: "delivered",
-    classes: "bg-primary/10 text-primary border-primary/20",
+    classes: "bg-status-good/10 text-status-good-text border-status-good/20",
   },
   read: {
     label: "read",
@@ -65,7 +77,7 @@ export const recipientStatusConfig: Record<RecipientStatus, StatusDisplay> = {
   },
   replied: {
     label: "replied",
-    classes: "bg-purple-500/10 text-purple-700 border-purple-500/20",
+    classes: "bg-primary/10 text-primary border-primary/20",
   },
   failed: {
     label: "failed",
@@ -80,7 +92,7 @@ export const recipientStatusConfig: Record<RecipientStatus, StatusDisplay> = {
  */
 export function getBroadcastStatus(status: string): StatusDisplay {
   return (
-    broadcastStatusConfig[status as BroadcastStatus] ??
+    broadcastStatusConfig[status as BroadcastDisplayStatus] ??
     broadcastStatusConfig.draft
   );
 }

@@ -317,6 +317,44 @@ export function applyEdgeConnection(
 }
 
 /**
+ * Put `newKey` (already in `nodes`) on the connector from a slot to its
+ * target: the slot now leads to the new node, whose first slot leads on to
+ * the old target. The new node takes the target's place and everything from
+ * there down moves by `gap`. A connector that loops back up has no room to
+ * open, so the new node goes under the source instead.
+ */
+export function spliceNodeIntoEdge(
+  nodes: BuilderNode[],
+  edge: { source: string; sourceHandle: string; target: string },
+  newKey: string,
+  gap: number,
+): BuilderNode[] {
+  const source = nodes.find((n) => n.node_key === edge.source);
+  const target = nodes.find((n) => n.node_key === edge.target);
+  const added = nodes.find((n) => n.node_key === newKey);
+  const sourcePatch = source && applyEdgeConnection(source, edge.sourceHandle, newKey);
+  const firstSlot = added && outgoingSlots(added)[0];
+  const addedPatch = firstSlot && applyEdgeConnection(added, firstSlot.id, edge.target);
+  if (!source || !target || !sourcePatch || !addedPatch) return nodes;
+
+  const sourceY = source.position_y ?? 0;
+  const targetY = target.position_y ?? 0;
+  const opens = targetY > sourceY;
+  return nodes.map((n) => {
+    if (n.node_key === edge.source) return { ...n, config: { ...n.config, ...sourcePatch } };
+    if (n.node_key === newKey) {
+      return {
+        ...n,
+        config: { ...n.config, ...addedPatch },
+        position_x: opens ? target.position_x : source.position_x,
+        position_y: opens ? targetY : sourceY + gap,
+      };
+    }
+    return opens && (n.position_y ?? 0) >= targetY ? { ...n, position_y: (n.position_y ?? 0) + gap } : n;
+  });
+}
+
+/**
  * Walk every node and clear any `next_node_key` / `true_next` /
  * `false_next` / `button.next_node_key` / `row.next_node_key`
  * reference to `deletedKey`. Cleared refs become the empty string —

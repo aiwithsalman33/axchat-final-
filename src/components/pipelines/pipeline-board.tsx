@@ -21,7 +21,7 @@ import { Button } from "@/components/ui/button";
 import { SegmentedControl } from "@/components/ui/segmented-control";
 import { Plus } from "lucide-react";
 import { useAuth } from "@/hooks/use-auth";
-import { formatCurrencyTotals, sumByCurrency } from "@/lib/currency";
+import { formatCurrencyShort, formatCurrencyTotals, sumByCurrency } from "@/lib/currency";
 import { useTranslations } from "next-intl";
 import { cn } from "@/lib/utils";
 import {
@@ -123,7 +123,12 @@ export function PipelineBoard({ stages, deals, onDrop, onAddDeal, onEditDeal }: 
     >
       {/* Swipe-snaps one column at a time on phones; a thin scrollbar on
           desktop once many stages overflow. */}
-      <div className="pipeline-scroll flex snap-x snap-mandatory gap-3 overflow-x-auto pb-4 lg:snap-none">
+      {/* Keyed by the first stage: before the stages load only Won | Lost is
+          here, and scroll snapping would stay on it once they arrive. */}
+      <div
+        key={stages[0]?.id ?? "loading"}
+        className="pipeline-scroll flex snap-x snap-mandatory gap-3 overflow-x-auto pb-4 lg:snap-none"
+      >
         {sortedStages.map((stage) => {
           const stageDeals = dealsByStage.get(stage.id) ?? [];
           return (
@@ -131,7 +136,7 @@ export function PipelineBoard({ stages, deals, onDrop, onAddDeal, onEditDeal }: 
               key={stage.id}
               stage={stage}
               deals={stageDeals}
-              total={formatCurrencyTotals(sumByCurrency(stageDeals, defaultCurrency), defaultCurrency)}
+              total={formatCurrencyTotals(sumByCurrency(stageDeals, defaultCurrency), defaultCurrency, formatCurrencyShort)}
               onAddDeal={onAddDeal}
               onEditDeal={onEditDeal}
             />
@@ -232,16 +237,24 @@ function StageColumn({
 
   return (
     <section aria-label={stage.name} className={cn(COLUMN, "rounded-2xl border border-primary-soft-2/55 bg-primary-soft/30")}>
-      <div className="flex items-center justify-between gap-2 px-1 pt-1">
-        <div className="flex min-w-0 items-center gap-2">
+      <div className="@container flex items-start justify-between gap-2 px-1 pt-1">
+        <div className="flex min-w-0 items-baseline gap-2">
           <span aria-hidden className="size-2.5 shrink-0 rounded-full ring-2 ring-card" style={{ backgroundColor: stage.color }} />
-          <h3 className="min-w-0 truncate text-md font-semibold text-foreground">{stage.name}</h3>
+          {/* "New Lead · ₹1.42L" where the columns are wide enough, else the
+              value goes under the name in all of them. */}
+          <h3 className="flex min-w-0 flex-col text-sm font-semibold text-foreground @[15rem]:flex-row @[15rem]:gap-1">
+            <span className="truncate" title={stage.name}>
+              {stage.name}
+            </span>
+            <span className="shrink-0 text-2sm text-muted-foreground tabular-nums @[15rem]:text-sm @[15rem]:text-foreground @[15rem]:before:content-['·_']">
+              {total}
+            </span>
+          </h3>
         </div>
-        <span className="inline-flex h-5 min-w-5 shrink-0 items-center justify-center rounded-full border border-border bg-card px-1.5 text-[11px] font-semibold tabular-nums text-muted-foreground">
+        <span className="inline-flex h-5 min-w-5 shrink-0 items-center justify-center rounded-full bg-primary-soft-2 px-1.5 text-2xs font-semibold tabular-nums text-primary-soft-foreground">
           {deals.length}
         </span>
       </div>
-      <p className="mt-0.5 px-1 text-xs font-medium text-muted-foreground tabular-nums">{total}</p>
 
       {/* Only the card area is the drop target, so hovering the header
           doesn't light up the whole column. */}

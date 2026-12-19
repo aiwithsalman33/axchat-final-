@@ -20,6 +20,8 @@ interface LineChartProps {
   categories: string[]
   colors?: AvailableChartColorsKeys[]
   valueFormatter?: (value: number) => string
+  /** Formats the value-axis ticks; defaults to valueFormatter. */
+  yAxisFormatter?: (value: number) => string
   yAxisWidth?: number
   className?: string
 }
@@ -27,6 +29,7 @@ interface LineChartProps {
 const SERIES_VAR: Record<AvailableChartColorsKeys, string> = {
   series1: "var(--chart-1)",
   series2: "var(--chart-2)",
+  series3: "var(--primary-soft-foreground)",
   gray: "var(--muted-foreground)",
 }
 
@@ -41,6 +44,7 @@ export function LineChart({
   categories,
   colors = ["series1", "series2"],
   valueFormatter = (v) => v.toString(),
+  yAxisFormatter = valueFormatter,
   yAxisWidth = 36,
   className,
 }: LineChartProps) {
@@ -83,7 +87,7 @@ export function LineChart({
               className="fill-muted-foreground text-2xs"
               tickLine={false}
               axisLine={false}
-              tickFormatter={valueFormatter}
+              tickFormatter={yAxisFormatter}
             />
             <Tooltip
               isAnimationActive={false}

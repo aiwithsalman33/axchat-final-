@@ -640,7 +640,7 @@ function InboxPageInner() {
         {/* Right panel: the contact column, from xl up (three panes
             need the width), unless the agent collapsed it via the
             thread-header toggle (#258). Below xl it's the drawer below. */}
-        {contactPanelOpen && (
+        {contactPanelOpen && activeContact && (
           <div className="hidden xl:block">
             <ContactSidebar contact={activeContact} conversation={activeConversation} />
           </div>

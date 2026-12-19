@@ -137,7 +137,9 @@
         "newContact": "Nuevo contacto",
         "newDeal": "Nuevo negocio",
         "newBroadcast": "Nueva difusión",
-        "newAutomation": "Nueva automatización"
+        "newAutomation": "Nueva automatización",
+        "welcome": "Hola de nuevo, {name}",
+        "welcomeNoName": "Hola de nuevo"
       },
       "health": {
         "title": "Estado del número de WhatsApp",
@@ -401,7 +403,9 @@
         "newChats": "Nuevos chats",
         "resolved": "Resueltos",
         "dealsWon": "Ganados",
-        "empty": "Aún no hay datos para esta vista."
+        "empty": "Aún no hay datos para esta vista.",
+        "viewLabel": "Desglose",
+        "avgIncoming": "Promedio de mensajes entrantes"
       }
     }
   },
@@ -956,7 +960,8 @@
       "view": {
         "label": "Vista",
         "board": "Tablero",
-        "list": "Lista"
+        "list": "Lista",
+        "analytics": "Analítica"
       }
     },
     "board": {
@@ -998,7 +1003,10 @@
       "lost": "Perdido",
       "closedWon": "Cerrado",
       "fromForm": "Formulario web",
-      "fromMeta": "Lead de Meta"
+      "fromMeta": "Lead de Meta",
+      "closedAgo": "Cerrado {when}",
+      "lostAgo": "Perdido {when}",
+      "closes": "Cierra {date}"
     },
     "form": {
       "editDeal": "Editar negocio",
@@ -1082,7 +1090,33 @@
       "lostThisMonth": "Perdidos este mes",
       "lostThisMonthTooltip": "Negocios marcados como perdidos desde el primer día del mes actual.",
       "howCalculated": "Cómo se calcula {label}",
-      "wonLost": "Ganados / perdidos"
+      "wonLost": "Ganados / perdidos",
+      "openPipeline": "Embudo abierto",
+      "openPipelineTooltip": "Valor total de los negocios que siguen abiertos.",
+      "won30": "Ganados (30 d)",
+      "won30Tooltip": "Valor total de los negocios ganados en los últimos 30 días.",
+      "winRate": "Tasa de éxito",
+      "winRateTooltip": "Negocios ganados sobre el total de cerrados (ganados y perdidos).",
+      "avgCycle": "Ciclo medio",
+      "avgCycleTooltip": "Tiempo medio desde que se crea un negocio hasta ganarlo.",
+      "days": "{count, plural, =1 {1 día} other {# días}}",
+      "none": "—",
+      "metric": "Medida",
+      "metricCount": "Negocios",
+      "metricValue": "Valor",
+      "period": "Periodo",
+      "lastDays": "{days} días",
+      "trendTitle": "Negocios en el tiempo",
+      "trendDesc": "Negocios nuevos, ganados y perdidos por semana",
+      "created": "Nuevos",
+      "won": "Ganados",
+      "lost": "Perdidos",
+      "stageTitle": "Negocios abiertos por etapa",
+      "stageDesc": "Dónde está ahora el embudo abierto",
+      "sourceTitle": "Negocios por origen",
+      "sourceDesc": "Creados en el periodo y cuántos se ganaron",
+      "empty": "Aún no hay negocios para el gráfico.",
+      "otherCurrencies": "Los valores solo incluyen negocios en {currency}."
     },
     "formLeads": {
       "untitled": "Lead de formulario",
@@ -1187,14 +1221,25 @@
         "delivery": "Entrega",
         "read": "Leídos",
         "status": "Estado",
-        "date": "Fecha"
+        "date": "Fecha",
+        "lastActivity": "Última actividad",
+        "actions": "Acciones"
       },
       "errorLoad": "Error al cargar las difusiones",
       "broadcastInProgress": "Difusión en curso",
       "retry": "Reintentar",
       "viewsLabel": "Estado de la difusión",
       "viewAll": "Todas",
-      "noneInView": "No hay difusiones con este estado"
+      "noneInView": "No hay difusiones con este estado",
+      "contacts": "{count, plural, =1 {1 contacto} other {# contactos}}",
+      "deleteLabel": "Eliminar {name}",
+      "deleteTitle": "¿Eliminar esta difusión?",
+      "deleteDesc": "Se eliminarán «{name}» y sus resultados de entrega. No se puede deshacer.",
+      "delete": "Eliminar",
+      "cancel": "Cancelar",
+      "deleteFailed": "No se pudo eliminar la difusión.",
+      "deleted": "Difusión eliminada",
+      "createdOn": "Creada el {date}"
     },
     "status": {
       "draft": "Borrador",
@@ -1206,7 +1251,8 @@
       "delivered": "Entregado",
       "read": "Leído",
       "replied": "Respondido",
-      "unknown": "Desconocido"
+      "unknown": "Desconocido",
+      "partial": "Parcial"
     },
     "detail": {
       "backToBroadcasts": "Volver a difusiones",
@@ -1246,9 +1292,7 @@
       },
       "toastFailedDelete": "Error al eliminar: {error}",
       "toastDeleted": "Difusión eliminada",
-      "resumeTitle": "Algunos destinatarios necesitan otro intento",
       "resumeStalledTitle": "Esta campaña se detuvo a medio camino",
-      "resumeHint": "{count} destinatarios fallaron. Reintentar les vuelve a enviar desde el servidor.",
       "resumeStalledHint": "{count} destinatarios nunca recibieron el envío: la pestaña del navegador que ejecutaba esta campaña se cerró antes de terminar. Reanudar la completa desde el servidor.",
       "resumePending": "Reanudar envío ({count})",
       "retryFailed": "Reintentar fallidos ({count})",
@@ -1263,7 +1307,8 @@
       "templateLabel": "Plantilla",
       "recipientsLabel": "Destinatarios",
       "createdLabel": "Creado",
-      "viewFailed": "Ver fallidos"
+      "viewFailed": "Ver fallidos",
+      "lastActivityLabel": "Última actividad"
     },
     "new": {
       "title": "Nueva difusión",
@@ -1953,7 +1998,17 @@
           "label": "Fin",
           "blurb": "Termina el flujo"
         }
-      }
+      },
+      "stepLabel": "Paso {step}",
+      "insertStep": "Insertar un paso aquí",
+      "closePanel": "Cerrar ajustes del paso",
+      "saved": "Guardado",
+      "unsaved": "Cambios sin guardar",
+      "stepReady": "Listo",
+      "stepNeedsWork": "Requiere atención",
+      "branchYes": "Sí",
+      "branchElse": "Si no",
+      "numberedStep": "{step}. {name}"
     },
     "validation": {
       "noIssues": "Sin problemas. Listo para activar.",
@@ -4204,7 +4259,7 @@
       "automation": "Automatización"
     },
     "title": {
-      "home": "Inicio",
+      "home": "Panel",
       "inbox": "Bandeja de entrada",
       "contacts": "Contactos",
       "deals": "Negocios",

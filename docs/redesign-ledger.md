@@ -385,6 +385,19 @@ Work happens on `stage-axchat`, one module per commit.
 - [x] Delete src/app/dev/design-check/
 - [x] Remove unused colour keys in tremor/chart-colors.ts once no caller uses the old names
 
+### Reference pass (2026-12-19): white and purple
+
+Follows the user's reference images for the dashboard, deals, broadcasts, inbox, templates, flows and automations.
+
+- Charts: `series3` (deep accent) joins `series1` and `series2`; the trio passes the palette check. `--chart-2` is `#b3a1f7`, still under 3:1 on white, so a chart that uses it needs a legend and figures.
+- Dashboard: line chart beside connections and shortcuts, KPIs, bar chart beside the reply queue. One date range drives them all.
+- Deals: Board, List and Analytics tabs. Chart numbers come from `lib/pipelines/deal-analytics.ts`. Value charts count the workspace currency only.
+- Rupees: lakh and crore grouping everywhere, "₹4.18L" where space is tight (`formatCurrencyShort`).
+- Broadcasts: "Partial" is worked out by `displayStatus` (sent, with failures). It is never stored.
+- Flows and automations: one accent for every node type. `NODE_COLORS` replaces the per-type hues. Step numbers come from `lib/flows/step-labels.ts`.
+- Flow canvas: the node sheet is now a docked panel, and "+" on a connector inserts a node (`spliceNodeIntoEdge`).
+- Left out, because the app has no data for them: broadcast cost, campaign start and end times, per-step test and run history.
+
 ### No visual output
 
 - [x] `intl-provider.tsx`, `client-intl-provider.tsx`: message providers, nothing to restyle
@@ -544,7 +557,7 @@ Work happens on `stage-axchat`, one module per commit.
 - [x] M10 `automations/automation-builder.tsx`: Dropdown menu
 - [x] M10 `src/app/(dashboard)/automations/page.tsx`: Dialog, Dropdown menu
 - [x] M11 `flows/flow-builder.tsx`: Dropdown menu
-- [x] M11 `flows/flow-canvas.tsx`: Sheet ×2, Dropdown menu
+- [x] M11 `flows/flow-canvas.tsx`: docked panel (was a Sheet), Dropdown menu
 - [ ] M11 `flows/flow-editor-state.tsx`: native confirm()
 - [x] M11 `src/app/(dashboard)/flows/page.tsx`: Dialog, native confirm()
 - [x] M14 `settings/ai-model-settings.tsx`: native confirm()

@@ -124,7 +124,7 @@ function SettingsPageInner() {
 
       {/* Spacious Settings content column */}
       <div className={cn('min-w-0', !hasTab && 'max-lg:hidden')}>
-        <div className="mx-auto max-w-4xl px-4 py-6 sm:px-8 sm:py-8 lg:px-12 lg:py-10">
+        <div className={cn('mx-auto px-4 py-6 sm:px-8 sm:py-8 lg:px-12 lg:py-10', section === 'templates' ? 'max-w-7xl' : 'max-w-4xl')}>
           {hasTab ? (
             <div className="mb-5 flex items-center gap-3 lg:hidden">
               <button

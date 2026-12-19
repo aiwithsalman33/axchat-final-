@@ -1,58 +1,28 @@
 import type { AutomationTriggerType } from '@/types'
 
-export interface TriggerMeta {
-  /** Tailwind classes for the Badge pill on the list row. */
-  pillClass: string
-}
+/** Every trigger pill wears the accent: the name tells them apart, not the colour. */
+export const TRIGGER_PILL = 'border-primary-soft-2 bg-primary-soft text-primary-soft-foreground'
 
 /**
- * The user-visible trigger name lives in the message catalogue
- * (`Automations.builder.triggers.<id>.label`); this module only carries
- * the styling so it stays free of React and of locale.
+ * The triggers this app knows. Their names live in the message catalogue
+ * (`Automations.builder.triggers.<id>.label`), which keeps this module free
+ * of React and of locale.
  */
-export const TRIGGER_META: Record<AutomationTriggerType, TriggerMeta> = {
-  new_message_received: {
-    pillClass: 'border-blue-500/30 bg-blue-500/10 text-blue-700',
-  },
-  first_inbound_message: {
-    pillClass: 'border-teal-500/30 bg-teal-500/10 text-teal-700',
-  },
-  keyword_match: {
-    pillClass: 'border-purple-500/30 bg-purple-500/10 text-purple-700',
-  },
-  new_contact_created: {
-    pillClass: 'border-primary/30 bg-primary/10 text-primary',
-  },
-  conversation_assigned: {
-    pillClass: 'border-cyan-500/30 bg-cyan-500/10 text-cyan-700',
-  },
-  tag_added: {
-    pillClass: 'border-status-warning/30 bg-status-warning-bg text-status-warning',
-  },
-  time_based: {
-    pillClass: 'border-slate-500/30 bg-slate-500/10 text-muted-foreground',
-  },
-  interactive_reply: {
-    pillClass: 'border-pink-500/30 bg-pink-500/10 text-pink-700',
-  },
-  meta_lead_received: {
-    pillClass: 'border-indigo-500/30 bg-indigo-500/10 text-indigo-700',
-  },
-  form_submitted: {
-    pillClass: 'border-emerald-500/30 bg-emerald-500/10 text-emerald-700',
-  },
+const KNOWN_TRIGGERS: Record<AutomationTriggerType, true> = {
+  new_message_received: true,
+  first_inbound_message: true,
+  keyword_match: true,
+  new_contact_created: true,
+  conversation_assigned: true,
+  tag_added: true,
+  time_based: true,
+  interactive_reply: true,
+  meta_lead_received: true,
+  form_submitted: true,
 }
 
 export function isKnownTrigger(t: string): t is AutomationTriggerType {
-  return Object.prototype.hasOwnProperty.call(TRIGGER_META, t)
-}
-
-export function triggerMeta(t: AutomationTriggerType | string): TriggerMeta {
-  return (
-    TRIGGER_META[t as AutomationTriggerType] ?? {
-      pillClass: 'border-slate-500/30 bg-slate-500/10 text-muted-foreground',
-    }
-  )
+  return Object.prototype.hasOwnProperty.call(KNOWN_TRIGGERS, t)
 }
 
 export type RelativeTimeKey = 'never' | 'justNow' | 'minutesAgo' | 'hoursAgo' | 'daysAgo'

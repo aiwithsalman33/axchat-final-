@@ -137,7 +137,9 @@
         "newContact": "새 연락처",
         "newDeal": "새 딜",
         "newBroadcast": "새 브로드캐스트",
-        "newAutomation": "새 자동화"
+        "newAutomation": "새 자동화",
+        "welcome": "다시 오신 것을 환영합니다, {name}님",
+        "welcomeNoName": "다시 오신 것을 환영합니다"
       },
       "health": {
         "title": "WhatsApp 번호 상태",
@@ -401,7 +403,9 @@
         "newChats": "새 대화",
         "resolved": "해결됨",
         "dealsWon": "성사",
-        "empty": "이 보기에 표시할 데이터가 없습니다."
+        "empty": "이 보기에 표시할 데이터가 없습니다.",
+        "viewLabel": "분석 항목",
+        "avgIncoming": "평균 수신 메시지"
       }
     }
   },
@@ -956,7 +960,8 @@
       "view": {
         "label": "보기",
         "board": "보드",
-        "list": "목록"
+        "list": "목록",
+        "analytics": "분석"
       }
     },
     "board": {
@@ -998,7 +1003,10 @@
       "lost": "실패",
       "closedWon": "종료",
       "fromForm": "웹사이트 폼",
-      "fromMeta": "Meta 리드"
+      "fromMeta": "Meta 리드",
+      "closedAgo": "{when} 종료",
+      "lostAgo": "{when} 실패",
+      "closes": "{date} 마감"
     },
     "form": {
       "editDeal": "딜 수정",
@@ -1082,7 +1090,33 @@
       "lostThisMonth": "이번 달 실패",
       "lostThisMonthTooltip": "이번 달 1일 이후 실패로 표시된 딜입니다.",
       "howCalculated": "{label} 계산 방법",
-      "wonLost": "성사 / 실패"
+      "wonLost": "성사 / 실패",
+      "openPipeline": "진행 중 파이프라인",
+      "openPipelineTooltip": "아직 진행 중인 거래의 총금액입니다.",
+      "won30": "성사 (30일)",
+      "won30Tooltip": "최근 30일 동안 성사된 거래의 총금액입니다.",
+      "winRate": "성사율",
+      "winRateTooltip": "종료된 거래(성사 및 실패) 중 성사된 거래의 비율입니다.",
+      "avgCycle": "평균 거래 기간",
+      "avgCycleTooltip": "거래 생성부터 성사까지 걸린 평균 시간입니다.",
+      "days": "{count}일",
+      "none": "—",
+      "metric": "기준",
+      "metricCount": "거래 수",
+      "metricValue": "금액",
+      "period": "기간",
+      "lastDays": "{days}일",
+      "trendTitle": "기간별 거래",
+      "trendDesc": "주별 신규, 성사 및 실패 거래",
+      "created": "신규",
+      "won": "성사",
+      "lost": "실패",
+      "stageTitle": "단계별 진행 중 거래",
+      "stageDesc": "현재 진행 중인 거래의 위치",
+      "sourceTitle": "유입 경로별 거래",
+      "sourceDesc": "기간 내 생성된 거래와 성사 수",
+      "empty": "아직 차트로 표시할 거래가 없습니다.",
+      "otherCurrencies": "금액은 {currency} 거래만 포함합니다."
     },
     "formLeads": {
       "untitled": "폼 리드",
@@ -1187,14 +1221,25 @@
         "delivery": "전달",
         "read": "읽음",
         "status": "상태",
-        "date": "날짜"
+        "date": "날짜",
+        "lastActivity": "최근 활동",
+        "actions": "작업"
       },
       "errorLoad": "브로드캐스트를 불러오지 못했습니다",
       "broadcastInProgress": "브로드캐스트 진행 중",
       "retry": "다시 시도",
       "viewsLabel": "브로드캐스트 상태",
       "viewAll": "전체",
-      "noneInView": "이 상태의 브로드캐스트가 없습니다"
+      "noneInView": "이 상태의 브로드캐스트가 없습니다",
+      "contacts": "연락처 {count}개",
+      "deleteLabel": "{name} 삭제",
+      "deleteTitle": "이 브로드캐스트를 삭제하시겠습니까?",
+      "deleteDesc": "“{name}”과(와) 전달 결과가 삭제됩니다. 되돌릴 수 없습니다.",
+      "delete": "삭제",
+      "cancel": "취소",
+      "deleteFailed": "브로드캐스트를 삭제하지 못했습니다.",
+      "deleted": "브로드캐스트가 삭제되었습니다",
+      "createdOn": "{date} 생성"
     },
     "status": {
       "draft": "초안",
@@ -1206,7 +1251,8 @@
       "delivered": "전달됨",
       "read": "읽음",
       "replied": "응답함",
-      "unknown": "알 수 없음"
+      "unknown": "알 수 없음",
+      "partial": "일부 전송"
     },
     "detail": {
       "backToBroadcasts": "브로드캐스트로 돌아가기",
@@ -1246,9 +1292,7 @@
       },
       "toastFailedDelete": "삭제하지 못했습니다: {error}",
       "toastDeleted": "브로드캐스트가 삭제되었습니다",
-      "resumeTitle": "일부 수신자는 다시 시도해야 합니다",
       "resumeStalledTitle": "이 캠페인이 중간에 중단되었습니다",
-      "resumeHint": "{count}명의 수신자에게 발송이 실패했습니다. 재시도하면 서버에서 다시 발송합니다.",
       "resumeStalledHint": "{count}명에게 아직 발송되지 않았습니다. 캠페인을 실행하던 브라우저 탭이 완료 전에 닫혔습니다. 이어서 발송하면 서버에서 나머지를 처리합니다.",
       "resumePending": "이어서 발송 ({count})",
       "retryFailed": "실패 재시도 ({count})",
@@ -1263,7 +1307,8 @@
       "templateLabel": "템플릿",
       "recipientsLabel": "수신자",
       "createdLabel": "생성일",
-      "viewFailed": "실패 보기"
+      "viewFailed": "실패 보기",
+      "lastActivityLabel": "최근 활동"
     },
     "new": {
       "title": "새 브로드캐스트",
@@ -1953,7 +1998,17 @@
           "label": "종료",
           "blurb": "플로우를 종료합니다"
         }
-      }
+      },
+      "stepLabel": "{step}단계",
+      "insertStep": "여기에 단계 삽입",
+      "closePanel": "단계 설정 닫기",
+      "saved": "저장됨",
+      "unsaved": "저장되지 않은 변경사항",
+      "stepReady": "준비됨",
+      "stepNeedsWork": "확인 필요",
+      "branchYes": "예",
+      "branchElse": "그 외",
+      "numberedStep": "{step}. {name}"
     },
     "validation": {
       "noIssues": "문제가 없습니다. 활성화할 준비가 되었습니다.",
@@ -4204,7 +4259,7 @@
       "automation": "자동화"
     },
     "title": {
-      "home": "홈",
+      "home": "대시보드",
       "inbox": "인박스",
       "contacts": "연락처",
       "deals": "딜",
