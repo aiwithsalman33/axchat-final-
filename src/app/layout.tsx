@@ -29,7 +29,7 @@ import {
 // (matching the ZPROx / Ax Chat reference). Variable weight axis (200–800),
 // self-hosted by next/font at build time.
 const plusJakartaSans = Plus_Jakarta_Sans({
-  variable: "--font-sans",
+  variable: "--font-jakarta",
   subsets: ["latin", "latin-ext"],
   display: "swap",
   fallback: ["ui-sans-serif", "system-ui", "Segoe UI", "Roboto", "Helvetica Neue", "Arial", "sans-serif"],
