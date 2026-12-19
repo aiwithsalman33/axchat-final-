@@ -57,16 +57,16 @@ export function DrawerContent({
       className={cn(
         "gap-0 p-0",
         side === "bottom"
-          ? "max-h-[85dvh] rounded-t-2xl"
+          ? "max-h-[85dvh] rounded-t-xl"
           : cn("data-[side=left]:w-full data-[side=right]:w-full", WIDTHS[width]),
         className
       )}
     >
       <div className="flex min-h-16 items-start gap-3 border-b border-border px-5 py-4 pr-14">
         <div className="min-w-0 flex-1">
-          <SheetTitle className="truncate text-base font-semibold">{title}</SheetTitle>
+          <SheetTitle className="truncate">{title}</SheetTitle>
           {description ? (
-            <SheetDescription className="mt-0.5">{description}</SheetDescription>
+            <SheetDescription className="mt-0.5 text-2sm">{description}</SheetDescription>
           ) : null}
         </div>
         {actions ? <div className="flex shrink-0 items-center gap-1">{actions}</div> : null}

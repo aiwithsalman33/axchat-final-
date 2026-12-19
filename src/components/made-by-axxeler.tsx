@@ -1,9 +1,11 @@
 import { Heart } from 'lucide-react';
+import { useTranslations } from 'next-intl';
 
 import { cn } from '@/lib/utils';
 
-/** "Built with ♥ by Axxeler": the credit line in the user and admin panels. */
+/** "Built with (heart) by Axxeler": the credit line in the user and admin panels. */
 export function MadeByAxxeler({ className }: { className?: string }) {
+  const t = useTranslations('Shell.madeBy');
   return (
     <p
       className={cn(
@@ -11,9 +13,10 @@ export function MadeByAxxeler({ className }: { className?: string }) {
         className,
       )}
     >
-      Built with
-      <Heart className="size-3.5 fill-red-500 text-red-500" aria-label="love" role="img" />
-      by <span className="font-semibold text-foreground/80">Axxeler</span>
+      {t.rich('text', {
+        heart: () => <Heart className="size-3.5" aria-label={t('love')} role="img" />,
+        brand: (chunks) => <span className="font-medium text-foreground/80">{chunks}</span>,
+      })}
     </p>
   );
 }

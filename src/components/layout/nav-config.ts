@@ -5,17 +5,58 @@ import {
   ClipboardList,
   Kanban,
   LayoutDashboard,
+  LifeBuoy,
+  LogOut,
   Magnet,
   Megaphone,
   MessageSquare,
+  Phone,
+  Plus,
   Route,
+  Search,
   Settings,
+  ShieldCheck,
+  User,
+  UserCheck,
+  UserPlus,
   Users,
   Zap,
   type LucideIcon,
 } from "lucide-react";
 
 import type { Feature } from "@/lib/auth/features";
+
+/**
+ * One icon per concept, for the whole app. Use these instead of picking
+ * an icon where it is drawn, so a lead or a contact looks the same in the
+ * sidebar, the menus, search results and notifications.
+ */
+export const ICONS = {
+  home: LayoutDashboard,
+  inbox: MessageSquare,
+  contacts: Users,
+  leads: Magnet,
+  forms: ClipboardList,
+  deals: Kanban,
+  broadcasts: Megaphone,
+  ads: ChartColumn,
+  automations: Zap,
+  flows: Route,
+  aiAgent: Bot,
+  settings: Settings,
+  notifications: Bell,
+  search: Search,
+  create: Plus,
+  phoneNumber: Phone,
+  profile: User,
+  support: LifeBuoy,
+  admin: ShieldCheck,
+  signOut: LogOut,
+  /** Someone handed you a conversation. */
+  conversationAssigned: UserPlus,
+  /** Someone handed you a lead. */
+  leadAssigned: UserCheck,
+} as const satisfies Record<string, LucideIcon>;
 
 /**
  * The user panel's navigation, in one place: the desktop sidebar, the
@@ -41,24 +82,24 @@ export type NavGroup = "crm" | "marketing" | "automation";
 export const NAV_GROUPS: readonly NavGroup[] = ["crm", "marketing", "automation"];
 
 export const PRIMARY_NAV: NavEntry[] = [
-  { href: "/dashboard", nav: "home", title: "home", icon: LayoutDashboard },
-  { href: "/inbox", nav: "inbox", title: "inbox", icon: MessageSquare, feature: "inbox" },
-  { href: "/contacts", nav: "contacts", title: "contacts", icon: Users, group: "crm", feature: "contacts" },
-  { href: "/leads", nav: "leads", title: "leads", icon: Magnet, group: "crm", feature: "leads" },
-  { href: "/forms", nav: "forms", title: "forms", icon: ClipboardList, group: "crm", feature: "forms" },
-  { href: "/pipelines", nav: "deals", title: "deals", icon: Kanban, group: "crm", feature: "deals" },
-  { href: "/broadcasts", nav: "broadcasts", title: "broadcasts", icon: Megaphone, group: "marketing", feature: "broadcasts" },
-  { href: "/ads", nav: "ads", title: "ads", icon: ChartColumn, group: "marketing", feature: "ads" },
-  { href: "/automations", nav: "automate", title: "automations", icon: Zap, group: "automation", feature: "automations" },
-  { href: "/flows", nav: "flows", title: "flows", icon: Route, group: "automation", feature: "flows" },
-  { href: "/agents", nav: "aiAgent", title: "aiAgent", icon: Bot, group: "automation", feature: "agents" },
+  { href: "/dashboard", nav: "home", title: "home", icon: ICONS.home },
+  { href: "/inbox", nav: "inbox", title: "inbox", icon: ICONS.inbox, feature: "inbox" },
+  { href: "/contacts", nav: "contacts", title: "contacts", icon: ICONS.contacts, feature: "contacts" },
+  { href: "/leads", nav: "leads", title: "leads", icon: ICONS.leads, group: "crm", feature: "leads" },
+  { href: "/forms", nav: "forms", title: "forms", icon: ICONS.forms, group: "crm", feature: "forms" },
+  { href: "/pipelines", nav: "deals", title: "deals", icon: ICONS.deals, group: "crm", feature: "deals" },
+  { href: "/broadcasts", nav: "broadcasts", title: "broadcasts", icon: ICONS.broadcasts, group: "marketing", feature: "broadcasts" },
+  { href: "/ads", nav: "ads", title: "ads", icon: ICONS.ads, group: "marketing", feature: "ads" },
+  { href: "/automations", nav: "automate", title: "automations", icon: ICONS.automations, group: "automation", feature: "automations" },
+  { href: "/flows", nav: "flows", title: "flows", icon: ICONS.flows, group: "automation", feature: "flows" },
+  { href: "/agents", nav: "aiAgent", title: "aiAgent", icon: ICONS.aiAgent, group: "automation", feature: "agents" },
 ];
 
 export const SETTINGS_NAV: NavEntry = {
   href: "/settings",
   nav: "settings",
   title: "settings",
-  icon: Settings,
+  icon: ICONS.settings,
 };
 
 /** Reached from the bell (desktop) or the More sheet (mobile). */
@@ -66,7 +107,7 @@ export const NOTIFICATIONS_NAV: NavEntry = {
   href: "/notifications",
   nav: "notifications",
   title: "notifications",
-  icon: Bell,
+  icon: ICONS.notifications,
 };
 
 /** Mobile bottom tabs, in order; everything else lives under "More". */

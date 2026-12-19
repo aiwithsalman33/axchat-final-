@@ -17,9 +17,9 @@ export interface StatDelta {
 }
 
 const TONE = {
-  good: "bg-status-good/12 text-status-good-text",
-  bad: "bg-status-critical/10 text-status-critical",
-  neutral: "bg-muted text-muted-foreground",
+  good: "bg-status-good-bg text-status-good-text",
+  bad: "bg-status-critical-bg text-status-critical-text",
+  neutral: "bg-secondary text-foreground/75",
 } as const
 
 export function DeltaPill({ delta }: { delta: StatDelta }) {
@@ -27,7 +27,7 @@ export function DeltaPill({ delta }: { delta: StatDelta }) {
   return (
     <span
       className={cn(
-        "inline-flex shrink-0 items-center gap-0.5 rounded-md px-1.5 py-0.5 text-xs font-semibold whitespace-nowrap tabular-nums",
+        "inline-flex shrink-0 items-center gap-0.5 rounded-md px-1.5 py-0.5 text-xs font-medium whitespace-nowrap tabular-nums",
         TONE[delta.tone]
       )}
     >
@@ -69,7 +69,7 @@ export function StatTile({
 }) {
   if (loading) {
     return (
-      <Card size="sm" className={cn("gap-3 rounded-2xl px-4", className)} aria-busy="true">
+      <Card size="sm" className={cn("gap-3 px-5 data-[size=sm]:py-5", className)} aria-busy="true">
         <Skeleton className="h-3 w-24" />
         <Skeleton className="h-7 w-16" />
         <Skeleton className="h-4 w-28" />
@@ -78,8 +78,8 @@ export function StatTile({
     )
   }
   return (
-    <Card size="sm" className={cn("gap-2 rounded-2xl px-4", className)}>
-      <div className="flex items-center gap-1.5 text-xs font-medium text-muted-foreground">
+    <Card size="sm" className={cn("gap-2 px-5 data-[size=sm]:py-5", className)}>
+      <div className="flex items-center gap-1.5 text-2sm font-medium text-muted-foreground">
         <span className="truncate">{label}</span>
         {info}
       </div>

@@ -3,7 +3,7 @@
 import { useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { LogOut, MoreHorizontal, ShieldCheck } from "lucide-react";
+import { MoreHorizontal } from "lucide-react";
 import { useTranslations } from "next-intl";
 
 import { useAuth } from "@/hooks/use-auth";
@@ -11,6 +11,7 @@ import { Drawer, DrawerContent } from "@/components/ui/drawer";
 import { PersonAvatar } from "@/components/ui/person-avatar";
 import { cn } from "@/lib/utils";
 import {
+  ICONS,
   MOBILE_TABS,
   NOTIFICATIONS_NAV,
   PRIMARY_NAV,
@@ -29,7 +30,16 @@ const allMoreEntries: NavEntry[] = [
 ];
 
 const tabClass =
-  "flex min-w-0 flex-1 flex-col items-center justify-center gap-1 text-[11px] leading-tight";
+  "flex min-w-0 flex-1 flex-col items-center justify-center gap-1 text-xs";
+
+/** Same active state as the sidebar: accent tint, accent text, semibold. */
+const tabIconClass = (active: boolean) =>
+  cn(
+    "relative flex h-7 w-12 items-center justify-center rounded-lg",
+    active ? "bg-primary-soft text-primary-soft-foreground" : "text-muted-foreground"
+  );
+const tabLabelClass = (active: boolean) =>
+  cn("max-w-full truncate px-0.5", active ? "font-semibold text-primary-soft-foreground" : "font-medium text-muted-foreground");
 
 /**
  * Mobile navigation (below lg): a bottom tab bar with Home, Inbox,
@@ -52,7 +62,7 @@ export function MobileTabs({ unreadChats, unreadNotifications }: { unreadChats: 
     <>
       <nav
         aria-label={t("mobileNav")}
-        className="fixed inset-x-0 bottom-0 z-40 border-t border-border bg-background/95 pb-[env(safe-area-inset-bottom)] backdrop-blur lg:hidden"
+        className="fixed inset-x-0 bottom-0 z-40 border-t border-border bg-card pb-[env(safe-area-inset-bottom)] lg:hidden"
       >
         <ul className="flex h-(--tabbar-h) items-stretch px-1">
           {tabEntries.map((e) => {
@@ -62,23 +72,18 @@ export function MobileTabs({ unreadChats, unreadNotifications }: { unreadChats: 
             return (
               <li key={e.href} className="flex min-w-0 flex-1">
                 <Link href={e.href} aria-current={active ? "page" : undefined} className={tabClass}>
-                  <span
-                    className={cn(
-                      "relative flex h-8 w-14 items-center justify-center rounded-full",
-                      active ? "bg-primary-soft text-primary-soft-foreground" : "text-muted-foreground"
-                    )}
-                  >
+                  <span className={tabIconClass(active)}>
                     <Icon className="size-5" aria-hidden />
                     {badge ? (
                       <span
                         aria-hidden
-                        className="absolute -top-1 right-1.5 flex h-4 min-w-4 items-center justify-center rounded-full bg-primary px-1 text-[10px] leading-none font-semibold text-primary-foreground ring-2 ring-background"
+                        className="absolute -top-1 right-1 flex h-4 min-w-4 items-center justify-center rounded-full bg-primary px-1 text-2xs leading-none font-semibold text-primary-foreground ring-2 ring-card"
                       >
                         {badge > 99 ? "99+" : badge}
                       </span>
                     ) : null}
                   </span>
-                  <span className={cn("max-w-full truncate px-0.5", active ? "font-semibold text-primary-soft-foreground" : "font-medium text-muted-foreground")}>
+                  <span className={tabLabelClass(active)}>
                     {t(`nav.${e.nav}`)}
                   </span>
                   {badge ? <span className="sr-only">{t("unreadChats", { count: badge })}</span> : null}
@@ -94,18 +99,13 @@ export function MobileTabs({ unreadChats, unreadNotifications }: { unreadChats: 
               aria-expanded={moreOpen}
               className={tabClass}
             >
-              <span
-                className={cn(
-                  "relative flex h-8 w-14 items-center justify-center rounded-full",
-                  moreActive ? "bg-primary-soft text-primary-soft-foreground" : "text-muted-foreground"
-                )}
-              >
+              <span className={tabIconClass(moreActive)}>
                 <MoreHorizontal className="size-5" aria-hidden />
                 {unreadNotifications > 0 ? (
-                  <span aria-hidden className="absolute top-0 right-3 size-2 rounded-full bg-primary ring-2 ring-background" />
+                  <span aria-hidden className="absolute top-0 right-2 size-2 rounded-full bg-primary ring-2 ring-card" />
                 ) : null}
               </span>
-              <span className={cn("max-w-full truncate px-0.5", moreActive ? "font-semibold text-primary-soft-foreground" : "font-medium text-muted-foreground")}>
+              <span className={tabLabelClass(moreActive)}>
                 {t("nav.more")}
               </span>
             </button>
@@ -115,7 +115,7 @@ export function MobileTabs({ unreadChats, unreadNotifications }: { unreadChats: 
 
       <Drawer open={moreOpen} onOpenChange={setMoreOpen}>
         <DrawerContent side="bottom" title={t("more.title")}>
-          <div className="mb-4 flex items-center gap-3 rounded-2xl bg-card-2 p-3">
+          <div className="mb-4 flex items-center gap-3 rounded-lg border border-border p-3">
             <PersonAvatar name={name} src={profile?.avatar_url} size="md" />
             <div className="min-w-0 flex-1">
               <p className="truncate text-sm font-semibold text-foreground">{name}</p>
@@ -137,10 +137,10 @@ export function MobileTabs({ unreadChats, unreadNotifications }: { unreadChats: 
                     onClick={() => setMoreOpen(false)}
                     aria-current={active ? "page" : undefined}
                     className={cn(
-                      "relative flex min-h-20 flex-col items-center justify-center gap-1.5 rounded-2xl border px-2 py-3 text-center text-xs font-medium",
+                      "relative flex min-h-20 flex-col items-center justify-center gap-2 rounded-lg border px-2 py-3 text-center text-2sm transition-colors",
                       active
-                        ? "border-transparent bg-primary-soft text-primary-soft-foreground"
-                        : "border-border text-foreground hover:bg-muted"
+                        ? "border-transparent bg-primary-soft font-semibold text-primary-soft-foreground"
+                        : "border-border font-medium text-foreground hover:bg-card-2"
                     )}
                   >
                     <Icon className="size-5" aria-hidden />
@@ -161,9 +161,9 @@ export function MobileTabs({ unreadChats, unreadNotifications }: { unreadChats: 
               <Link
                 href="/admin"
                 onClick={() => setMoreOpen(false)}
-                className="flex min-h-11 items-center gap-3 rounded-xl px-3 text-sm font-medium text-foreground hover:bg-muted"
+                className="flex min-h-11 items-center gap-3 rounded-lg px-3 text-sm font-medium text-foreground transition-colors hover:bg-secondary"
               >
-                <ShieldCheck className="size-4" aria-hidden />
+                <ICONS.admin className="size-4.5 text-muted-foreground" aria-hidden />
                 {ts("adminPanel")}
               </Link>
             ) : null}
@@ -173,9 +173,9 @@ export function MobileTabs({ unreadChats, unreadNotifications }: { unreadChats: 
                 setMoreOpen(false);
                 void signOut();
               }}
-              className="flex min-h-11 items-center gap-3 rounded-xl px-3 text-left text-sm font-medium text-foreground hover:bg-muted"
+              className="flex min-h-11 items-center gap-3 rounded-lg px-3 text-left text-sm font-medium text-foreground transition-colors hover:bg-secondary"
             >
-              <LogOut className="size-4" aria-hidden />
+              <ICONS.signOut className="size-4.5 text-muted-foreground" aria-hidden />
               {ts("menuSignOut")}
             </button>
           </div>

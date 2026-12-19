@@ -15,7 +15,7 @@
  */
 
 /** The product default (globals.css, :root[data-surface="app"] --primary). */
-export const DEFAULT_BRAND_COLOR = '#4f46e5'
+export const DEFAULT_BRAND_COLOR = '#5b4cf5'
 
 /** localStorage key the boot script reads (the last colour this browser saw). */
 export const BRAND_COLOR_STORAGE_KEY = 'wacrm.brand'

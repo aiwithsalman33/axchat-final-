@@ -23,13 +23,13 @@ export function PageHeader({
   className?: string;
 }) {
   return (
-    <div className={cn("flex flex-wrap items-center justify-between gap-3", className)}>
+    <div className={cn("flex flex-wrap items-center justify-between gap-x-4 gap-y-3", className)}>
       <div className="flex min-w-0 items-center gap-3">
         {back}
         <div className="min-w-0">
           {title ? <h2 className="truncate text-h3 text-foreground sm:text-h2">{title}</h2> : null}
           {description ? (
-            <p className={cn("text-sm text-muted-foreground", title && "mt-0.5")}>{description}</p>
+            <p className={cn("max-w-prose text-sm text-muted-foreground", title && "mt-0.5")}>{description}</p>
           ) : null}
         </div>
       </div>

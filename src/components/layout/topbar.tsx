@@ -3,16 +3,16 @@
 import { useState, useSyncExternalStore } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { Search } from "lucide-react";
 import { useTranslations } from "next-intl";
 
 import { WorkspaceMark } from "@/components/workspace-logo";
 import { IconButton } from "@/components/ui/icon-button";
 import { CommandPalette } from "./command-palette";
-import { entryFor } from "./nav-config";
+import { ICONS, entryFor } from "./nav-config";
 import { NewMenu } from "./new-menu";
 import { NotificationsPopover } from "./notifications-popover";
 import { ConnectedNumberSwitcher } from "./number-switcher";
+import { ProfileMenu } from "./profile-menu";
 
 const noopSubscribe = () => () => {};
 /** "⌘K" on Apple platforms, "Ctrl K" elsewhere (and on the server). */
@@ -27,8 +27,10 @@ function useShortcutLabel() {
 /**
  * The 56px top bar: page title, global search (button + Ctrl/⌘K
  * palette), WhatsApp number switcher (only with 2+ numbers), the
- * notifications bell and "+ New". Below lg: logo mark, title, and
- * icon-only search / bell / new.
+ * notifications bell, "+ New" and the account menu. Below lg the logo
+ * mark leads; on phones search and "+ New" shrink to icons and the
+ * account menu moves to the "More" sheet. There is no light/dark switch:
+ * the user panel is always light.
  */
 export function Topbar({ unreadNotifications }: { unreadNotifications: number }) {
   const t = useTranslations("Shell");
@@ -36,9 +38,10 @@ export function Topbar({ unreadNotifications }: { unreadNotifications: number })
   const [paletteOpen, setPaletteOpen] = useState(false);
   const shortcut = useShortcutLabel();
   const entry = entryFor(pathname);
+  const SearchIcon = ICONS.search;
 
   return (
-    <header className="sticky top-0 z-30 flex h-14 shrink-0 items-center gap-2 border-b border-border bg-background px-4 sm:px-6 lg:h-(--topbar-h) lg:gap-3 lg:px-8">
+    <header className="sticky top-0 z-30 flex h-14 shrink-0 items-center gap-2 border-b border-border bg-card px-4 lg:h-(--topbar-h) lg:gap-3 lg:px-8">
       <Link
         href="/dashboard"
         aria-label={t("homeLink")}
@@ -46,7 +49,7 @@ export function Topbar({ unreadNotifications }: { unreadNotifications: number })
       >
         <WorkspaceMark className="size-7" />
       </Link>
-      <h1 className="min-w-0 flex-1 truncate text-base font-semibold tracking-tight text-foreground md:w-40 md:flex-none">
+      <h1 className="min-w-0 flex-1 truncate text-h3 text-foreground md:w-44 md:flex-none">
         {entry ? t(`title.${entry.title}`) : ""}
       </h1>
 
@@ -55,17 +58,17 @@ export function Topbar({ unreadNotifications }: { unreadNotifications: number })
         onClick={() => setPaletteOpen(true)}
         aria-haspopup="dialog"
         aria-keyshortcuts="Control+K Meta+K"
-        className="hidden h-9 w-full max-w-sm items-center gap-2 rounded-md border border-border bg-card-2 px-3 text-sm text-muted-foreground transition-colors hover:border-input hover:text-foreground md:flex"
+        className="hidden h-9 w-full max-w-sm items-center gap-2 rounded-lg border border-border bg-card px-3 text-sm text-muted-foreground transition-colors hover:bg-card-2 hover:text-foreground md:flex"
       >
-        <Search className="size-4 shrink-0" aria-hidden />
+        <SearchIcon className="size-4.5 shrink-0" aria-hidden />
         <span className="flex-1 truncate text-left">{t("search.placeholderShort")}</span>
-        <kbd className="rounded border border-border bg-background px-1.5 py-px font-sans text-[11px] font-medium text-muted-foreground">
+        <kbd className="rounded-sm border border-border bg-card-2 px-1.5 py-px font-sans text-2xs font-medium text-muted-foreground">
           {shortcut}
         </kbd>
       </button>
       <IconButton
         label={t("search.open")}
-        icon={<Search />}
+        icon={<SearchIcon />}
         onClick={() => setPaletteOpen(true)}
         className="md:hidden"
         aria-haspopup="dialog"
@@ -79,6 +82,9 @@ export function Topbar({ unreadNotifications }: { unreadNotifications: number })
       </div>
       <div className="sm:hidden">
         <NewMenu compact />
+      </div>
+      <div className="hidden md:block">
+        <ProfileMenu variant="avatar" />
       </div>
 
       <CommandPalette open={paletteOpen} onOpenChange={setPaletteOpen} />

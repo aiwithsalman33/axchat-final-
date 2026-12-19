@@ -1,5 +1,3 @@
-import { useId } from "react"
-
 import { cn } from "@/lib/utils"
 
 /**
@@ -15,7 +13,6 @@ export function Sparkline({
   values: (number | null)[]
   className?: string
 }) {
-  const gradientId = useId()
   const points = values
     .map((v, i) => (v == null ? null : { i, v }))
     .filter((p): p is { i: number; v: number } => p !== null)
@@ -43,9 +40,6 @@ export function Sparkline({
   const line = xy
     .map(([x, y], k) => `${k ? "L" : "M"}${x.toFixed(2)},${y.toFixed(2)}`)
     .join(" ")
-  const first = xy[0][0].toFixed(2)
-  const end = xy[xy.length - 1][0].toFixed(2)
-  const area = `${line} L${end},${H} L${first},${H} Z`
 
   return (
     <svg
@@ -54,17 +48,10 @@ export function Sparkline({
       preserveAspectRatio="none"
       className={cn("h-9 w-full overflow-visible", className)}
     >
-      <defs>
-        <linearGradient id={gradientId} x1="0" x2="0" y1="0" y2="1">
-          <stop offset="0%" stopColor="var(--primary)" stopOpacity="0.18" />
-          <stop offset="100%" stopColor="var(--primary)" stopOpacity="0" />
-        </linearGradient>
-      </defs>
-      <path d={area} fill={`url(#${gradientId})`} />
       <path
         d={line}
         fill="none"
-        stroke="var(--primary)"
+        stroke="var(--chart-1)"
         strokeWidth="2"
         strokeLinecap="round"
         strokeLinejoin="round"

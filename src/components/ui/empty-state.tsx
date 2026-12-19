@@ -30,21 +30,21 @@ export function EmptyState({
         "flex flex-col items-center justify-center text-center",
         compact
           ? "gap-2 px-4 py-8"
-          : "min-h-48 gap-3 rounded-xl border border-dashed border-border bg-card/60 px-6 py-10",
+          : "min-h-48 gap-3 rounded-xl border border-border bg-card px-6 py-12",
         className
       )}
     >
       <div
         className={cn(
-          "flex items-center justify-center rounded-xl bg-primary-soft text-primary ring-1 ring-primary-soft-2 ring-inset",
-          compact ? "size-9" : "size-12"
+          "flex items-center justify-center rounded-lg bg-secondary text-foreground/75",
+          compact ? "size-9" : "size-10"
         )}
       >
-        <Icon className={compact ? "size-4" : "size-5"} aria-hidden />
+        <Icon className={compact ? "size-4.5" : "size-5"} aria-hidden />
       </div>
       <p className="text-sm font-semibold text-foreground">{title}</p>
       {description ? (
-        <p className="max-w-sm text-sm text-muted-foreground">{description}</p>
+        <p className="max-w-sm text-2sm text-muted-foreground">{description}</p>
       ) : null}
       {action ? <div className="mt-1">{action}</div> : null}
     </div>

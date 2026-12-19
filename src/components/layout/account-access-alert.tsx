@@ -42,7 +42,7 @@ export function AccountAccessAlert() {
   };
 
   return (
-    <Alert variant="destructive" className="mb-4">
+    <Alert variant="destructive" className="mb-4 has-data-[slot=alert-action]:pr-4">
       <TriangleAlert />
       <AlertTitle>
         {accountStatus === "unlinked" ? t("unlinkedTitle") : t("errorTitle")}
@@ -52,14 +52,16 @@ export function AccountAccessAlert() {
         {accountStatusDetail ? (
           // The raw reason, so a self-hoster reading a bug report has
           // something to act on instead of just "it's broken".
-          <span className="mt-1 block font-mono text-xs opacity-70">
+          <span className="mt-1 block font-mono text-xs break-words">
             {accountStatusDetail}
           </span>
         ) : null}
       </AlertDescription>
-      <AlertAction>
+      {/* Under the text, not in the corner: the label is longer in other
+          languages and the corner overlaps the title on phones. */}
+      <AlertAction className="static col-start-2 mt-2 justify-self-start">
         <Button size="sm" variant="outline" onClick={retry} disabled={retrying}>
-          {retrying ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : null}
+          {retrying ? <Loader2 className="animate-spin" aria-hidden /> : null}
           {t("retry")}
         </Button>
       </AlertAction>

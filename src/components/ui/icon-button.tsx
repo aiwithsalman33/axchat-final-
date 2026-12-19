@@ -40,8 +40,9 @@ export function IconButton({
         <span
           aria-hidden
           className={cn(
-            "absolute top-1 right-1 flex items-center justify-center rounded-full bg-primary font-semibold text-primary-foreground ring-2 ring-background",
-            count > 0 ? "h-4 min-w-4 px-1 text-[10px] leading-none" : "size-2"
+            "absolute flex items-center justify-center rounded-full bg-primary font-semibold text-primary-foreground ring-2 ring-card",
+            // A count sits on the corner so it doesn't cover the icon.
+            count > 0 ? "-top-0.5 -right-0.5 h-4 min-w-4 px-1 text-2xs leading-none" : "top-1 right-1 size-2"
           )}
         >
           {count > 99 ? "99+" : count > 0 ? count : null}

@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { ChevronsUpDown, LifeBuoy, LogOut, Settings, ShieldCheck, User } from "lucide-react";
+import { ChevronsUpDown } from "lucide-react";
 import { useTranslations } from "next-intl";
 
 import { useAuth } from "@/hooks/use-auth";
@@ -15,6 +15,7 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import { PersonAvatar } from "@/components/ui/person-avatar";
+import { ICONS } from "./nav-config";
 
 const ROLE_BADGE: Record<AccountRole, { key: string; variant: "warning" | "soft" | "secondary" | "outline" }> = {
   owner: { key: "roleOwner", variant: "warning" },
@@ -44,31 +45,46 @@ export function WorkspaceLine() {
 }
 
 /**
- * The account menu at the bottom of the sidebar: who you are, which
- * workspace and role, then Profile, Settings, Admin panel (platform
- * admins only) and Sign out. The trigger is a full-width row with the
- * avatar, name and workspace.
+ * The account menu: who you are, which workspace and role, then Profile,
+ * Settings, Support, Admin panel (platform admins only) and Sign out.
+ * Two triggers: a full-width row with avatar, name and role at the bottom
+ * of the sidebar, and the avatar alone in the top bar.
  */
-export function ProfileMenu() {
+export function ProfileMenu({ variant = "row" }: { variant?: "row" | "avatar" }) {
   const t = useTranslations("Sidebar");
   const tShell = useTranslations("Shell");
-  const { user, profile, account, signOut } = useAuth();
+  const { user, profile, accountRole, signOut } = useAuth();
   const name = profile?.full_name ?? user?.name ?? t("defaultUser");
+  const detail = accountRole ? t(ROLE_BADGE[accountRole].key) : (profile?.email ?? user?.email);
+  const avatarOnly = variant === "avatar";
 
   return (
     <DropdownMenu>
       <DropdownMenuTrigger
         aria-label={tShell("profile.menu")}
-        className="flex w-full items-center gap-2.5 rounded-lg px-2 py-1.5 text-left transition-colors hover:bg-muted data-popup-open:bg-muted in-data-[rail=collapsed]:justify-center in-data-[rail=collapsed]:px-0"
+        className={
+          avatarOnly
+            ? "flex size-9 items-center justify-center rounded-full"
+            : "flex w-full items-center gap-3 rounded-lg px-2 py-1.5 text-left transition-colors hover:bg-secondary data-popup-open:bg-secondary in-data-[rail=collapsed]:justify-center in-data-[rail=collapsed]:px-0"
+        }
       >
         <PersonAvatar name={name} src={profile?.avatar_url} size="sm" />
-        <span className="min-w-0 flex-1 in-data-[rail=collapsed]:sr-only">
-          <span className="block truncate text-sm font-semibold text-foreground">{name}</span>
-          {account?.name ? <span className="block truncate text-xs text-muted-foreground">{account.name}</span> : null}
-        </span>
-        <ChevronsUpDown className="size-4 shrink-0 text-muted-foreground in-data-[rail=collapsed]:hidden" aria-hidden />
+        {avatarOnly ? null : (
+          <>
+            <span className="min-w-0 flex-1 in-data-[rail=collapsed]:sr-only">
+              <span className="block truncate text-sm font-medium text-foreground">{name}</span>
+              {detail ? <span className="block truncate text-xs text-muted-foreground">{detail}</span> : null}
+            </span>
+            <ChevronsUpDown className="size-4 shrink-0 text-muted-foreground in-data-[rail=collapsed]:hidden" aria-hidden />
+          </>
+        )}
       </DropdownMenuTrigger>
-      <DropdownMenuContent side="top" align="start" sideOffset={6} className="w-(--anchor-width) min-w-60">
+      <DropdownMenuContent
+        side={avatarOnly ? "bottom" : "top"}
+        align={avatarOnly ? "end" : "start"}
+        sideOffset={avatarOnly ? 8 : 6}
+        className={avatarOnly ? "w-64" : "w-(--anchor-width) min-w-60"}
+      >
         <div className="flex items-center gap-3 px-2 py-2">
           <PersonAvatar name={name} src={profile?.avatar_url} size="md" />
           <div className="min-w-0 flex-1">
@@ -81,26 +97,26 @@ export function ProfileMenu() {
         </div>
         <DropdownMenuSeparator />
         <DropdownMenuItem render={<Link href="/settings?tab=profile" />}>
-          <User className="size-4" aria-hidden />
+          <ICONS.profile aria-hidden />
           {t("menuProfile")}
         </DropdownMenuItem>
         <DropdownMenuItem render={<Link href="/settings" />}>
-          <Settings className="size-4" aria-hidden />
+          <ICONS.settings aria-hidden />
           {t("menuSettings")}
         </DropdownMenuItem>
         <DropdownMenuItem render={<Link href="/settings?tab=support" />}>
-          <LifeBuoy className="size-4" aria-hidden />
+          <ICONS.support aria-hidden />
           {t("menuSupport")}
         </DropdownMenuItem>
         {user?.platform_admin ? (
           <DropdownMenuItem render={<Link href="/admin" />}>
-            <ShieldCheck className="size-4" aria-hidden />
+            <ICONS.admin aria-hidden />
             {t("adminPanel")}
           </DropdownMenuItem>
         ) : null}
         <DropdownMenuSeparator />
         <DropdownMenuItem onClick={signOut}>
-          <LogOut className="size-4" aria-hidden />
+          <ICONS.signOut aria-hidden />
           {t("menuSignOut")}
         </DropdownMenuItem>
       </DropdownMenuContent>

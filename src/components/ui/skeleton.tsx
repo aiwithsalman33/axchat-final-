@@ -7,7 +7,7 @@ import { cn } from "@/lib/utils"
  * The pulse stops under prefers-reduced-motion (globals.css).
  */
 export function Skeleton({ className }: { className?: string }) {
-  return <div aria-hidden className={cn("animate-pulse rounded-lg bg-muted", className)} />
+  return <div aria-hidden className={cn("animate-pulse rounded-md bg-border/70", className)} />
 }
 
 export function SkeletonText({ lines = 3, className }: { lines?: number; className?: string }) {
@@ -35,7 +35,7 @@ export function SkeletonRow({ className }: { className?: string }) {
 
 export function SkeletonCard({ className }: { className?: string }) {
   return (
-    <div aria-hidden className={cn("rounded-2xl border border-border bg-card p-5", className)}>
+    <div aria-hidden className={cn("rounded-xl border border-border bg-card p-5", className)}>
       <Skeleton className="h-3 w-28" />
       <Skeleton className="mt-4 h-7 w-20" />
       <Skeleton className="mt-3 h-8 w-full" />
