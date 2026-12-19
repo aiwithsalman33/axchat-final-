@@ -231,7 +231,7 @@ function StageColumn({
   const { setNodeRef, isOver } = useDroppable({ id: stage.id });
 
   return (
-    <section aria-label={stage.name} className={cn(COLUMN, "bg-muted")}>
+    <section aria-label={stage.name} className={cn(COLUMN, "rounded-2xl border border-border/80 bg-muted")}>
       <div className="flex items-center gap-2 px-1 pt-1">
         <span aria-hidden className="size-2.5 shrink-0 rounded-full" style={{ backgroundColor: stage.color }} />
         <h3 className="min-w-0 truncate text-md font-semibold text-foreground">

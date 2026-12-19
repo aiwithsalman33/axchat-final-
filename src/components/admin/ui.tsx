@@ -50,7 +50,7 @@ export function Panel({
   return (
     <section
       className={cn(
-        'flex min-w-0 flex-col rounded-xl border border-border bg-card text-card-foreground shadow-card',
+        'flex min-w-0 flex-col rounded-2xl border border-border bg-card text-card-foreground shadow-card',
         className
       )}
     >
@@ -97,7 +97,7 @@ export function StatTile({
   change?: { current: number; previous: number };
 }) {
   return (
-    <div className="flex min-w-0 flex-col gap-3 rounded-xl border border-border bg-card p-4 shadow-card transition-[border-color,box-shadow] duration-150 hover:border-primary-soft-2">
+    <div className="flex min-w-0 flex-col gap-3 rounded-2xl border border-border bg-card p-5 shadow-card transition-[border-color,box-shadow] duration-150 hover:border-primary-soft-2 hover:shadow-[0_8px_20px_-8px_rgb(99_85_235/0.16)]">
       <div className="flex items-center justify-between gap-2">
         <span className="truncate text-xs font-medium text-muted-foreground">{label}</span>
         <span className={cn('flex size-8 shrink-0 items-center justify-center rounded-lg', ICON_TONE[tone])}>

@@ -52,7 +52,7 @@ export function SettingsRail({
       className={cn(
         // A grouped vertical list everywhere: the page shows it alone on
         // phones (tap a section to open it) and beside the panel on lg+.
-        'flex flex-col gap-1 rounded-xl border border-border bg-card p-2 shadow-card',
+        'flex flex-col gap-1 rounded-2xl border border-border bg-card p-2.5 shadow-card',
         'lg:sticky lg:top-[calc(var(--topbar-h)+1.5rem)]',
       )}
     >
@@ -82,7 +82,7 @@ export function SettingsRail({
                   onClick={() => onSelect(s)}
                   aria-current={isActive ? 'page' : undefined}
                   className={cn(
-                    'relative flex w-full items-center gap-2.5 rounded-lg px-3 py-3 text-left text-sm whitespace-nowrap transition-colors lg:py-2',
+                    'relative flex w-full items-center gap-2.5 rounded-xl px-3 py-3 text-left text-sm whitespace-nowrap transition-colors lg:py-2',
                     isActive
                       ? 'border border-primary-soft-2 bg-primary-soft font-semibold text-primary-soft-foreground'
                       : 'border border-transparent text-muted-foreground hover:bg-muted hover:text-foreground',

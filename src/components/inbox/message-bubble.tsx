@@ -392,7 +392,7 @@ export function MessageBubble({
     >
       <div
         className={cn(
-          "relative rounded-xl px-3 py-2",
+          "relative rounded-2xl px-4 py-2.5 shadow-soft",
           isAgent
             ? "rounded-br-md border border-primary-soft-2 bg-primary-soft text-foreground"
             : "rounded-bl-md border border-border bg-card text-foreground",

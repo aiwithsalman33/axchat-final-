@@ -177,7 +177,7 @@ function FlowNodeCard({ data, selected }: NodeProps) {
       {hasTarget && (
         <Handle
           type="target"
-          position={Position.Left}
+          position={Position.Top}
           className="!bg-card !h-2.5 !w-2.5 !border-2 !border-[var(--nc-ring)]"
         />
       )}
@@ -211,27 +211,23 @@ function FlowNodeCard({ data, selected }: NodeProps) {
       )}
 
       {isMultiSlot && (
-        <div className="border-border mt-2.5 flex flex-col gap-1 border-t pt-2.5">
+        <div className="border-border mt-3 flex flex-wrap items-center justify-center gap-2 border-t pt-3">
           {slots.map((slot) => (
             <div
               key={slot.id}
-              className="text-muted-foreground relative flex items-center justify-between gap-2 rounded-sm px-1 py-0.5 text-xs"
+              className="bg-muted border-border text-foreground/80 relative inline-flex items-center justify-center rounded-md border px-2.5 py-1 text-2xs font-medium"
             >
-              <span className="truncate" title={slot.label}>
+              <span className="max-w-[100px] truncate" title={slot.label}>
                 {slot.label}
               </span>
               <Handle
                 type="source"
                 id={slot.id}
-                position={Position.Right}
+                position={Position.Bottom}
                 style={{
                   borderColor: slotColor(node.node_type, slot.id, c.solid),
                 }}
-                // Override default absolute positioning so the handle
-                // sits flush with the right edge of the card instead
-                // of floating at vertical center. The negative offset
-                // matches the card's px-3 + the handle's own radius.
-                className="!bg-card !relative !top-auto !right-auto !h-2.5 !w-2.5 !translate-x-[14px] !transform-none !border-2"
+                className="!bg-card !bottom-[-7px] !h-2.5 !w-2.5 !border-2"
               />
             </div>
           ))}
@@ -242,7 +238,7 @@ function FlowNodeCard({ data, selected }: NodeProps) {
         <Handle
           type="source"
           id={slots[0].id}
-          position={Position.Right}
+          position={Position.Bottom}
           style={{ borderColor: c.solid }}
           className="!bg-card !h-2.5 !w-2.5 !border-2"
         />

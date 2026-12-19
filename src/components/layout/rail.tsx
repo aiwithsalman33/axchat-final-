@@ -27,9 +27,9 @@ function SidebarLink({ entry, pathname, badge }: { entry: NavEntry; pathname: st
       aria-current={active ? "page" : undefined}
       title={title}
       className={cn(
-        "group relative flex h-9 items-center gap-3 rounded-lg px-3 text-sm transition-colors in-data-[rail=collapsed]:justify-center in-data-[rail=collapsed]:px-0",
+        "group relative flex h-10 items-center gap-3 rounded-xl px-3 text-sm transition-[color,background-color,border-color,box-shadow] duration-150 in-data-[rail=collapsed]:justify-center in-data-[rail=collapsed]:px-0",
         active
-          ? "border border-primary-soft-2 bg-primary-soft font-semibold text-primary-soft-foreground shadow-[0_1px_2px_rgb(99_85_235/0.06)]"
+          ? "border border-primary-soft-2 bg-primary-soft font-semibold text-primary-soft-foreground shadow-[0_1px_3px_rgb(99_85_235/0.08)]"
           : "border border-transparent font-medium text-foreground/80 hover:bg-secondary hover:text-foreground"
       )}
     >
@@ -74,7 +74,7 @@ function WorkspaceCard() {
         <Link
           href="/settings?tab=logo"
           aria-label={t("workspaceCard.changeLabel")}
-          className="shrink-0 rounded-sm py-1 text-2sm font-medium text-link hover:underline"
+          className="shrink-0 rounded-lg border border-border bg-card px-2.5 py-1 text-xs font-medium text-foreground shadow-soft transition-colors hover:border-primary-soft-2 hover:bg-primary-soft hover:text-primary-soft-foreground"
         >
           {t("workspaceCard.change")}
         </Link>

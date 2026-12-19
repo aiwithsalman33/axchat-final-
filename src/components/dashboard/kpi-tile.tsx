@@ -56,9 +56,11 @@ export function KpiTile({
 }) {
   const delta = useDelta(change)
   return (
-    <div className="flex min-w-0 flex-col gap-2 rounded-xl border border-border bg-card p-5 shadow-card transition-[border-color,box-shadow] duration-150 hover:border-primary-soft-2 hover:shadow-[0_6px_18px_-8px_rgb(99_85_235/0.16)]">
+    <div className="flex min-w-0 flex-col gap-2.5 rounded-2xl border border-border bg-card p-5 shadow-card transition-[border-color,box-shadow] duration-150 hover:border-primary-soft-2 hover:shadow-[0_8px_24px_-10px_rgb(99_85_235/0.18)]">
       <div className="flex min-w-0 items-center gap-2 text-muted-foreground">
-        <Icon className="size-4.5 shrink-0" />
+        <span className="inline-flex size-8 shrink-0 items-center justify-center rounded-lg border border-primary-soft-2/70 bg-primary-soft text-primary-soft-foreground">
+          <Icon className="size-4" />
+        </span>
         <span className="truncate text-2sm font-medium">{title}</span>
         <Tooltip>
           <TooltipTrigger

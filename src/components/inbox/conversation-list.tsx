@@ -494,7 +494,7 @@ function ConversationItem({ conversation, isActive, onSelect, t, locale, now }: 
         isActive ? "bg-primary-soft" : "hover:bg-card-2"
       )}
     >
-      {isActive ? <span aria-hidden className="absolute inset-y-0 left-0 w-0.5 bg-primary" /> : null}
+      {isActive ? <span aria-hidden className="absolute inset-y-2 left-0 w-1 rounded-r-full bg-primary" /> : null}
       <PersonAvatar name={displayName} src={contact?.avatar_url} size="md" />
       <div className="min-w-0 flex-1">
         <div className="flex items-baseline justify-between gap-2">
