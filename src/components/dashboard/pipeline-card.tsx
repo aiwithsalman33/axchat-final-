@@ -89,10 +89,10 @@ export function PipelineCard({
                   <p className="truncate text-foreground">{s.name}</p>
                   <p className="text-xs text-muted-foreground">{t('deals', { count: s.dealCount })}</p>
                 </div>
-                <div className="h-2 rounded-full bg-secondary">
+                <div className="h-2.5 overflow-hidden rounded-full bg-secondary">
                   <div
-                    className="h-full rounded-full bg-primary"
-                    style={{ width: `${(barSize(s) / maxBar) * 100}%` }}
+                    className="h-full rounded-full bg-primary transition-[width] duration-300"
+                    style={{ width: `${Math.max(s.dealCount > 0 ? 4 : 0, (barSize(s) / maxBar) * 100)}%` }}
                   />
                 </div>
                 <span className="text-right font-medium text-foreground tabular-nums">
@@ -124,6 +124,14 @@ export function PipelineCard({
                 </b>
               </span>
             </div>
+            {winRate != null ? (
+              <div aria-hidden className="h-1.5 w-full overflow-hidden rounded-full bg-secondary">
+                <div
+                  className="h-full rounded-full bg-status-good transition-[width] duration-300"
+                  style={{ width: `${Math.min(100, Math.round(winRate * 100))}%` }}
+                />
+              </div>
+            ) : null}
             {stats && stats.idleDeals > 0 ? (
               <Link
                 href="/pipelines"

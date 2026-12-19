@@ -32,11 +32,11 @@ export function ConnectionCard({
   primary?: boolean
 }) {
   return (
-    <div className="flex min-w-0 items-center gap-3 rounded-xl border border-border bg-card px-5 py-4">
-      <IconTile icon={icon} size="lg" />
+    <div className="flex min-w-0 items-center gap-4 rounded-2xl border border-border bg-card px-6 py-5 shadow-card transition-[border-color,box-shadow] duration-150 hover:border-primary-soft-2 hover:shadow-[0_8px_24px_-10px_rgb(99_85_235/0.2)]">
+      <IconTile icon={icon} size="lg" className="size-12 rounded-full [&_svg]:size-5.5" />
       <div className="min-w-0 flex-1">
-        <p className="text-sm font-semibold text-foreground">{title}</p>
-        <div className="mt-1 flex flex-wrap items-center gap-x-2 gap-y-1">
+        <p className="text-md font-semibold text-foreground">{title}</p>
+        <div className="mt-1 flex flex-wrap items-center gap-x-2.5 gap-y-1">
           <Badge variant={BADGE[tone]}>{status}</Badge>
           {detail ? <span className="text-2sm text-muted-foreground tabular-nums">{detail}</span> : null}
         </div>
@@ -51,8 +51,8 @@ export function ConnectionCard({
 
 export function ConnectionCardSkeleton() {
   return (
-    <div aria-hidden className="flex items-center gap-3 rounded-xl border border-border bg-card px-5 py-4">
-      <Skeleton className="size-10 rounded-lg" />
+    <div aria-hidden className="flex items-center gap-4 rounded-2xl border border-border bg-card px-6 py-5 shadow-card">
+      <Skeleton className="size-12 rounded-full" />
       <div className="flex-1 space-y-2">
         <Skeleton className="h-4 w-40" />
         <Skeleton className="h-4 w-56 max-w-full" />

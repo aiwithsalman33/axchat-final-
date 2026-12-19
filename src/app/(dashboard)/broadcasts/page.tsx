@@ -16,10 +16,10 @@ import { Radio, Plus } from 'lucide-react';
 import { PageHeader } from '@/components/layout/page-header';
 import { EmptyState } from '@/components/ui/empty-state';
 import { ErrorState } from '@/components/ui/error-state';
-import { SegmentedControl } from '@/components/ui/segmented-control';
 import { SkeletonRow } from '@/components/ui/skeleton';
 import { useCan } from '@/hooks/use-can';
 import { GatedButton } from '@/components/ui/gated-button';
+import { cn } from '@/lib/utils';
 import { getBroadcastStatus } from '@/lib/broadcast-status';
 import { useTranslations } from 'next-intl';
 
@@ -34,7 +34,7 @@ const POLL_INTERVAL_MS = 5_000;
  * Status views. No "Scheduled": broadcasts can't be scheduled yet (they
  * send from the wizard straight away); add it when scheduling exists.
  */
-const VIEWS = ['all', 'draft', 'sent', 'failed'] as const;
+const VIEWS = ['all', 'draft', 'sending', 'sent', 'failed'] as const;
 type View = (typeof VIEWS)[number];
 
 function percent(numerator: number, denominator: number): number {
@@ -145,7 +145,7 @@ export default function BroadcastsPage() {
   }, [anySending]);
 
   const counts = useMemo(() => {
-    const c: Record<View, number> = { all: broadcasts.length, draft: 0, sent: 0, failed: 0 };
+    const c: Record<View, number> = { all: broadcasts.length, draft: 0, sending: 0, sent: 0, failed: 0 };
     for (const b of broadcasts) if (b.status in c) c[b.status as View] += 1;
     return c;
   }, [broadcasts]);
@@ -239,29 +239,55 @@ export default function BroadcastsPage() {
           }
         />
       ) : (
-        <div className="space-y-3">
-        <SegmentedControl
+        <div className="space-y-4">
+        <div
+          role="group"
           aria-label={t('viewsLabel')}
-          value={view}
-          onValueChange={setView}
-          options={VIEWS.map((v) => ({
-            value: v,
-            label: `${v === 'all' ? t('viewAll') : tStatus(v)} · ${counts[v]}`,
-          }))}
-        />
-        <div className="overflow-x-auto rounded-xl border border-border bg-card">
+          className="flex flex-wrap items-center gap-2"
+        >
+          {VIEWS.map((v) => {
+            const active = view === v;
+            return (
+              <button
+                key={v}
+                type="button"
+                aria-pressed={active}
+                onClick={() => setView(v)}
+                className={cn(
+                  'inline-flex items-center gap-2 rounded-full border px-3.5 py-1.5 text-sm font-medium transition-all',
+                  active
+                    ? 'border-primary bg-primary text-primary-foreground shadow-soft'
+                    : 'border-border bg-card text-foreground/80 hover:border-primary-soft-2 hover:bg-primary-soft/40 hover:text-foreground',
+                )}
+              >
+                <span>{v === 'all' ? t('viewAll') : tStatus(v)}</span>
+                <span
+                  className={cn(
+                    'inline-flex h-5 min-w-5 items-center justify-center rounded-full px-1.5 text-xs font-semibold tabular-nums',
+                    active
+                      ? 'bg-primary-foreground/20 text-primary-foreground'
+                      : 'bg-primary-soft text-primary-soft-foreground',
+                  )}
+                >
+                  {counts[v]}
+                </span>
+              </button>
+            );
+          })}
+        </div>
+        <div className="overflow-x-auto rounded-2xl border border-border bg-card shadow-card">
           <Table>
             <TableHeader>
-              <TableRow className="hover:bg-transparent">
-                <TableHead>{t('table.name')}</TableHead>
-                <TableHead className="hidden md:table-cell">{t('table.template')}</TableHead>
-                <TableHead className="hidden text-right sm:table-cell">
+              <TableRow className="bg-muted/50 hover:bg-muted/50">
+                <TableHead className="text-2xs font-semibold tracking-wider uppercase text-muted-foreground">{t('table.name')}</TableHead>
+                <TableHead className="hidden text-2xs font-semibold tracking-wider uppercase text-muted-foreground md:table-cell">{t('table.template')}</TableHead>
+                <TableHead className="hidden text-right text-2xs font-semibold tracking-wider uppercase text-muted-foreground sm:table-cell">
                   {t('table.recipients')}
                 </TableHead>
-                <TableHead className="hidden lg:table-cell">{t('table.delivery')}</TableHead>
-                <TableHead className="hidden lg:table-cell">{t('table.read')}</TableHead>
-                <TableHead>{t('table.status')}</TableHead>
-                <TableHead className="hidden sm:table-cell">{t('table.date')}</TableHead>
+                <TableHead className="hidden text-2xs font-semibold tracking-wider uppercase text-muted-foreground lg:table-cell">{t('table.delivery')}</TableHead>
+                <TableHead className="hidden text-2xs font-semibold tracking-wider uppercase text-muted-foreground lg:table-cell">{t('table.read')}</TableHead>
+                <TableHead className="text-2xs font-semibold tracking-wider uppercase text-muted-foreground">{t('table.status')}</TableHead>
+                <TableHead className="hidden text-2xs font-semibold tracking-wider uppercase text-muted-foreground sm:table-cell">{t('table.date')}</TableHead>
               </TableRow>
             </TableHeader>
             <TableBody>
@@ -277,17 +303,20 @@ export default function BroadcastsPage() {
                 return (
                   <TableRow
                     key={broadcast.id}
-                    className="cursor-pointer"
+                    className="cursor-pointer transition-colors hover:bg-primary-soft/35"
                     onClick={() => router.push(`/broadcasts/${broadcast.id}`)}
                   >
-                    <TableCell className="font-medium text-foreground">
-                      {broadcast.name}
+                    <TableCell className="py-3.5">
+                      <p className="font-semibold text-foreground">{broadcast.name}</p>
+                      <p className="mt-0.5 text-xs text-muted-foreground md:hidden">
+                        {broadcast.template_name}
+                      </p>
                     </TableCell>
-                    <TableCell className="hidden text-muted-foreground md:table-cell">
+                    <TableCell className="hidden text-2sm text-muted-foreground md:table-cell">
                       {broadcast.template_name}
                     </TableCell>
-                    <TableCell className="hidden text-right text-muted-foreground tabular-nums sm:table-cell">
-                      {broadcast.total_recipients}
+                    <TableCell className="hidden text-right text-2sm font-medium text-foreground tabular-nums sm:table-cell">
+                      {broadcast.total_recipients.toLocaleString()}
                     </TableCell>
                     <TableCell className="hidden lg:table-cell">
                       <RateCell
@@ -300,23 +329,24 @@ export default function BroadcastsPage() {
                       <RateCell
                         value={broadcast.read_count}
                         total={broadcast.total_recipients}
-                        color="bg-status-info"
+                        color="bg-chart-2"
                       />
                     </TableCell>
                     <TableCell>
                       <span
-                        className={`inline-flex items-center gap-1.5 rounded-full border px-2 py-0.5 text-xs font-medium ${status.classes}`}
+                        className={`inline-flex items-center gap-1.5 rounded-full border px-2.5 py-0.5 text-xs font-semibold uppercase tracking-wide ${status.classes}`}
                       >
-                        {status.pulse && (
-                          <span className="relative flex h-1.5 w-1.5">
-                            <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-status-warning opacity-75" />
-                            <span className="relative inline-flex h-1.5 w-1.5 rounded-full bg-status-warning" />
-                          </span>
-                        )}
+                        <span
+                          aria-hidden
+                          className={cn(
+                            'size-1.5 rounded-full bg-current',
+                            status.pulse && 'animate-pulse',
+                          )}
+                        />
                         {tStatus(status.label)}
                       </span>
                     </TableCell>
-                    <TableCell className="hidden text-muted-foreground sm:table-cell">
+                    <TableCell className="hidden text-2sm text-muted-foreground tabular-nums sm:table-cell">
                       {new Date(broadcast.created_at).toLocaleDateString()}
                     </TableCell>
                   </TableRow>

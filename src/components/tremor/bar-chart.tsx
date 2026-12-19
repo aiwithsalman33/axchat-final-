@@ -99,6 +99,8 @@ const renderShape = (
       y={y}
       width={width}
       height={height}
+      rx={6}
+      ry={6}
       opacity={
         activeBar || (activeLegend && activeLegend !== name)
           ? deepEqual(activeBar, { ...payload, value })
@@ -692,6 +694,7 @@ const BarChart = React.forwardRef<HTMLDivElement, BarChartProps>(
             {showGridLines ? (
               <CartesianGrid
                 className={cx("stroke-chart-grid stroke-1")}
+                strokeDasharray="3 3"
                 horizontal={layout !== "vertical"}
                 vertical={layout === "vertical"}
               />

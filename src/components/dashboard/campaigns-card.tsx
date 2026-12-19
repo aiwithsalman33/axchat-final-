@@ -96,19 +96,34 @@ export function CampaignsCard({ data, compact = false }: { data: DashboardOvervi
                     })}
                   </span>
                 </div>
-                <dl className="mt-2 grid grid-cols-4 divide-x divide-border overflow-hidden rounded-lg border border-border text-xs">
+                <dl className="mt-2 grid grid-cols-4 divide-x divide-border overflow-hidden rounded-xl border border-border bg-card-2 text-xs">
                   {[
                     { label: t('delivered'), value: format.number(b.delivered) },
                     { label: t('read'), value: percent(ratio(b.read, b.delivered)) },
                     { label: t('replied'), value: percent(ratio(b.replied, b.delivered)) },
                     { label: t('failed'), value: format.number(b.failed) },
                   ].map((s) => (
-                    <div key={s.label} className="px-2 py-1.5">
+                    <div key={s.label} className="px-2.5 py-2">
                       <dd className="text-sm font-semibold text-foreground tabular-nums">{s.value}</dd>
                       <dt className="text-muted-foreground">{s.label}</dt>
                     </div>
                   ))}
                 </dl>
+                {/* Visual delivery funnel bar */}
+                {(() => {
+                  const total = Math.max(1, b.delivered + b.failed)
+                  const readPct = Math.min(100, (b.read / total) * 100)
+                  const repliedPct = Math.min(100, (b.replied / total) * 100)
+                  const failPct = Math.min(100, (b.failed / total) * 100)
+                  return (
+                    <div aria-hidden className="mt-2.5 flex h-2 w-full overflow-hidden rounded-full bg-secondary">
+                      <div className="h-full bg-primary" style={{ width: `${repliedPct}%` }} />
+                      <div className="h-full bg-chart-2" style={{ width: `${Math.max(0, readPct - repliedPct)}%` }} />
+                      <div className="h-full bg-status-good/50" style={{ width: `${Math.max(0, (b.delivered / total) * 100 - readPct)}%` }} />
+                      <div className="h-full bg-status-critical/70" style={{ width: `${failPct}%` }} />
+                    </div>
+                  )
+                })()}
               </Link>
             ) : (
               <p className="pb-3 text-sm text-muted-foreground">{t('noBroadcast')}</p>

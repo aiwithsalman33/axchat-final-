@@ -47,7 +47,7 @@ export function OverviewHeader({
     <div className="flex flex-wrap items-center justify-between gap-3">
       <div className="min-w-0">
         {data ? (
-          <p className="text-sm text-muted-foreground">{context}</p>
+          <p className="text-sm font-medium text-muted-foreground">{context}</p>
         ) : (
           <Skeleton className="h-4 w-72 max-w-full" aria-busy="true" />
         )}

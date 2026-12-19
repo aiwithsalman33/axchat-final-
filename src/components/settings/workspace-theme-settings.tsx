@@ -53,8 +53,10 @@ export function WorkspaceThemeSettings({
         <style dangerouslySetInnerHTML={{ __html: brandThemeCss(picked) }} />
       ) : null}
       <CardHeader>
-        <CardTitle className="flex items-center gap-2">
-          <Palette className="size-4 text-link" />
+        <CardTitle className="flex items-center gap-2.5">
+          <span className="flex size-8 shrink-0 items-center justify-center rounded-lg border border-primary-soft-2 bg-primary-soft text-primary-soft-foreground">
+            <Palette className="size-4" aria-hidden />
+          </span>
           {t('cardTitle')}
         </CardTitle>
         <CardDescription>{t('cardDesc')}</CardDescription>

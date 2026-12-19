@@ -40,11 +40,13 @@ export function QuickActionsCard() {
             <li key={href}>
               <Link
                 href={href}
-                className="flex min-h-10 items-center gap-3 rounded-lg px-3 text-sm font-medium text-foreground transition-colors hover:bg-secondary"
+                className="group flex min-h-11 items-center gap-3 rounded-xl border border-transparent px-2.5 text-sm font-medium text-foreground transition-all hover:border-primary-soft-2 hover:bg-primary-soft/50"
               >
-                <Icon className="size-4.5 shrink-0 text-muted-foreground" aria-hidden />
+                <span className="flex size-8 shrink-0 items-center justify-center rounded-lg border border-primary-soft-2 bg-primary-soft text-primary-soft-foreground transition-colors group-hover:bg-card">
+                  <Icon className="size-4" aria-hidden />
+                </span>
                 <span className="min-w-0 flex-1 truncate">{label}</span>
-                <ChevronRight className="size-4 text-muted-foreground" aria-hidden />
+                <ChevronRight className="size-4 text-muted-foreground transition-transform group-hover:translate-x-0.5 group-hover:text-primary-soft-foreground" aria-hidden />
               </Link>
             </li>
           ))}

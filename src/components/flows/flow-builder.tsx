@@ -409,12 +409,12 @@ function NodeCard({
     <div
       ref={cardRef}
       className={cn(
-        'bg-card relative overflow-hidden rounded-xl border transition-shadow duration-150',
+        'bg-card relative overflow-hidden rounded-2xl border shadow-card transition-all duration-150',
         hasError
           ? 'border-status-critical/40'
           : isEntry
             ? 'border-primary/50'
-            : 'border-border',
+            : 'border-border hover:border-primary-soft-2',
         isFlashed && 'ring-primary ring-offset-background ring-2 ring-offset-2'
       )}
     >

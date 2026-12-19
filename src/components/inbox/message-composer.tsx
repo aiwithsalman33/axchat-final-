@@ -559,7 +559,7 @@ export function MessageComposer({
 
   return (
     // One bordered box on the chat background.
-    <div ref={boxRef} className="@container mx-3 mb-3 rounded-xl border border-border bg-card p-2 has-[textarea:focus-visible]:border-ring sm:mx-4 sm:mb-4">
+    <div ref={boxRef} className="@container mx-3 mb-3 rounded-2xl border border-border bg-card p-2.5 shadow-card transition-[border-color,box-shadow] duration-150 has-[textarea:focus-visible]:border-primary has-[textarea:focus-visible]:shadow-[0_0_0_3px_var(--primary-soft)] sm:mx-4 sm:mb-4">
       {replyTo && (
         <div className="mb-2">
           <ReplyQuote

@@ -39,11 +39,38 @@ function DashboardShellInner({ children }: { children: React.ReactNode }) {
 
   if (loading) {
     return (
-      <div className="flex h-dvh items-center justify-center bg-background" aria-busy="true">
-        <div className="flex flex-col items-center gap-3">
-          <div className="h-8 w-8 animate-spin rounded-full border-2 border-primary border-t-transparent" />
-          <p className="text-sm text-muted-foreground">{t("loading")}</p>
+      <div className="flex h-dvh bg-background" aria-busy="true">
+        <div className="hidden w-(--rail-w) shrink-0 border-r border-border bg-card p-4 lg:flex lg:flex-col lg:gap-4">
+          <div className="h-9 w-36 animate-pulse rounded-xl bg-muted" />
+          <div className="space-y-2 pt-2">
+            {Array.from({ length: 8 }, (_, i) => (
+              <div key={i} className="h-9 w-full animate-pulse rounded-lg bg-muted" />
+            ))}
+          </div>
+          <div className="mt-auto h-14 w-full animate-pulse rounded-xl bg-muted" />
         </div>
+        <div className="flex min-w-0 flex-1 flex-col">
+          <div className="flex h-14 items-center justify-between border-b border-border bg-card px-6">
+            <div className="h-6 w-32 animate-pulse rounded-lg bg-muted" />
+            <div className="h-9 w-64 animate-pulse rounded-xl bg-muted" />
+          </div>
+          <div className="space-y-6 p-6 lg:p-8">
+            <div className="h-20 w-full animate-pulse rounded-2xl border border-border bg-card" />
+            <div className="grid gap-5 xl:grid-cols-[minmax(0,1.45fr)_minmax(0,1fr)]">
+              <div className="h-72 animate-pulse rounded-2xl border border-border bg-card" />
+              <div className="space-y-4">
+                <div className="h-34 animate-pulse rounded-2xl border border-border bg-card" />
+                <div className="h-34 animate-pulse rounded-2xl border border-border bg-card" />
+              </div>
+            </div>
+            <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+              {Array.from({ length: 4 }, (_, i) => (
+                <div key={i} className="h-28 animate-pulse rounded-2xl border border-border bg-card" />
+              ))}
+            </div>
+          </div>
+        </div>
+        <span className="sr-only">{t("loading")}</span>
       </div>
     );
   }
@@ -61,10 +88,35 @@ function ShellFrame({ children }: { children: React.ReactNode }) {
   const unreadChats = useTotalUnread();
   const unreadNotifications = useUnreadNotifications();
   const fill = isFillRoute(pathname);
+  const isSettings = pathname === "/settings" || pathname.startsWith("/settings/");
+
+  if (isSettings) {
+    return (
+      <NumberFilterProvider numbers={NO_NUMBERS}>
+        <div className="min-h-dvh bg-background">
+          <a
+            href="#main"
+            className="sr-only z-50 rounded-lg bg-primary px-4 py-2 text-sm font-semibold text-primary-foreground focus:not-sr-only focus:fixed focus:top-2 focus:left-2"
+          >
+            {tShell("skipToContent")}
+          </a>
+          <PresenceHeartbeat />
+          <BrowserNotificationsListener />
+          <BrandTheme />
+          <main id="main" tabIndex={-1} className="min-h-dvh min-w-0 outline-none">
+            <div className="px-4 pt-4 empty:hidden sm:px-6 lg:px-8">
+              <AccountAccessAlert />
+            </div>
+            <FeatureGate>{children}</FeatureGate>
+          </main>
+        </div>
+      </NumberFilterProvider>
+    );
+  }
 
   return (
     <NumberFilterProvider numbers={NO_NUMBERS}>
-      <div className="min-h-dvh bg-card-2 lg:pl-(--rail-w)">
+      <div className="min-h-dvh bg-background lg:pl-(--rail-w)">
         <a
           href="#main"
           className="sr-only z-50 rounded-lg bg-primary px-4 py-2 text-sm font-semibold text-primary-foreground focus:not-sr-only focus:fixed focus:top-2 focus:left-2"

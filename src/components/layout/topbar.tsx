@@ -41,7 +41,7 @@ export function Topbar({ unreadNotifications }: { unreadNotifications: number })
   const SearchIcon = ICONS.search;
 
   return (
-    <header className="sticky top-0 z-30 flex h-14 shrink-0 items-center gap-2 border-b border-border bg-card px-4 lg:h-(--topbar-h) lg:gap-3 lg:px-8">
+    <header className="sticky top-0 z-30 flex h-14 shrink-0 items-center gap-2 border-b border-border bg-card/95 px-4 backdrop-blur-sm lg:h-(--topbar-h) lg:gap-3 lg:px-8">
       <Link
         href="/dashboard"
         aria-label={t("homeLink")}
@@ -58,7 +58,7 @@ export function Topbar({ unreadNotifications }: { unreadNotifications: number })
         onClick={() => setPaletteOpen(true)}
         aria-haspopup="dialog"
         aria-keyshortcuts="Control+K Meta+K"
-        className="hidden h-9 w-full max-w-sm items-center gap-2 rounded-lg border border-border bg-card px-3 text-sm text-muted-foreground transition-colors hover:bg-card-2 hover:text-foreground md:flex"
+        className="hidden h-9.5 w-full max-w-sm items-center gap-2 rounded-xl border border-border bg-card-2 px-3.5 text-sm text-muted-foreground shadow-soft transition-colors hover:border-primary-soft-2 hover:bg-card hover:text-foreground md:flex"
       >
         <SearchIcon className="size-4.5 shrink-0" aria-hidden />
         <span className="flex-1 truncate text-left">{t("search.placeholderShort")}</span>

@@ -159,15 +159,15 @@ function FlowNodeCard({ data, selected }: NodeProps) {
           '--nc-text': c.text,
           borderColor: selected ? c.solid : undefined,
           boxShadow: selected
-            ? `0 0 0 1px ${c.solid}, 0 14px 36px -12px ${c.ring}`
+            ? `0 0 0 3px var(--primary-soft-2), 0 8px 20px -8px rgb(99 85 235 / 0.22)`
             : undefined,
         } as React.CSSProperties
       }
       className={cn(
-        'bg-card relative max-w-[260px] min-w-[220px] rounded-xl border px-3.5 py-3 text-left transition-[box-shadow,border-color]',
+        'bg-card shadow-card relative max-w-[280px] min-w-[240px] rounded-2xl border px-4 py-3.5 text-left transition-[box-shadow,border-color,transform] duration-150',
         selected
           ? 'border-[var(--nc)]'
-          : 'border-border hover:border-[var(--nc-ring)]',
+          : 'border-border hover:border-primary-soft-2 hover:shadow-[0_6px_18px_-8px_rgb(99_85_235/0.18)]',
         // Flash overrides hover/selected colors briefly. Tailwind's
         // built-in `animate-pulse` is too gentle; a ring with the
         // amber accent matches the list view's flash semantics.
@@ -177,7 +177,7 @@ function FlowNodeCard({ data, selected }: NodeProps) {
       {hasTarget && (
         <Handle
           type="target"
-          position={Position.Left}
+          position={Position.Top}
           className="!bg-card !h-2.5 !w-2.5 !border-2 !border-[var(--nc-ring)]"
         />
       )}
@@ -211,27 +211,23 @@ function FlowNodeCard({ data, selected }: NodeProps) {
       )}
 
       {isMultiSlot && (
-        <div className="border-border mt-2.5 flex flex-col gap-1 border-t pt-2.5">
+        <div className="border-border mt-3 flex flex-wrap items-center justify-center gap-2 border-t pt-3">
           {slots.map((slot) => (
             <div
               key={slot.id}
-              className="text-muted-foreground relative flex items-center justify-between gap-2 rounded-sm px-1 py-0.5 text-xs"
+              className="bg-muted border-border text-foreground/80 relative inline-flex items-center justify-center rounded-md border px-2.5 py-1 text-2xs font-medium"
             >
-              <span className="truncate" title={slot.label}>
+              <span className="max-w-[100px] truncate" title={slot.label}>
                 {slot.label}
               </span>
               <Handle
                 type="source"
                 id={slot.id}
-                position={Position.Right}
+                position={Position.Bottom}
                 style={{
                   borderColor: slotColor(node.node_type, slot.id, c.solid),
                 }}
-                // Override default absolute positioning so the handle
-                // sits flush with the right edge of the card instead
-                // of floating at vertical center. The negative offset
-                // matches the card's px-3 + the handle's own radius.
-                className="!bg-card !relative !top-auto !right-auto !h-2.5 !w-2.5 !translate-x-[14px] !transform-none !border-2"
+                className="!bg-card !bottom-[-7px] !h-2.5 !w-2.5 !border-2"
               />
             </div>
           ))}
@@ -242,7 +238,7 @@ function FlowNodeCard({ data, selected }: NodeProps) {
         <Handle
           type="source"
           id={slots[0].id}
-          position={Position.Right}
+          position={Position.Bottom}
           style={{ borderColor: c.solid }}
           className="!bg-card !h-2.5 !w-2.5 !border-2"
         />
@@ -545,15 +541,15 @@ function FlowCanvasInner() {
           minZoom={0.2}
           maxZoom={1.5}
         >
-          {/* Dot grid, matching the design's faint canvas backdrop. */}
+          {/* Dot grid, Activepieces-style crisp canvas backdrop. */}
           <Background
             variant={BackgroundVariant.Dots}
-            gap={22}
-            size={1.4}
-            color="var(--border)"
+            gap={18}
+            size={1.25}
+            color="color-mix(in oklab, var(--primary) 18%, var(--border))"
           />
           <Controls
-            className="!border-border !bg-card [&_button]:!border-border [&_button]:!bg-card [&_button:hover]:!bg-muted [&_button_svg]:!fill-foreground !overflow-hidden !rounded-xl !border !shadow-[0_6px_20px_-8px_rgba(0,0,0,0.5)]"
+            className="!border-border !bg-card [&_button]:!border-border [&_button]:!bg-card [&_button:hover]:!bg-primary-soft [&_button_svg]:!fill-foreground !shadow-pop !overflow-hidden !rounded-xl !border"
             showInteractive={false}
           />
           <MiniMap
@@ -564,8 +560,8 @@ function FlowCanvasInner() {
             }
             nodeStrokeWidth={0}
             nodeBorderRadius={3}
-            maskColor="color-mix(in oklch, var(--background) 70%, transparent)"
-            className="!border-border !bg-card !rounded-xl !border !shadow-[0_6px_20px_-8px_rgba(0,0,0,0.5)]"
+            maskColor="color-mix(in oklch, var(--background) 72%, transparent)"
+            className="!border-border !bg-card !shadow-pop !rounded-xl !border"
           />
           <Panel position="top-left" className="!top-4 !left-4">
             <CanvasAddNodeButton t={t} />

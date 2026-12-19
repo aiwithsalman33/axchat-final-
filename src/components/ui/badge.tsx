@@ -9,21 +9,21 @@ const badgeVariants = cva(
   {
     variants: {
       variant: {
-        default: "bg-primary-soft text-primary-soft-foreground [a]:hover:bg-primary-soft-2",
+        default: "border-primary-soft-2 bg-primary-soft text-primary-soft-foreground [a]:hover:bg-primary-soft-2",
         secondary:
-          "bg-secondary text-secondary-foreground [a]:hover:bg-border",
+          "border-border bg-secondary text-secondary-foreground [a]:hover:bg-border",
         destructive:
-          "bg-status-critical-bg text-status-critical-text",
+          "border-status-critical/20 bg-status-critical-bg text-status-critical-text",
         outline:
           "border-border text-foreground [a]:hover:bg-secondary",
         ghost:
           "text-muted-foreground hover:bg-secondary hover:text-foreground",
         link: "text-link underline-offset-4 hover:underline",
-        soft: "bg-primary-soft text-primary-soft-foreground [a]:hover:bg-primary-soft-2",
-        success: "bg-status-good-bg text-status-good-text",
-        warning: "bg-status-warning-bg text-status-warning",
-        danger: "bg-status-critical-bg text-status-critical-text",
-        info: "bg-status-info-bg text-status-info",
+        soft: "border-primary-soft-2 bg-primary-soft text-primary-soft-foreground [a]:hover:bg-primary-soft-2",
+        success: "border-status-good/20 bg-status-good-bg text-status-good-text",
+        warning: "border-status-warning/25 bg-status-warning-bg text-status-warning",
+        danger: "border-status-critical/20 bg-status-critical-bg text-status-critical-text",
+        info: "border-status-info/20 bg-status-info-bg text-status-info",
       },
     },
     defaultVariants: {

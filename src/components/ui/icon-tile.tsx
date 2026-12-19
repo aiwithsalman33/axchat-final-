@@ -24,7 +24,7 @@ export function IconTile({
     <span
       aria-hidden
       className={cn(
-        "inline-flex shrink-0 items-center justify-center rounded-lg bg-secondary text-foreground/75",
+        "inline-flex shrink-0 items-center justify-center rounded-lg border border-primary-soft-2/80 bg-primary-soft text-primary-soft-foreground",
         size === "sm" ? "size-7 [&_svg]:size-4" : size === "lg" ? "size-10 [&_svg]:size-5" : "size-8 [&_svg]:size-4.5",
         className
       )}

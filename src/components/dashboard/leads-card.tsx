@@ -115,6 +115,14 @@ export function LeadsCard() {
                 hint={data.last7 > 0 ? <span className="text-muted-foreground">{t('responseRateHint', { replied: data.replied7, total: data.last7 })}</span> : null}
               />
             </dl>
+            {data.last7 > 0 ? (
+              <div aria-hidden className="h-2 w-full overflow-hidden rounded-full bg-secondary">
+                <div
+                  className="h-full rounded-full bg-primary transition-[width] duration-300"
+                  style={{ width: `${Math.min(100, Math.round((data.replied7 / data.last7) * 100))}%` }}
+                />
+              </div>
+            ) : null}
             {data.newCount > 0 ? (
               <Link href="/leads?status=new" className="block text-sm text-link hover:underline">
                 {t('awaiting', { count: data.newCount })}

@@ -466,7 +466,7 @@ export default function ContactsPage() {
       </Tabs>
 
       {/* Search + tag filter */}
-      <div className="space-y-2 rounded-xl border border-border bg-card p-3">
+      <div className="space-y-2 rounded-2xl border border-border bg-card p-3.5 shadow-card">
         <div className="flex flex-col sm:flex-row gap-2">
           <div className="relative w-full max-w-sm">
             <Search className="absolute left-2.5 top-1/2 -translate-y-1/2 size-4 text-muted-foreground" />
@@ -610,7 +610,7 @@ export default function ContactsPage() {
 
       {/* Bulk action bar */}
       {selected.size > 0 && (
-        <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2 rounded-xl border border-primary-soft-2 bg-primary-soft px-4 py-2">
+        <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2 rounded-2xl border border-primary-soft-2 bg-primary-soft px-4 py-2.5 shadow-soft">
           <p className="text-sm font-medium text-foreground">
             {t('selectedCount', { count: selected.size })}
           </p>

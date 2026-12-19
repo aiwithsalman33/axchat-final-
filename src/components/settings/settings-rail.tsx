@@ -49,12 +49,7 @@ export function SettingsRail({
   return (
     <nav
       aria-label={t('sectionsNav')}
-      className={cn(
-        // A grouped vertical list everywhere: the page shows it alone on
-        // phones (tap a section to open it) and beside the panel on lg+.
-        'flex flex-col gap-1 rounded-xl border border-border bg-card p-2',
-        'lg:sticky lg:top-[calc(var(--topbar-h)+1.5rem)]',
-      )}
+      className="flex flex-col gap-1"
     >
       {RAIL_GROUPS.map(({ label, group }) => {
         const items = SETTINGS_SECTIONS.filter(
@@ -82,10 +77,10 @@ export function SettingsRail({
                   onClick={() => onSelect(s)}
                   aria-current={isActive ? 'page' : undefined}
                   className={cn(
-                    'relative flex w-full items-center gap-2.5 rounded-lg px-3 py-3 text-left text-sm whitespace-nowrap transition-colors lg:py-2',
+                    'relative flex w-full items-center gap-2.5 rounded-xl px-3 py-3 text-left text-sm whitespace-nowrap transition-colors lg:py-2',
                     isActive
-                      ? 'bg-primary-soft font-semibold text-primary-soft-foreground before:absolute before:inset-y-1.5 before:left-0 before:w-[3px] before:rounded-r-full before:bg-primary'
-                      : 'text-muted-foreground hover:bg-muted hover:text-foreground',
+                      ? 'border border-primary-soft-2 bg-primary-soft font-semibold text-primary-soft-foreground'
+                      : 'border border-transparent text-muted-foreground hover:bg-muted hover:text-foreground',
                   )}
                 >
                   <Icon className={cn('size-4 shrink-0', isActive && 'text-link')} />

@@ -250,8 +250,8 @@ export function SettingsOverview({
               type="button"
               onClick={() => onSelect(section)}
               className={cn(
-                'group flex items-center gap-3.5 rounded-xl bg-card p-4 text-left ring-1 ring-border transition-colors',
-                'hover:bg-card-2 hover:ring-primary-soft-2',
+                'group flex items-center gap-3.5 rounded-2xl border border-border bg-card p-4 text-left shadow-card transition-[border-color,box-shadow,background-color] duration-150',
+                'hover:border-primary-soft-2 hover:bg-card-2 hover:shadow-[0_8px_20px_-8px_rgb(99_85_235/0.16)]',
               )}
             >
               <IconTile icon={Icon} size="lg" />

@@ -211,7 +211,12 @@
         "secondPeak": "Segunda mais movimentada",
         "none": "—",
         "empty": "Nenhuma mensagem neste período",
-        "emptyHint": "As mensagens aparecem aqui quando os clientes escrevem para você."
+        "emptyHint": "As mensagens aparecem aqui quando os clientes escrevem para você.",
+        "chartLine": "Linha",
+        "chartBar": "Barras",
+        "filterAll": "Todos",
+        "filterIncoming": "Recebidas",
+        "filterOutgoing": "Enviadas"
       },
       "queue": {
         "title": "Fila de respostas",
@@ -383,6 +388,20 @@
       "connection": {
         "setUp": "Configurar",
         "manage": "Gerenciar"
+      },
+      "analyticsBar": {
+        "title": "Resumo de desempenho",
+        "description": "Compare etapas do funil, transmissões e atividade",
+        "tabPipeline": "Funil",
+        "tabBroadcast": "Transmissão",
+        "tabActivity": "Atividade",
+        "tabHours": "Horas",
+        "dealCount": "Negócios",
+        "dealValue": "Valor",
+        "newChats": "Novas conversas",
+        "resolved": "Resolvidas",
+        "dealsWon": "Ganhos",
+        "empty": "Ainda não há dados para esta visualização."
       }
     }
   },
@@ -1237,7 +1256,14 @@
       "toastResumeStartedCapped": "Enviando para {count} destinatários em segundo plano. Outros {remaining} precisarão de mais uma execução.",
       "toastResumeFailed": "Não foi possível retomar: {error}",
       "unknownError": "Erro desconhecido",
-      "unknownContact": "Desconhecido"
+      "unknownContact": "Desconhecido",
+      "detailsTitle": "Detalhes da transmissão",
+      "templatePreview": "Prévia do modelo",
+      "fromLabel": "Canal",
+      "templateLabel": "Modelo",
+      "recipientsLabel": "Destinatários",
+      "createdLabel": "Criado",
+      "viewFailed": "Ver falhas"
     },
     "new": {
       "title": "Novo disparo",
@@ -2264,7 +2290,16 @@
         "Marketing": "Marketing",
         "Utility": "Utilidade",
         "Authentication": "Autenticação"
-      }
+      },
+      "searchPlaceholder": "Buscar por nome ou texto…",
+      "filterAll": "Todos",
+      "statusDraft": "Rascunho",
+      "statusPending": "Pendente",
+      "statusApproved": "Aprovado",
+      "statusRejected": "Rejeitado",
+      "statusPaused": "Pausado",
+      "statusDisabled": "Desativado",
+      "noMatchingTemplates": "Nenhum modelo corresponde ao filtro."
     },
     "roles": {
       "admin": "Administrador",
@@ -2663,6 +2698,7 @@
       "save": "Salvar"
     },
     "allSettings": "Todas as configurações",
+    "backToHome": "Voltar ao início",
     "meta": {
       "title": "Meta Ads e leads",
       "description": "Conecte seu negócio da Meta com um token de acesso para ver o desempenho dos anúncios e receber os leads do Lead Ads direto no seu CRM.",

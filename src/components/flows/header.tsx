@@ -60,7 +60,7 @@ export function EditorHeader() {
   } = useFlowEditor();
 
   return (
-    <div className="flex flex-col gap-1.5 px-6 pt-5">
+    <div className="flex flex-col gap-1 border-b border-border bg-card px-6 py-3.5 shadow-soft">
       <div className="flex flex-wrap items-center gap-3">
         {/* ---- left: back · icon · name · status · edited ---- */}
         <button
@@ -68,11 +68,11 @@ export function EditorHeader() {
           onClick={() => router.push("/flows")}
           title={t("backToFlows")}
           aria-label={t("backToFlows")}
-          className="inline-flex size-8 shrink-0 items-center justify-center rounded-md text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"
+          className="inline-flex size-8 shrink-0 items-center justify-center rounded-lg border border-border bg-card text-muted-foreground transition-colors hover:bg-primary-soft/50 hover:text-foreground"
         >
           <ArrowLeft className="size-4" />
         </button>
-        <span className="flex size-8 shrink-0 items-center justify-center rounded-lg border border-border text-muted-foreground">
+        <span className="flex size-8 shrink-0 items-center justify-center rounded-lg border border-primary-soft-2 bg-primary-soft text-primary-soft-foreground">
           <Workflow className="h-[18px] w-[18px]" />
         </span>
         <input

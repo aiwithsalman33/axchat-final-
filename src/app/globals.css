@@ -10,7 +10,7 @@
 @custom-variant dark (&:is(.dark *));
 
 /* ---- TYPE SCALE ----
- * One font (Inter, variable) and a small set of text tokens. Each
+ * One font (Plus Jakarta Sans, variable) and a small set of text tokens. Each
  * utility sets size, line height, letter spacing and weight together.
  * App and admin:
  *   text-h2   22/28 semibold   page titles
@@ -243,44 +243,44 @@ html[data-mode="dark"] {
  * 4.5 to 5.8:1; --input 3.1:1. --border is decorative only. */
 html[data-mode="light"],
 :root[data-surface="app"] {
-  --background: #fafafb;
+  --background: #f8f7fc;
   --foreground: #111827;
   --card: #ffffff;
   /* Table headers, footers and other quiet areas inside a card. */
-  --card-2: #f9fafb;
+  --card-2: #f9f8fd;
   --card-foreground: #111827;
   --popover: #ffffff;
   --popover-foreground: #111827;
-  --secondary: #f3f4f6;
+  --secondary: #f3f2f8;
   --secondary-foreground: #111827;
-  --muted: #f6f7f9;
+  --muted: #f5f4fa;
   --muted-foreground: #6b7280;
-  --accent: #f3f4f6;
-  --accent-foreground: #111827;
+  --accent: #f1eeff;
+  --accent-foreground: #4636ba;
   --destructive: #b91c1c;
   --destructive-solid: #b91c1c;
-  --border: #e5e7eb;
+  --border: #e6e3f0;
   --input: #8b93a1;
-  --surface-ring: #e5e7eb;
+  --surface-ring: #e6e3f0;
   --sidebar: #ffffff;
   --sidebar-foreground: #111827;
-  --sidebar-accent: #f3f4f6;
+  --sidebar-accent: #f3f2f8;
   --sidebar-accent-foreground: #111827;
-  --sidebar-border: #e5e7eb;
+  --sidebar-border: #e6e3f0;
 
-  --primary-soft: #f1efff;
-  --primary-soft-2: #e4e0ff;
-  --primary-soft-foreground: #4a3ce0;
+  --primary-soft: #f1eeff;
+  --primary-soft-2: #e4dfff;
+  --primary-soft-foreground: #4636ba;
   --link: var(--primary);
-  --ring: #5b4cf5;
-  --sidebar-ring: #5b4cf5;
+  --ring: #6355eb;
+  --sidebar-ring: #6355eb;
 
-  --chart-2: #a5b4fc;
-  --chart-3: #c7d2fe;
-  --chart-4: #d6dcfe;
-  --chart-5: #e0e7ff;
-  --chart-grid: #eef0f4;
-  --chat: #f6f6f9;
+  --chart-2: #c4b5fd;
+  --chart-3: #d6ccfe;
+  --chart-4: #e4dfff;
+  --chart-5: #f1eeff;
+  --chart-grid: #eeecf6;
+  --chat: #f7f6fc;
 
   --status-good: #15803d;
   --status-good-text: #15803d;
@@ -295,14 +295,14 @@ html[data-mode="light"],
   --status-info-bg: #e8effd;
 
   --radius: 0.5rem;
-  --elev-soft: 0 0 #0000;
-  --elev-card: 0 0 #0000;
-  --elev-pop: 0 8px 24px rgb(17 24 39 / 0.12);
+  --elev-soft: 0 1px 2px rgb(17 24 39 / 0.03);
+  --elev-card: 0 1px 2px rgb(17 24 39 / 0.03), 0 3px 10px -4px rgb(99 85 235 / 0.06);
+  --elev-pop: 0 12px 30px -6px rgb(17 24 39 / 0.12), 0 2px 8px -2px rgb(99 85 235 / 0.08);
   --control-h: 2.25rem;
   --control-h-sm: 2rem;
   --control-h-lg: 2.5rem;
   --control-px: 0.875rem;
-  --overlay: rgb(17 24 39 / 0.4);
+  --overlay: rgb(17 24 39 / 0.36);
 }
 
 /* The marketing site is always dark, whatever the app mode is: these
@@ -350,13 +350,13 @@ html[data-mode="light"],
 html[data-theme="violet"],
 /* the marketing site always uses the brand accent */
 .mk {
-  /* White text on #5b4cf5 is 5.5:1. The soft tints, links and focus ring
-   * depend on the mode, so they live in the MODE blocks. */
-  --primary: #5b4cf5;
+  /* White text on #6355eb is 5.0:1 (WCAG AA). Light-purple corporate
+   * accent matched to the axxeler.in logo. */
+  --primary: #6355eb;
   --primary-foreground: #ffffff;
-  --primary-hover: #4a3ce0;
-  --chart-1: #5b4cf5;
-  --sidebar-primary: #5b4cf5;
+  --primary-hover: #5244da;
+  --chart-1: #6c5df4;
+  --sidebar-primary: #6355eb;
   --sidebar-primary-foreground: #ffffff;
 }
 
@@ -555,11 +555,11 @@ html[data-mk-theme="light"] .mk {
   --border: #e4e4e7;
   --input: #84848d;
   --destructive-solid: #b91c1c;
-  --primary-soft: #f1efff;
-  --primary-soft-2: #e4e0ff;
-  --primary-soft-foreground: #4a3ce0;
+  --primary-soft: #f1eeff;
+  --primary-soft-2: #e4dfff;
+  --primary-soft-foreground: #4636ba;
   --link: var(--primary);
-  --ring: #5b4cf5;
+  --ring: #6355eb;
   --status-good: #15803d;
   --status-warning: #b45309;
   --status-serious: #c2410c;
@@ -572,12 +572,12 @@ html[data-mk-theme="light"] .mk {
   --mk-bg-alt2: #f4f4f5;
   --mk-surface: #ffffff;
   --mk-surface-2: #f4f4f5;
-  --mk-primary: #5b4cf5;
-  --mk-primary-hover: #4a3ce0;
-  /* #5b4cf5 on white = 5.5:1 */
-  --mk-link: #5b4cf5;
-  --mk-soft: #f1efff;
-  --mk-soft2: #e4e0ff;
+  --mk-primary: #6355eb;
+  --mk-primary-hover: #5244da;
+  /* #6355eb on white = 5.0:1 */
+  --mk-link: #6355eb;
+  --mk-soft: #f1eeff;
+  --mk-soft2: #e4dfff;
   --mk-heading: #09090b;
   /* #3f3f46 on white = 10.4:1; #52525b = 7.7:1 */
   --mk-body: #3f3f46;
@@ -640,7 +640,7 @@ html[data-mk-theme="light"]:has(.mk) body {
 }
 /* Deeper stops on white, so the phrase keeps its contrast. */
 html[data-mk-theme="light"] .mk-gradient-text {
-  background-image: linear-gradient(90deg, #5b4cf5 0%, #9333ea 55%, #2563eb 100%);
+  background-image: linear-gradient(90deg, #6355eb 0%, #9333ea 55%, #2563eb 100%);
 }
 
 /* Mono label above section titles ("eyebrow"). */
@@ -742,4 +742,11 @@ html[data-mode="dark"] .brand-logo-dark { display: block; }
 /* Chat background (inbox thread and the AI agent's test phone). */
 .chat-wallpaper {
   background-color: var(--chat, var(--card-2));
+}
+
+/* Activepieces-style subtle dotted canvas for the Chatbot Flow editor. */
+.flow-dot-canvas {
+  background-color: var(--background);
+  background-image: radial-gradient(color-mix(in oklab, var(--primary) 16%, var(--border)) 1.15px, transparent 1.15px);
+  background-size: 18px 18px;
 }

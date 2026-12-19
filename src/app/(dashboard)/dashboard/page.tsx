@@ -22,6 +22,7 @@ import {
 } from '@/lib/dashboard/overview'
 
 import { ActivityFeed } from '@/components/dashboard/activity-feed'
+import { AnalyticsBarCard } from '@/components/dashboard/analytics-bar-card'
 import { AttentionRow } from '@/components/dashboard/attention-row'
 import { CampaignsCard } from '@/components/dashboard/campaigns-card'
 import { KpiRow } from '@/components/dashboard/kpi-row'
@@ -167,28 +168,27 @@ function DashboardPageInner() {
         <>
           {data ? <SetupBar setup={data.setup} /> : null}
 
-          <section aria-label={t('sections.performance.title')}>
-            <KpiRow data={data} currency={defaultCurrency} />
-          </section>
-
-          {/* Message volume and activity on the left; the people side on the right. */}
+          {/* Swiftchats-inspired hero split: volume chart beside action cards. */}
           <section
             aria-label={t('sections.conversations.title')}
             className={cn(
-              'grid grid-cols-1 items-start gap-4',
-              (canSee('inbox') || showTeam) && 'xl:grid-cols-[minmax(0,2fr)_minmax(0,1fr)]',
+              'grid grid-cols-1 items-start gap-5',
+              (canSee('inbox') || showTeam) && 'xl:grid-cols-[minmax(0,1.45fr)_minmax(0,1fr)]',
             )}
           >
-            <div className="flex min-w-0 flex-col gap-4 *:data-[slot=card]:h-auto">
+            <div className="flex min-w-0 flex-col gap-5 *:data-[slot=card]:h-auto">
               {canSee('inbox') ? <MessageVolumeCard data={data} /> : null}
-              <ActivityFeed items={activity} loading={activityLoading} />
             </div>
-            {canSee('inbox') || showTeam ? (
-              <div className="flex min-w-0 flex-col gap-4 *:data-[slot=card]:h-auto">
-                {canSee('inbox') ? <ReplyQueueCard data={data} now={now} /> : null}
-                {showTeam ? <TeamCard data={data} now={now} /> : null}
-              </div>
-            ) : null}
+            <div className="flex min-w-0 flex-col gap-4 *:data-[slot=card]:h-auto">
+              {canSee('inbox') ? <ReplyQueueCard data={data} now={now} /> : null}
+              {showTeam ? <TeamCard data={data} now={now} /> : null}
+              <QuickActionsCard />
+            </div>
+          </section>
+
+          <section aria-label={t('sections.performance.title')} className="space-y-5">
+            <KpiRow data={data} currency={defaultCurrency} />
+            <AnalyticsBarCard data={data} />
           </section>
 
           {pipelineCards ? (
@@ -196,7 +196,7 @@ function DashboardPageInner() {
             // remaining cards then share the row.
             <section
               aria-label={t('sections.pipeline.title')}
-              className="grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-flow-col md:max-xl:[&>:last-child:nth-child(odd)]:col-span-2 xl:auto-cols-fr xl:grid-cols-none"
+              className="grid grid-cols-1 gap-5 md:grid-cols-2 xl:grid-flow-col md:max-xl:[&>:last-child:nth-child(odd)]:col-span-2 xl:auto-cols-fr xl:grid-cols-none"
             >
               {canSee('broadcasts') ? <CampaignsCard data={data} compact /> : null}
               {canSee('leads') ? <LeadsCard /> : null}
@@ -204,7 +204,7 @@ function DashboardPageInner() {
             </section>
           ) : null}
 
-          <QuickActionsCard />
+          <ActivityFeed items={activity} loading={activityLoading} />
         </>
       )}
     </div>

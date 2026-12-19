@@ -213,7 +213,7 @@ export default function AutomationsPage() {
                 <button
                   key={slug}
                   onClick={() => startFromTemplate(slug)}
-                  className="group flex flex-col items-start rounded-xl bg-card p-4 text-left ring-1 ring-border transition-colors hover:bg-card-2 hover:ring-primary-soft-2"
+                  className="group flex flex-col items-start rounded-2xl border border-border bg-card p-4 text-left shadow-card transition-all hover:border-primary-soft-2 hover:bg-primary-soft/30"
                 >
                   <IconTile icon={Icon} tone={TEMPLATE_TONE[slug]} size="lg" className="mb-3" />
                   <div className="text-sm font-semibold text-foreground">{t.name}</div>
@@ -299,13 +299,13 @@ function AutomationCard({
     ? tTriggers(`${automation.trigger_type}.label`)
     : automation.trigger_type
   return (
-    <li className="rounded-xl border border-border bg-card transition-colors hover:border-primary/40">
+    <li className="rounded-2xl border border-border bg-card shadow-card transition-all hover:border-primary-soft-2 hover:shadow-[var(--elev-pop)]">
       <div className="flex items-center gap-4 p-4">
         <div
-          className="flex size-10 flex-shrink-0 items-center justify-center rounded-lg bg-primary-soft"
+          className="flex size-10 flex-shrink-0 items-center justify-center rounded-xl border border-primary-soft-2 bg-primary-soft text-primary-soft-foreground"
           aria-hidden
         >
-          <Zap className="size-5 text-link" />
+          <Zap className="size-5" />
         </div>
 
         <button

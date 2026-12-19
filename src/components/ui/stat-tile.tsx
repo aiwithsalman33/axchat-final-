@@ -78,7 +78,13 @@ export function StatTile({
     )
   }
   return (
-    <Card size="sm" className={cn("gap-2 px-5 data-[size=sm]:py-5", className)}>
+    <Card
+      size="sm"
+      className={cn(
+        "gap-2 px-5 transition-[border-color,box-shadow] duration-150 hover:border-primary-soft-2 hover:shadow-[0_8px_22px_-10px_rgb(99_85_235/0.16)] data-[size=sm]:py-5",
+        className
+      )}
+    >
       <div className="flex items-center gap-1.5 text-2sm font-medium text-muted-foreground">
         <span className="truncate">{label}</span>
         {info}
