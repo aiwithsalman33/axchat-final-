@@ -129,13 +129,13 @@ export function ApiKeysSettings() {
   if (loading) {
     return (
       <div className="flex items-center justify-center py-12">
-        <Loader2 className="text-primary size-6 animate-spin" />
+        <Loader2 className="text-link size-6 animate-spin" />
       </div>
     );
   }
 
   return (
-    <section className="animate-in fade-in-50 space-y-6 duration-200">
+    <section className="animate-in fade-in-50 space-y-6 duration-150">
       <SettingsPanelHead
         title={t('title')}
         description={
@@ -200,12 +200,12 @@ export function ApiKeysSettings() {
                           {k.name}
                         </span>
                         {status === 'revoked' && (
-                          <Badge className="border-border bg-muted text-muted-foreground text-[10px] tracking-wide uppercase">
+                          <Badge className="border-border bg-muted text-muted-foreground text-xs">
                             {t('revoked')}
                           </Badge>
                         )}
                         {status === 'expired' && (
-                          <Badge className="border-border bg-muted text-muted-foreground text-[10px] tracking-wide uppercase">
+                          <Badge className="border-border bg-muted text-muted-foreground text-xs">
                             {t('expired')}
                           </Badge>
                         )}
@@ -222,7 +222,7 @@ export function ApiKeysSettings() {
                           k.scopes.map((s) => (
                             <Badge
                               key={s}
-                              className="border-border bg-muted text-muted-foreground text-[10px]"
+                              className="border-border bg-muted text-muted-foreground text-xs"
                             >
                               {s}
                             </Badge>
@@ -248,7 +248,7 @@ export function ApiKeysSettings() {
                           size="sm"
                           onClick={() => handleRevoke(k)}
                           disabled={revoking === k.id}
-                          className="self-start border-status-critical/40 bg-status-critical/10 text-status-critical hover:border-status-critical/40 hover:bg-status-critical/10 hover:text-status-critical sm:self-auto"
+                          className="self-start border-status-critical/40 bg-status-critical-bg text-status-critical-text hover:border-status-critical/40 hover:bg-status-critical-bg hover:text-status-critical-text sm:self-auto"
                         >
                           {revoking === k.id ? (
                             <Loader2 className="size-4 animate-spin" />
@@ -355,20 +355,20 @@ function CreateKeyDialog({
         onOpenChange(next);
       }}
     >
-      <DialogContent className="border-border bg-popover sm:max-w-md">
+      <DialogContent className="sm:max-w-md">
         {createdKey ? (
           <>
             <DialogHeader>
-              <DialogTitle className="text-popover-foreground">
+              <DialogTitle>
                 {t('copyTitle')}
               </DialogTitle>
-              <DialogDescription className="text-muted-foreground">
+              <DialogDescription>
                 {t('copyDesc')}
               </DialogDescription>
             </DialogHeader>
 
             <div className="space-y-1.5">
-              <Label className="text-muted-foreground">{t('apiKeyLabel')}</Label>
+              <Label>{t('apiKeyLabel')}</Label>
               <div className="flex gap-2">
                 <Input
                   readOnly
@@ -397,17 +397,17 @@ function CreateKeyDialog({
         ) : (
           <>
             <DialogHeader>
-              <DialogTitle className="text-popover-foreground">
+              <DialogTitle>
                 {t('newKeyTitle')}
               </DialogTitle>
-              <DialogDescription className="text-muted-foreground">
+              <DialogDescription>
                 {t('newKeyDesc')}
               </DialogDescription>
             </DialogHeader>
 
             <div className="space-y-4">
               <div className="space-y-1.5">
-                <Label htmlFor="api-key-name" className="text-muted-foreground">
+                <Label htmlFor="api-key-name">
                   {t('nameLabel')}
                 </Label>
                 <Input
@@ -420,7 +420,7 @@ function CreateKeyDialog({
               </div>
 
               <div className="space-y-2">
-                <Label className="text-muted-foreground">{t('scopesLabel')}</Label>
+                <Label>{t('scopesLabel')}</Label>
                 <div className="border-border space-y-2 rounded-md border p-3">
                   {API_SCOPES.map((scope) => (
                     <label
@@ -448,7 +448,7 @@ function CreateKeyDialog({
                 <p className="text-muted-foreground text-xs">
                   {t.rich('scopesHint', {
                     code: (chunks: React.ReactNode) => (
-                      <code className="text-[11px]">{chunks}</code>
+                      <code className="text-xs">{chunks}</code>
                     ),
                   })}
                 </p>
@@ -462,7 +462,6 @@ function CreateKeyDialog({
                   reset();
                   onOpenChange(false);
                 }}
-                className="border-border text-muted-foreground hover:bg-muted"
               >
                 {t('cancel')}
               </Button>

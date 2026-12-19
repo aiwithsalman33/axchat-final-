@@ -31,7 +31,7 @@ export interface DealTarget {
 const NEW_PIPELINE = '__new__'
 
 const baseSelect =
-  'h-9 w-full min-w-0 rounded-lg border border-input bg-background px-3 py-1.5 text-sm text-foreground shadow-xs outline-none transition-colors focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50 disabled:cursor-not-allowed disabled:opacity-60 dark:bg-input/30'
+  'h-9 w-full min-w-0 rounded-lg border border-input bg-card px-3 py-1.5 text-sm text-foreground outline-none transition-colors focus-visible:border-ring disabled:cursor-not-allowed disabled:opacity-60'
 
 /** Kept out of the component (React Compiler): create, or null when it failed. */
 async function createNamedPipeline(name: string, stageName: (key: DefaultStageKey) => string): Promise<CreatedPipeline | null> {

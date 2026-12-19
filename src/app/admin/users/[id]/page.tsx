@@ -66,7 +66,7 @@ export default async function AdminUserPage({ params }: { params: Promise<{ id: 
           <UserAvatar name={u.name} email={u.email} size="lg" />
           <div className="min-w-0 flex-1">
             <div className="flex flex-wrap items-center gap-2">
-              <h1 className="truncate text-xl font-semibold tracking-tight text-foreground sm:text-2xl">{u.name || u.email}</h1>
+              <h1 className="truncate text-2xl font-semibold text-foreground sm:text-2xl">{u.name || u.email}</h1>
               <StatusPill verified={u.email_verified} approved={u.approved} disabled={!!u.disabled_at} teamApproval={!!u.requested_workspace} />
               {u.platform_admin ? <AdminPill /> : null}
               {u.id === admin.id ? <span className="text-xs text-muted-foreground">(you)</span> : null}
@@ -132,7 +132,7 @@ export default async function AdminUserPage({ params }: { params: Promise<{ id: 
                     ['Name', d.workspace.name],
                     ['Role', <RolePill key="r" role={u.account_role} />],
                     ['Owner', d.workspace.owner_user_id === u.id ? 'This user' : (
-                      <Link key="o" className="text-primary hover:underline" href={`/admin/users/${d.workspace.owner_user_id}`}>{d.workspace.owner_email ?? 'Owner'}</Link>
+                      <Link key="o" className="text-link hover:underline" href={`/admin/users/${d.workspace.owner_user_id}`}>{d.workspace.owner_email ?? 'Owner'}</Link>
                     )],
                     ['Currency', d.workspace.default_currency],
                     ['Created', fmtDate(d.workspace.created_at)],
@@ -170,9 +170,9 @@ export default async function AdminUserPage({ params }: { params: Promise<{ id: 
                     <div className="min-w-0">
                       <p className="font-medium text-foreground">Phone number ID <span className="font-mono">{w.phone_number_id}</span></p>
                       <p className="text-xs text-muted-foreground">WABA {w.waba_id ?? '—'} · connected {fmtDate(w.connected_at)}</p>
-                      {w.last_registration_error ? <p className="mt-1 text-xs text-status-critical">{w.last_registration_error}</p> : null}
+                      {w.last_registration_error ? <p className="mt-1 text-xs text-status-critical-text">{w.last_registration_error}</p> : null}
                     </div>
-                    <span className={w.status === 'connected' ? 'text-status-good' : 'text-muted-foreground'}>{w.status}</span>
+                    <span className={w.status === 'connected' ? 'text-status-good-text' : 'text-muted-foreground'}>{w.status}</span>
                   </li>
                 ))}
               </ul>
@@ -183,7 +183,7 @@ export default async function AdminUserPage({ params }: { params: Promise<{ id: 
             title={u.staff_count === null ? `Team (${d.team.length})` : `Staff users (${u.staff_count})`}
             action={
               u.staff_count ? (
-                <Link href={`/admin/staff?owner=${u.id}`} className="text-xs font-medium text-primary hover:underline">
+                <Link href={`/admin/staff?owner=${u.id}`} className="text-xs font-medium text-link hover:underline">
                   View in Staff users →
                 </Link>
               ) : undefined
@@ -198,7 +198,7 @@ export default async function AdminUserPage({ params }: { params: Promise<{ id: 
             bodyClassName="p-0"
           >
             {d.staffRequests.length > 0 ? (
-              <div className="border-b border-border bg-status-warning/5 px-4 py-2.5">
+              <div className="border-b border-border bg-status-warning-bg px-4 py-2.5">
                 <p className="text-xs font-medium text-status-warning">
                   Waiting for this user&apos;s approval ({d.staffRequests.length})
                 </p>
@@ -220,7 +220,7 @@ export default async function AdminUserPage({ params }: { params: Promise<{ id: 
               <ul className="divide-y divide-border">
                 {d.team.map((m) => (
                   <li key={m.user_id}>
-                    <Link href={`/admin/users/${m.user_id}`} className="flex items-center gap-3 px-4 py-2.5 transition-colors hover:bg-muted/40">
+                    <Link href={`/admin/users/${m.user_id}`} className="flex items-center gap-3 px-4 py-2.5 transition-colors hover:bg-card-2">
                       <UserAvatar name={m.full_name} email={m.email} size="sm" />
                       <span className="min-w-0 flex-1">
                         <span className="block truncate text-sm font-medium text-foreground">{m.full_name || m.email}{m.user_id === u.id ? ' (this user)' : ''}</span>

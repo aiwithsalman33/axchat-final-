@@ -144,17 +144,17 @@ function StatusIcon({
 }) {
   switch (status) {
     case "sending":
-      return <Clock className="h-3 w-3 text-muted-foreground" />;
+      return <Clock className="size-3.5 text-muted-foreground" />;
     case "sent":
-      return <Check className="h-3 w-3 text-muted-foreground" />;
+      return <Check className="size-3.5 text-muted-foreground" />;
     case "delivered":
-      return <CheckCheck className="h-3 w-3 text-muted-foreground" />;
+      return <CheckCheck className="size-3.5 text-muted-foreground" />;
     case "read":
-      return <CheckCheck className="h-3 w-3 text-sky-600" />;
+      return <CheckCheck className="size-3.5 text-status-info" />;
     case "failed":
       return (
         <span className="inline-flex" title={title ?? undefined}>
-          <XCircle className="h-3 w-3 text-status-critical" />
+          <XCircle className="size-3.5 text-status-critical-text" />
         </span>
       );
     default:
@@ -247,11 +247,11 @@ function MessageContent({
         <div>
           <span
             className={cn(
-              "mb-1 inline-flex items-center gap-1 rounded px-1.5 py-0.5 text-[10px] font-medium",
-              isAgent ? "bg-primary/10 text-primary" : "bg-primary/15 text-primary",
+              "mb-1 inline-flex items-center gap-1 rounded-md px-1.5 py-0.5 text-xs font-medium",
+              isAgent ? "bg-card text-link" : "bg-primary-soft text-link",
             )}
           >
-            <LayoutTemplate className="h-3 w-3" />
+            <LayoutTemplate className="size-3.5" />
             {t("template")}
           </span>
           {view.header && (
@@ -271,7 +271,7 @@ function MessageContent({
           {view.footer && (
             <p
               className={cn(
-                "mt-1 break-words text-[11px]",
+                "mt-1 break-words text-xs",
                 "text-muted-foreground",
               )}
             >
@@ -293,11 +293,11 @@ function MessageContent({
                     className={cn(
                       "flex items-center justify-center gap-1.5 border-t py-1.5 text-sm font-medium first:border-t-0",
                       isAgent
-                        ? "border-primary/15 text-primary"
-                        : "border-border text-primary",
+                        ? "border-primary/15 text-link"
+                        : "border-border text-link",
                     )}
                   >
-                    <Icon className="h-3.5 w-3.5 shrink-0" />
+                    <Icon className="size-4 shrink-0" />
                     <span className="truncate">{button.text}</span>
                   </span>
                 );
@@ -311,7 +311,7 @@ function MessageContent({
     case "location":
       return (
         <div className="flex items-center gap-2 text-sm">
-          <MapPin className="h-4 w-4 shrink-0 text-muted-foreground" />
+          <MapPin className="size-4 shrink-0 text-muted-foreground" />
           <span>{message.content_text || t("locationShared")}</span>
         </div>
       );
@@ -332,8 +332,8 @@ function MessageContent({
       if (message.sender_type === "customer") {
         return (
           <div className="flex flex-col gap-0.5">
-            <span className="inline-flex items-center gap-1 text-[10px] font-medium uppercase tracking-wide text-muted-foreground">
-              <CornerDownLeft className="h-3 w-3" />
+            <span className="inline-flex items-center gap-1 text-xs font-medium text-muted-foreground">
+              <CornerDownLeft className="size-3.5" />
               {t("buttonReply")}
             </span>
             <p className="whitespace-pre-wrap break-words text-sm">
@@ -392,10 +392,10 @@ export function MessageBubble({
     >
       <div
         className={cn(
-          "relative rounded-2xl px-3 py-2",
+          "relative rounded-xl px-3 py-2",
           isAgent
-            ? "rounded-br-md bg-primary-soft text-foreground shadow-xs ring-1 ring-primary-soft-2"
-            : "rounded-bl-md bg-card text-foreground shadow-xs ring-1 ring-border",
+            ? "rounded-br-md border border-primary-soft-2 bg-primary-soft text-foreground"
+            : "rounded-bl-md border border-border bg-card text-foreground",
         )}
       >
         {reply && (
@@ -424,16 +424,16 @@ export function MessageBubble({
               glance. */}
           {message.ai_generated && (
             <span
-              className="inline-flex items-center gap-0.5 rounded-full bg-primary/10 px-1.5 py-px text-[9px] font-semibold uppercase leading-none tracking-wide text-primary"
+              className="inline-flex items-center gap-1 rounded-md bg-card px-1.5 py-0.5 text-2xs font-medium leading-none text-link"
               title={t("aiBadgeTitle")}
             >
-              <Bot className="h-2.5 w-2.5" />
+              <Bot className="size-3" />
               {t("aiBadge")}
             </span>
           )}
           <span
             className={cn(
-              "text-[10px]",
+              "text-xs",
               // Both bubbles are light surfaces (outbound is a soft
               // indigo tint), so the muted ink reads on either.
               "text-muted-foreground",
@@ -446,7 +446,7 @@ export function MessageBubble({
       </div>
       {failure && (
         <p
-          className="mt-0.5 px-1 text-[10px] leading-tight text-muted-foreground"
+          className="mt-0.5 px-1 text-xs leading-tight text-muted-foreground"
           title={failure}
         >
           {t("notDelivered")}: {failure}

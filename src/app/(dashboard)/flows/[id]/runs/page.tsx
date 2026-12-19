@@ -66,7 +66,7 @@ const STATUS_META: Record<
   { classes: string; icon: typeof Clock }
 > = {
   active: {
-    classes: "border-status-good/40 bg-status-good/12 text-status-good-text",
+    classes: "border-status-good/40 bg-status-good-bg text-status-good-text",
     icon: PlayCircle,
   },
   completed: {
@@ -78,7 +78,7 @@ const STATUS_META: Record<
     icon: UserPlus,
   },
   timed_out: {
-    classes: "border-border bg-muted/60 text-muted-foreground",
+    classes: "border-border bg-card-2 text-muted-foreground",
     icon: Clock,
   },
   paused_by_agent: {
@@ -86,11 +86,11 @@ const STATUS_META: Record<
     icon: PauseCircle,
   },
   cancelled: {
-    classes: "border-border bg-muted/60 text-muted-foreground",
+    classes: "border-border bg-card-2 text-muted-foreground",
     icon: CircleSlash,
   },
   failed: {
-    classes: "border-status-critical/40 bg-status-critical/10 text-status-critical",
+    classes: "border-status-critical/40 bg-status-critical-bg text-status-critical-text",
     icon: CircleAlert,
   },
 };
@@ -155,7 +155,7 @@ export default function FlowRunsPage() {
   if (loading) {
     return (
       <div className="flex h-full items-center justify-center">
-        <Loader2 className="h-6 w-6 animate-spin text-muted-foreground" />
+        <Loader2 className="size-6 animate-spin text-muted-foreground" />
       </div>
     );
   }
@@ -166,7 +166,7 @@ export default function FlowRunsPage() {
         <button
           type="button"
           onClick={() => router.push("/flows")}
-          className="text-sm text-primary hover:opacity-80"
+          className="text-sm text-link hover:opacity-80"
         >
           {tEdit("backToFlows")}
         </button>
@@ -181,10 +181,10 @@ export default function FlowRunsPage() {
         onClick={() => router.push(`/flows/${flow.id}`)}
         className="mb-2 inline-flex items-center gap-1 text-xs text-muted-foreground hover:text-foreground"
       >
-        <ArrowLeft className="h-3 w-3" />
+        <ArrowLeft className="size-3.5" />
         {flow.name}
       </button>
-      <h1 className="text-xl font-semibold text-foreground">{t("title")}</h1>
+      <h1 className="text-2xl font-semibold text-foreground">{t("title")}</h1>
       <p className="mt-1 text-sm text-muted-foreground">
         {t("description")}
       </p>
@@ -241,9 +241,9 @@ function RunCard({
         className="flex w-full items-center gap-3 px-4 py-3 text-left"
       >
         {expanded ? (
-          <ChevronDown className="h-4 w-4 shrink-0 text-muted-foreground" />
+          <ChevronDown className="size-4 shrink-0 text-muted-foreground" />
         ) : (
-          <ChevronRight className="h-4 w-4 shrink-0 text-muted-foreground" />
+          <ChevronRight className="size-4 shrink-0 text-muted-foreground" />
         )}
         <div className="min-w-0 flex-1">
           <div className="flex flex-wrap items-center gap-2">
@@ -251,7 +251,7 @@ function RunCard({
               {contactLabel}
             </span>
             <Badge variant="outline" className={cn("gap-1", meta.classes)}>
-              <StatusIcon className="h-3 w-3" />
+              <StatusIcon className="size-3.5" />
               {t(
                 run.status === "active"
                   ? "statusActive"
@@ -269,12 +269,12 @@ function RunCard({
               )}
             </Badge>
             {run.status === "active" && run.current_node_key && (
-              <code className="rounded bg-muted px-1.5 py-0.5 text-[10px] text-muted-foreground">
+              <code className="rounded-sm bg-muted px-1.5 py-0.5 text-xs text-muted-foreground">
                 {t("atNode", { node: run.current_node_key })}
               </code>
             )}
           </div>
-          <div className="mt-0.5 flex flex-wrap items-center gap-2 text-[11px] text-muted-foreground">
+          <div className="mt-0.5 flex flex-wrap items-center gap-2 text-xs text-muted-foreground">
             <span>{t("started", { time: format(new Date(run.started_at), "PP p") })}</span>
             {run.reprompt_count > 0 && (
               <span>· {t("reprompts", { count: run.reprompt_count })}</span>
@@ -290,7 +290,7 @@ function RunCard({
               <summary className="cursor-pointer text-xs text-muted-foreground">
                 {t("capturedVars", { count: Object.keys(run.vars).length })}
               </summary>
-              <pre className="mt-2 overflow-x-auto rounded-md bg-background p-2 text-[11px] text-muted-foreground">
+              <pre className="mt-2 overflow-x-auto rounded-md bg-background p-2 text-xs text-muted-foreground">
                 {JSON.stringify(run.vars, null, 2)}
               </pre>
             </details>
@@ -314,11 +314,11 @@ const EVENT_COLOR: Record<string, string> = {
   started: "text-status-good-text",
   node_entered: "text-muted-foreground",
   message_sent: "text-sky-700",
-  reply_received: "text-primary",
+  reply_received: "text-link",
   fallback_fired: "text-status-warning",
   handoff: "text-status-warning",
   timeout: "text-muted-foreground",
-  error: "text-status-critical",
+  error: "text-status-critical-text",
   completed: "text-status-good-text",
 };
 
@@ -326,19 +326,19 @@ function EventLine({ ev }: { ev: EventRow }) {
   const cls = EVENT_COLOR[ev.event_type] ?? "text-muted-foreground";
   return (
     <div className="flex items-start gap-2 rounded-md px-2 py-1 text-xs">
-      <span className="w-32 shrink-0 text-[10px] text-muted-foreground">
+      <span className="w-32 shrink-0 text-xs text-muted-foreground">
         {format(new Date(ev.created_at), "HH:mm:ss")}
       </span>
-      <span className={cn("w-32 shrink-0 font-mono text-[10px]", cls)}>
+      <span className={cn("w-32 shrink-0 font-mono text-xs", cls)}>
         {ev.event_type}
       </span>
       {ev.node_key && (
-        <code className="shrink-0 rounded bg-muted px-1 py-0.5 text-[10px] text-muted-foreground">
+        <code className="shrink-0 rounded-sm bg-muted px-1 py-0.5 text-xs text-muted-foreground">
           {ev.node_key}
         </code>
       )}
       {Object.keys(ev.payload).length > 0 && (
-        <span className="min-w-0 truncate text-[10px] text-muted-foreground">
+        <span className="min-w-0 truncate text-xs text-muted-foreground">
           {summarizePayload(ev.payload)}
         </span>
       )}

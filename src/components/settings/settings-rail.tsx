@@ -52,7 +52,7 @@ export function SettingsRail({
       className={cn(
         // A grouped vertical list everywhere: the page shows it alone on
         // phones (tap a section to open it) and beside the panel on lg+.
-        'flex flex-col gap-1 rounded-2xl border border-border bg-card p-2 shadow-card',
+        'flex flex-col gap-1 rounded-xl border border-border bg-card p-2',
         'lg:sticky lg:top-[calc(var(--topbar-h)+1.5rem)]',
       )}
     >
@@ -66,7 +66,7 @@ export function SettingsRail({
             className="flex flex-col gap-0.5"
           >
             {label ? (
-              <div className="px-3 pt-4 pb-1 text-[11px] font-semibold tracking-[0.08em] text-muted-foreground uppercase">
+              <div className="px-3 pt-4 pb-1 text-xs font-semibold text-muted-foreground">
                 {t(`groups.${group}`)}
               </div>
             ) : null}
@@ -88,7 +88,7 @@ export function SettingsRail({
                       : 'text-muted-foreground hover:bg-muted hover:text-foreground',
                   )}
                 >
-                  <Icon className={cn('size-4 shrink-0', isActive && 'text-primary')} />
+                  <Icon className={cn('size-4 shrink-0', isActive && 'text-link')} />
                   <span className="flex-1">{t(`sections.${s}`)}</span>
                   {hints?.[s] != null ? (
                     <span

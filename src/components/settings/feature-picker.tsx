@@ -37,7 +37,7 @@ export function FeaturePicker({
     <div className="space-y-3">
       <label
         htmlFor={`${id}-all`}
-        className="flex cursor-pointer items-center gap-2.5 rounded-lg border border-border bg-muted/40 px-3 py-2.5"
+        className="flex cursor-pointer items-center gap-2.5 rounded-lg border border-border bg-card-2 px-3 py-2.5"
       >
         <Checkbox
           id={`${id}-all`}
@@ -60,7 +60,7 @@ export function FeaturePicker({
               <label
                 htmlFor={`${id}-${f}`}
                 className={cn(
-                  'flex cursor-pointer items-start gap-2.5 rounded-md px-2 py-1.5 transition-colors hover:bg-muted/60',
+                  'flex cursor-pointer items-start gap-2.5 rounded-md px-2 py-1.5 transition-colors hover:bg-card-2',
                   disabled && 'cursor-not-allowed opacity-60'
                 )}
               >

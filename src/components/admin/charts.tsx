@@ -27,7 +27,7 @@ function useMounted() {
 }
 
 function Placeholder({ className }: { className: string }) {
-  return <div className={`${className} animate-pulse rounded-lg bg-muted/40`} aria-hidden />;
+  return <div className={`${className} animate-pulse rounded-lg bg-card-2`} aria-hidden />;
 }
 
 export function SignupsChart({ data }: { data: DayCount[] }) {
@@ -40,7 +40,7 @@ export function SignupsChart({ data }: { data: DayCount[] }) {
       data={rows}
       index="label"
       categories={['New users']}
-      colors={['violet']}
+      colors={['series1']}
       yAxisWidth={32}
       showLegend={false}
       allowDecimals={false}
@@ -69,7 +69,7 @@ export function MessagesChart({
       data={rows}
       index="label"
       categories={['Incoming', 'Outgoing']}
-      colors={['teal', 'violet']}
+      colors={['series2', 'series1']}
       type="stacked"
       yAxisWidth={40}
       legendPosition="right"

@@ -379,6 +379,10 @@
         "broadcast": "Nueva difusión",
         "automation": "Nueva automatización",
         "deal": "Nuevo negocio"
+      },
+      "connection": {
+        "setUp": "Configurar",
+        "manage": "Gestionar"
       }
     }
   },
@@ -3146,11 +3150,17 @@
   },
   "UiPrimitives": {
     "close": "Cerrar",
+    "cancel": "Cancelar",
     "removeItem": "Quitar {item}",
     "errorTitle": "No se pudo cargar",
     "errorDescription": "Algo salió mal. Revisa tu conexión e inténtalo de nuevo.",
     "retry": "Reintentar",
-    "loading": "Cargando…"
+    "loading": "Cargando…",
+    "notFoundTitle": "Página no encontrada",
+    "notFoundDescription": "La página que buscas no existe o se ha movido.",
+    "backHome": "Ir al panel",
+    "forbiddenTitle": "Acceso restringido",
+    "forbiddenDescription": "No tienes permiso para ver esta página. Pide acceso al administrador de tu espacio de trabajo."
   },
   "GatedButton": {
     "readOnly": "Solo lectura: tu rol no puede {action}",

@@ -170,7 +170,7 @@ export function WorkspaceLogoSettings() {
       : null;
 
   return (
-    <section className="max-w-2xl animate-in space-y-4 fade-in-50 duration-200">
+    <section className="max-w-2xl animate-in space-y-4 fade-in-50 duration-150">
       <SettingsPanelHead title={t('title')} description={t('description')} />
 
       {request?.status === 'pending' ? (
@@ -219,8 +219,8 @@ export function WorkspaceLogoSettings() {
       ) : null}
 
       {request?.status === 'rejected' ? (
-        <div className="flex items-start gap-3 rounded-lg border border-status-critical/30 bg-status-critical/5 p-3">
-          <CircleX className="mt-0.5 size-4 shrink-0 text-status-critical" aria-hidden />
+        <div className="flex items-start gap-3 rounded-lg border border-status-critical/30 bg-status-critical-bg p-3">
+          <CircleX className="mt-0.5 size-4 shrink-0 text-status-critical-text" aria-hidden />
           <div className="min-w-0 flex-1 text-sm">
             <p className="font-medium text-foreground">{t('rejectedTitle')}</p>
             <p className="mt-0.5 text-xs whitespace-pre-line text-muted-foreground">
@@ -245,11 +245,11 @@ export function WorkspaceLogoSettings() {
 
       <Card>
         <CardHeader>
-          <CardTitle className="flex items-center gap-2 text-foreground">
-            <ImageIcon className="size-4 text-primary" />
+          <CardTitle className="flex items-center gap-2">
+            <ImageIcon className="size-4 text-link" />
             {t('cardTitle')}
           </CardTitle>
-          <CardDescription className="text-muted-foreground">{t('cardDesc')}</CardDescription>
+          <CardDescription>{t('cardDesc')}</CardDescription>
         </CardHeader>
         <CardContent>
           <div className="flex flex-wrap items-center gap-5">
@@ -280,7 +280,7 @@ export function WorkspaceLogoSettings() {
                       variant="ghost"
                       onClick={() => setLogoDraft('remove')}
                       disabled={sending}
-                      className="text-muted-foreground hover:text-foreground"
+                      className="text-muted-foreground"
                     >
                       <Trash2 className="size-4" />
                       {t('remove')}

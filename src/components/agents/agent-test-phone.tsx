@@ -88,13 +88,13 @@ export function AgentTestPhone({
     <section aria-labelledby="agent-phone-title" className="flex flex-col items-center gap-3">
       <p
         id="agent-phone-title"
-        className="text-[11px] font-semibold tracking-[0.08em] text-muted-foreground uppercase"
+        className="text-xs font-semibold text-muted-foreground"
       >
         {t('title')}
       </p>
 
       {/* Device */}
-      <div className="w-full max-w-[320px] rounded-[2.6rem] bg-zinc-900 p-2.5 shadow-[0_24px_48px_-16px_rgb(24_24_27/0.35)] ring-1 ring-zinc-800">
+      <div className="w-full max-w-[320px] rounded-[2.6rem] bg-zinc-900 p-2.5 ring-1 ring-zinc-800">
         <div className="relative flex h-[560px] flex-col overflow-hidden rounded-[2.1rem] bg-card-2">
           {/* Notch */}
           <div className="absolute top-2 left-1/2 z-10 h-5 w-24 -translate-x-1/2 rounded-full bg-zinc-900" aria-hidden />
@@ -106,7 +106,7 @@ export function AgentTestPhone({
             </span>
             <div className="min-w-0">
               <p className="truncate text-sm leading-tight font-semibold">{name}</p>
-              <p className="text-[11px] leading-tight text-primary-foreground/75">
+              <p className="text-xs leading-tight text-primary-foreground/75">
                 {sending ? t('typing') : ready ? t('online') : t('offline')}
               </p>
             </div>
@@ -118,13 +118,13 @@ export function AgentTestPhone({
             className="chat-wallpaper flex-1 space-y-2 overflow-y-auto px-3 py-3"
             aria-live="polite"
           >
-            <p className="mx-auto w-fit rounded-md bg-white/80 px-2 py-0.5 text-[10px] font-medium tracking-wide text-muted-foreground uppercase shadow-sm">
+            <p className="mx-auto w-fit rounded-md bg-card/85 px-2 py-0.5 text-xs font-medium text-muted-foreground">
               {t('today')}
             </p>
 
             {turns.length === 0 ? (
               <div className="flex h-[80%] flex-col items-center justify-center gap-2 px-6 text-center">
-                <span className="flex size-10 items-center justify-center rounded-full bg-white text-primary shadow-sm" aria-hidden>
+                <span className="flex size-10 items-center justify-center rounded-full bg-card text-link" aria-hidden>
                   <Bot className="size-5" />
                 </span>
                 <p className="text-xs text-muted-foreground">
@@ -137,17 +137,17 @@ export function AgentTestPhone({
               <div key={i} className={cn('flex', turn.role === 'user' ? 'justify-end' : 'justify-start')}>
                 <div
                   className={cn(
-                    'max-w-[85%] rounded-2xl px-3 py-2 text-[13px] leading-snug shadow-sm',
+                    'max-w-[85%] rounded-xl px-3 py-2 text-2sm leading-snug',
                     turn.role === 'user'
                       ? 'rounded-br-md bg-primary-soft-2 text-foreground'
-                      : 'rounded-bl-md bg-white text-foreground',
+                      : 'rounded-bl-md bg-card text-foreground',
                   )}
                 >
                   {turn.content ? <p className="whitespace-pre-wrap">{turn.content}</p> : null}
                   {turn.role === 'assistant' && turn.handoff ? (
                     <p
                       className={cn(
-                        'flex items-center gap-1 text-[11px] font-medium text-amber-700',
+                        'flex items-center gap-1 text-xs font-medium text-status-warning',
                         turn.content && 'mt-1.5 border-t border-border pt-1.5',
                       )}
                     >
@@ -161,7 +161,7 @@ export function AgentTestPhone({
 
             {sending ? (
               <div className="flex justify-start">
-                <span className="inline-flex items-center gap-1 rounded-2xl rounded-bl-md bg-white px-3 py-2.5 shadow-sm" aria-label={t('typing')}>
+                <span className="inline-flex items-center gap-1 rounded-xl rounded-bl-md bg-card px-3 py-2.5" aria-label={t('typing')}>
                   <span className="size-1.5 animate-bounce rounded-full bg-muted-foreground/60 [animation-delay:-0.2s]" />
                   <span className="size-1.5 animate-bounce rounded-full bg-muted-foreground/60 [animation-delay:-0.1s]" />
                   <span className="size-1.5 animate-bounce rounded-full bg-muted-foreground/60" />
@@ -184,13 +184,13 @@ export function AgentTestPhone({
               placeholder={ready ? t('placeholder') : t('placeholderBlocked')}
               disabled={!ready || sending}
               aria-label={t('placeholder')}
-              className="h-9 min-w-0 flex-1 rounded-full bg-white px-3.5 text-[13px] text-foreground shadow-sm outline-none placeholder:text-muted-foreground focus-visible:ring-2 focus-visible:ring-ring disabled:opacity-70"
+              className="h-9 min-w-0 flex-1 rounded-full bg-card px-3.5 text-2sm text-foreground outline-none placeholder:text-muted-foreground disabled:opacity-70"
             />
             <button
               type="submit"
               disabled={!ready || sending || !input.trim()}
               aria-label={t('send')}
-              className="flex size-9 shrink-0 items-center justify-center rounded-full bg-primary text-primary-foreground shadow-sm transition-colors hover:bg-primary-hover disabled:opacity-50"
+              className="flex size-9 shrink-0 items-center justify-center rounded-full bg-primary text-primary-foreground transition-colors hover:bg-primary-hover disabled:opacity-50"
             >
               {sending ? <Loader2 className="size-4 animate-spin" /> : <SendHorizontal className="size-4" />}
             </button>
@@ -207,7 +207,7 @@ export function AgentTestPhone({
         <RotateCcw className="size-3.5" aria-hidden /> {t('reset')}
       </button>
       {stale ? (
-        <p className="max-w-[300px] rounded-lg bg-amber-50 px-3 py-2 text-center text-xs text-amber-800 ring-1 ring-amber-100 ring-inset">
+        <p className="max-w-[300px] rounded-lg bg-status-warning-bg px-3 py-2 text-center text-xs text-status-warning ring-1 ring-status-warning/20 ring-inset">
           {t('stale')}
         </p>
       ) : null}

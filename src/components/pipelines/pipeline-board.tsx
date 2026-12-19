@@ -47,7 +47,7 @@ interface PipelineBoardProps {
 // with the header and "Add deal" always in view. On desktop the height
 // leaves room for the page's header, filters and totals.
 const COLUMN =
-  "max-h-[max(24rem,calc(100dvh-3.5rem-var(--tabbar-h)-env(safe-area-inset-bottom)-2rem))] lg:max-h-[max(28rem,calc(100dvh-var(--topbar-h)-18rem))] flex w-[85vw] min-w-[260px] max-w-[320px] shrink-0 snap-start flex-col rounded-2xl p-3 lg:w-auto lg:min-w-[200px] lg:max-w-none lg:flex-1 lg:basis-[240px] lg:shrink lg:snap-none";
+  "max-h-[max(24rem,calc(100dvh-3.5rem-var(--tabbar-h)-env(safe-area-inset-bottom)-2rem))] lg:max-h-[max(28rem,calc(100dvh-var(--topbar-h)-18rem))] flex w-[85vw] min-w-[260px] max-w-[320px] shrink-0 snap-start flex-col rounded-xl p-3 lg:w-auto lg:min-w-[200px] lg:max-w-none lg:flex-1 lg:basis-[240px] lg:shrink lg:snap-none";
 
 /**
  * Kanban (docs/design/deals.png): one column per stage with the open
@@ -234,7 +234,7 @@ function StageColumn({
     <section aria-label={stage.name} className={cn(COLUMN, "bg-muted")}>
       <div className="flex items-center gap-2 px-1 pt-1">
         <span aria-hidden className="size-2.5 shrink-0 rounded-full" style={{ backgroundColor: stage.color }} />
-        <h3 className="min-w-0 truncate text-[15px] font-semibold text-foreground">
+        <h3 className="min-w-0 truncate text-md font-semibold text-foreground">
           {stage.name}
           <span className="font-medium text-muted-foreground"> · {deals.length}</span>
         </h3>
@@ -257,7 +257,7 @@ function StageColumn({
         variant="ghost"
         size="sm"
         onClick={() => onAddDeal(stage.id)}
-        className="mt-2 w-full justify-start text-muted-foreground hover:bg-card hover:text-foreground"
+        className="mt-2 w-full justify-start text-muted-foreground hover:bg-card"
       >
         <Plus aria-hidden />
         {t("addDeal")}
@@ -297,7 +297,7 @@ function ClosedColumn({
         aria-label={t("closedColumn")}
         value={side}
         onValueChange={onSideChange}
-        className="w-full bg-card/70 *:flex-1"
+        className="w-full bg-card *:flex-1"
         options={[
           { value: "won", label: `${t("won")} · ${counts.won}` },
           { value: "lost", label: `${t("lost")} · ${counts.lost}` },
@@ -307,7 +307,7 @@ function ClosedColumn({
         {showAll ? t("closedAll") : t("closedRecent", { days: RECENT_CLOSED_DAYS })}
       </p>
 
-      <ColumnCards dropRef={setNodeRef} className={isOver ? "bg-card/70 outline-primary" : undefined}>
+      <ColumnCards dropRef={setNodeRef} className={isOver ? "bg-card outline-primary" : undefined}>
         {deals.length === 0 ? (
           <div className="flex flex-1 items-center justify-center rounded-xl border-2 border-dashed border-primary/25 px-4 py-10 text-center text-xs text-primary-soft-foreground">
             {side === "won" ? t("dropToWin") : t("dropToLose")}
@@ -354,7 +354,7 @@ function DraggableDealCard({
       ref={setNodeRef}
       {...listeners}
       {...attributes}
-      className="shrink-0 rounded-2xl select-none [-webkit-touch-callout:none]"
+      className="shrink-0 rounded-xl select-none [-webkit-touch-callout:none]"
       style={{ opacity: isDragging ? 0.3 : 1, touchAction: "manipulation" }}
     >
       <DealCard deal={deal} stage={stage} onEdit={onEdit} />

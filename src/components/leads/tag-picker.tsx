@@ -94,7 +94,7 @@ export function TagPicker({
                     type="button"
                     onClick={() => removeId(tagId)}
                     aria-label={t('removeTag', { name: tag.name })}
-                    className="rounded p-0.5 hover:bg-black/10"
+                    className="rounded-sm p-0.5 hover:bg-black/10"
                   >
                     <X className="size-3" aria-hidden />
                   </button>
@@ -109,12 +109,12 @@ export function TagPicker({
                 title={t('newTagHint')}
               >
                 {name}
-                <span className="text-[10px] font-semibold text-muted-foreground uppercase">{t('newTagBadge')}</span>
+                <span className="text-xs font-semibold text-muted-foreground">{t('newTagBadge')}</span>
                 <button
                   type="button"
                   onClick={() => removeNew(name)}
                   aria-label={t('removeTag', { name })}
-                  className="rounded p-0.5 hover:bg-black/10"
+                  className="rounded-sm p-0.5 hover:bg-black/10"
                 >
                   <X className="size-3" aria-hidden />
                 </button>
@@ -166,8 +166,8 @@ export function TagPicker({
               type="button"
               onClick={create}
               className={cn(
-                'inline-flex items-center gap-1 rounded-md border border-dashed border-primary/50 px-2 py-0.5 text-xs font-medium text-primary',
-                'hover:bg-primary/5',
+                'inline-flex items-center gap-1 rounded-md border border-dashed border-primary/50 px-2 py-0.5 text-xs font-medium text-link',
+                'hover:bg-primary-soft',
               )}
             >
               <Plus className="size-3" aria-hidden />

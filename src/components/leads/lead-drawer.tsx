@@ -300,7 +300,7 @@ export function LeadDrawer({
                               disabled={tagBusy}
                               onClick={() => void changeTags('DELETE', { tagId: tag.id }, t('drawer.tagRemoved'))}
                               aria-label={t('add.removeTag', { name: tag.name })}
-                              className="rounded p-0.5 hover:bg-black/10 disabled:opacity-50"
+                              className="rounded-sm p-0.5 hover:bg-black/10 disabled:opacity-50"
                             >
                               <X className="size-3" aria-hidden />
                             </button>
@@ -379,7 +379,7 @@ export function LeadDrawer({
                       <div className="grid grid-cols-[8rem_1fr] gap-2 text-sm">
                         <dt className="sr-only">{t('drawer.response')}</dt>
                         <dd className="col-start-2">
-                          <Link href={`/forms/responses/${detail.websiteForm.responseId}`} className="font-medium text-primary underline-offset-2 hover:underline">
+                          <Link href={`/forms/responses/${detail.websiteForm.responseId}`} className="font-medium text-link underline-offset-2 hover:underline">
                             {t('drawer.viewResponse')}
                           </Link>
                         </dd>

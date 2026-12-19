@@ -10,6 +10,7 @@ import { useFeatures } from '@/hooks/use-features'
 import { useRealtime } from '@/hooks/use-realtime'
 import { ErrorState } from '@/components/ui/error-state'
 import { loadActivity } from '@/lib/dashboard/queries'
+import { cn } from '@/lib/utils'
 import type { ActivityItem } from '@/lib/dashboard/types'
 import {
   browserTimeZone,
@@ -26,13 +27,14 @@ import { CampaignsCard } from '@/components/dashboard/campaigns-card'
 import { KpiRow } from '@/components/dashboard/kpi-row'
 import { LeadsCard } from '@/components/dashboard/leads-card'
 import { MessageVolumeCard } from '@/components/dashboard/message-volume-card'
+import { MetaHealthChip } from '@/components/dashboard/meta-health-chip'
 import { OverviewHeader } from '@/components/dashboard/overview-header'
 import { PipelineCard } from '@/components/dashboard/pipeline-card'
 import { ReplyQueueCard } from '@/components/dashboard/reply-queue-card'
 import { SetupBar, SetupChecklist } from '@/components/dashboard/setup-checklist'
 import { TeamCard } from '@/components/dashboard/team-card'
 import { QuickActionsCard } from '@/components/dashboard/quick-actions-card'
-import { SectionHeading } from '@/components/ui/section-heading'
+import { WhatsAppHealthChip } from '@/components/dashboard/whatsapp-health-chip'
 
 const POLL_MS = 60_000
 const REALTIME_DEBOUNCE_MS = 2_000
@@ -138,13 +140,13 @@ function DashboardPageInner() {
     )
   }
 
-  // Header, setup bar and the attention strip (only when something
-  // needs acting on), then three labelled sections: performance (the KPI
-  // panel), conversations (volume beside the reply queue), pipeline
-  // (leads, deals, campaigns) and workspace (activity beside quick
-  // actions and, once there is a teammate, the team table).
+  // What needs acting on first, then the connections, the headline
+  // figures, message volume beside the reply queue and the team, and the
+  // pipeline, activity and shortcuts. First run (no conversations yet)
+  // shows the full checklist instead of an empty dashboard.
+  const firstRun = data ? needsSetup(data.setup) : false
   return (
-    <div className="space-y-5">
+    <div className="space-y-6">
       <OverviewHeader
         data={data}
         now={now}
@@ -152,74 +154,57 @@ function DashboardPageInner() {
         onRangeChange={handleRangeChange}
       />
 
-      {data && needsSetup(data.setup) ? (
-        // First run (no conversations yet): the full checklist instead
-        // of an empty dashboard.
+      {firstRun ? null : <AttentionRow data={data} now={now} />}
+
+      <div className="grid grid-cols-1 gap-4 empty:hidden lg:grid-cols-2">
+        <WhatsAppHealthChip />
+        <MetaHealthChip />
+      </div>
+
+      {data && firstRun ? (
         <SetupChecklist setup={data.setup} />
       ) : (
         <>
           {data ? <SetupBar setup={data.setup} /> : null}
-          <AttentionRow data={data} now={now} />
 
+          <section aria-label={t('sections.performance.title')}>
+            <KpiRow data={data} currency={defaultCurrency} />
+          </section>
+
+          {/* Message volume and activity on the left; the people side on the right. */}
           <section
-            aria-labelledby="home-performance"
-            className="overflow-hidden rounded-xl bg-card shadow-card ring-1 ring-border"
+            aria-label={t('sections.conversations.title')}
+            className={cn(
+              'grid grid-cols-1 items-start gap-4',
+              (canSee('inbox') || showTeam) && 'xl:grid-cols-[minmax(0,2fr)_minmax(0,1fr)]',
+            )}
           >
-            <SectionHeading
-              id="home-performance"
-              eyebrow={t('sections.performance.eyebrow')}
-              title={t('sections.performance.title')}
-              hint={t('sections.performance.hint')}
-              className="mb-0 border-b border-border px-5 py-4"
-            />
-            <KpiRow data={data} currency={defaultCurrency} bare />
-          </section>
-
-          {canSee('inbox') ? (
-          <section aria-labelledby="home-conversations" className="pt-2">
-            <SectionHeading
-              id="home-conversations"
-              eyebrow={t('sections.conversations.eyebrow')}
-              title={t('sections.conversations.title')}
-            />
-            <div className="grid grid-cols-1 gap-5 xl:grid-cols-[minmax(0,2fr)_minmax(0,1fr)]">
-              <MessageVolumeCard data={data} />
-              <ReplyQueueCard data={data} now={now} />
-            </div>
-          </section>
-          ) : null}
-
-          {pipelineCards ? (
-          <section aria-labelledby="home-pipeline" className="pt-2">
-            <SectionHeading
-              id="home-pipeline"
-              eyebrow={t('sections.pipeline.eyebrow')}
-              title={t('sections.pipeline.title')}
-            />
-            {/* Leads hides itself for workspaces without Meta leads; the
-                remaining cards then share the row. */}
-            <div className="grid grid-cols-1 gap-5 md:grid-cols-2 xl:grid-flow-col xl:auto-cols-fr xl:grid-cols-none">
-              {canSee('leads') ? <LeadsCard /> : null}
-              {canSee('deals') ? <PipelineCard data={data} currency={defaultCurrency} /> : null}
-              {canSee('broadcasts') ? <CampaignsCard data={data} compact /> : null}
-            </div>
-          </section>
-          ) : null}
-
-          <section aria-labelledby="home-workspace" className="pt-2">
-            <SectionHeading
-              id="home-workspace"
-              eyebrow={t('sections.workspace.eyebrow')}
-              title={t('sections.workspace.title')}
-            />
-            <div className="grid grid-cols-1 items-start gap-5 xl:grid-cols-[minmax(0,2fr)_minmax(0,1fr)]">
+            <div className="flex min-w-0 flex-col gap-4 *:data-[slot=card]:h-auto">
+              {canSee('inbox') ? <MessageVolumeCard data={data} /> : null}
               <ActivityFeed items={activity} loading={activityLoading} />
-              <div className="flex min-w-0 flex-col gap-5 *:data-[slot=card]:h-auto">
-                <QuickActionsCard />
+            </div>
+            {canSee('inbox') || showTeam ? (
+              <div className="flex min-w-0 flex-col gap-4 *:data-[slot=card]:h-auto">
+                {canSee('inbox') ? <ReplyQueueCard data={data} now={now} /> : null}
                 {showTeam ? <TeamCard data={data} now={now} /> : null}
               </div>
-            </div>
+            ) : null}
           </section>
+
+          {pipelineCards ? (
+            // Leads hides itself for workspaces without Meta leads; the
+            // remaining cards then share the row.
+            <section
+              aria-label={t('sections.pipeline.title')}
+              className="grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-flow-col md:max-xl:[&>:last-child:nth-child(odd)]:col-span-2 xl:auto-cols-fr xl:grid-cols-none"
+            >
+              {canSee('broadcasts') ? <CampaignsCard data={data} compact /> : null}
+              {canSee('leads') ? <LeadsCard /> : null}
+              {canSee('deals') ? <PipelineCard data={data} currency={defaultCurrency} /> : null}
+            </section>
+          ) : null}
+
+          <QuickActionsCard />
         </>
       )}
     </div>

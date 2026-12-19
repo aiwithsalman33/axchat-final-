@@ -38,9 +38,9 @@ interface OwnTicket {
 }
 
 const STATUS_CLASS: Record<OwnTicket['status'], string> = {
-  open: 'bg-status-warning/15 text-status-warning',
-  in_progress: 'bg-primary/12 text-primary',
-  resolved: 'bg-status-good/15 text-status-good',
+  open: 'bg-status-warning-bg text-status-warning',
+  in_progress: 'bg-primary-soft text-link',
+  resolved: 'bg-status-good-bg text-status-good-text',
 };
 
 /** The caller's latest tickets; null when they couldn't be loaded. */
@@ -174,17 +174,17 @@ export function SupportContact() {
   };
 
   return (
-    <section className="max-w-2xl animate-in fade-in-50 duration-200">
+    <section className="max-w-2xl animate-in fade-in-50 duration-150">
       <SettingsPanelHead title={t('title')} description={t('description')} />
 
       <form onSubmit={onSubmit} className="space-y-4">
         <Card>
           <CardHeader>
-            <CardTitle className="flex items-center gap-2 text-foreground">
-              <LifeBuoy className="size-4 text-primary" />
+            <CardTitle className="flex items-center gap-2">
+              <LifeBuoy className="size-4 text-link" />
               {t('formTitle')}
             </CardTitle>
-            <CardDescription className="text-muted-foreground">{t('formDesc')}</CardDescription>
+            <CardDescription>{t('formDesc')}</CardDescription>
           </CardHeader>
           <CardContent className="space-y-4">
             <div className="grid gap-4 sm:grid-cols-2">
@@ -214,7 +214,7 @@ export function SupportContact() {
                   id="support-category"
                   value={category}
                   onChange={(e) => setCategory(e.target.value as SupportCategory)}
-                  className="h-9 w-full rounded-lg border border-border bg-muted px-2.5 text-sm text-foreground outline-none focus:border-primary focus:ring-1 focus:ring-primary"
+                  className="h-9 w-full rounded-lg border border-input bg-card px-2.5 text-sm text-foreground outline-none"
                 >
                   {SUPPORT_CATEGORIES.map((c) => (
                     <option key={c} value={c}>
@@ -274,8 +274,8 @@ export function SupportContact() {
       {tickets && tickets.length > 0 ? (
         <Card className="mt-6">
           <CardHeader>
-            <CardTitle className="flex items-center gap-2 text-foreground">
-              <History className="size-4 text-primary" />
+            <CardTitle className="flex items-center gap-2">
+              <History className="size-4 text-link" />
               {t('history.title')}
             </CardTitle>
           </CardHeader>
@@ -288,7 +288,7 @@ export function SupportContact() {
                   <span className="hidden shrink-0 text-xs text-muted-foreground sm:inline">
                     {format.dateTime(new Date(tk.created_at), { dateStyle: 'medium', timeStyle: 'short' })}
                   </span>
-                  <span className={`shrink-0 rounded-full px-2 py-0.5 text-[11px] font-medium ${STATUS_CLASS[tk.status]}`}>
+                  <span className={`shrink-0 rounded-full px-2 py-0.5 text-xs font-medium ${STATUS_CLASS[tk.status]}`}>
                     {t(`history.status.${tk.status}`)}
                   </span>
                 </li>
@@ -301,7 +301,7 @@ export function SupportContact() {
       <p className="mt-6 flex items-center gap-1.5 text-xs text-muted-foreground">
         <Mail className="size-3.5" aria-hidden />
         {t('emailAlt')}{' '}
-        <a href={`mailto:${brand.contact.email}`} className="font-medium text-primary hover:underline">
+        <a href={`mailto:${brand.contact.email}`} className="font-medium text-link hover:underline">
           {brand.contact.email}
         </a>
       </p>

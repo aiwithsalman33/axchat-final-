@@ -12,7 +12,7 @@ import { EMBED_MAPPING_TARGETS, MAX_EMBED_MAPPING } from '@/lib/forms/schema'
 import type { DetectedField } from '@/lib/forms/website-embed'
 
 const selectClass =
-  'h-8 w-full rounded-lg border border-input bg-background px-2 text-sm outline-none focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50 disabled:opacity-50'
+  'h-8 w-full rounded-lg border border-input bg-card px-2 text-sm outline-none focus-visible:border-ring disabled:opacity-50'
 
 const AUTO = ''
 const NEW_FIELD = '__new__'
@@ -101,7 +101,7 @@ export function FieldMapping({
     <div className="space-y-3">
       <div className="overflow-x-auto rounded-lg border border-border">
         <table className="w-full text-sm">
-          <thead className="bg-muted/50 text-start text-xs text-muted-foreground">
+          <thead className="bg-card-2 text-start text-xs text-muted-foreground">
             <tr>
               <th className="px-3 py-2 text-start font-medium">{t('field')}</th>
               <th className="px-3 py-2 text-start font-medium">{t('detected')}</th>

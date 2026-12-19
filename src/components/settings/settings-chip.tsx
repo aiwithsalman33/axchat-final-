@@ -14,10 +14,10 @@ import { cn } from '@/lib/utils';
 export type ChipVariant = 'owner' | 'admin' | 'ok' | 'warn' | 'muted';
 
 const VARIANTS: Record<ChipVariant, string> = {
-  owner: 'border-status-warning/40 bg-status-warning-bg text-status-warning dark:text-status-warning',
-  admin: 'border-primary-soft-2 bg-primary-soft text-primary',
-  ok: 'border-status-good/35 bg-status-good/12 text-status-good-text dark:text-status-good-text',
-  warn: 'border-status-warning/40 bg-status-warning-bg text-status-warning dark:text-status-warning',
+  owner: 'border-primary-soft-2 bg-primary-soft text-link',
+  admin: 'border-status-info/25 bg-status-info-bg text-status-info',
+  ok: 'border-status-good/25 bg-status-good-bg text-status-good-text',
+  warn: 'border-status-warning/25 bg-status-warning-bg text-status-warning',
   muted: 'border-border bg-muted text-muted-foreground',
 };
 
@@ -33,7 +33,7 @@ export function SettingsChip({
   return (
     <span
       className={cn(
-        'inline-flex items-center gap-1.5 rounded-full border px-2.5 py-0.5 text-xs font-medium whitespace-nowrap [&_svg]:size-3.5',
+        'inline-flex items-center gap-1.5 rounded-md border px-2 py-0.5 text-xs font-medium whitespace-nowrap [&_svg]:size-3.5',
         VARIANTS[variant],
         className,
       )}

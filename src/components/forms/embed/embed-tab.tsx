@@ -36,7 +36,7 @@ import { BlockedRequests, ConnectionPicker, WebhookPanel } from './webhook-parts
 type Update = (patch: Partial<Draft> | ((d: Draft) => Partial<Draft>)) => void
 
 const selectClass =
-  'h-9 w-full rounded-lg border border-input bg-background px-2.5 text-sm outline-none focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50 disabled:opacity-50'
+  'h-9 w-full rounded-lg border border-input bg-card px-2.5 text-sm outline-none focus-visible:border-ring disabled:opacity-50'
 
 function RotateDialog({ open, onOpenChange, onConfirm, busy }: { open: boolean; onOpenChange: (o: boolean) => void; onConfirm: () => void; busy: boolean }) {
   const t = useTranslations('Forms.embed.rotate')

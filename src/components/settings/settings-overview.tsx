@@ -210,19 +210,19 @@ export function SettingsOverview({
   ];
 
   return (
-    <section className="animate-in fade-in-50 duration-200">
+    <section className="animate-in fade-in-50 duration-150">
       {/* Identity */}
       <Card className="flex-row items-center gap-4 px-5 py-5">
         <Avatar size="lg" className="size-14">
           {profile?.avatar_url ? (
             <AvatarImage src={profile.avatar_url} alt={displayName} />
           ) : null}
-          <AvatarFallback className="bg-primary/10 text-xl text-primary">
+          <AvatarFallback className="bg-primary-soft text-2xl text-link">
             {initial}
           </AvatarFallback>
         </Avatar>
         <div className="min-w-0 flex-1">
-          <div className="truncate text-base font-semibold text-foreground">
+          <div className="truncate text-md font-semibold text-foreground">
             {displayName}
           </div>
           {profile?.email ? (
@@ -250,7 +250,7 @@ export function SettingsOverview({
               type="button"
               onClick={() => onSelect(section)}
               className={cn(
-                'group flex items-center gap-3.5 rounded-xl bg-card p-4 text-left shadow-card ring-1 ring-border transition-colors',
+                'group flex items-center gap-3.5 rounded-xl bg-card p-4 text-left ring-1 ring-border transition-colors',
                 'hover:bg-card-2 hover:ring-primary-soft-2',
               )}
             >

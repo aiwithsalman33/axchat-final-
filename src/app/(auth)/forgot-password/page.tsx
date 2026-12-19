@@ -62,15 +62,15 @@ export default function ForgotPasswordPage() {
   if (success) {
     return (
       <div className="flex min-h-dvh items-center justify-center bg-background px-4 py-10">
-        <Card className="w-full max-w-md rounded-2xl border-border bg-card px-2 py-7 shadow-soft sm:px-4 lg:shadow-none lg:ring-0">
+        <Card className="w-full max-w-md px-2 py-7 sm:px-4 lg:border-0">
           <CardHeader className="items-center text-center">
-            <div className="mb-2 flex h-12 w-12 items-center justify-center rounded-xl bg-primary/10">
-              <CheckCircle className="h-6 w-6 text-primary" />
+            <div className="mb-2 flex h-12 w-12 items-center justify-center rounded-xl bg-primary-soft">
+              <CheckCircle className="size-6 text-link" />
             </div>
-            <CardTitle className="text-2xl font-semibold tracking-tight text-foreground">
+            <CardTitle className="text-2xl">
               {t("checkEmailTitle")}
             </CardTitle>
-            <CardDescription className="text-muted-foreground">
+            <CardDescription>
               {t.rich("checkEmailDesc", {
                 email,
                 strong: (chunks) => (
@@ -83,7 +83,7 @@ export default function ForgotPasswordPage() {
             <Link href="/login">
               <Button
                 variant="outline"
-                className="w-full border-border text-muted-foreground hover:bg-muted hover:text-foreground"
+                className="w-full"
               >
                 {t("backToSignIn")}
               </Button>
@@ -96,24 +96,24 @@ export default function ForgotPasswordPage() {
 
   return (
     <div className="flex min-h-dvh items-center justify-center bg-background px-4 py-10">
-      <Card className="w-full max-w-md rounded-2xl border-border bg-card px-2 py-7 shadow-soft sm:px-4 lg:shadow-none lg:ring-0">
+      <Card className="w-full max-w-md px-2 py-7 sm:px-4 lg:border-0">
         <CardHeader className="items-center text-center">
           <div className="lg:hidden"><BrandLogo className="mx-auto mb-3 h-12" priority /></div>
-          <CardTitle className="text-2xl font-semibold tracking-tight text-foreground">{t("title")}</CardTitle>
-          <CardDescription className="text-muted-foreground">
+          <CardTitle className="text-2xl">{t("title")}</CardTitle>
+          <CardDescription>
             {t("desc")}
           </CardDescription>
         </CardHeader>
         <CardContent>
           <form onSubmit={handleReset} className="flex flex-col gap-4">
             {error && (
-              <div className="rounded-lg border border-status-critical/20 bg-status-critical/10 px-4 py-3 text-sm text-status-critical">
+              <div className="rounded-lg border border-status-critical/20 bg-status-critical-bg px-4 py-3 text-sm text-status-critical-text">
                 {error}
               </div>
             )}
 
             <div className="flex flex-col gap-2">
-              <Label htmlFor="email" className="text-muted-foreground">
+              <Label htmlFor="email">
                 {t("emailLabel")}
               </Label>
               <Input
@@ -123,7 +123,7 @@ export default function ForgotPasswordPage() {
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
                 required
-                className="bg-card text-foreground placeholder:text-muted-foreground focus-visible:border-primary focus-visible:ring-primary/20"
+                className="focus-visible:border-primary"
               />
             </div>
 
@@ -132,7 +132,7 @@ export default function ForgotPasswordPage() {
             <Button
               type="submit"
               disabled={loading || !captcha.ready}
-              className="mt-2 h-10 w-full bg-primary text-primary-foreground hover:bg-primary/90 disabled:opacity-50"
+              className="mt-2 h-10 w-full"
             >
               {loading ? t("sending") : t("sendLink")}
             </Button>
@@ -142,7 +142,7 @@ export default function ForgotPasswordPage() {
             href="/login"
             className="mt-6 flex items-center justify-center gap-2 text-sm text-muted-foreground hover:text-foreground"
           >
-            <ArrowLeft className="h-4 w-4" />
+            <ArrowLeft className="size-4" />
             {t("backToSignIn")}
           </Link>
         </CardContent>

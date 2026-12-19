@@ -1,37 +1,34 @@
 'use client'
 
-import Link from 'next/link'
 import { useTranslations } from 'next-intl'
 
-import { cn } from '@/lib/utils'
+import { ICONS } from '@/components/layout/nav-config'
+import { ConnectionCard, type ConnectionTone } from './connection-card'
 import { useMetaHealth } from './use-meta-health'
 
-const DOT_CLASS = {
-  healthy: 'bg-status-good',
-  needs_attention: 'bg-status-warning',
-  broken: 'bg-status-critical',
-  unavailable: 'bg-muted-foreground/60',
-} as const
+const TONE = {
+  healthy: 'good',
+  needs_attention: 'warning',
+  broken: 'critical',
+  unavailable: 'neutral',
+  not_connected: 'neutral',
+} as const satisfies Record<string, ConnectionTone>
 
-/**
- * "Meta Ads · Healthy" chip next to the WhatsApp one. Hidden until the
- * workspace connects Meta, so it never nags teams that don't run ads.
- */
+/** The Meta Ads & Leads connection beside the WhatsApp one. Optional, so "Set up" stays a quiet button. */
 export function MetaHealthChip() {
   const t = useTranslations('Dashboard.overview.metaHealth')
+  const tc = useTranslations('Dashboard.overview.connection')
   const health = useMetaHealth()
-  if (!health || health.state === 'not_connected') return null
+  if (!health) return null
 
   return (
-    <Link
+    <ConnectionCard
       href="/settings?tab=meta"
+      icon={ICONS.ads}
       title={t('title')}
-      className="inline-flex h-8 max-w-full items-center gap-2 rounded-lg border border-border bg-card px-2.5 text-xs text-muted-foreground transition-colors hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
-    >
-      <span className={cn('size-2 shrink-0 rounded-full', DOT_CLASS[health.state])} aria-hidden />
-      <span className="truncate">
-        {t('label')} · {t(`state.${health.state}`)}
-      </span>
-    </Link>
+      tone={TONE[health.state]}
+      status={t(`state.${health.state}`)}
+      action={health.state === 'not_connected' ? tc('setUp') : tc('manage')}
+    />
   )
 }

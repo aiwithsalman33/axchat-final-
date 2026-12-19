@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useState, type RefObject } from "react";
 import { createClient } from "@/lib/data/client";
 import { getCurrentUser } from "@/lib/auth/client";
 import type { MessageTemplate } from "@/types";
@@ -16,11 +16,13 @@ import {
   DialogTitle,
 } from "@/components/ui/dialog";
 import { Badge } from "@/components/ui/badge";
+import { EmptyState } from "@/components/ui/empty-state";
+import { Popover, PopoverContent, PopoverDescription, PopoverTitle } from "@/components/ui/popover";
+import { Skeleton } from "@/components/ui/skeleton";
 import {
   ArrowLeft,
   ChevronRight,
   LayoutTemplate,
-  Loader2,
 } from "lucide-react";
 import {
   extractTemplateVariables,
@@ -35,6 +37,8 @@ export interface TemplateSendValues {
 }
 
 interface TemplatePickerProps {
+  /** Set in the inbox: opens as a popover above this box instead of a dialog. */
+  anchor?: RefObject<HTMLElement | null>;
   open: boolean;
   onOpenChange: (open: boolean) => void;
   onSelect: (template: MessageTemplate, values: TemplateSendValues) => void;
@@ -82,6 +86,7 @@ function collectVariableSlots(template: MessageTemplate): {
 }
 
 export function TemplatePicker({
+  anchor,
   open,
   onOpenChange,
   onSelect,
@@ -194,41 +199,32 @@ export function TemplatePicker({
       (s) => (buttonParams[s.index] ?? "").trim().length > 0,
     );
 
-  return (
-    <Dialog open={open} onOpenChange={handleOpenChange}>
-      <DialogContent className="border-border bg-popover sm:max-w-lg">
-        <DialogHeader>
-          <DialogTitle className="flex items-center gap-2 text-popover-foreground">
-            <LayoutTemplate className="h-4 w-4 text-primary" />
-            {selected ? selected.name : t("sendTemplate")}
-          </DialogTitle>
-          <DialogDescription className="text-muted-foreground">
-            {selected
-              ? t("fillPlaceholders")
-              : t("pickTemplate")}
-          </DialogDescription>
-        </DialogHeader>
-
+  const title = selected ? selected.name : t("sendTemplate");
+  const description = selected ? t("fillPlaceholders") : t("pickTemplate");
+  const body = (
+    <>
         {!selected ? (
-          <div className="max-h-[60vh] space-y-2 overflow-y-auto">
+          <div className="-mx-2 max-h-80 overflow-y-auto">
             {loading ? (
-              <div className="flex items-center justify-center py-8">
-                <Loader2 className="h-5 w-5 animate-spin text-primary" />
+              <div className="space-y-2 px-2" aria-busy="true">
+                <Skeleton className="h-12 w-full" />
+                <Skeleton className="h-12 w-full" />
               </div>
             ) : templates.length === 0 ? (
-              <div className="rounded-md border border-border bg-background/50 p-6 text-center">
-                <p className="text-sm text-popover-foreground">{t("noApprovedTemplates")}</p>
-                <p className="mt-1 text-xs text-muted-foreground">
-                  {t("noApprovedTemplatesHint")}
-                </p>
-              </div>
+              <EmptyState
+                compact
+                icon={LayoutTemplate}
+                title={t("noApprovedTemplates")}
+                description={t("noApprovedTemplatesHint")}
+              />
             ) : (
               templates.map((t) => (
                 <button
                   key={t.id}
                   type="button"
                   onClick={() => pickTemplate(t)}
-                  className="w-full rounded-md border border-border bg-background/50 p-3 text-left transition-colors hover:border-primary/40 hover:bg-popover"
+                  data-focus-inset
+                  className="w-full rounded-lg px-2 py-2 text-left transition-colors hover:bg-secondary"
                 >
                   <div className="flex items-start gap-2">
                     <div className="min-w-0 flex-1">
@@ -236,11 +232,11 @@ export function TemplatePicker({
                         <p className="truncate text-sm font-medium text-popover-foreground">
                           {t.name}
                         </p>
-                        <Badge className="border border-primary/30 bg-primary/20 text-[10px] text-primary">
+                        <Badge variant="secondary">
                           {t.category}
                         </Badge>
                         {t.language && (
-                          <span className="text-[10px] uppercase text-muted-foreground">
+                          <span className="text-xs text-muted-foreground">
                             {t.language}
                           </span>
                         )}
@@ -249,7 +245,7 @@ export function TemplatePicker({
                         {t.body_text}
                       </p>
                     </div>
-                    <ChevronRight className="h-4 w-4 flex-shrink-0 text-muted-foreground" />
+                    <ChevronRight className="size-4 flex-shrink-0 text-muted-foreground" />
                   </div>
                 </button>
               ))
@@ -257,33 +253,32 @@ export function TemplatePicker({
           </div>
         ) : (
           <div className="space-y-3">
-            <div className="rounded-md border border-border bg-background/50 p-3">
+            <div className="rounded-lg border border-border bg-card-2 p-3">
               <p className="mb-1 text-xs text-muted-foreground">{t("preview")}</p>
               <p className="whitespace-pre-wrap text-sm text-popover-foreground">
                 {renderBodyPreview(selected.body_text, params)}
               </p>
               {selected.footer_text && (
-                <p className="mt-2 text-xs italic text-muted-foreground">
+                <p className="mt-2 text-xs text-muted-foreground">
                   {selected.footer_text}
                 </p>
               )}
             </div>
             {slots?.headerVar && (
               <div className="space-y-1">
-                <Label className="text-xs text-popover-foreground">
+                <Label>
                   {t("headerVarLabel", { var: `{{${slots.headerVar}}}` })}
                 </Label>
                 <Input
                   value={headerText}
                   onChange={(e) => setHeaderText(e.target.value)}
                   placeholder={t("headerValuePlaceholder")}
-                  className="border-border bg-muted text-foreground placeholder:text-muted-foreground"
                 />
               </div>
             )}
             {slots?.bodyVars.map((v, i) => (
               <div key={v} className="space-y-1">
-                <Label className="text-xs text-popover-foreground">{t("bodyVarLabel", { var: `{{${v}}}` })}</Label>
+                <Label>{t("bodyVarLabel", { var: `{{${v}}}` })}</Label>
                 <Input
                   value={params[i] ?? ""}
                   onChange={(e) => {
@@ -292,13 +287,12 @@ export function TemplatePicker({
                     setParams(next);
                   }}
                   placeholder={t("bodyValuePlaceholder", { val: `{{${v}}}` })}
-                  className="border-border bg-muted text-foreground placeholder:text-muted-foreground"
                 />
               </div>
             ))}
             {slots?.urlButtonSlots.map((slot) => (
               <div key={slot.index} className="space-y-1">
-                <Label className="text-xs text-popover-foreground">
+                <Label>
                   {t("urlButtonVarLabel", { text: slot.text, var: "{{1}}" })}
                 </Label>
                 <Input
@@ -310,31 +304,30 @@ export function TemplatePicker({
                     }))
                   }
                   placeholder={t("urlSuffixValuePlaceholder")}
-                  className="border-border bg-muted text-foreground placeholder:text-muted-foreground"
                 />
-                <p className="text-[10px] text-muted-foreground break-all">
+                <p className="text-xs text-muted-foreground break-all">
                   {t("finalUrl", { url: slot.url.replace(/\{\{1\}\}/g, buttonParams[slot.index] || "{{1}}") })}
                 </p>
               </div>
             ))}
           </div>
         )}
-
-        <DialogFooter className="gap-2">
+    </>
+  );
+  const footer = (
+    <>
           {selected ? (
             <>
               <Button
                 variant="outline"
                 onClick={resetSelection}
-                className="border-border text-popover-foreground hover:bg-muted"
               >
-                <ArrowLeft className="h-4 w-4" />
+                <ArrowLeft className="size-4" />
                 {t("back")}
               </Button>
               <Button
                 disabled={!canConfirm}
                 onClick={confirm}
-                className="bg-primary text-primary-foreground hover:bg-primary/90 disabled:opacity-50"
               >
                 {t("send")}
               </Button>
@@ -343,12 +336,43 @@ export function TemplatePicker({
             <Button
               variant="outline"
               onClick={() => handleOpenChange(false)}
-              className="border-border text-popover-foreground hover:bg-muted"
             >
               {t("cancel")}
             </Button>
           )}
-        </DialogFooter>
+    </>
+  );
+
+  if (anchor) {
+    return (
+      <Popover open={open} onOpenChange={handleOpenChange}>
+        <PopoverContent
+          anchor={anchor}
+          side="top"
+          align="start"
+          sideOffset={8}
+          className="w-[min(28rem,calc(100vw-1.5rem))] p-4"
+        >
+          <div>
+            <PopoverTitle>{title}</PopoverTitle>
+            <PopoverDescription>{description}</PopoverDescription>
+          </div>
+          {body}
+          {selected ? <div className="flex justify-end gap-2">{footer}</div> : null}
+        </PopoverContent>
+      </Popover>
+    );
+  }
+
+  return (
+    <Dialog open={open} onOpenChange={handleOpenChange}>
+      <DialogContent className="sm:max-w-lg">
+        <DialogHeader>
+          <DialogTitle>{title}</DialogTitle>
+          <DialogDescription>{description}</DialogDescription>
+        </DialogHeader>
+        {body}
+        <DialogFooter>{footer}</DialogFooter>
       </DialogContent>
     </Dialog>
   );

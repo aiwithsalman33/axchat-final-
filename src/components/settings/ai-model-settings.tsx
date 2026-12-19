@@ -23,6 +23,7 @@ import type { AiProvider } from '@/lib/ai/types';
 import { invalidateAiAccountStatus } from '@/lib/ai/account-status-cache';
 import { Button, buttonVariants } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
+import { ConfirmDialog } from '@/components/ui/confirm-dialog';
 import { IconTile } from '@/components/ui/icon-tile';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
@@ -65,11 +66,13 @@ export function AiModelSettings() {
   const { accountId, accountRole, profileLoading } = useAuth();
   const canEdit = accountRole ? canEditSettings(accountRole) : false;
   const t = useTranslations('Settings.aiConfig');
+  const tUi = useTranslations('UiPrimitives');
 
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
   const [testing, setTesting] = useState(false);
   const [removing, setRemoving] = useState(false);
+  const [confirmRemoveOpen, setConfirmRemoveOpen] = useState(false);
 
   const [configured, setConfigured] = useState(false);
   const [savedProvider, setSavedProvider] = useState<AiProvider | null>(null);
@@ -197,12 +200,16 @@ export function AiModelSettings() {
     }
   };
 
-  const handleRemove = async () => {
-    if (!window.confirm(t('removeConfirm'))) return;
+  const handleRemove = () => {
+    setConfirmRemoveOpen(true);
+  };
+
+  const confirmRemove = async () => {
     setRemoving(true);
     try {
       const res = await fetch('/api/ai/config', { method: 'DELETE' });
       if (res.ok) {
+        setConfirmRemoveOpen(false);
         invalidateAiAccountStatus();
         toast.success(t('removeSuccess'));
         setConfigured(false);
@@ -246,14 +253,14 @@ export function AiModelSettings() {
       <SettingsPanelHead title={t('modelTitle')} description={t('modelDescription')} />
 
       {!canEdit && (
-        <p className="mb-4 rounded-lg border border-border bg-muted/40 px-3 py-2 text-sm text-muted-foreground">
+        <p className="mb-4 rounded-lg border border-border bg-card-2 px-3 py-2 text-sm text-muted-foreground">
           {t('adminOnlyConfig')}
         </p>
       )}
 
       <div className="space-y-5">
         {/* Connection status */}
-        <div className="flex flex-wrap items-center gap-3 rounded-xl bg-card p-4 shadow-card ring-1 ring-border">
+        <div className="flex flex-wrap items-center gap-3 rounded-xl bg-card p-4 ring-1 ring-border">
           <IconTile icon={Cpu} tone={configured ? 'indigo' : 'slate'} size="lg" />
           <div className="min-w-0 flex-1">
             <p className="text-sm font-semibold text-foreground">
@@ -267,8 +274,8 @@ export function AiModelSettings() {
           </div>
           {configured ? (
             <>
-              <span className="inline-flex items-center gap-1.5 rounded-full bg-emerald-50 px-2.5 py-1 text-xs font-medium text-emerald-700 ring-1 ring-emerald-100 ring-inset">
-                <span className="size-1.5 rounded-full bg-emerald-500" aria-hidden />
+              <span className="inline-flex items-center gap-1.5 rounded-full bg-status-good-bg px-2.5 py-1 text-xs font-medium text-status-good-text ring-1 ring-status-good/20 ring-inset">
+                <span className="size-1.5 rounded-full bg-status-good" aria-hidden />
                 {t('statusConnected')}
               </span>
               <Link href="/agents" className={buttonVariants({ variant: 'outline', size: 'sm' })}>
@@ -430,6 +437,16 @@ export function AiModelSettings() {
           </Button>
         </div>
       </div>
+      <ConfirmDialog
+        open={confirmRemoveOpen}
+        onOpenChange={setConfirmRemoveOpen}
+        title={t('remove')}
+        description={t('removeConfirm')}
+        confirmLabel={t('remove')}
+        cancelLabel={tUi('cancel')}
+        busy={removing}
+        onConfirm={() => void confirmRemove()}
+      />
     </div>
   );
 }

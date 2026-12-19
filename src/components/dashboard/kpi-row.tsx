@@ -17,12 +17,9 @@ import { useFormatDuration } from './use-format-duration'
 export function KpiRow({
   data,
   currency,
-  bare = false,
 }: {
   data: DashboardOverview | null
   currency: string
-  /** Render without a frame, inside the caller's card. */
-  bare?: boolean
 }) {
   const t = useTranslations('Dashboard.overview.kpi')
   const format = useFormatter()
@@ -30,7 +27,7 @@ export function KpiRow({
 
   if (!data) {
     return (
-      <KpiPanel busy bare={bare}>
+      <KpiPanel busy>
         {Array.from({ length: 4 }).map((_, i) => (
           <KpiTileSkeleton key={i} />
         ))}
@@ -42,7 +39,7 @@ export function KpiRow({
   const comparisonLabel = t(`vsPrevious.${data.days}`)
 
   return (
-    <KpiPanel bare={bare}>
+    <KpiPanel>
       <KpiTile
         title={t('newConversations')}
         icon={MessageSquarePlus}

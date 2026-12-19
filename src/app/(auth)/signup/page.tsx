@@ -102,15 +102,15 @@ function SignupPageInner() {
   if (success) {
     return (
       <div className="flex min-h-dvh items-center justify-center bg-background px-4 py-10">
-        <Card className="w-full max-w-md rounded-2xl border-border bg-card px-2 py-7 shadow-soft sm:px-4 lg:shadow-none lg:ring-0">
+        <Card className="w-full max-w-md px-2 py-7 sm:px-4 lg:border-0">
           <CardHeader className="items-center text-center">
-            <div className="mb-2 flex h-12 w-12 items-center justify-center rounded-xl bg-primary/10">
-              <CheckCircle className="h-6 w-6 text-primary" />
+            <div className="mb-2 flex h-12 w-12 items-center justify-center rounded-xl bg-primary-soft">
+              <CheckCircle className="size-6 text-link" />
             </div>
-            <CardTitle className="text-2xl font-semibold tracking-tight text-foreground">
+            <CardTitle className="text-2xl">
               {t("checkEmailTitle")}
             </CardTitle>
-            <CardDescription className="text-muted-foreground">
+            <CardDescription>
               {t.rich("checkEmailDesc", {
                 email,
                 strong: (chunks) => (
@@ -120,7 +120,7 @@ function SignupPageInner() {
             </CardDescription>
           </CardHeader>
           <CardContent className="flex flex-col gap-4">
-            <p className="rounded-lg border border-border bg-muted/50 px-4 py-3 text-sm text-muted-foreground">
+            <p className="rounded-lg border border-border bg-card-2 px-4 py-3 text-sm text-muted-foreground">
               {inviteToken ? t("approvalNoteTeam") : t("approvalNote")}
             </p>
             <Link
@@ -132,7 +132,7 @@ function SignupPageInner() {
             >
               <Button
                 variant="outline"
-                className="w-full border-border text-muted-foreground hover:bg-muted hover:text-foreground"
+                className="w-full"
               >
                 {t("backToSignIn")}
               </Button>
@@ -145,26 +145,26 @@ function SignupPageInner() {
 
   return (
     <div className="flex min-h-dvh items-center justify-center bg-background px-4 py-10">
-      <Card className="w-full max-w-md rounded-2xl border-border bg-card px-2 py-7 shadow-soft sm:px-4 lg:shadow-none lg:ring-0">
+      <Card className="w-full max-w-md px-2 py-7 sm:px-4 lg:border-0">
         <CardHeader className="items-center text-center">
           <div className="lg:hidden"><BrandLogo className="mx-auto mb-3 h-12" priority /></div>
-          <CardTitle className="text-2xl font-semibold tracking-tight text-foreground">
+          <CardTitle className="text-2xl">
             {inviteToken ? t("titleJoin") : t("title")}
           </CardTitle>
-          <CardDescription className="text-muted-foreground">
+          <CardDescription>
             {inviteToken ? t("descJoin") : t("desc")}
           </CardDescription>
         </CardHeader>
         <CardContent>
           <form onSubmit={handleSignup} className="flex flex-col gap-4">
             {error && (
-              <div className="rounded-lg border border-status-critical/20 bg-status-critical/10 px-4 py-3 text-sm text-status-critical">
+              <div className="rounded-lg border border-status-critical/20 bg-status-critical-bg px-4 py-3 text-sm text-status-critical-text">
                 {error}
               </div>
             )}
 
             <div className="flex flex-col gap-2">
-              <Label htmlFor="fullName" className="text-muted-foreground">
+              <Label htmlFor="fullName">
                 {t("fullNameLabel")}
               </Label>
               <Input
@@ -174,12 +174,12 @@ function SignupPageInner() {
                 value={fullName}
                 onChange={(e) => setFullName(e.target.value)}
                 required
-                className="bg-card text-foreground placeholder:text-muted-foreground focus-visible:border-primary focus-visible:ring-primary/20"
+                className="focus-visible:border-primary"
               />
             </div>
 
             <div className="flex flex-col gap-2">
-              <Label htmlFor="email" className="text-muted-foreground">
+              <Label htmlFor="email">
                 {t("emailLabel")}
               </Label>
               <Input
@@ -189,12 +189,12 @@ function SignupPageInner() {
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
                 required
-                className="bg-card text-foreground placeholder:text-muted-foreground focus-visible:border-primary focus-visible:ring-primary/20"
+                className="focus-visible:border-primary"
               />
             </div>
 
             <div className="flex flex-col gap-2">
-              <Label htmlFor="password" className="text-muted-foreground">
+              <Label htmlFor="password">
                 {t("passwordLabel")}
               </Label>
               <Input
@@ -204,12 +204,12 @@ function SignupPageInner() {
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
                 required
-                className="bg-card text-foreground placeholder:text-muted-foreground focus-visible:border-primary focus-visible:ring-primary/20"
+                className="focus-visible:border-primary"
               />
             </div>
 
             <div className="flex flex-col gap-2">
-              <Label htmlFor="confirmPassword" className="text-muted-foreground">
+              <Label htmlFor="confirmPassword">
                 {t("confirmPasswordLabel")}
               </Label>
               <Input
@@ -219,7 +219,7 @@ function SignupPageInner() {
                 value={confirmPassword}
                 onChange={(e) => setConfirmPassword(e.target.value)}
                 required
-                className="bg-card text-foreground placeholder:text-muted-foreground focus-visible:border-primary focus-visible:ring-primary/20"
+                className="focus-visible:border-primary"
               />
             </div>
 
@@ -228,7 +228,7 @@ function SignupPageInner() {
             <Button
               type="submit"
               disabled={loading || !captcha.ready}
-              className="mt-2 h-10 w-full bg-primary text-primary-foreground hover:bg-primary/90 disabled:opacity-50"
+              className="mt-2 h-10 w-full"
             >
               {loading ? t("creating") : t("submit")}
             </Button>
@@ -242,7 +242,7 @@ function SignupPageInner() {
                   ? `/login?invite=${encodeURIComponent(inviteToken)}`
                   : "/login"
               }
-              className="text-primary hover:text-primary/80"
+              className="text-link hover:text-primary/80"
             >
               {t("signIn")}
             </Link>

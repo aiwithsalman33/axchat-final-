@@ -93,7 +93,7 @@ function FieldLabel({ htmlFor, id, children }: { htmlFor?: string; id?: string; 
     <label
       id={id}
       htmlFor={htmlFor}
-      className="mb-1.5 block text-[11px] font-semibold tracking-[0.06em] text-muted-foreground uppercase"
+      className="mb-1.5 block text-xs font-semibold text-muted-foreground"
     >
       {children}
     </label>
@@ -116,7 +116,7 @@ function SwitchRow({
   disabled?: boolean;
 }) {
   return (
-    <div className="flex items-center justify-between gap-4 rounded-lg border border-border bg-card-2/60 p-3">
+    <div className="flex items-center justify-between gap-4 rounded-lg border border-border bg-card-2 p-3">
       <div className="min-w-0">
         <label htmlFor={id} className="text-sm font-medium text-foreground">
           {title}
@@ -331,12 +331,12 @@ export function AgentStudio() {
     p === 'openai_compatible' ? t('providerCompatible') : PROVIDER_LABEL[p];
 
   const status: { label: string; tone: string } = !connected
-    ? { label: t('statusNotSetUp'), tone: 'bg-zinc-100 text-zinc-600 ring-zinc-200' }
+    ? { label: t('statusNotSetUp'), tone: 'bg-muted text-muted-foreground ring-border' }
     : saved.isActive && saved.autoReplyEnabled
-      ? { label: t('statusLive'), tone: 'bg-emerald-50 text-emerald-700 ring-emerald-100' }
+      ? { label: t('statusLive'), tone: 'bg-status-good-bg text-status-good-text ring-status-good/20' }
       : saved.isActive
-        ? { label: t('statusDraftsOnly'), tone: 'bg-sky-50 text-sky-700 ring-sky-100' }
-        : { label: t('statusOff'), tone: 'bg-zinc-100 text-zinc-600 ring-zinc-200' };
+        ? { label: t('statusDraftsOnly'), tone: 'bg-status-info-bg text-status-info ring-status-info/20' }
+        : { label: t('statusOff'), tone: 'bg-muted text-muted-foreground ring-border' };
 
   const triggerHint: Record<AiTriggerMode, string> = {
     any: t('triggerAnyHint'),
@@ -348,19 +348,19 @@ export function AgentStudio() {
     <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_340px] lg:items-start">
       <div className="min-w-0 space-y-5">
         {!canEdit ? (
-          <p className="rounded-lg border border-border bg-muted/40 px-3 py-2 text-sm text-muted-foreground">
+          <p className="rounded-lg border border-border bg-card-2 px-3 py-2 text-sm text-muted-foreground">
             {t('adminOnly')}
           </p>
         ) : null}
 
         {/* Status */}
-        <div className="flex flex-wrap items-center gap-4 rounded-xl bg-card p-4 shadow-card ring-1 ring-border">
-          <span className="flex size-12 items-center justify-center rounded-xl bg-primary text-primary-foreground shadow-sm" aria-hidden>
+        <div className="flex flex-wrap items-center gap-4 rounded-xl bg-card p-4 ring-1 ring-border">
+          <span className="flex size-12 items-center justify-center rounded-xl bg-primary text-primary-foreground" aria-hidden>
             <Bot className="size-6" />
           </span>
           <div className="min-w-0 flex-1">
             <div className="flex flex-wrap items-center gap-2">
-              <h2 className="truncate text-base font-semibold text-foreground">
+              <h2 className="truncate text-md font-semibold text-foreground">
                 {form.agentName.trim() || t('unnamed')}
               </h2>
               <span className={cn('inline-flex items-center gap-1.5 rounded-full px-2 py-0.5 text-xs font-medium ring-1 ring-inset', status.tone)}>
@@ -404,9 +404,9 @@ export function AgentStudio() {
               <FieldLabel id="agent-channel-label">{t('channel')}</FieldLabel>
               <div
                 aria-labelledby="agent-channel-label"
-                className="flex h-(--control-h) items-center gap-2 rounded-lg border border-input bg-card-2/60 px-3 text-sm text-foreground"
+                className="flex h-(--control-h) items-center gap-2 rounded-lg border border-input bg-card-2 px-3 text-sm text-foreground"
               >
-                <MessageSquareText className="size-4 text-emerald-600" aria-hidden />
+                <MessageSquareText className="size-4 text-status-good-text" aria-hidden />
                 WhatsApp
               </div>
             </div>
@@ -418,14 +418,14 @@ export function AgentStudio() {
           <SectionCardHeader icon={Cpu} tone="sky" title={t('model')} description={t('modelDesc')} />
           <CardContent>
             {connected ? (
-              <div className="flex flex-wrap items-center gap-3 rounded-lg border border-border bg-card-2/60 p-3">
+              <div className="flex flex-wrap items-center gap-3 rounded-lg border border-border bg-card-2 p-3">
                 <IconTile icon={Cpu} size="md" />
                 <div className="min-w-0 flex-1">
                   <p className="text-sm font-semibold text-foreground">{providerName(model.provider)}</p>
                   <p className="truncate font-mono text-xs text-muted-foreground">{model.model}</p>
                 </div>
-                <span className="inline-flex items-center gap-1.5 rounded-full bg-emerald-50 px-2 py-0.5 text-xs font-medium text-emerald-700 ring-1 ring-emerald-100 ring-inset">
-                  <span className="size-1.5 rounded-full bg-emerald-500" aria-hidden />
+                <span className="inline-flex items-center gap-1.5 rounded-full bg-status-good-bg px-2 py-0.5 text-xs font-medium text-status-good-text ring-1 ring-status-good/20 ring-inset">
+                  <span className="size-1.5 rounded-full bg-status-good" aria-hidden />
                   {t('connected')}
                 </span>
                 {canEdit ? (
@@ -435,9 +435,9 @@ export function AgentStudio() {
                 ) : null}
               </div>
             ) : (
-              <div className="rounded-lg border border-dashed border-border bg-card-2/60 p-4">
+              <div className="rounded-lg border border-dashed border-border bg-card-2 p-4">
                 <p className="flex items-center gap-2 text-sm font-semibold text-foreground">
-                  <AlertCircle className="size-4 text-amber-600" aria-hidden />
+                  <AlertCircle className="size-4 text-status-warning" aria-hidden />
                   {t('noModel')}
                 </p>
                 <p className="mt-1 text-sm text-muted-foreground">
@@ -510,7 +510,7 @@ export function AgentStudio() {
               placeholder={t('instructionsPlaceholder')}
               rows={8}
               disabled={disabled}
-              className="font-mono text-[13px] leading-relaxed"
+              className="font-mono text-2sm leading-relaxed"
             />
             <p className="mt-1.5 text-xs text-muted-foreground">{t('instructionsHint')}</p>
           </CardContent>
@@ -574,10 +574,10 @@ export function AgentStudio() {
         {canEdit && connected ? (
           <div
             className={cn(
-              'flex items-center justify-between gap-3 rounded-xl bg-card/95 p-3 ring-1 ring-border',
+              'flex items-center justify-between gap-3 rounded-xl bg-card p-3 ring-1 ring-border',
               // Floats at the bottom of the screen only while there is
               // something to save.
-              dirty && 'sticky bottom-4 z-10 shadow-pop backdrop-blur',
+              dirty && 'sticky bottom-4 z-10 shadow-pop',
             )}
           >
             <p className="px-1 text-sm text-muted-foreground" aria-live="polite">

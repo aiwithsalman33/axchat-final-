@@ -311,13 +311,13 @@ export function MembersTab() {
   if (loading) {
     return (
       <div className="flex items-center justify-center py-12">
-        <Loader2 className="size-6 animate-spin text-primary" />
+        <Loader2 className="size-6 animate-spin text-link" />
       </div>
     );
   }
 
   return (
-    <section className="animate-in fade-in-50 space-y-6 duration-200">
+    <section className="animate-in fade-in-50 space-y-6 duration-150">
       <SettingsPanelHead
         title={t('title')}
         description={t('description')}
@@ -401,7 +401,7 @@ export function MembersTab() {
                                 alt={member.full_name || t('memberAlt')}
                               />
                             ) : null}
-                            <AvatarFallback className="bg-primary/10 text-sm font-medium text-primary">
+                            <AvatarFallback className="bg-primary-soft text-sm font-medium text-link">
                               {(member.full_name || member.email || 'U')
                                 .charAt(0)
                                 .toUpperCase()}
@@ -427,7 +427,7 @@ export function MembersTab() {
                           {member.full_name || t('unnamed')}
                         </span>
                         {isSelf && (
-                          <Badge className="bg-muted text-muted-foreground border-border text-[10px] uppercase tracking-wide">
+                          <Badge className="bg-muted text-muted-foreground border-border text-xs">
                             {t('you')}
                           </Badge>
                         )}
@@ -472,7 +472,7 @@ export function MembersTab() {
                         }
                       >
                         <SelectTrigger
-                          className="w-32 bg-muted border-border text-foreground"
+                          className="w-32"
                           disabled={isBusy}
                         >
                           <SelectValue>{tRoles(member.role)}</SelectValue>
@@ -519,7 +519,7 @@ export function MembersTab() {
                         size="sm"
                         onClick={() => setRemovingMember(member)}
                         disabled={isBusy}
-                        className="border-status-critical/40 bg-status-critical/10 text-status-critical hover:bg-status-critical/10 hover:border-status-critical/40 hover:text-status-critical"
+                        className="border-status-critical/40 bg-status-critical-bg text-status-critical-text hover:bg-status-critical-bg hover:border-status-critical/40 hover:text-status-critical-text"
                       >
                         <Trash2 className="size-4" />
                       </Button>
@@ -585,7 +585,7 @@ export function MembersTab() {
                             {inv.label || t('untitledInvite')}
                           </span>
                           <span
-                            className={`inline-flex items-center gap-1 rounded-md border px-2 py-0.5 text-[11px] font-medium ${inviteRoleMeta.className}`}
+                            className={`inline-flex items-center gap-1 rounded-md border px-2 py-0.5 text-xs font-medium ${inviteRoleMeta.className}`}
                           >
                             <InviteRoleIcon className="size-3" />
                             {tRoles(inv.role)}
@@ -608,7 +608,7 @@ export function MembersTab() {
                         variant="outline"
                         size="sm"
                         onClick={() => handleRevoke(inv)}
-                        className="border-status-critical/40 bg-status-critical/10 text-status-critical hover:bg-status-critical/10 hover:border-status-critical/40 hover:text-status-critical"
+                        className="border-status-critical/40 bg-status-critical-bg text-status-critical-text hover:bg-status-critical-bg hover:border-status-critical/40 hover:text-status-critical-text"
                       >
                         <MailX className="size-4" />
                         {t('revoke')}
@@ -645,31 +645,30 @@ export function MembersTab() {
           if (!open) setRemovingMember(null);
         }}
       >
-        <DialogContent className="bg-popover border-border sm:max-w-sm">
+        <DialogContent className="sm:max-w-sm">
           <DialogHeader>
-            <DialogTitle className="flex items-center gap-2 text-popover-foreground">
+            <DialogTitle className="flex items-center gap-2">
               <AlertTriangle className="size-4 text-status-warning" />
               {t('removeDialogTitle')}
             </DialogTitle>
-            <DialogDescription className="text-muted-foreground">
+            <DialogDescription>
               {t.rich('removeDialogDesc', { 
                 name: removingMember?.full_name || t('unnamed'),
                 bold: (chunks: React.ReactNode) => <strong>{chunks}</strong>
               })}
             </DialogDescription>
           </DialogHeader>
-          <DialogFooter className="bg-popover border-border">
+          <DialogFooter>
             <Button
               variant="outline"
               onClick={() => setRemovingMember(null)}
-              className="border-border text-muted-foreground hover:bg-muted"
             >
               {t('cancel')}
             </Button>
             <Button
               onClick={handleRemove}
               disabled={!!pendingMemberAction}
-              className="bg-status-critical hover:bg-status-critical/90 text-white"
+              className="bg-status-critical hover:bg-destructive-solid/90 text-white"
             >
               {pendingMemberAction ? (
                 <>

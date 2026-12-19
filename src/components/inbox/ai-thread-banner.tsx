@@ -125,7 +125,7 @@ export function AiThreadBanner({
   return (
     <Banner tone="primary">
       <div className="flex min-w-0 flex-1 items-center gap-1.5">
-        <Bot className="size-4 flex-shrink-0 text-primary" aria-hidden />
+        <Bot className="size-4 flex-shrink-0 text-link" aria-hidden />
         <span className="truncate font-medium text-foreground">
           {t("activeText")}
         </span>
@@ -145,12 +145,12 @@ function Banner({
   children: React.ReactNode;
 }) {
   return (
-    <div className="px-4 pb-3 sm:px-6">
+    <div className="px-3 pb-2 sm:px-4">
       <div
         role="status"
         className={cn(
-          "mx-auto flex max-w-2xl items-center gap-3 rounded-2xl border px-4 py-2.5 text-sm shadow-soft",
-          tone === "primary" ? "border-primary/20 bg-primary-soft" : "border-border bg-card",
+          "flex items-center gap-3 rounded-lg border px-3 py-2 text-2sm",
+          tone === "primary" ? "border-primary-soft-2 bg-primary-soft" : "border-border bg-card",
         )}
       >
         {children}
@@ -175,7 +175,7 @@ function BannerButton({
       type="button"
       onClick={onClick}
       disabled={busy}
-      className="inline-flex h-9 flex-shrink-0 items-center gap-1.5 rounded-xl border border-input bg-card px-3.5 font-semibold text-primary-soft-foreground transition-colors hover:bg-primary-soft disabled:opacity-60"
+      className="inline-flex h-(--control-h-sm) flex-shrink-0 items-center gap-1.5 rounded-lg border border-border bg-card px-3 font-medium text-foreground transition-colors hover:bg-secondary disabled:opacity-60"
     >
       {busy ? (
         <Loader2 className="size-3.5 animate-spin" aria-hidden />

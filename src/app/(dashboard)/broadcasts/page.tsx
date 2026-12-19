@@ -155,7 +155,7 @@ export default function BroadcastsPage() {
     return (
       <div className="space-y-5" aria-busy="true">
         <span className="sr-only">{t('title')}</span>
-        <div className="overflow-hidden rounded-2xl border border-border bg-card shadow-card">
+        <div className="overflow-hidden rounded-xl border border-border bg-card">
           {Array.from({ length: 5 }, (_, i) => (
             <SkeletonRow key={i} className="border-b border-border last:border-0" />
           ))}
@@ -216,7 +216,7 @@ export default function BroadcastsPage() {
             gateReason={tGate('reasons.createBroadcasts')}
             onClick={() => router.push('/broadcasts/new')}
           >
-            <Plus className="h-4 w-4" />
+            <Plus className="size-4" />
             {t('newBroadcast')}
           </GatedButton>
         }
@@ -233,7 +233,7 @@ export default function BroadcastsPage() {
               gateReason={tGate('reasons.createBroadcasts')}
               onClick={() => router.push('/broadcasts/new')}
             >
-              <Plus className="h-4 w-4" />
+              <Plus className="size-4" />
               {t('newBroadcast')}
             </GatedButton>
           }
@@ -249,19 +249,19 @@ export default function BroadcastsPage() {
             label: `${v === 'all' ? t('viewAll') : tStatus(v)} · ${counts[v]}`,
           }))}
         />
-        <div className="overflow-x-auto rounded-2xl border border-border bg-card shadow-card">
+        <div className="overflow-x-auto rounded-xl border border-border bg-card">
           <Table>
             <TableHeader>
-              <TableRow className="border-border hover:bg-transparent">
-                <TableHead className="text-muted-foreground">{t('table.name')}</TableHead>
-                <TableHead className="hidden text-muted-foreground md:table-cell">{t('table.template')}</TableHead>
-                <TableHead className="hidden text-right text-muted-foreground sm:table-cell">
+              <TableRow className="hover:bg-transparent">
+                <TableHead>{t('table.name')}</TableHead>
+                <TableHead className="hidden md:table-cell">{t('table.template')}</TableHead>
+                <TableHead className="hidden text-right sm:table-cell">
                   {t('table.recipients')}
                 </TableHead>
-                <TableHead className="hidden text-muted-foreground lg:table-cell">{t('table.delivery')}</TableHead>
-                <TableHead className="hidden text-muted-foreground lg:table-cell">{t('table.read')}</TableHead>
-                <TableHead className="text-muted-foreground">{t('table.status')}</TableHead>
-                <TableHead className="hidden text-muted-foreground sm:table-cell">{t('table.date')}</TableHead>
+                <TableHead className="hidden lg:table-cell">{t('table.delivery')}</TableHead>
+                <TableHead className="hidden lg:table-cell">{t('table.read')}</TableHead>
+                <TableHead>{t('table.status')}</TableHead>
+                <TableHead className="hidden sm:table-cell">{t('table.date')}</TableHead>
               </TableRow>
             </TableHeader>
             <TableBody>
@@ -277,7 +277,7 @@ export default function BroadcastsPage() {
                 return (
                   <TableRow
                     key={broadcast.id}
-                    className="cursor-pointer border-border hover:bg-muted/50"
+                    className="cursor-pointer"
                     onClick={() => router.push(`/broadcasts/${broadcast.id}`)}
                   >
                     <TableCell className="font-medium text-foreground">
@@ -300,7 +300,7 @@ export default function BroadcastsPage() {
                       <RateCell
                         value={broadcast.read_count}
                         total={broadcast.total_recipients}
-                        color="bg-blue-500"
+                        color="bg-status-info"
                       />
                     </TableCell>
                     <TableCell>

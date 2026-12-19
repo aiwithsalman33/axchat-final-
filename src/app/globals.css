@@ -31,6 +31,10 @@
   --text-2sm--line-height: 1.125rem;
   --text-md: 0.9375rem;
   --text-md--line-height: 1.375rem;
+  /* Page titles and big figures in the app: Tailwind's 2xl, at the 22px step.
+ * Use it where a class list goes through cn(), which drops text-h2. */
+  --text-2xl: 1.375rem;
+  --text-2xl--line-height: 1.75rem;
   --text-display: 2.5rem;
   --text-display--line-height: 3rem;
   --text-display--letter-spacing: -0.025em;
@@ -276,6 +280,7 @@ html[data-mode="light"],
   --chart-4: #d6dcfe;
   --chart-5: #e0e7ff;
   --chart-grid: #eef0f4;
+  --chat: #f6f6f9;
 
   --status-good: #15803d;
   --status-good-text: #15803d;
@@ -303,6 +308,9 @@ html[data-mode="light"],
 /* The marketing site is always dark, whatever the app mode is: these
  * are the shared component tokens (inputs, buttons, menus) inside .mk. */
 .mk {
+  /* Marketing keeps Tailwind's own 2xl. */
+  --text-2xl: 1.5rem;
+  --text-2xl--line-height: 2rem;
   --background: #09090b;
   --foreground: #fafafa;
   --card: #111113;
@@ -399,6 +407,7 @@ html[data-theme="violet"],
   outline-offset: 2px;
 }
 :root [data-focus-inset]:focus-visible,
+:root [role="tab"]:focus-visible,
 :root [role="menu"]:focus-visible,
 :root [role^="menuitem"]:focus-visible {
   outline-offset: -2px;
@@ -631,7 +640,7 @@ html[data-mk-theme="light"]:has(.mk) body {
 }
 /* Deeper stops on white, so the phrase keeps its contrast. */
 html[data-mk-theme="light"] .mk-gradient-text {
-  background-image: linear-gradient(90deg, #4f46e5 0%, #9333ea 55%, #2563eb 100%);
+  background-image: linear-gradient(90deg, #5b4cf5 0%, #9333ea 55%, #2563eb 100%);
 }
 
 /* Mono label above section titles ("eyebrow"). */
@@ -730,14 +739,7 @@ html[data-mode="dark"] .brand-logo-dark { display: block; }
 :root[data-surface="app"] .brand-logo-light { display: block; }
 :root[data-surface="app"] .brand-logo-dark { display: none; }
 
-/* Chat background: the alt surface with a faint dot grid in the accent
-   colour (inbox thread and the AI agent's test phone). */
+/* Chat background (inbox thread and the AI agent's test phone). */
 .chat-wallpaper {
-  background-color: var(--card-2);
-  background-image: radial-gradient(
-    circle at 1px 1px,
-    color-mix(in oklab, var(--primary) 9%, transparent) 1px,
-    transparent 0
-  );
-  background-size: 18px 18px;
+  background-color: var(--chat, var(--card-2));
 }

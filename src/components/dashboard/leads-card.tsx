@@ -1,11 +1,10 @@
 'use client'
 
-import { Target } from 'lucide-react'
+import { ICONS } from '@/components/layout/nav-config'
 import { useEffect, useState } from 'react'
 import Link from 'next/link'
 import { useFormatter, useNow, useTranslations } from 'next-intl'
 
-import { buttonVariants } from '@/components/ui/button'
 import { Card, CardAction, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 import { Skeleton } from '@/components/ui/skeleton'
 import { LeadStatusBadge } from '@/components/leads/lead-status'
@@ -57,14 +56,14 @@ export function LeadsCard() {
   const delta = data && data.prev7 > 0 ? (data.last7 - data.prev7) / data.prev7 : null
 
   return (
-    <Card className="h-full rounded-2xl">
+    <Card className="h-full">
       <CardHeader>
-        <CardTitle className="flex items-center gap-2 font-semibold">
-          <Target className="size-4 text-primary" aria-hidden />
+        <CardTitle className="flex items-center gap-2">
+          <ICONS.leads className="size-4.5 text-muted-foreground" aria-hidden />
           {t('title')}
         </CardTitle>
         <CardAction>
-          <Link href="/leads" className={buttonVariants({ variant: 'ghost', size: 'sm' })}>
+          <Link href="/leads" className="text-2sm font-medium text-link hover:underline">
             {t('viewAll')}
           </Link>
         </CardAction>
@@ -85,7 +84,7 @@ export function LeadsCard() {
                   delta !== null ? (
                     <span
                       className={cn(
-                        Math.round(delta * 100) === 0 ? 'text-muted-foreground' : delta > 0 ? 'text-status-good-text' : 'text-status-critical',
+                        Math.round(delta * 100) === 0 ? 'text-muted-foreground' : delta > 0 ? 'text-status-good-text' : 'text-status-critical-text',
                       )}
                     >
                       {/* The figure is short enough for a third of the card;
@@ -117,7 +116,7 @@ export function LeadsCard() {
               />
             </dl>
             {data.newCount > 0 ? (
-              <Link href="/leads?status=new" className="block text-sm text-primary hover:underline">
+              <Link href="/leads?status=new" className="block text-sm text-link hover:underline">
                 {t('awaiting', { count: data.newCount })}
               </Link>
             ) : null}
@@ -127,7 +126,7 @@ export function LeadsCard() {
               <ul className="divide-y divide-border">
                 {data.latest.map((l) => (
                   <li key={l.id}>
-                    <Link href={`/leads?lead=${l.id}`} className="flex items-center gap-2 py-2 text-sm hover:text-primary">
+                    <Link href={`/leads?lead=${l.id}`} className="flex items-center gap-2 py-2 text-sm hover:text-link">
                       <span className="min-w-0 flex-1 truncate font-medium">{l.full_name ?? l.phone ?? l.email ?? tl('noName')}</span>
                       <LeadStatusBadge status={l.status} />
                       <span className="shrink-0 text-xs text-muted-foreground">{format.relativeTime(new Date(l.created_time), now)}</span>
@@ -147,7 +146,7 @@ function Figure({ label, value, hint }: { label: string; value: string; hint?: R
   return (
     <div className="min-w-0">
       <dt className="text-xs text-muted-foreground">{label}</dt>
-      <dd className="text-xl font-semibold tabular-nums">{value}</dd>
+      <dd className="text-2xl font-semibold tabular-nums">{value}</dd>
       {hint ? <dd className="truncate text-xs font-medium">{hint}</dd> : null}
     </div>
   )

@@ -134,7 +134,7 @@ export function BrandingReviewCard({ item }: { item: BrandingReviewItem }) {
         <p className="truncate font-semibold text-foreground">{item.workspaceName}</p>
         <p className="truncate text-muted-foreground">
           Owner:{' '}
-          <Link href={`/admin/users/${item.ownerUserId}`} className="text-primary hover:underline">
+          <Link href={`/admin/users/${item.ownerUserId}`} className="text-link hover:underline">
             {item.ownerEmail ?? 'Owner'}
           </Link>
         </p>

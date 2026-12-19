@@ -26,7 +26,7 @@ export function FeatureCard({
   return (
     <div
       className={cn(
-        'mk-lift border-mk-border flex flex-col rounded-2xl border bg-mk-surface p-6',
+        'mk-lift border-mk-border flex flex-col rounded-xl border bg-mk-surface p-6',
         className
       )}
     >
@@ -66,7 +66,7 @@ export function ToolCard({
   return (
     <Link
       href={href}
-      className="mk-lift group border-mk-border flex flex-col rounded-2xl border bg-mk-surface p-6"
+      className="mk-lift group border-mk-border flex flex-col rounded-xl border bg-mk-surface p-6"
     >
       <span className="border-mk-border text-mk-heading inline-flex h-9 w-9 items-center justify-center rounded-lg border">
         <Icon aria-hidden className="h-4 w-4" />
@@ -82,7 +82,7 @@ export function ToolCard({
 
 export function FaqAccordion({ items }: { items: { q: string; a: string }[] }) {
   return (
-    <div className="divide-mk-border border-mk-border mx-auto max-w-3xl divide-y rounded-2xl border bg-mk-surface">
+    <div className="divide-mk-border border-mk-border mx-auto max-w-3xl divide-y rounded-xl border bg-mk-surface">
       {items.map((it) => (
         <details key={it.q} className="group px-5 py-1 sm:px-6">
           <summary className="text-mk-heading flex cursor-pointer list-none items-center justify-between gap-4 py-4 text-left font-medium [&::-webkit-details-marker]:hidden">

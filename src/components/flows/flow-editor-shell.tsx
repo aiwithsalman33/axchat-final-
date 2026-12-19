@@ -9,7 +9,7 @@
  *   - A segmented Canvas / List control on the left of the mode row.
  *   - A node-type legend on the right so the canvas's per-type colors
  *     are decodable at a glance.
- *   - The active view is mounted inside a rounded "stage" that owns its
+ * - The active view is mounted inside a rounded-sm "stage" that owns its
  *     own scroll/overflow, so the canvas can fill available height and
  *     the list scrolls internally.
  *
@@ -112,13 +112,13 @@ export function FlowEditorShell({ initialFlow, initialNodes }: Props) {
               <SegButton
                 active={effectiveView === "canvas"}
                 onClick={() => choose("canvas")}
-                icon={<GitFork className="h-3.5 w-3.5" />}
+                icon={<GitFork className="size-4" />}
                 label={t("canvasView")}
               />
               <SegButton
                 active={effectiveView === "list"}
                 onClick={() => choose("list")}
-                icon={<List className="h-3.5 w-3.5" />}
+                icon={<List className="size-4" />}
                 label={t("listView")}
               />
             </div>
@@ -126,7 +126,7 @@ export function FlowEditorShell({ initialFlow, initialNodes }: Props) {
               {LEGEND_TYPES.map((t_type) => (
                 <span
                   key={t_type}
-                  className="inline-flex items-center gap-1.5 text-[11.5px] text-muted-foreground"
+                  className="inline-flex items-center gap-1.5 text-xs text-muted-foreground"
                 >
                   <span
                     className="h-2.5 w-2.5 rounded-full"
@@ -198,9 +198,9 @@ function SegButton({
       onClick={onClick}
       aria-pressed={active}
       className={cn(
-        "inline-flex items-center gap-1.5 rounded-md px-3 py-1.5 text-[12.5px] font-medium transition-colors",
+        "inline-flex items-center gap-1.5 rounded-md px-3 py-1.5 text-xs font-medium transition-colors",
         active
-          ? "bg-card text-foreground shadow-sm"
+          ? "bg-card text-foreground"
           : "text-muted-foreground hover:text-foreground",
       )}
     >

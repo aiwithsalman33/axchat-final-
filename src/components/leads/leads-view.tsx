@@ -12,6 +12,7 @@ import { Badge } from '@/components/ui/badge'
 import { Button, buttonVariants } from '@/components/ui/button'
 import { Card } from '@/components/ui/card'
 import { Checkbox } from '@/components/ui/checkbox'
+import { ConfirmDialog } from '@/components/ui/confirm-dialog'
 import { EmptyState } from '@/components/ui/empty-state'
 import { ErrorState } from '@/components/ui/error-state'
 import { Input } from '@/components/ui/input'
@@ -95,6 +96,7 @@ function rangeFrom(range: Range): string | null {
  */
 export function LeadsView() {
   const t = useTranslations('Leads')
+  const tUi = useTranslations('UiPrimitives')
   const tErr = useTranslations('Api.meta.errors')
   const format = useFormatter()
   const now = useNow({ updateInterval: 60_000 })
@@ -125,7 +127,23 @@ export function LeadsView() {
   const [search, setSearch] = useState(q)
   const [busy, setBusy] = useState(false)
   const [addOpen, setAddOpen] = useState(false)
+  const [confirmMessage, setConfirmMessage] = useState<string | null>(null)
+  const confirmResolverRef = useRef<((ok: boolean) => void) | null>(null)
   const requestRef = useRef(0)
+
+  const askConfirm = useCallback((message: string) => {
+    setConfirmMessage(message)
+    return new Promise<boolean>((resolve) => {
+      confirmResolverRef.current = resolve
+    })
+  }, [])
+
+  const closeConfirm = useCallback((ok: boolean) => {
+    setConfirmMessage(null)
+    const resolve = confirmResolverRef.current
+    confirmResolverRef.current = null
+    resolve?.(ok)
+  }, [])
 
   const setParams = useCallback(
     (patch: Record<string, string | null>) => {
@@ -295,7 +313,7 @@ export function LeadsView() {
 
   /** Owner/admin: delete leads (their contacts and chats are kept). */
   const deleteLeads = async (ids: string[]) => {
-    if (ids.length === 0 || !window.confirm(t('delete.confirm', { count: ids.length }))) return false
+    if (ids.length === 0 || !(await askConfirm(t('delete.confirm', { count: ids.length })))) return false
     setBusy(true)
     try {
       const res = await fetch('/api/leads', {
@@ -396,10 +414,10 @@ export function LeadsView() {
       <Tabs value={source ?? 'all'} onValueChange={(v) => setParams({ source: v === 'all' ? null : String(v) })}>
         <TabsList aria-label={t('tabs.label')}>
           {SOURCE_TABS.map((k) => (
-            <TabsTrigger key={k} value={k} className="group gap-1.5 px-3">
+            <TabsTrigger key={k} value={k} className="group gap-1.5">
               {t(`tabs.${k}`)}
               {data?.counts ? (
-                <span className="rounded-full bg-muted px-1.5 text-[11px] font-semibold text-muted-foreground tabular-nums group-data-active:bg-primary group-data-active:text-primary-foreground">
+                <span className="text-xs font-medium tabular-nums text-muted-foreground group-data-active:text-link">
                   {data.counts[k].toLocaleString()}
                 </span>
               ) : null}
@@ -409,7 +427,7 @@ export function LeadsView() {
       </Tabs>
 
       {/* Filters: one toolbar card above the list (two columns on phones) */}
-      <div className="flex flex-wrap items-center gap-2 rounded-xl bg-card p-3 shadow-card ring-1 ring-border">
+      <div className="flex flex-wrap items-center gap-2 rounded-xl border border-border bg-card p-3">
         <div className="relative w-full sm:w-64">
           <Search className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-muted-foreground" aria-hidden />
           <Input
@@ -555,7 +573,7 @@ export function LeadsView() {
             <X aria-hidden /> {t('filters.clear')}
           </Button>
         ) : null}
-        <div className="ml-auto flex items-center gap-3 text-xs text-muted-foreground">
+        <div className="flex flex-wrap items-center gap-2 text-xs sm:ml-auto sm:gap-3 text-muted-foreground">
           {backfilling ? (
             <span className="inline-flex items-center gap-1.5">
               <Loader2 className="size-3.5 animate-spin" aria-hidden /> {t('backfill.running')}
@@ -578,9 +596,9 @@ export function LeadsView() {
       {syncFailure ? (
         <div
           role="alert"
-          className="flex flex-wrap items-start gap-2 rounded-xl border border-amber-300 bg-amber-50 px-3 py-2 text-sm text-amber-900 dark:border-amber-500/40 dark:bg-amber-500/10 dark:text-amber-200"
+          className="flex flex-wrap items-start gap-2 rounded-xl bg-status-warning-bg px-4 py-3 text-sm text-foreground"
         >
-          <CircleAlert className="mt-0.5 size-4 shrink-0" aria-hidden />
+          <CircleAlert className="mt-0.5 size-4 shrink-0 text-status-warning" aria-hidden />
           <span className="flex-1">
             {t('syncError', {
               page: syncFailure.name ?? syncFailure.pageId,
@@ -599,7 +617,7 @@ export function LeadsView() {
 
       {/* Bulk actions */}
       {someChecked && data?.canEdit ? (
-        <div className="flex flex-wrap items-center gap-2 rounded-xl border border-border bg-primary-soft/40 px-3 py-2">
+        <div className="flex flex-wrap items-center gap-2 rounded-xl border border-primary-soft-2 bg-primary-soft px-4 py-2">
           <span className="text-sm font-medium">{t('bulk.selected', { count: selected.size })}</span>
           <LeadStatusSelect
             value={null}
@@ -656,7 +674,7 @@ export function LeadsView() {
         </div>
       ) : null}
 
-      <Card className="rounded-2xl py-0">
+      <Card className="py-0">
         {!data ? (
           <div className="space-y-2 p-4">
             {Array.from({ length: 6 }).map((_, i) => (
@@ -758,7 +776,7 @@ export function LeadsView() {
                       <div className="min-w-0">
                         <button
                           type="button"
-                          className="block max-w-full truncate text-left font-medium text-foreground hover:underline focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
+                          className="block max-w-full truncate text-left font-medium text-foreground hover:underline"
                           onClick={(e) => {
                             e.stopPropagation()
                             setParams({ lead: l.id })
@@ -769,7 +787,7 @@ export function LeadsView() {
                         <span className="block truncate text-xs text-muted-foreground">
                           {[l.phone ?? l.phone_raw, l.email].filter(Boolean).join(' · ') || t('noContactDetails')}
                           {!l.phone && !l.phone_raw && l.email ? (
-                            <span className="ms-1.5 rounded bg-status-warning-bg px-1 py-px text-[10px] font-medium text-status-warning">{t('noPhone')}</span>
+                            <span className="ms-1.5 rounded-sm bg-status-warning-bg px-1 py-px text-xs font-medium text-status-warning">{t('noPhone')}</span>
                           ) : null}
                         </span>
                       </div>
@@ -846,6 +864,15 @@ export function LeadsView() {
         }}
       />
       {addDialog}
+      <ConfirmDialog
+        open={Boolean(confirmMessage)}
+        onOpenChange={(open) => !open && closeConfirm(false)}
+        title={t('delete.action')}
+        description={confirmMessage ?? undefined}
+        confirmLabel={t('delete.action')}
+        cancelLabel={tUi('cancel')}
+        onConfirm={() => closeConfirm(true)}
+      />
     </div>
   )
 }

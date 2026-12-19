@@ -53,11 +53,11 @@ export function WorkspaceThemeSettings({
         <style dangerouslySetInnerHTML={{ __html: brandThemeCss(picked) }} />
       ) : null}
       <CardHeader>
-        <CardTitle className="flex items-center gap-2 text-foreground">
-          <Palette className="size-4 text-primary" />
+        <CardTitle className="flex items-center gap-2">
+          <Palette className="size-4 text-link" />
           {t('cardTitle')}
         </CardTitle>
-        <CardDescription className="text-muted-foreground">{t('cardDesc')}</CardDescription>
+        <CardDescription>{t('cardDesc')}</CardDescription>
       </CardHeader>
       <CardContent className="space-y-5">
         <div className="grid gap-2 sm:max-w-sm">
@@ -123,7 +123,7 @@ export function WorkspaceThemeSettings({
           <span className="rounded-full bg-primary-soft px-2.5 py-0.5 text-xs font-medium text-primary-soft-foreground">
             {t('sampleBadge')}
           </span>
-          <span className="text-sm font-medium text-primary underline-offset-2 hover:underline">{t('sampleLink')}</span>
+          <span className="text-sm font-medium text-link underline-offset-2 hover:underline">{t('sampleLink')}</span>
         </div>
 
         {lowContrast ? (

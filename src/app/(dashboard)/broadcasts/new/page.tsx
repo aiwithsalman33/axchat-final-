@@ -169,7 +169,7 @@ export default function NewBroadcastPage() {
       />
 
       {/* Steps: an ordered list; the current one is aria-current. */}
-      <ol className="flex items-center gap-2 rounded-2xl border border-border bg-card p-3 shadow-card sm:gap-3 sm:px-5">
+      <ol className="flex items-center gap-2 rounded-xl border border-border bg-card p-3 sm:gap-3 sm:px-5">
         {steps.map((step, index) => {
           const isActive = index === currentStep;
           const isCompleted = index < currentStep;
@@ -206,9 +206,9 @@ export default function NewBroadcastPage() {
       </ol>
 
       {/* Step Content */}
-      <div className="relative min-h-[400px] rounded-2xl border border-border bg-card p-5 shadow-card sm:p-6">
+      <div className="relative min-h-[400px] rounded-xl border border-border bg-card p-5 sm:p-6">
         <div
-          className="transition-all duration-300 ease-in-out"
+          className="transition-colors duration-150 ease-in-out"
           style={{
             opacity: isProcessing ? 0.6 : 1,
             pointerEvents: isProcessing ? 'none' : 'auto',

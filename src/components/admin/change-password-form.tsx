@@ -34,19 +34,19 @@ export function ChangePasswordForm({ minLength }: { minLength: number }) {
     <form onSubmit={submit} className="space-y-3">
       <div className="space-y-1.5">
         <Label htmlFor="current-password">Current password</Label>
-        <Input id="current-password" type="password" autoComplete="current-password" value={current} onChange={(e) => setCurrent(e.target.value)} className="h-9" required />
+        <Input id="current-password" type="password" autoComplete="current-password" value={current} onChange={(e) => setCurrent(e.target.value)} required />
       </div>
       <div className="grid gap-3 sm:grid-cols-2">
         <div className="space-y-1.5">
           <Label htmlFor="new-password">New password</Label>
-          <Input id="new-password" type="password" autoComplete="new-password" value={next} onChange={(e) => setNext(e.target.value)} minLength={minLength} maxLength={128} className="h-9" required />
+          <Input id="new-password" type="password" autoComplete="new-password" value={next} onChange={(e) => setNext(e.target.value)} minLength={minLength} maxLength={128} required />
         </div>
         <div className="space-y-1.5">
           <Label htmlFor="confirm-password">Confirm new password</Label>
-          <Input id="confirm-password" type="password" autoComplete="new-password" value={confirm} onChange={(e) => setConfirm(e.target.value)} aria-invalid={mismatch || undefined} className="h-9" required />
+          <Input id="confirm-password" type="password" autoComplete="new-password" value={confirm} onChange={(e) => setConfirm(e.target.value)} aria-invalid={mismatch || undefined} required />
         </div>
       </div>
-      {mismatch ? <p className="text-xs text-status-critical">The new passwords don&apos;t match.</p> : null}
+      {mismatch ? <p className="text-xs text-status-critical-text">The new passwords don&apos;t match.</p> : null}
       <Button type="submit" disabled={pending || !current || next.length < minLength || next !== confirm}>
         <KeyRound /> {pending ? 'Saving…' : 'Change password'}
       </Button>

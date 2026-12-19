@@ -2,10 +2,10 @@
 
 import Link from 'next/link'
 import type { ReactNode } from 'react'
-import { AlertTriangle, CheckCircle2, XCircle, Megaphone } from 'lucide-react'
+import { AlertTriangle, CheckCircle2, XCircle } from 'lucide-react'
 import { useFormatter, useTranslations } from 'next-intl'
 
-import { buttonVariants } from '@/components/ui/button'
+import { ICONS } from '@/components/layout/nav-config'
 import {
   Card,
   CardAction,
@@ -31,7 +31,7 @@ const STATUS_ICON = {
 const STATUS_CLASS: Record<Tone, string> = {
   good: 'text-status-good-text',
   warning: 'text-status-warning',
-  critical: 'text-status-critical',
+  critical: 'text-status-critical-text',
   muted: 'text-muted-foreground',
 }
 
@@ -64,15 +64,15 @@ export function CampaignsCard({ data, compact = false }: { data: DashboardOvervi
   const success = c ? ratio(c.automationRuns - c.automationFailed, c.automationRuns) : null
 
   return (
-    <Card className="h-full rounded-2xl">
+    <Card className="h-full">
       <CardHeader>
-        <CardTitle className="flex items-center gap-2 font-semibold">
-          <Megaphone className="size-4 text-primary" aria-hidden />
+        <CardTitle className="flex items-center gap-2">
+          <ICONS.broadcasts className="size-4.5 text-muted-foreground" aria-hidden />
           {t('title')}
         </CardTitle>
         {compact ? null : <CardDescription>{t('description')}</CardDescription>}
         <CardAction>
-          <Link href="/broadcasts" className={buttonVariants({ variant: 'ghost', size: 'sm' })}>
+          <Link href="/broadcasts" className="text-2sm font-medium text-link hover:underline">
             {t('link')}
           </Link>
         </CardAction>
@@ -85,7 +85,7 @@ export function CampaignsCard({ data, compact = false }: { data: DashboardOvervi
             {b ? (
               <Link
                 href={`/broadcasts/${b.id}`}
-                className="block rounded-lg pb-3 hover:opacity-90 focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
+                className="block rounded-lg pb-3"
               >
                 <div className="flex items-baseline justify-between gap-3 text-sm">
                   <span className="truncate font-medium text-foreground">{b.name}</span>
@@ -96,14 +96,14 @@ export function CampaignsCard({ data, compact = false }: { data: DashboardOvervi
                     })}
                   </span>
                 </div>
-                <dl className="mt-2 grid grid-cols-4 gap-0.5 overflow-hidden rounded-lg text-xs">
+                <dl className="mt-2 grid grid-cols-4 divide-x divide-border overflow-hidden rounded-lg border border-border text-xs">
                   {[
                     { label: t('delivered'), value: format.number(b.delivered) },
                     { label: t('read'), value: percent(ratio(b.read, b.delivered)) },
                     { label: t('replied'), value: percent(ratio(b.replied, b.delivered)) },
                     { label: t('failed'), value: format.number(b.failed) },
                   ].map((s) => (
-                    <div key={s.label} className="bg-muted/60 px-2 py-1.5">
+                    <div key={s.label} className="px-2 py-1.5">
                       <dd className="text-sm font-semibold text-foreground tabular-nums">{s.value}</dd>
                       <dt className="text-muted-foreground">{s.label}</dt>
                     </div>

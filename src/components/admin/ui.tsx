@@ -73,10 +73,10 @@ export function Panel({
 type Tone = 'primary' | 'good' | 'warning' | 'critical' | 'neutral';
 
 const ICON_TONE: Record<Tone, string> = {
-  primary: 'bg-primary/12 text-primary',
-  good: 'bg-status-good/12 text-status-good',
-  warning: 'bg-status-warning/15 text-status-warning',
-  critical: 'bg-status-critical/12 text-status-critical',
+  primary: 'bg-primary-soft text-link',
+  good: 'bg-status-good-bg text-status-good-text',
+  warning: 'bg-status-warning-bg text-status-warning',
+  critical: 'bg-status-critical-bg text-status-critical-text',
   neutral: 'bg-muted text-muted-foreground',
 };
 
@@ -104,7 +104,7 @@ export function StatTile({
           <Icon className="size-4" />
         </span>
       </div>
-      <p className="text-2xl leading-none font-semibold tracking-tight text-foreground tabular-nums">
+      <p className="text-2xl leading-none font-semibold text-foreground tabular-nums">
         {typeof value === 'number' ? fmtNumber(value) : value}
       </p>
       {change || hint ? (
@@ -125,9 +125,9 @@ function ChangeBadge({ current, previous }: { current: number; previous: number 
       className={cn(
         'inline-flex items-center gap-0.5 rounded-md px-1.5 py-0.5 font-medium tabular-nums',
         c.trend === 'up'
-          ? 'bg-status-good/12 text-status-good'
+          ? 'bg-status-good-bg text-status-good-text'
           : c.trend === 'down'
-            ? 'bg-status-critical/12 text-status-critical'
+            ? 'bg-status-critical-bg text-status-critical-text'
             : 'bg-muted text-muted-foreground'
       )}
     >
@@ -140,7 +140,7 @@ function ChangeBadge({ current, previous }: { current: number; previous: number 
   );
 }
 
-const PILL = 'inline-flex items-center gap-1 rounded-full border px-2 py-0.5 text-[11px] font-medium whitespace-nowrap';
+const PILL = 'inline-flex items-center gap-1 rounded-md border px-2 py-0.5 text-xs font-medium whitespace-nowrap';
 
 export function StatusPill({
   verified,
@@ -156,7 +156,7 @@ export function StatusPill({
 }) {
   if (disabled)
     return (
-      <span className={cn(PILL, 'border-status-critical/30 bg-status-critical/10 text-status-critical')}>
+      <span className={cn(PILL, 'border-status-critical/30 bg-status-critical-bg text-status-critical-text')}>
         <Ban className="size-3" /> Disabled
       </span>
     );
@@ -171,18 +171,18 @@ export function StatusPill({
     );
   if (verified && !approved)
     return (
-      <span className={cn(PILL, 'border-status-warning/30 bg-status-warning/10 text-status-warning')}>
+      <span className={cn(PILL, 'border-status-warning/30 bg-status-warning-bg text-status-warning')}>
         <Clock className="size-3" /> Needs approval
       </span>
     );
   if (verified)
     return (
-      <span className={cn(PILL, 'border-status-good/30 bg-status-good/10 text-status-good')}>
+      <span className={cn(PILL, 'border-status-good/30 bg-status-good-bg text-status-good-text')}>
         <BadgeCheck className="size-3" /> Verified
       </span>
     );
   return (
-    <span className={cn(PILL, 'border-status-warning/30 bg-status-warning/10 text-status-warning')}>
+    <span className={cn(PILL, 'border-status-warning/30 bg-status-warning-bg text-status-warning')}>
       <Clock className="size-3" /> Pending
     </span>
   );
@@ -190,7 +190,7 @@ export function StatusPill({
 
 export function AdminPill() {
   return (
-    <span className={cn(PILL, 'border-primary/30 bg-primary/10 text-primary')}>
+    <span className={cn(PILL, 'border-primary/30 bg-primary-soft text-link')}>
       <ShieldCheck className="size-3" /> Admin
     </span>
   );
@@ -199,7 +199,7 @@ export function AdminPill() {
 export function RolePill({ role }: { role: string | null }) {
   if (!role) return <span className="text-muted-foreground">—</span>;
   return (
-    <span className={cn(PILL, 'border-border bg-muted/60 text-foreground capitalize')}>{role}</span>
+    <span className={cn(PILL, 'border-border bg-card-2 text-foreground capitalize')}>{role}</span>
   );
 }
 
@@ -217,7 +217,7 @@ export function UserAvatar({
       aria-hidden
       className={cn(
         'flex shrink-0 items-center justify-center rounded-full bg-muted font-semibold text-foreground ring-1 ring-border',
-        size === 'sm' && 'size-7 text-[11px]',
+        size === 'sm' && 'size-7 text-xs',
         size === 'md' && 'size-9 text-xs',
         size === 'lg' && 'size-14 text-lg'
       )}

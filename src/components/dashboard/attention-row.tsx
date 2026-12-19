@@ -19,7 +19,7 @@ const DOT: Record<Tone, string> = {
 }
 
 const ITEM_CLASS =
-  'inline-flex h-8 items-center gap-2 rounded-md border border-border bg-background px-2.5 text-sm text-foreground transition-colors hover:bg-muted focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none'
+  'inline-flex min-h-8 items-center gap-2 rounded-lg border border-border bg-card px-3 py-1 text-left text-2sm font-medium text-foreground transition-colors hover:bg-secondary'
 
 function Item({ tone, children }: { tone: Tone; children: ReactNode }) {
   return (
@@ -51,9 +51,9 @@ export function AttentionRow({ data, now }: { data: DashboardOverview | null; no
   return (
     <section
       aria-label={t('title')}
-      className="flex flex-wrap items-center gap-2 rounded-xl border border-border bg-card px-3 py-2.5"
+      className="flex flex-wrap items-center gap-2 rounded-xl border border-border bg-card px-5 py-3"
     >
-      <h2 className="px-1 text-sm font-medium text-muted-foreground">{t('title')}</h2>
+      <h2 className="mr-2 text-sm font-semibold text-foreground">{t('title')}</h2>
       {a.waiting > 0 ? (
         <Link href="/inbox?filter=waiting" className={ITEM_CLASS}>
           <Item tone={a.waitingOverTarget > 0 ? 'critical' : 'serious'}>

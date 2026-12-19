@@ -4,7 +4,6 @@ import Link from 'next/link'
 import { Bot, Users } from 'lucide-react'
 import { useFormatter, useTranslations } from 'next-intl'
 
-import { buttonVariants } from '@/components/ui/button'
 import { Avatar, AvatarBadge, AvatarFallback, AvatarImage } from '@/components/ui/avatar'
 import {
   Card,
@@ -25,7 +24,7 @@ import { useFormatDuration } from './use-format-duration'
 const PRESENCE_CLASS: Record<PresenceStatus, string> = {
   online: 'bg-status-good',
   away: 'bg-status-warning',
-  offline: 'bg-muted-foreground/50',
+  offline: 'bg-input',
 }
 
 export function TeamCard({ data, now }: { data: DashboardOverview | null; now: number }) {
@@ -37,30 +36,30 @@ export function TeamCard({ data, now }: { data: DashboardOverview | null; now: n
   const target = data?.replyTargetMinutes ?? 5
 
   return (
-    <Card className="h-full rounded-2xl">
+    <Card className="h-full">
       <CardHeader>
-        <CardTitle className="flex items-center gap-2 font-semibold">
-          <Users className="size-4 text-primary" aria-hidden />
+        <CardTitle className="flex items-center gap-2">
+          <Users className="size-4.5 text-muted-foreground" aria-hidden />
           {t('title')}
         </CardTitle>
         <CardDescription>{t('description')}</CardDescription>
         <CardAction>
-          <Link href="/settings?tab=members" className={buttonVariants({ variant: 'ghost', size: 'sm' })}>
+          <Link href="/settings?tab=members" className="text-2sm font-medium text-link hover:underline">
             {t('link')}
           </Link>
         </CardAction>
       </CardHeader>
-      <CardContent className="px-2">
+      <CardContent className="px-3">
         {!data ? (
           <Skeleton className="mx-2 h-40" />
         ) : (
           <Table>
             <TableHeader>
               <TableRow>
-                <TableHead>{t('member')}</TableHead>
-                <TableHead className="text-right">{t('open')}</TableHead>
-                <TableHead className="text-right">{t('replies')}</TableHead>
-                <TableHead className="text-right">{t('median')}</TableHead>
+                <TableHead className="px-2">{t('member')}</TableHead>
+                <TableHead className="px-2 text-right">{t('open')}</TableHead>
+                <TableHead className="px-2 text-right">{t('replies')}</TableHead>
+                <TableHead className="px-2 text-right">{t('median')}</TableHead>
               </TableRow>
             </TableHeader>
             <TableBody>
@@ -69,21 +68,21 @@ export function TeamCard({ data, now }: { data: DashboardOverview | null; now: n
                 const name = m.name || t('teammate')
                 return (
                   <TableRow key={m.userId}>
-                    <TableCell>
+                    <TableCell className="px-2">
                       <div className="flex min-w-0 items-center gap-2">
                         <Avatar size="sm">
                           {m.avatarUrl ? <AvatarImage src={m.avatarUrl} alt="" /> : null}
-                          <AvatarFallback className="text-[10px]">{initialsOf(name)}</AvatarFallback>
+                          <AvatarFallback className="text-xs">{initialsOf(name)}</AvatarFallback>
                           <AvatarBadge className={PRESENCE_CLASS[presence]} />
                         </Avatar>
                         <span className="truncate">{name}</span>
                         <span className="sr-only">{t(`presence.${presence}`)}</span>
                       </div>
                     </TableCell>
-                    <TableCell className="text-right tabular-nums">
+                    <TableCell className="px-2 text-right tabular-nums">
                       <span className="inline-flex items-center gap-2">
                         {format.number(m.open)}
-                        <span className="hidden h-1.5 w-10 overflow-hidden rounded-full bg-muted sm:inline-block">
+                        <span className="hidden h-1.5 w-10 overflow-hidden rounded-full bg-secondary sm:max-xl:inline-block">
                           <span
                             className="block h-full rounded-full bg-foreground/60"
                             style={{ width: `${(m.open / maxOpen) * 100}%` }}
@@ -91,10 +90,10 @@ export function TeamCard({ data, now }: { data: DashboardOverview | null; now: n
                         </span>
                       </span>
                     </TableCell>
-                    <TableCell className="text-right tabular-nums">{format.number(m.replies)}</TableCell>
+                    <TableCell className="px-2 text-right tabular-nums">{format.number(m.replies)}</TableCell>
                     <TableCell
                       className={cn(
-                        'text-right tabular-nums',
+                        'px-2 text-right tabular-nums',
                         m.medianMinutes != null && m.medianMinutes > target && 'text-status-serious',
                       )}
                     >
@@ -105,19 +104,19 @@ export function TeamCard({ data, now }: { data: DashboardOverview | null; now: n
               })}
               {data.replies.ai.replies > 0 ? (
                 <TableRow>
-                  <TableCell>
+                  <TableCell className="px-2">
                     <div className="flex items-center gap-2">
                       <Avatar size="sm">
-                        <AvatarFallback className="bg-primary-soft text-primary">
-                          <Bot className="size-3" />
+                        <AvatarFallback className="bg-secondary text-foreground/75">
+                          <Bot className="size-4" />
                         </AvatarFallback>
                       </Avatar>
                       {t('ai')}
                     </div>
                   </TableCell>
-                  <TableCell className="text-right text-muted-foreground">{t('none')}</TableCell>
-                  <TableCell className="text-right tabular-nums">{format.number(data.replies.ai.replies)}</TableCell>
-                  <TableCell className="text-right tabular-nums">
+                  <TableCell className="px-2 text-right text-muted-foreground">{t('none')}</TableCell>
+                  <TableCell className="px-2 text-right tabular-nums">{format.number(data.replies.ai.replies)}</TableCell>
+                  <TableCell className="px-2 text-right tabular-nums">
                     {data.replies.ai.medianMinutes == null ? t('none') : formatDuration(data.replies.ai.medianMinutes)}
                   </TableCell>
                 </TableRow>

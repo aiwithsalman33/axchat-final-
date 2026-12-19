@@ -61,7 +61,7 @@ export function ResponsesSummary({
     return (
       <div className="grid gap-4 lg:grid-cols-2">
         {Array.from({ length: 4 }).map((_, i) => (
-          <Skeleton key={i} className="h-48 rounded-2xl" />
+          <Skeleton key={i} className="h-48 rounded-xl" />
         ))}
       </div>
     )
@@ -80,7 +80,7 @@ export function ResponsesSummary({
       ) : null}
       <div className="grid gap-4 lg:grid-cols-2">
         {data.questions.map((q) => (
-          <Card key={q.id} className="gap-3 rounded-2xl px-5 py-4">
+          <Card key={q.id} className="gap-3 px-5 py-4">
             <div className="space-y-0.5">
               <h3 className="text-sm font-semibold text-foreground">{q.label}</h3>
               <p className="text-xs text-muted-foreground">{t('summary.answered', { count: q.answered })}</p>
@@ -95,13 +95,13 @@ export function ResponsesSummary({
               <div className="space-y-2">
                 <ul className="space-y-1.5">
                   {q.samples.map((s, i) => (
-                    <li key={i} className="rounded-lg bg-muted/60 px-3 py-2 text-sm break-words whitespace-pre-wrap text-foreground">
+                    <li key={i} className="rounded-lg bg-card-2 px-3 py-2 text-sm break-words whitespace-pre-wrap text-foreground">
                       {s}
                     </li>
                   ))}
                 </ul>
                 {q.answered > q.samples.length ? (
-                  <button type="button" onClick={onShowTable} className="text-xs font-medium text-primary hover:underline">
+                  <button type="button" onClick={onShowTable} className="text-xs font-medium text-link hover:underline">
                     {t('summary.seeAll', { count: q.answered })}
                   </button>
                 ) : null}
@@ -130,7 +130,7 @@ function ChoiceBars({ q, t }: { q: Extract<QuestionSummary, { kind: 'choice' }>;
             <Tooltip>
               <TooltipTrigger
                 render={<div />}
-                className="group block w-full rounded-md focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
+                className="group block w-full rounded-md"
                 tabIndex={0}
                 aria-label={label}
               >
@@ -174,11 +174,11 @@ function ScaleColumns({ q, t }: { q: Extract<QuestionSummary, { kind: 'scale' }>
               <Tooltip>
                 <TooltipTrigger
                   render={<div />}
-                  className="group flex h-full w-full flex-col items-center justify-end gap-1 rounded-md focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
+                  className="group flex h-full w-full flex-col items-center justify-end gap-1 rounded-md"
                   tabIndex={0}
                   aria-label={label}
                 >
-                  <span className="text-[11px] text-muted-foreground tabular-nums" aria-hidden>
+                  <span className="text-xs text-muted-foreground tabular-nums" aria-hidden>
                     {c.count || ''}
                   </span>
                   <div

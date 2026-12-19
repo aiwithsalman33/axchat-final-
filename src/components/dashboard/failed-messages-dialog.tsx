@@ -40,9 +40,10 @@ export function FailedMessagesDialog({
             {messages.map((m) => (
               <li key={m.id}>
                 <Link
+                  data-focus-inset
                   href={`/inbox?c=${m.conversationId}`}
                   onClick={() => onOpenChange(false)}
-                  className="block rounded-lg px-1 py-2.5 hover:bg-muted/50 focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
+                  className="block rounded-lg px-1 py-2.5 hover:bg-card-2"
                 >
                   <div className="flex items-baseline justify-between gap-3">
                     <span className="truncate text-sm font-medium text-foreground">
@@ -52,7 +53,7 @@ export function FailedMessagesDialog({
                       {format.dateTime(new Date(m.at), { hour: '2-digit', minute: '2-digit' })}
                     </time>
                   </div>
-                  <p className="mt-0.5 text-xs text-status-critical">
+                  <p className="mt-0.5 text-xs text-status-critical-text">
                     {m.errorTitle
                       ? m.errorCode
                         ? t('reasonWithCode', { reason: m.errorTitle, code: m.errorCode })

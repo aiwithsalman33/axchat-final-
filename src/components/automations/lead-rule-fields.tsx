@@ -23,7 +23,7 @@ import { renderTemplateBody } from "@/lib/whatsapp/template-body"
 import { extractTemplateVariables } from "@/lib/whatsapp/template-validators"
 import { cn } from "@/lib/utils"
 
-const FIELD = "w-full rounded-md border border-border bg-muted px-2 py-1.5 text-sm text-foreground focus:border-primary focus:outline-none"
+const FIELD = "w-full rounded-md border border-border bg-muted px-2 py-1.5 text-sm text-foreground focus:border-primary"
 const LABEL = "mb-1 block text-xs font-medium text-muted-foreground"
 
 interface Options {
@@ -77,7 +77,7 @@ export function IdChecklist({
           <label key={item.id} className="flex items-center gap-2 text-xs text-foreground">
             <input
               type="checkbox"
-              className="h-3.5 w-3.5 accent-primary"
+              className="size-4 accent-primary"
               checked={selected.includes(item.id)}
               onChange={(e) =>
                 onChange(e.target.checked ? [...selected, item.id] : selected.filter((x) => x !== item.id))
@@ -87,7 +87,7 @@ export function IdChecklist({
           </label>
         ))}
       </div>
-      <p className="mt-1 text-[11px] text-muted-foreground">{selected.length === 0 ? anyLabel : null}</p>
+      <p className="mt-1 text-xs text-muted-foreground">{selected.length === 0 ? anyLabel : null}</p>
     </fieldset>
   )
 }
@@ -108,7 +108,7 @@ export function LeadTriggerConfig({
   return (
     <div className="space-y-3">
       {options && options.pages.length + options.forms.length + options.campaigns.length === 0 ? (
-        <p className="text-[11px] text-muted-foreground">{t("noOptions")}</p>
+        <p className="text-xs text-muted-foreground">{t("noOptions")}</p>
       ) : null}
       {options ? (
         <>
@@ -164,7 +164,7 @@ export function RunTimingFields({
       <label className="flex items-start justify-between gap-3">
         <span className="text-xs text-foreground">
           {t("consent")}
-          <span className="block text-[11px] text-muted-foreground">{consentHint ?? t("consentHint")}</span>
+          <span className="block text-xs text-muted-foreground">{consentHint ?? t("consentHint")}</span>
         </span>
         <Switch
           checked={cfg.requireConsent}
@@ -173,8 +173,8 @@ export function RunTimingFields({
         />
       </label>
       {!cfg.requireConsent ? (
-        <p className="flex gap-1.5 text-[11px] text-status-warning">
-          <AlertTriangle className="mt-0.5 h-3 w-3 shrink-0" aria-hidden />
+        <p className="flex gap-1.5 text-xs text-status-warning">
+          <AlertTriangle className="mt-0.5 size-3.5 shrink-0" aria-hidden />
           {t("consentOffWarning")}
         </p>
       ) : null}
@@ -202,19 +202,19 @@ export function RunTimingFields({
               onChange={(e) =>
                 set({ delay_minutes: Math.min(LEAD_DELAY_MAX_MINUTES, Math.max(1, Math.round(Number(e.target.value) || 1))) })
               }
-              className="w-20 bg-muted text-foreground"
+              className="w-20"
               aria-label={t("delayMinutes")}
             />
           ) : null}
         </div>
-        {cfg.delayMinutes > 0 ? <p className="mt-1 text-[11px] text-muted-foreground">{t("delayHint")}</p> : null}
+        {cfg.delayMinutes > 0 ? <p className="mt-1 text-xs text-muted-foreground">{t("delayHint")}</p> : null}
       </div>
 
       <div className="space-y-2">
         <label className="flex items-start justify-between gap-3">
           <span className="text-xs text-foreground">
             {t("businessHours")}
-            <span className="block text-[11px] text-muted-foreground">{t("businessHoursHint")}</span>
+            <span className="block text-xs text-muted-foreground">{t("businessHoursHint")}</span>
           </span>
           <Switch
             checked={Boolean(hours)}
@@ -232,7 +232,6 @@ export function RunTimingFields({
                 type="time"
                 value={hours.start}
                 onChange={(e) => e.target.value && set({ business_hours: { ...hours, start: e.target.value } })}
-                className="bg-muted text-foreground"
               />
             </div>
             <div>
@@ -241,7 +240,6 @@ export function RunTimingFields({
                 type="time"
                 value={hours.end}
                 onChange={(e) => e.target.value && set({ business_hours: { ...hours, end: e.target.value } })}
-                className="bg-muted text-foreground"
               />
             </div>
             <div className="col-span-2">
@@ -281,11 +279,11 @@ export function RunTimingFields({
                 ),
               })
             }
-            className="w-20 bg-muted text-foreground"
+            className="w-20"
           />
           <span className="text-xs text-muted-foreground">{t("hours")}</span>
         </div>
-        <p className="mt-1 text-[11px] text-muted-foreground">
+        <p className="mt-1 text-xs text-muted-foreground">
           {t("dedupeHint", { hours: LEAD_DEDUPE_DEFAULT_HOURS })}
         </p>
       </div>
@@ -360,13 +358,13 @@ export function TemplateSendDetails({
       <div className="flex flex-wrap items-center gap-2">
         <span
           className={cn(
-            "rounded-full border px-2 py-0.5 text-[11px] font-medium",
+            "rounded-full border px-2 py-0.5 text-xs font-medium",
             marketing ? "border-status-warning/40 bg-status-warning-bg text-status-warning" : "border-border bg-muted text-muted-foreground",
           )}
         >
           {t(`category.${template.category}`)}
         </span>
-        {marketing ? <span className="text-[11px] text-muted-foreground">{t("marketingCost")}</span> : null}
+        {marketing ? <span className="text-xs text-muted-foreground">{t("marketingCost")}</span> : null}
       </div>
 
       {keys.map((key) => (
@@ -376,7 +374,7 @@ export function TemplateSendDetails({
             value={variables[key] ?? ""}
             onChange={(e) => setVar(key, e.target.value)}
             placeholder={leadRule ? example : t("variablePlaceholder")}
-            className="bg-muted font-mono text-xs text-foreground"
+            className="font-mono text-xs"
           />
           {leadRule ? (
             <select
@@ -395,7 +393,7 @@ export function TemplateSendDetails({
           ) : null}
         </div>
       ))}
-      {leadRule && keys.length > 0 ? <p className="text-[11px] text-muted-foreground">{t("fallbackHint", { example })}</p> : null}
+      {leadRule && keys.length > 0 ? <p className="text-xs text-muted-foreground">{t("fallbackHint", { example })}</p> : null}
 
       {headerVar ? (
         <div>
@@ -403,7 +401,6 @@ export function TemplateSendDetails({
           <Input
             value={(config.header_text as string) ?? ""}
             onChange={(e) => onChange({ header_text: e.target.value })}
-            className="bg-muted text-foreground"
           />
         </div>
       ) : null}
@@ -414,9 +411,8 @@ export function TemplateSendDetails({
             value={(config.header_media_url as string) ?? ""}
             onChange={(e) => onChange({ header_media_url: e.target.value })}
             placeholder="https://"
-            className="bg-muted text-foreground"
           />
-          <p className="mt-1 text-[11px] text-muted-foreground">{t("headerMediaHint")}</p>
+          <p className="mt-1 text-xs text-muted-foreground">{t("headerMediaHint")}</p>
         </div>
       ) : null}
 

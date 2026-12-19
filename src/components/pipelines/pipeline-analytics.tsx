@@ -143,7 +143,7 @@ export function PipelineAnalytics({ stages, deals }: PipelineAnalyticsProps) {
             <>
               <span className="text-status-good-text">{stats.wonThisMonth}</span>
               <span className="text-muted-foreground"> / </span>
-              <span className="text-status-critical">{stats.lostThisMonth}</span>
+              <span className="text-status-critical-text">{stats.lostThisMonth}</span>
             </>
           }
           className="col-span-2 sm:col-span-1"

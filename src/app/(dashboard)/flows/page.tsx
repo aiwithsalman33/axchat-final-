@@ -22,6 +22,7 @@ import {
 import { useTranslations } from "next-intl";
 import { useCan } from "@/hooks/use-can";
 import { Button } from "@/components/ui/button";
+import { ConfirmDialog } from "@/components/ui/confirm-dialog";
 import { PageHeader } from "@/components/layout/page-header";
 import { EmptyState as KitEmptyState } from "@/components/ui/empty-state";
 import { SkeletonCard } from "@/components/ui/skeleton";
@@ -67,8 +68,8 @@ const STATUS_LABELS = (t: ReturnType<typeof useTranslations>): Record<FlowRow["s
 
 const STATUS_COLORS: Record<FlowRow["status"], string> = {
   draft: "border-border bg-muted text-muted-foreground",
-  active: "border-status-good/40 bg-status-good/12 text-status-good-text",
-  archived: "border-border bg-muted/50 text-muted-foreground",
+  active: "border-status-good/40 bg-status-good-bg text-status-good-text",
+  archived: "border-border bg-card-2 text-muted-foreground",
 };
 
 interface TemplateSummary {
@@ -97,6 +98,8 @@ export default function FlowsPage() {
   const [newName, setNewName] = useState("");
   const [creating, setCreating] = useState(false);
   const [templates, setTemplates] = useState<TemplateSummary[]>([]);
+  const [pendingDelete, setPendingDelete] = useState<FlowRow | null>(null);
+  const [deleting, setDeleting] = useState(false);
 
   useEffect(() => {
     let cancelled = false;
@@ -182,17 +185,25 @@ export default function FlowsPage() {
     }
   }
 
-  async function handleDelete(flow: FlowRow) {
-    const yes = window.confirm(t("deleteConfirm", { name: flow.name }));
-    if (!yes) return;
+  function handleDelete(flow: FlowRow) {
+    setPendingDelete(flow);
+  }
+
+  async function confirmDelete() {
+    const flow = pendingDelete;
+    if (!flow) return;
+    setDeleting(true);
     try {
       const res = await fetch(`/api/flows/${flow.id}`, { method: "DELETE" });
       if (!res.ok) throw new Error(`Delete failed: ${res.status}`);
       setFlows((prev) => prev.filter((f) => f.id !== flow.id));
+      setPendingDelete(null);
       toast.success(t("deleteSuccess"));
     } catch (err) {
       console.error(err);
       toast.error(t("deleteError"));
+    } finally {
+      setDeleting(false);
     }
   }
 
@@ -216,7 +227,7 @@ export default function FlowsPage() {
       <PageHeader
         description={
           <>
-            <span className="mr-2 inline-flex items-center rounded-md bg-status-warning-bg px-1.5 py-0.5 align-middle text-[10px] font-semibold tracking-wide text-status-warning uppercase">
+            <span className="mr-2 inline-flex items-center rounded-md bg-status-warning-bg px-1.5 py-0.5 align-middle text-xs font-semibold text-status-warning">
               {t("beta")}
             </span>
             {t("description")}
@@ -228,7 +239,7 @@ export default function FlowsPage() {
             gateReason={tGate("reasons.createFlows")}
             onClick={() => setCreateOpen(true)}
           >
-            <Plus className="h-4 w-4" />
+            <Plus className="size-4" />
             {t("newFlow")}
           </GatedButton>
         }
@@ -259,17 +270,17 @@ export default function FlowsPage() {
             `sm:max-w-sm` baked into its default classes. Without the
             sm: prefix our override applies at base only and the
             sm-scoped 384px wins at every real desktop breakpoint. */}
-        <DialogContent className="sm:max-w-4xl bg-popover text-popover-foreground">
+        <DialogContent className="sm:max-w-4xl">
           <DialogHeader>
             <DialogTitle>{t("createTitle")}</DialogTitle>
-            <DialogDescription className="text-muted-foreground">
+            <DialogDescription>
               {t("createDesc")}
             </DialogDescription>
           </DialogHeader>
 
           {templates.length > 0 && (
             <div className="space-y-3">
-              <p className="text-xs uppercase tracking-wide text-muted-foreground">
+              <p className="text-xs text-muted-foreground">
                 {t("startTemplate")}
               </p>
               <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
@@ -283,14 +294,14 @@ export default function FlowsPage() {
                       disabled={creating}
                       className="flex flex-col gap-2.5 rounded-lg border border-border bg-background p-4 text-left transition-colors hover:border-primary/40 hover:bg-muted disabled:opacity-50"
                     >
-                      <Icon className="h-5 w-5 text-primary" />
+                      <Icon className="size-5 text-link" />
                       <span className="text-sm font-semibold text-popover-foreground">
                         {template.name}
                       </span>
                       <span className="text-xs leading-relaxed text-muted-foreground">
                         {template.description}
                       </span>
-                      <span className="mt-auto border-t border-border pt-2 text-[11px] text-muted-foreground">
+                      <span className="mt-auto border-t border-border pt-2 text-xs text-muted-foreground">
                         {t("nodeCount", { count: template.node_count })}
                       </span>
                     </button>
@@ -301,14 +312,13 @@ export default function FlowsPage() {
           )}
 
           <div className="space-y-2 border-t border-border pt-4">
-            <p className="text-xs uppercase tracking-wide text-muted-foreground">
+            <p className="text-xs text-muted-foreground">
               {t("startBlank")}
             </p>
             <Input
               value={newName}
               onChange={(e) => setNewName(e.target.value)}
               placeholder={t("placeholderName")}
-              className="bg-muted"
               onKeyDown={(e) => {
                 if (e.key === "Enter") handleCreate();
               }}
@@ -324,12 +334,22 @@ export default function FlowsPage() {
               {t("cancel")}
             </Button>
             <Button onClick={handleCreate} disabled={!newName.trim() || creating}>
-              {creating && <Loader2 className="h-4 w-4 animate-spin" />}
+              {creating && <Loader2 className="size-4 animate-spin" />}
               {t("createBlank")}
             </Button>
           </DialogFooter>
         </DialogContent>
       </Dialog>
+      <ConfirmDialog
+        open={Boolean(pendingDelete)}
+        onOpenChange={(open) => !open && setPendingDelete(null)}
+        title={t("delete")}
+        description={pendingDelete ? t("deleteConfirm", { name: pendingDelete.name }) : undefined}
+        confirmLabel={t("delete")}
+        cancelLabel={t("cancel")}
+        busy={deleting}
+        onConfirm={() => void confirmDelete()}
+      />
     </div>
   );
 }
@@ -351,7 +371,7 @@ function EmptyState({
       description={t("emptyDesc")}
       action={
         <GatedButton canAct={canCreate} gateReason={tGate("reasons.createFlows")} onClick={onCreate}>
-          <Plus className="h-4 w-4" />
+          <Plus className="size-4" />
           {t("createFirst")}
         </GatedButton>
       }
@@ -378,10 +398,10 @@ function FlowCard({
         ? Archive
         : PauseCircle;
   return (
-    <div className="flex flex-col rounded-2xl border border-border bg-card p-4 shadow-card transition-colors hover:border-primary/40">
+    <div className="flex flex-col rounded-xl border border-border bg-card p-4 transition-colors hover:border-primary/40">
       <div className="flex items-start justify-between gap-2">
         <div className="flex min-w-0 items-center gap-2">
-          <Workflow className="h-4 w-4 shrink-0 text-primary" />
+          <Workflow className="size-4 shrink-0 text-link" />
           <h3 className="truncate text-sm font-semibold text-foreground">
             {flow.name}
           </h3>
@@ -389,11 +409,11 @@ function FlowCard({
         <Badge
           variant="outline"
           className={cn(
-            "shrink-0 gap-1 text-[10px]",
+            "shrink-0 gap-1 text-xs",
             STATUS_COLORS[flow.status],
           )}
         >
-          <StatusIcon className="h-3 w-3" />
+          <StatusIcon className="size-3.5" />
           {STATUS_LABELS(t)[flow.status]}
         </Badge>
       </div>
@@ -402,25 +422,25 @@ function FlowCard({
         {flow.description || triggerSummary}
       </p>
 
-      <div className="mt-4 flex items-center gap-3 text-[11px] text-muted-foreground">
+      <div className="mt-4 flex items-center gap-3 text-xs text-muted-foreground">
         <span className="inline-flex items-center gap-1">
-          <MessageSquare className="h-3 w-3" />
+          <MessageSquare className="size-3.5" />
           {t("runCount", { count: flow.execution_count })}
         </span>
       </div>
 
       <div className="mt-4 flex items-center justify-end gap-2 border-t border-border pt-3">
         <Button variant="ghost" size="sm" onClick={onEdit}>
-          <Pencil className="h-3.5 w-3.5" />
+          <Pencil className="size-4" />
           {t("edit")}
         </Button>
         <Button
           variant="ghost"
           size="sm"
           onClick={onDelete}
-          className="text-status-critical hover:bg-status-critical/10 hover:text-status-critical"
+          className="text-status-critical-text hover:bg-status-critical-bg hover:text-status-critical-text"
         >
-          <Trash2 className="h-3.5 w-3.5" />
+          <Trash2 className="size-4" />
           {t("delete")}
         </Button>
       </div>

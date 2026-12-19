@@ -70,7 +70,7 @@ export default async function AdminDashboardPage() {
           value={t.awaitingApproval}
           icon={Clock}
           tone="warning"
-          hint={t.awaitingApproval ? <Link className="text-primary hover:underline" href="/admin/approvals">Review →</Link> : 'All clear'}
+          hint={t.awaitingApproval ? <Link className="text-link hover:underline" href="/admin/approvals">Review →</Link> : 'All clear'}
         />
         <StatTile label="Disabled" value={t.disabledUsers} icon={Ban} tone="critical" hint={`${t.admins} platform admin${t.admins === 1 ? '' : 's'}`} />
         <StatTile
@@ -165,7 +165,7 @@ export default async function AdminDashboardPage() {
 
         <Panel
           title="Latest main users"
-          action={<Link href="/admin/users" className="text-xs font-medium text-primary hover:underline">All main users →</Link>}
+          action={<Link href="/admin/users" className="text-xs font-medium text-link hover:underline">All main users →</Link>}
           bodyClassName="p-0"
         >
           {d.latestUsers.length === 0 ? (
@@ -174,7 +174,7 @@ export default async function AdminDashboardPage() {
             <ul className="divide-y divide-border">
               {d.latestUsers.map((u) => (
                 <li key={u.id}>
-                  <Link href={`/admin/users/${u.id}`} className="flex items-center gap-3 px-4 py-2.5 transition-colors hover:bg-muted/50">
+                  <Link href={`/admin/users/${u.id}`} className="flex items-center gap-3 px-4 py-2.5 transition-colors hover:bg-card-2">
                     <UserAvatar name={u.name} email={u.email} size="sm" />
                     <span className="min-w-0 flex-1">
                       <span className="block truncate text-sm font-medium text-foreground">{u.name || u.email}</span>
@@ -192,7 +192,7 @@ export default async function AdminDashboardPage() {
       <Panel title="Newest workspaces" bodyClassName="p-0">
         <div className="overflow-x-auto">
           <table className="w-full text-sm">
-            <thead className="bg-muted/50 text-left text-xs text-muted-foreground">
+            <thead className="bg-card-2 text-left text-xs text-muted-foreground">
               <tr>
                 <th className="px-4 py-2 font-medium">Workspace</th>
                 <th className="px-4 py-2 font-medium">Owner</th>
@@ -204,13 +204,13 @@ export default async function AdminDashboardPage() {
             </thead>
             <tbody className="divide-y divide-border">
               {d.recentAccounts.map((a) => (
-                <tr key={a.id} className="hover:bg-muted/30">
+                <tr key={a.id} className="hover:bg-card-2">
                   <td className="px-4 py-2.5 font-medium text-foreground">{a.name}</td>
                   <td className="px-4 py-2.5 text-muted-foreground">{a.owner_email ?? '—'}</td>
                   <td className="px-4 py-2.5 text-right tabular-nums">{a.members}</td>
                   <td className="px-4 py-2.5 text-right tabular-nums">{fmtNumber(a.contacts)}</td>
                   <td className="px-4 py-2.5">
-                    <span className={a.whatsapp === 'connected' ? 'text-status-good' : 'text-muted-foreground'}>
+                    <span className={a.whatsapp === 'connected' ? 'text-status-good-text' : 'text-muted-foreground'}>
                       {a.whatsapp ?? 'not connected'}
                     </span>
                   </td>

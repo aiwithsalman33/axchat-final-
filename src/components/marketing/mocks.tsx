@@ -332,7 +332,7 @@ export function DeepDiveVisual({
 }: {
   kind: 'inbox' | 'automations' | 'ai' | 'broadcasts';
 }) {
-  const frame = 'rounded-2xl border border-mk-border bg-mk-surface p-5';
+  const frame = 'rounded-xl border border-mk-border bg-mk-surface p-5';
   if (kind === 'inbox') {
     return (
       <div aria-hidden className={frame}>

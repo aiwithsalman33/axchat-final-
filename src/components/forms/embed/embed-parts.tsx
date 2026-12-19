@@ -104,7 +104,7 @@ function OriginChecker({ allowed, onAdd }: { allowed: string[]; onAdd?: (origin:
         <div className="space-y-1.5 text-xs" role="status" aria-live="polite">
           {live.origin ? (
             <p className="text-muted-foreground">
-              {t('sends')} <code className="rounded bg-muted px-1 py-0.5 font-mono text-foreground">{live.origin}</code>
+              {t('sends')} <code className="rounded-sm bg-muted px-1 py-0.5 font-mono text-foreground">{live.origin}</code>
             </p>
           ) : null}
           {live.ok ? (
@@ -351,13 +351,13 @@ export function InstallStatus({ status, connection = 'script' }: { status: Embed
       {connection === 'webhook' ? (
         status?.webhook ? (
           <p className="flex items-center gap-2">
-            <Server className={status.webhook.hasSecret ? 'size-4 text-status-good' : 'size-4 text-muted-foreground'} aria-hidden />
+            <Server className={status.webhook.hasSecret ? 'size-4 text-status-good-text' : 'size-4 text-muted-foreground'} aria-hidden />
             {t(status.webhook.hasSecret ? 'webhookReady' : 'webhookNoSecret')}
           </p>
         ) : null
       ) : (
         <p className="flex items-center gap-2">
-          <Radio className={detected ? 'size-4 text-status-good' : 'size-4 text-muted-foreground'} aria-hidden />
+          <Radio className={detected ? 'size-4 text-status-good-text' : 'size-4 text-muted-foreground'} aria-hidden />
           {detected ? t('detected', { site: detected.origin ?? t('unknownSite'), when: when(detected.at) }) : t('notDetected')}
         </p>
       )}

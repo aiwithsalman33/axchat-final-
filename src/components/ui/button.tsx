@@ -4,21 +4,21 @@ import { cva, type VariantProps } from "class-variance-authority"
 import { cn } from "@/lib/utils"
 
 const buttonVariants = cva(
-  "group/button inline-flex shrink-0 items-center justify-center rounded-lg border border-transparent bg-clip-padding text-sm font-medium whitespace-nowrap transition-colors outline-none select-none disabled:pointer-events-none disabled:opacity-50 aria-invalid:border-destructive [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4.5",
+  "group/button inline-flex shrink-0 items-center justify-center rounded-lg border bg-clip-padding text-sm font-medium whitespace-nowrap transition-colors outline-none select-none disabled:pointer-events-none disabled:opacity-50 aria-invalid:border-destructive [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4.5",
   {
     variants: {
       variant: {
-        default: "bg-primary text-primary-foreground hover:bg-primary-hover",
-        soft: "bg-primary-soft text-primary-soft-foreground hover:bg-primary-soft-2 aria-expanded:bg-primary-soft-2",
+        default: "border-transparent bg-primary text-primary-foreground hover:bg-primary-hover",
+        soft: "border-transparent bg-primary-soft text-primary-soft-foreground hover:bg-primary-soft-2 aria-expanded:bg-primary-soft-2",
         outline:
           "border-border bg-card text-foreground hover:bg-secondary aria-expanded:bg-secondary",
         secondary:
-          "bg-secondary text-secondary-foreground hover:bg-border aria-expanded:bg-border",
+          "border-transparent bg-secondary text-secondary-foreground hover:bg-border aria-expanded:bg-border",
         ghost:
-          "hover:bg-secondary hover:text-foreground aria-expanded:bg-secondary aria-expanded:text-foreground",
+          "border-transparent hover:bg-secondary hover:text-foreground aria-expanded:bg-secondary aria-expanded:text-foreground",
         destructive:
-          "bg-destructive-solid text-white hover:bg-destructive-solid/90",
-        link: "text-link underline-offset-4 hover:underline",
+          "border-transparent bg-destructive-solid text-white hover:bg-destructive-solid/90",
+        link: "border-transparent text-link underline-offset-4 hover:underline",
       },
       size: {
         default:

@@ -69,9 +69,9 @@ export function SetupChecklist({ setup }: { setup: OverviewSetup }) {
 
   return (
     <div className="grid gap-4 lg:grid-cols-[minmax(0,1.2fr)_minmax(0,1fr)]">
-      <Card className="rounded-2xl">
+      <Card>
         <CardHeader>
-          <CardTitle className="font-semibold">{t('title')}</CardTitle>
+          <CardTitle>{t('title')}</CardTitle>
           <CardDescription>{t('progress', { done, total: steps.length })}</CardDescription>
         </CardHeader>
         <CardContent className="space-y-1">
@@ -138,7 +138,7 @@ export function SetupChecklist({ setup }: { setup: OverviewSetup }) {
           </ol>
         </CardContent>
       </Card>
-      <Card className="justify-center rounded-2xl bg-card-2">
+      <Card className="justify-center bg-card-2">
         <CardContent className="py-8 text-center">
           <p className="text-sm font-semibold text-foreground">{t('previewTitle')}</p>
           <p className="mx-auto mt-1 max-w-sm text-sm text-muted-foreground">{t('previewHint')}</p>

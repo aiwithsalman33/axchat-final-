@@ -230,7 +230,7 @@ export function ResponseDrawer({
                                   <li key={file.id}>
                                     <a
                                       href={`/api/forms/${formId}/responses/${r.id}/files/${file.id}`}
-                                      className="inline-flex max-w-full items-center gap-1.5 font-medium text-primary hover:underline"
+                                      className="inline-flex max-w-full items-center gap-1.5 font-medium text-link hover:underline"
                                       download
                                     >
                                       <Download className="size-3.5 shrink-0" aria-hidden />
@@ -273,13 +273,13 @@ export function ResponseDrawer({
                     </dd>
                   </div>
                   <div className="flex flex-wrap gap-4 pt-1">
-                    <Link href={`/leads?lead=${r.lead.id}`} className="text-sm font-medium text-primary hover:underline">
+                    <Link href={`/leads?lead=${r.lead.id}`} className="text-sm font-medium text-link hover:underline">
                       {t('drawer.openLead')}
                     </Link>
                     {r.deal ? (
                       <Link
                         href={`/pipelines?pipeline=${r.deal.pipeline_id}&deal=${r.deal.id}`}
-                        className="text-sm font-medium text-primary hover:underline"
+                        className="text-sm font-medium text-link hover:underline"
                       >
                         {t('drawer.openDeal')}
                       </Link>

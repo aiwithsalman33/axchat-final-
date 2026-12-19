@@ -80,11 +80,11 @@ export function PasswordForm() {
   return (
     <Card>
       <CardHeader>
-        <CardTitle className="flex items-center gap-2 text-foreground">
-          <KeyRound className="size-4 text-primary" />
+        <CardTitle className="flex items-center gap-2">
+          <KeyRound className="size-4 text-link" />
           {t('passwordTitle')}
         </CardTitle>
-        <CardDescription className="text-muted-foreground">
+        <CardDescription>
           {t('passwordDesc', { min: MIN_PASSWORD })}
         </CardDescription>
       </CardHeader>
@@ -92,7 +92,7 @@ export function PasswordForm() {
       <CardContent>
         <form onSubmit={onSubmit} className="space-y-4">
           <div className="space-y-2">
-            <Label htmlFor="current-password" className="text-foreground">
+            <Label htmlFor="current-password">
               {t('currentPassword')}
             </Label>
             <Input
@@ -108,7 +108,7 @@ export function PasswordForm() {
 
           <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
             <div className="space-y-2">
-              <Label htmlFor="new-password" className="text-foreground">
+              <Label htmlFor="new-password">
                 {t('newPassword')}
               </Label>
               <Input
@@ -123,7 +123,7 @@ export function PasswordForm() {
               />
             </div>
             <div className="space-y-2">
-              <Label htmlFor="confirm-password" className="text-foreground">
+              <Label htmlFor="confirm-password">
                 {t('confirmPassword')}
               </Label>
               <Input

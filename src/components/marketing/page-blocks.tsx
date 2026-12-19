@@ -169,7 +169,7 @@ export function PageVisual({ visual }: { visual: Visual }) {
   if (visual.kind === 'contacts') return <WorkspaceVisual />;
   return (
     <div className="border-mk-border shadow-mk-lg rounded-xl border bg-mk-surface p-6">
-      <div className="bg-mk-bg-alt2 rounded-2xl p-6 [&_*]:max-w-full">
+      <div className="bg-mk-bg-alt2 rounded-xl p-6 [&_*]:max-w-full">
         <div className="mx-auto max-w-sm origin-top scale-110 py-6">
           <MiniMock kind={visual.kind} />
         </div>

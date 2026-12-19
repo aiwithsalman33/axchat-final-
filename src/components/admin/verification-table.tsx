@@ -73,7 +73,7 @@ export function VerificationTable({ rows }: { rows: VerificationRow[] }) {
       ) : null}
       <div className="overflow-x-auto">
         <table className="w-full text-sm">
-          <thead className="bg-muted/50 text-left text-xs text-muted-foreground">
+          <thead className="bg-card-2 text-left text-xs text-muted-foreground">
             <tr>
               <th className="w-10 px-4 py-2.5"><span className="sr-only">Select</span></th>
               <th className="px-4 py-2.5 font-medium">User</th>
@@ -87,7 +87,7 @@ export function VerificationTable({ rows }: { rows: VerificationRow[] }) {
             {rows.map((r) => {
               const canVerify = !r.email_verified && !r.disabled;
               return (
-                <tr key={r.id} className="hover:bg-muted/30">
+                <tr key={r.id} className="hover:bg-card-2">
                   <td className="px-4 py-3">
                     {canVerify ? (
                       <Checkbox
@@ -133,7 +133,7 @@ export function VerificationTable({ rows }: { rows: VerificationRow[] }) {
                         </>
                       ) : (
                         <span className="text-xs text-muted-foreground">
-                          {r.disabled ? 'Disabled' : r.approved ? 'Has access' : <Link href="/admin/approvals" className="text-primary hover:underline">Needs approval</Link>}
+                          {r.disabled ? 'Disabled' : r.approved ? 'Has access' : <Link href="/admin/approvals" className="text-link hover:underline">Needs approval</Link>}
                         </span>
                       )}
                     </div>
