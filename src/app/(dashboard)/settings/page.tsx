@@ -1,10 +1,10 @@
 'use client';
 
+import Link from 'next/link';
 import { Suspense, useMemo, type ReactNode } from 'react';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { useTranslations } from 'next-intl';
 import { ArrowLeft } from 'lucide-react';
-import { PageHeader } from '@/components/layout/page-header';
 import { cn } from '@/lib/utils';
 
 import { useAuth } from '@/hooks/use-auth';
@@ -96,23 +96,52 @@ function SettingsPageInner() {
   };
 
   return (
-    <div className="space-y-5">
-      <PageHeader description={t('pageDesc')} />
-
-      <div className="grid gap-6 lg:grid-cols-[240px_minmax(0,1fr)] lg:items-start">
-        <div className={cn(hasTab && 'max-lg:hidden')}>
+    <div className="min-h-dvh bg-background lg:pl-64">
+      {/* Dedicated full-height Settings sidebar (replaces the app sidebar). */}
+      <aside
+        aria-label={t('sectionsNav')}
+        className={cn(
+          'flex flex-col border-b border-border bg-card lg:fixed lg:inset-y-0 lg:left-0 lg:z-30 lg:w-64 lg:border-r lg:border-b-0',
+          hasTab && 'max-lg:hidden',
+        )}
+      >
+        <div className="flex h-14 shrink-0 items-center border-b border-border/70 px-4">
+          <Link
+            href="/dashboard"
+            className="inline-flex items-center gap-2 rounded-lg px-2 py-1.5 text-sm font-medium text-muted-foreground transition-colors hover:bg-secondary hover:text-foreground"
+          >
+            <ArrowLeft className="size-4" aria-hidden />
+            {t('backToHome')}
+          </Link>
+        </div>
+        <div className="min-h-0 flex-1 overflow-y-auto px-3 py-4">
+          <p className="px-3 pb-2 text-2xs font-semibold tracking-wider text-muted-foreground uppercase">
+            {t('pageTitle')}
+          </p>
           <SettingsRail active={section} onSelect={go} hints={hints} />
         </div>
-        <div className={cn('min-w-0', !hasTab && 'max-lg:hidden')}>
+      </aside>
+
+      {/* Spacious Settings content column */}
+      <div className={cn('min-w-0', !hasTab && 'max-lg:hidden')}>
+        <div className="mx-auto max-w-4xl px-4 py-6 sm:px-8 sm:py-8 lg:px-12 lg:py-10">
           {hasTab ? (
-            <button
-              type="button"
-              onClick={() => router.replace('/settings', { scroll: false })}
-              className="mb-4 inline-flex min-h-11 items-center gap-2 rounded-xl px-2 text-sm font-medium text-primary-soft-foreground hover:bg-primary-soft lg:hidden"
-            >
-              <ArrowLeft className="size-4" aria-hidden />
-              {t('allSettings')}
-            </button>
+            <div className="mb-5 flex items-center gap-3 lg:hidden">
+              <button
+                type="button"
+                onClick={() => router.replace('/settings', { scroll: false })}
+                className="inline-flex min-h-10 items-center gap-2 rounded-xl border border-border bg-card px-3 text-sm font-medium text-foreground shadow-soft hover:bg-secondary"
+              >
+                <ArrowLeft className="size-4" aria-hidden />
+                {t('allSettings')}
+              </button>
+              <Link
+                href="/dashboard"
+                className="ml-auto inline-flex min-h-10 items-center gap-1.5 rounded-xl px-2.5 text-sm font-medium text-muted-foreground hover:text-foreground"
+              >
+                {t('backToHome')}
+              </Link>
+            </div>
           ) : null}
           {panel[section]}
         </div>

@@ -82,10 +82,10 @@ export function TeamCard({ data, now }: { data: DashboardOverview | null; now: n
                     <TableCell className="px-2 text-right tabular-nums">
                       <span className="inline-flex items-center gap-2">
                         {format.number(m.open)}
-                        <span className="hidden h-1.5 w-10 overflow-hidden rounded-full bg-secondary sm:max-xl:inline-block">
+                        <span className="inline-flex h-1.5 w-12 overflow-hidden rounded-full bg-secondary">
                           <span
-                            className="block h-full rounded-full bg-foreground/60"
-                            style={{ width: `${(m.open / maxOpen) * 100}%` }}
+                            className="block h-full rounded-full bg-primary transition-[width] duration-300"
+                            style={{ width: `${Math.max(m.open > 0 ? 8 : 0, (m.open / maxOpen) * 100)}%` }}
                           />
                         </span>
                       </span>

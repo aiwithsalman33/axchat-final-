@@ -49,12 +49,7 @@ export function SettingsRail({
   return (
     <nav
       aria-label={t('sectionsNav')}
-      className={cn(
-        // A grouped vertical list everywhere: the page shows it alone on
-        // phones (tap a section to open it) and beside the panel on lg+.
-        'flex flex-col gap-1 rounded-2xl border border-border bg-card p-2.5 shadow-card',
-        'lg:sticky lg:top-[calc(var(--topbar-h)+1.5rem)]',
-      )}
+      className="flex flex-col gap-1"
     >
       {RAIL_GROUPS.map(({ label, group }) => {
         const items = SETTINGS_SECTIONS.filter(

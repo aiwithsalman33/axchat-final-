@@ -88,6 +88,31 @@ function ShellFrame({ children }: { children: React.ReactNode }) {
   const unreadChats = useTotalUnread();
   const unreadNotifications = useUnreadNotifications();
   const fill = isFillRoute(pathname);
+  const isSettings = pathname === "/settings" || pathname.startsWith("/settings/");
+
+  if (isSettings) {
+    return (
+      <NumberFilterProvider numbers={NO_NUMBERS}>
+        <div className="min-h-dvh bg-background">
+          <a
+            href="#main"
+            className="sr-only z-50 rounded-lg bg-primary px-4 py-2 text-sm font-semibold text-primary-foreground focus:not-sr-only focus:fixed focus:top-2 focus:left-2"
+          >
+            {tShell("skipToContent")}
+          </a>
+          <PresenceHeartbeat />
+          <BrowserNotificationsListener />
+          <BrandTheme />
+          <main id="main" tabIndex={-1} className="min-h-dvh min-w-0 outline-none">
+            <div className="px-4 pt-4 empty:hidden sm:px-6 lg:px-8">
+              <AccountAccessAlert />
+            </div>
+            <FeatureGate>{children}</FeatureGate>
+          </main>
+        </div>
+      </NumberFilterProvider>
+    );
+  }
 
   return (
     <NumberFilterProvider numbers={NO_NUMBERS}>
