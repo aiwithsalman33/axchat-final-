@@ -63,7 +63,7 @@ export interface BuilderNode {
 }
 
 // ============================================================
-// Per-node-type metadata used to render icons everywhere
+// Per-node-type metadata used to render icons + colours everywhere
 // the user sees a node summary. The user-visible label and blurb live
 // in the message catalogue (`Flows.builder.nodes.<type>` /
 // `Flows.builder.categories.<id>`), not here.
@@ -93,57 +93,68 @@ export const NODE_META: Record<
      *  the UI locale. */
     slugSeed: string;
     icon: typeof Workflow;
+    color: string;
     category: NodeCategory;
   }
 > = {
   start: {
     slugSeed: 'Start',
     icon: PlayCircle,
+    color: 'text-status-good-text',
     category: 'flow',
   },
   send_message: {
     slugSeed: 'Send message',
     icon: MessageCircle,
+    color: 'text-status-info',
     category: 'messaging',
   },
   send_buttons: {
     slugSeed: 'Send buttons',
     icon: ListChecks,
+    color: 'text-link',
     category: 'messaging',
   },
   send_list: {
     slugSeed: 'Send list',
     icon: ListPlus,
+    color: 'text-link',
     category: 'messaging',
   },
   send_media: {
     slugSeed: 'Send media',
     icon: Paperclip,
+    color: 'text-status-info',
     category: 'messaging',
   },
   collect_input: {
     slugSeed: 'Collect input',
     icon: Inbox,
+    color: 'text-status-good-text',
     category: 'logic',
   },
   condition: {
     slugSeed: 'If / else',
     icon: GitFork,
+    color: 'text-status-warning',
     category: 'logic',
   },
   set_tag: {
     slugSeed: 'Tag contact',
     icon: Tag,
+    color: 'text-link',
     category: 'logic',
   },
   handoff: {
     slugSeed: 'Handoff to agent',
     icon: UserPlus,
+    color: 'text-status-warning',
     category: 'flow',
   },
   end: {
     slugSeed: 'End',
     icon: Flag,
+    color: 'text-muted-foreground',
     category: 'flow',
   },
 };
@@ -164,25 +175,63 @@ export function groupNodeTypesByCategory(
 }
 
 // ============================================================
-// Node colours: one accent for every type. The icon, the number and the
-// label say what a step does; colour is kept for what needs noticing (the
-// selected step, a yes branch, a problem).
+// Per-node-type color system.
+//
+// Each node type gets its own hue so the canvas reads at a glance —
+// what KIND of step is this. Kept as raw oklch (not Tailwind classes)
+// so a node card can tint its icon chip, type label, selection ring,
+// and edge ports from one source, the way the Flow Builder design
+// handoff does. Hues sit in the same oklch family as the app tokens
+// in globals.css; they don't replace --primary (the accent), they
+// complement it. `nodeColors()` derives the soft/ring/text variants.
 // ============================================================
 
-export const NODE_COLORS = {
-  /** Icon glyph, selection border, port border. */
-  solid: 'var(--primary)',
-  /** Icon chip background. */
-  soft: 'var(--primary-soft)',
-  /** Incoming port border. */
-  ring: 'var(--primary-soft-2)',
-} as const;
+const NODE_HUE: Record<NodeType, { l: number; c: number; h: number }> = {
+  start: { l: 0.62, c: 0.13, h: 162 }, // emerald — the start, echoes WhatsApp green
+  send_message: { l: 0.6, c: 0.18, h: 293 }, // violet — the workhorse
+  send_buttons: { l: 0.62, c: 0.16, h: 254 }, // cobalt
+  send_list: { l: 0.62, c: 0.15, h: 277 }, // indigo
+  send_media: { l: 0.65, c: 0.12, h: 210 }, // sky
+  collect_input: { l: 0.65, c: 0.1, h: 185 }, // teal — capture
+  condition: { l: 0.72, c: 0.15, h: 65 }, // amber — a fork in the road
+  set_tag: { l: 0.65, c: 0.15, h: 350 }, // pink
+  handoff: { l: 0.65, c: 0.17, h: 16 }, // rose — hands off
+  end: { l: 0.55, c: 0.01, h: 260 }, // neutral grey — terminal
+};
+
+export interface NodeColors {
+  /** Full-strength hue — icon glyph, selection ring, port fill. */
+  solid: string;
+  /** ~14% tint — icon chip background, soft fills. */
+  soft: string;
+  /** ~45% tint — hover border / focus ring. */
+  ring: string;
+  /** Hue for the uppercase type label, kept readable in BOTH modes. */
+  text: string;
+}
+
+export function nodeColors(type: NodeType): NodeColors {
+  const t = NODE_HUE[type];
+  const solid = `oklch(${t.l} ${t.c} ${t.h})`;
+  return {
+    solid,
+    soft: `oklch(${t.l} ${t.c} ${t.h} / 0.14)`,
+    ring: `oklch(${t.l} ${t.c} ${t.h} / 0.45)`,
+    // Blend the hue toward the live --foreground token so the label
+    // holds contrast in BOTH modes: in dark mode --foreground is
+    // near-white (the label lightens to read on the dark card), in
+    // light mode it's near-black (the label darkens to read on the
+    // white card). The old fixed-light value only worked on dark.
+    text: `color-mix(in oklch, ${solid}, var(--foreground) 38%)`,
+  };
+}
 
 // ============================================================
-// Shared node icon chip — the purple glyph badge used in
+// Shared node icon chip — the per-type colored glyph badge used in
 // the canvas node card, list-view card, inspector header, and the
 // add-step menu. One component so a styling change (radius, contrast,
-// hover) lands in every place at once.
+// hover) lands in every place at once and the `nodeColors()` lookup
+// lives in exactly one spot.
 // ============================================================
 
 export function NodeIconChip({
@@ -199,6 +248,7 @@ export function NodeIconChip({
   className?: string;
 }) {
   const meta = NODE_META[type];
+  const c = nodeColors(type);
   const Icon = meta.icon;
   return (
     <span
@@ -206,7 +256,7 @@ export function NodeIconChip({
         'flex shrink-0 items-center justify-center rounded-lg',
         className
       )}
-      style={{ width: size, height: size, background: NODE_COLORS.soft, color: NODE_COLORS.solid }}
+      style={{ width: size, height: size, background: c.soft, color: c.solid }}
     >
       <Icon size={iconSize} />
     </span>

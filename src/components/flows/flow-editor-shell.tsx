@@ -7,8 +7,8 @@
  * content area (toolbar → mode row → stage → validation bar), matching
  * the Flow Builder design handoff:
  *   - A segmented Canvas / List control on the left of the mode row.
- *   - "Ready to activate" on the right when nothing is wrong; problems get
- *     the bar under the stage.
+ *   - A node-type legend on the right so the canvas's per-type colors
+ *     are decodable at a glance.
  * - The active view is mounted inside a rounded-sm "stage" that owns its
  *     own scroll/overflow, so the canvas can fill available height and
  *     the list scrolls internally.
@@ -31,7 +31,8 @@ import { FlowBuilder } from "./flow-builder";
 import { FlowCanvas } from "./flow-canvas";
 import { FlowEditorProvider } from "./flow-editor-state";
 import { EditorHeader } from "./header";
-import { NoIssuesNote, ValidationPanel } from "./validation-panel";
+import { ValidationPanel } from "./validation-panel";
+import { NODE_META, nodeColors, type NodeType } from "./shared";
 import { cn } from "@/lib/utils";
 import type { FlowRow, FlowNodeRow } from "@/lib/flows/types";
 import { useTranslations } from "next-intl";
@@ -47,6 +48,11 @@ const MOBILE_BREAKPOINT = "(max-width: 767px)";
 type View = "canvas" | "list";
 
 const STORAGE_KEY = "wacrm.flowEditor.view";
+
+// Legend covers every node type, derived from NODE_META so a new type
+// can't silently go undocumented. NODE_META's key order already reads
+// the way a flow flows: start → talk → capture → branch → mutate → end.
+const LEGEND_TYPES = Object.keys(NODE_META) as NodeType[];
 
 interface Props {
   initialFlow: FlowRow;
@@ -92,8 +98,10 @@ export function FlowEditorShell({ initialFlow, initialNodes }: Props) {
       <div className="flex h-full min-h-0 flex-col">
         <EditorHeader />
 
-        {/* ---- mode row: view toggle + the all-clear ----
-            Omitted on mobile, where the canvas is unavailable. */}
+        {/* ---- mode row: view toggle + node-type legend ----
+            Omitted entirely on mobile (canvas is unavailable there and
+            the legend is lg-only), so there's no empty band above the
+            stage on small screens. */}
         {!isMobile && (
           <div className="flex items-center gap-4 px-6 py-3.5">
             <div
@@ -114,8 +122,19 @@ export function FlowEditorShell({ initialFlow, initialNodes }: Props) {
                 label={t("listView")}
               />
             </div>
-            <div className="ml-auto min-w-0">
-              <NoIssuesNote />
+            <div className="ml-auto hidden flex-wrap items-center gap-x-3.5 gap-y-1.5 lg:flex">
+              {LEGEND_TYPES.map((t_type) => (
+                <span
+                  key={t_type}
+                  className="inline-flex items-center gap-1.5 text-xs text-muted-foreground"
+                >
+                  <span
+                    className="h-2.5 w-2.5 rounded-full"
+                    style={{ background: nodeColors(t_type).solid }}
+                  />
+                  {t(`nodes.${t_type}.label`)}
+                </span>
+              ))}
             </div>
           </div>
         )}
@@ -132,8 +151,9 @@ export function FlowEditorShell({ initialFlow, initialNodes }: Props) {
         </div>
 
         {/* ---- validation / activate-readiness bar ---- */}
-        <ValidationPanel className="mx-6 mt-3 max-h-40 shrink-0 overflow-y-auto" />
-        <div className="h-5 shrink-0" />
+        <div className="px-6 pb-5 pt-3">
+          <ValidationPanel />
+        </div>
       </div>
     </FlowEditorProvider>
   );
