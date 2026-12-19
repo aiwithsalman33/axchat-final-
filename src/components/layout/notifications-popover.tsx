@@ -3,9 +3,8 @@
 import { useCallback, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { formatDistanceToNow } from "date-fns";
-import { Bell, CheckCheck, ClipboardList, Magnet, UserCheck, UserPlus } from "lucide-react";
-import { useTranslations } from "next-intl";
+import { CheckCheck, type LucideIcon } from "lucide-react";
+import { useFormatter, useTranslations } from "next-intl";
 import { toast } from "sonner";
 
 import { useAuth } from "@/hooks/use-auth";
@@ -19,13 +18,14 @@ import { IconButton } from "@/components/ui/icon-button";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { SkeletonRow } from "@/components/ui/skeleton";
 import { cn } from "@/lib/utils";
+import { ICONS } from "./nav-config";
 
 const LIMIT = 8;
-const TYPE_ICON: Record<Notification["type"], typeof Bell> = {
-  conversation_assigned: UserPlus,
-  lead_received: Magnet,
-  lead_assigned: UserCheck,
-  form_response: ClipboardList,
+const TYPE_ICON: Record<Notification["type"], LucideIcon> = {
+  conversation_assigned: ICONS.conversationAssigned,
+  lead_received: ICONS.leads,
+  lead_assigned: ICONS.leadAssigned,
+  form_response: ICONS.forms,
 };
 
 /**
@@ -38,11 +38,14 @@ export function NotificationsPopover({ unread }: { unread: number }) {
   const t = useTranslations("Shell");
   const tn = useTranslations("Notifications");
   const tp = useTranslations("UiPrimitives");
+  const format = useFormatter();
   const router = useRouter();
   const { accountId } = useAuth();
   const [open, setOpen] = useState(false);
   const [items, setItems] = useState<Notification[] | null>(null);
   const [error, setError] = useState(false);
+  /** When the list was loaded: what "5 minutes ago" counts from. */
+  const [loadedAt, setLoadedAt] = useState<Date>();
 
   const load = useCallback(async () => {
     if (!accountId) return;
@@ -57,6 +60,7 @@ export function NotificationsPopover({ unread }: { unread: number }) {
       setError(true);
       return;
     }
+    setLoadedAt(new Date());
     setItems((data ?? []) as Notification[]);
   }, [accountId]);
 
@@ -104,15 +108,14 @@ export function NotificationsPopover({ unread }: { unread: number }) {
         render={
           <IconButton
             label={unread > 0 ? t("bell.labelUnread", { count: unread }) : t("bell.label")}
-            icon={<Bell />}
-            variant="outline"
+            icon={<ICONS.notifications />}
             badge={unread > 0 ? unread : undefined}
           />
         }
       />
-      <PopoverContent align="end" sideOffset={8} className="w-[min(24rem,calc(100vw-2rem))] gap-0 p-0">
-        <div className="flex items-center justify-between gap-2 border-b border-border px-4 py-3">
-          <h2 className="text-sm font-semibold text-foreground">{tn("title")}</h2>
+      <PopoverContent align="end" sideOffset={8} className="w-[min(24rem,calc(100vw-2rem))] overflow-hidden gap-0 p-0">
+        <div className="flex items-center justify-between gap-2 border-b border-border py-2 pr-2 pl-4">
+          <h2 className="text-md font-semibold text-foreground">{tn("title")}</h2>
           <Button
             variant="ghost"
             size="sm"
@@ -133,11 +136,11 @@ export function NotificationsPopover({ unread }: { unread: number }) {
               <SkeletonRow />
             </>
           ) : items.length === 0 ? (
-            <EmptyState compact icon={Bell} title={tn("emptyTitle")} description={tn("emptyDesc")} />
+            <EmptyState compact icon={ICONS.notifications} title={tn("emptyTitle")} description={tn("emptyDesc")} />
           ) : (
             <ul className="divide-y divide-border">
               {items.map((n) => {
-                const Icon = TYPE_ICON[n.type] ?? Bell;
+                const Icon = TYPE_ICON[n.type] ?? ICONS.notifications;
                 return (
                   <li key={n.id}>
                     <button
@@ -145,22 +148,19 @@ export function NotificationsPopover({ unread }: { unread: number }) {
                       data-focus-inset
                       onClick={() => openItem(n)}
                       className={cn(
-                        "flex w-full items-start gap-3 px-4 py-3 text-left transition-colors hover:bg-muted",
-                        !n.read_at && "bg-primary-soft/40"
+                        "flex w-full items-start gap-3 px-4 py-3 text-left transition-colors hover:bg-card-2"
                       )}
                     >
-                      <span className="mt-0.5 flex size-8 shrink-0 items-center justify-center rounded-full bg-primary-soft text-primary-soft-foreground">
-                        <Icon className="size-4" aria-hidden />
-                      </span>
+                      <Icon className="mt-px size-4.5 shrink-0 text-muted-foreground" aria-hidden />
                       <span className="min-w-0 flex-1">
-                        <span className="block text-sm font-medium text-foreground">
+                        <span className={cn("block text-sm text-foreground", n.read_at ? "font-normal" : "font-semibold")}>
                           {notificationText(n, tn)}
                         </span>
                         {n.body ? (
-                          <span className="mt-0.5 line-clamp-2 block text-xs text-muted-foreground">{n.body}</span>
+                          <span className="mt-0.5 line-clamp-2 block text-2sm text-muted-foreground">{n.body}</span>
                         ) : null}
                         <span className="mt-1 block text-xs text-muted-foreground">
-                          {formatDistanceToNow(new Date(n.created_at), { addSuffix: true })}
+                          {format.relativeTime(new Date(n.created_at), loadedAt)}
                         </span>
                       </span>
                       {!n.read_at ? (

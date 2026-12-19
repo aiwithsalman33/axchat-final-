@@ -4209,7 +4209,9 @@
     },
     "numbers": {
       "label": "Número do WhatsApp",
-      "all": "Todos os números"
+      "all": "Todos os números",
+      "connected": "Conectado",
+      "disconnected": "Desconectado"
     },
     "more": {
       "title": "Mais"
@@ -4225,6 +4227,14 @@
       "title": "Você não tem acesso a isto",
       "body": "O administrador do seu espaço de trabalho não ativou {feature} para você. Peça a ele se precisar.",
       "home": "Ir para o início"
+    },
+    "workspaceCard": {
+      "change": "Alterar",
+      "changeLabel": "Alterar o logotipo e o tema do espaço de trabalho"
+    },
+    "madeBy": {
+      "text": "Feito com <heart></heart> por <brand>Axxeler</brand>",
+      "love": "amor"
     }
   },
   "Ads": {

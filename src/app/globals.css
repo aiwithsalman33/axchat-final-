@@ -371,7 +371,7 @@ html[data-theme="violet"],
   color-scheme: light;
 
   /* Shell metrics. */
-  --rail-w: 15rem;
+  --rail-w: 16.5rem;
   --topbar-h: 56px;
   --tabbar-h: 64px;
 }
@@ -393,12 +393,14 @@ html[data-theme="violet"],
  * Unlayered, so it outranks the primitives' outline-none and no component
  * can lose its focus indicator (.mk sets its own below).
  * [data-focus-inset] draws it inside the element for rows in
- * overflow-clipped lists. */
+ * overflow-clipped lists; menus and their items always do. */
 :root :focus-visible {
   outline: 2px solid var(--ring);
   outline-offset: 2px;
 }
-:root [data-focus-inset]:focus-visible {
+:root [data-focus-inset]:focus-visible,
+:root [role="menu"]:focus-visible,
+:root [role^="menuitem"]:focus-visible {
   outline-offset: -2px;
 }
 

@@ -2,12 +2,11 @@
 
 import { useSyncExternalStore } from "react";
 import { Moon, Sun } from "lucide-react";
+import { useTranslations } from "next-intl";
 
 import { useTheme } from "@/hooks/use-theme";
 import { DEFAULT_MODE } from "@/lib/themes";
 import { cn } from "@/lib/utils";
-
-import { useTranslations } from "next-intl";
 
 const noopSubscribe = () => () => {};
 
@@ -42,12 +41,12 @@ export function ModeToggle({ className }: { className?: string }) {
       aria-label={switchLabel}
       title={switchLabel}
       className={cn(
-        "flex h-10 w-10 items-center justify-center rounded-md text-muted-foreground transition-colors hover:bg-muted hover:text-foreground",
+        "flex h-10 w-10 items-center justify-center rounded-lg text-muted-foreground transition-colors hover:bg-secondary hover:text-foreground",
         className,
       )}
     >
-      <Moon className="h-5 w-5 [html[data-mode=light]_&]:hidden" aria-hidden />
-      <Sun className="hidden h-5 w-5 [html[data-mode=light]_&]:block" aria-hidden />
+      <Moon className="size-4.5 [html[data-mode=light]_&]:hidden" aria-hidden />
+      <Sun className="hidden size-4.5 [html[data-mode=light]_&]:block" aria-hidden />
     </button>
   );
 }

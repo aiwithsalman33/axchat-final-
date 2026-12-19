@@ -4209,7 +4209,9 @@
     },
     "numbers": {
       "label": "WhatsApp number",
-      "all": "All numbers"
+      "all": "All numbers",
+      "connected": "Connected",
+      "disconnected": "Disconnected"
     },
     "more": {
       "title": "More"
@@ -4225,6 +4227,14 @@
       "title": "You don't have access to this",
       "body": "Your workspace admin hasn't turned on {feature} for you. Ask them if you need it.",
       "home": "Go to Home"
+    },
+    "workspaceCard": {
+      "change": "Change",
+      "changeLabel": "Change workspace logo and theme"
+    },
+    "madeBy": {
+      "text": "Built with <heart></heart> by <brand>Axxeler</brand>",
+      "love": "love"
     }
   },
   "Ads": {

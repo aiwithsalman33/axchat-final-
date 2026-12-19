@@ -1,7 +1,7 @@
 "use client";
 
 import { createContext, useContext, useMemo, useState, type ReactNode } from "react";
-import { Check, ChevronDown, Phone } from "lucide-react";
+import { ChevronDown } from "lucide-react";
 import { useTranslations } from "next-intl";
 
 import { Button } from "@/components/ui/button";
@@ -9,16 +9,37 @@ import {
   DropdownMenu,
   DropdownMenuContent,
   DropdownMenuGroup,
-  DropdownMenuItem,
   DropdownMenuLabel,
+  DropdownMenuRadioGroup,
+  DropdownMenuRadioItem,
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
+import { cn } from "@/lib/utils";
+import { ICONS } from "./nav-config";
 
 export interface WhatsAppNumber {
   id: string;
   /** Display form, e.g. "+91 86104 18890". */
   label: string;
+  /** Shown as a dot beside the number; leave out when it isn't known. */
+  status?: "connected" | "disconnected";
+}
+
+/** The connection as a dot, with the word for screen readers and on hover. */
+function StatusDot({ status, className }: { status: WhatsAppNumber["status"]; className?: string }) {
+  const t = useTranslations("Shell");
+  if (!status) return null;
+  const label = t(`numbers.${status}`);
+  return (
+    <span className={cn("inline-flex shrink-0", className)} title={label}>
+      <span
+        aria-hidden
+        className={cn("size-2 rounded-full", status === "connected" ? "bg-status-good" : "bg-status-critical")}
+      />
+      <span className="sr-only">{label}</span>
+    </span>
+  );
 }
 
 /** "all" or one number's id. Inbox, Contacts activity, Broadcasts and Home will filter on it. */
@@ -74,31 +95,41 @@ export function NumberSwitcher({
   const t = useTranslations("Shell");
   if (numbers.length < 2) return null;
   const current = numbers.find((n) => n.id === selected);
-  const options: { id: NumberFilter; label: string }[] = [
-    { id: "all", label: t("numbers.all") },
-    ...numbers.map((n) => ({ id: n.id, label: n.label })),
-  ];
   return (
     <DropdownMenu>
       <DropdownMenuTrigger
-        render={<Button variant="outline" className="max-w-56 gap-2" aria-label={`${t("numbers.label")}: ${current?.label ?? t("numbers.all")}`} />}
+        render={
+          <Button
+            variant="outline"
+            className="max-w-56"
+            aria-label={[
+              `${t("numbers.label")}: ${current?.label ?? t("numbers.all")}`,
+              current?.status ? t(`numbers.${current.status}`) : null,
+            ]
+              .filter(Boolean)
+              .join(", ")}
+          />
+        }
       >
-        <Phone aria-hidden />
+        {current?.status ? <StatusDot status={current.status} /> : <ICONS.phoneNumber aria-hidden />}
         <span className="truncate">{current?.label ?? t("numbers.all")}</span>
-        <ChevronDown className="size-3.5 opacity-70" aria-hidden />
+        <ChevronDown className="text-muted-foreground" aria-hidden />
       </DropdownMenuTrigger>
       <DropdownMenuContent align="end" sideOffset={8} className="w-60">
         <DropdownMenuGroup>
           <DropdownMenuLabel>{t("numbers.label")}</DropdownMenuLabel>
-          {options.map((o, i) => (
-            <div key={o.id}>
-              {i === 1 ? <DropdownMenuSeparator /> : null}
-              <DropdownMenuItem onClick={() => onSelect(o.id)}>
-                <Check className={o.id === selected ? "size-4" : "size-4 opacity-0"} aria-hidden />
-                <span className="truncate">{o.label}</span>
-              </DropdownMenuItem>
-            </div>
-          ))}
+          <DropdownMenuRadioGroup value={selected} onValueChange={(next) => onSelect(next as NumberFilter)}>
+            <DropdownMenuRadioItem value="all" closeOnClick>
+              {t("numbers.all")}
+            </DropdownMenuRadioItem>
+            <DropdownMenuSeparator />
+            {numbers.map((n) => (
+              <DropdownMenuRadioItem key={n.id} value={n.id} closeOnClick>
+                <StatusDot status={n.status} />
+                <span className="truncate">{n.label}</span>
+              </DropdownMenuRadioItem>
+            ))}
+          </DropdownMenuRadioGroup>
         </DropdownMenuGroup>
       </DropdownMenuContent>
     </DropdownMenu>

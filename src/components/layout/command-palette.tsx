@@ -2,13 +2,14 @@
 
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
-import { Handshake, MessageSquare, User } from "lucide-react";
+import { TriangleAlert } from "lucide-react";
 import { useTranslations } from "next-intl";
 
+import { Button } from "@/components/ui/button";
 import { Command, CommandDialog, type CommandGroup } from "@/components/ui/command";
 import { createClient } from "@/lib/data/client";
 import { useFeatures } from "@/hooks/use-features";
-import { ALL_NAV } from "./nav-config";
+import { ALL_NAV, ICONS } from "./nav-config";
 
 const MIN_QUERY = 2;
 const LIMIT = 5;
@@ -41,11 +42,13 @@ export function CommandPalette({
   onOpenChange: (open: boolean) => void;
 }) {
   const t = useTranslations("Shell");
+  const tp = useTranslations("UiPrimitives");
   const router = useRouter();
   const [query, setQuery] = useState("");
   const [results, setResults] = useState<Results>(EMPTY);
   const [loading, setLoading] = useState(false);
   const [failed, setFailed] = useState(false);
+  const [attempt, setAttempt] = useState(0);
   const seq = useRef(0);
 
   // Ctrl/⌘K anywhere in the user panel toggles the palette.
@@ -61,6 +64,7 @@ export function CommandPalette({
   }, [open, onOpenChange]);
 
   // Debounced search; a newer keystroke supersedes an older request.
+  // `attempt` runs the same search again (Try again after a failure).
   const term = query.trim();
   useEffect(() => {
     if (!open || term.length < MIN_QUERY) return;
@@ -114,7 +118,7 @@ export function CommandPalette({
       }
     }, 200);
     return () => clearTimeout(timer);
-  }, [term, open, t]);
+  }, [term, open, t, attempt]);
 
   const go = (href: string) => {
     onOpenChange(false);
@@ -135,7 +139,7 @@ export function CommandPalette({
           id: `chat-${c.id}`,
           label: c.name,
           hint: c.preview ?? undefined,
-          icon: <MessageSquare />,
+          icon: <ICONS.inbox />,
           onSelect: () => go(`/inbox?c=${c.id}`),
         })),
       },
@@ -146,7 +150,7 @@ export function CommandPalette({
           id: `contact-${c.id}`,
           label: c.name || c.phone || "—",
           hint: c.name ? (c.phone ?? undefined) : undefined,
-          icon: <User />,
+          icon: <ICONS.contacts />,
           onSelect: () => go(`/contacts?open=${c.id}`),
         })),
       },
@@ -156,7 +160,7 @@ export function CommandPalette({
         items: (canSee("deals") ? remote.deals : []).map((d) => ({
           id: `deal-${d.id}`,
           label: d.title,
-          icon: <Handshake />,
+          icon: <ICONS.deals />,
           onSelect: () => go(`/pipelines?pipeline=${d.pipeline_id}&deal=${d.id}`),
         })),
       },
@@ -194,20 +198,33 @@ export function CommandPalette({
         loading={loading}
         placeholder={t("search.placeholder")}
         inputLabel={t("search.dialogTitle")}
-        emptyText={failed ? t("search.failed") : t("search.noResults", { query: term })}
+        emptyText={
+          failed ? (
+            // The message and the retry button are in the bar below the list.
+            <TriangleAlert className="mx-auto size-5 text-status-critical-text" aria-hidden />
+          ) : (
+            t("search.noResults", { query: term })
+          )
+        }
         footer={
-          <>
-            <span>{t("search.hintMove")}</span>
-            <span>{t("search.hintOpen")}</span>
-            <span>{t("search.hintClose")}</span>
-          </>
+          failed && term.length >= MIN_QUERY ? (
+            <>
+              <p role="status" className="min-w-0 flex-1 text-2sm text-status-critical-text">
+                {t("search.failed")}
+              </p>
+              <Button size="sm" variant="outline" disabled={loading} onClick={() => setAttempt((n) => n + 1)}>
+                {tp("retry")}
+              </Button>
+            </>
+          ) : (
+            <>
+              <span>{t("search.hintMove")}</span>
+              <span>{t("search.hintOpen")}</span>
+              <span>{t("search.hintClose")}</span>
+            </>
+          )
         }
       />
-      {failed && term.length >= MIN_QUERY ? (
-        <p role="status" className="border-t border-border px-4 py-2 text-xs text-status-critical">
-          {t("search.failed")}
-        </p>
-      ) : null}
     </CommandDialog>
   );
 }

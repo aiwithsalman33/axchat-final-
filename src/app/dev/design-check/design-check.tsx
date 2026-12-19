@@ -26,6 +26,9 @@ import {
 } from "lucide-react";
 
 import { BarChart } from "@/components/tremor/bar-chart";
+import { NumberSwitcher, type NumberFilter } from "@/components/layout/number-switcher";
+import { PageHeader } from "@/components/layout/page-header";
+import { PresenceDot } from "@/components/presence/presence-dot";
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@/components/ui/accordion";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { Avatar, AvatarBadge, AvatarFallback, AvatarGroup, AvatarGroupCount } from "@/components/ui/avatar";
@@ -73,6 +76,35 @@ import { brandThemeCss, normalizeBrandColor } from "@/lib/brand-color";
 import { UiKitGallery } from "../ui-kit/ui-kit-gallery";
 
 const noop = () => () => {};
+
+function ShellPieces() {
+  const [number, setNumber] = useState<NumberFilter>("n1");
+  return (
+    <div className="space-y-4">
+      <PageHeader
+        title="Diwali offer"
+        description="Sent to 1,240 contacts."
+        actions={<Button variant="outline">Export</Button>}
+      />
+      <div className="flex flex-wrap items-center gap-4">
+        <NumberSwitcher
+          numbers={[
+            { id: "n1", label: "+91 86104 18890", status: "connected" },
+            { id: "n2", label: "+91 81480 35472", status: "disconnected" },
+            { id: "n3", label: "+91 90030 55555" },
+          ]}
+          selected={number}
+          onSelect={setNumber}
+        />
+        {(["online", "away", "offline"] as const).map((s) => (
+          <span key={s} className="flex items-center gap-2 text-2sm">
+            <PresenceDot status={s} /> {s}
+          </span>
+        ))}
+      </div>
+    </div>
+  );
+}
 
 function Section({ title, children }: { title: string; children: ReactNode }) {
   return (
@@ -135,6 +167,9 @@ export function DesignCheck() {
       <div className="mx-auto max-w-6xl space-y-12 px-4 py-8">
         <h1 className="text-h2">Design check: {brand ?? surface}</h1>
 
+        <Section title="Shell pieces">
+          <ShellPieces />
+        </Section>
         <Section title="Type scale">
           <div className="space-y-2 rounded-xl border border-border bg-card p-5">
             <p className="text-h2">Page title, 22/600</p>

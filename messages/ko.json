@@ -4209,7 +4209,9 @@
     },
     "numbers": {
       "label": "WhatsApp 번호",
-      "all": "모든 번호"
+      "all": "모든 번호",
+      "connected": "연결됨",
+      "disconnected": "연결 끊김"
     },
     "more": {
       "title": "더보기"
@@ -4225,6 +4227,14 @@
       "title": "이 기능에 접근할 수 없습니다",
       "body": "워크스페이스 관리자가 {feature} 기능을 허용하지 않았습니다. 필요하면 관리자에게 요청하세요.",
       "home": "홈으로 이동"
+    },
+    "workspaceCard": {
+      "change": "변경",
+      "changeLabel": "변경: 워크스페이스 로고 및 테마"
+    },
+    "madeBy": {
+      "text": "<brand>Axxeler</brand>가 <heart></heart>으로 만들었습니다",
+      "love": "사랑"
     }
   },
   "Ads": {

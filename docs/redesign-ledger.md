@@ -8,7 +8,7 @@ Work happens on `stage-axchat`, one module per commit.
 | Module | State |
 | --- | --- |
 | M0 Foundations | Done |
-| M1 App shell and navigation | Not started |
+| M1 App shell and navigation | Done |
 | M2 Dashboard | Not started |
 | M3 Inbox | Not started |
 | M4 Contacts | Not started |
@@ -40,6 +40,9 @@ Work happens on `stage-axchat`, one module per commit.
 4. **Input borders are `#8b93a1`, not `#e5e7eb`,** because WCAG AA asks for 3:1 on control boundaries. Cards and dividers use `#e5e7eb`.
 5. **The temporary gallery is `/dev/design-check`,** not `/design-check`: dev-only, 404 in production builds, deleted in M23.
 6. **One literal hex remains in an M0 file:** `themeColor` in `src/app/layout.tsx`. It is a browser meta tag, which cannot read CSS variables.
+7. **No light/dark switch in the user panel's top bar** (the brief lists one): the panel is light only, so it would do nothing. The switch stays in the admin panel.
+8. **The number switcher stays hidden.** An account has one WhatsApp number today, so there is nothing to switch. It can now show a status dot per number; the data has to come with multi-number support.
+9. **"Change" on the workspace card opens Logo & theme.** There is no workspace switching in the product. Only owners and admins see it, because nobody else can change that page.
 
 ## Notes for later modules
 
@@ -50,6 +53,10 @@ Work happens on `stage-axchat`, one module per commit.
 - Charts: use `series1` and `series2`. `violet` and `teal` still work for existing callers. M2 needs a line chart, which does not exist yet.
 - `IconTile` ignores `tone` and is always neutral.
 - Outside the component folders, the old `#4f46e5` remains in `opengraph-image.tsx` and the marketing gradient (M20), and in `src/lib/email/templates.ts` and `src/lib/inbox/display.ts` (locked).
+- Icons: take them from `ICONS` in `layout/nav-config.ts`. Add a concept there before drawing a new icon.
+- M2 to M14: `src/app/(dashboard)/dashboard-shell.tsx` was not touched in M1 (it is outside the list of files the brief allows). It still has a spinner instead of a skeleton, 24 px page padding between 640 and 1024 px, and `bg-card-2` as the page ground.
+- M13: the popover still loads the latest 8 (the brief says 5). The Notifications page shows times in English in every language; the popover now follows the language.
+- M15: the Owner badge is amber, which reads as a warning. `role-meta.ts` and `layout/profile-menu.tsx` use the same colours and should change together.
 
 ## Files per module
 
@@ -102,27 +109,27 @@ Work happens on `stage-axchat`, one module per commit.
 
 ### M1 App shell and navigation
 
-- [ ] `layout/account-access-alert.tsx`
-- [ ] `layout/brand-theme.tsx`
-- [ ] `layout/command-palette.tsx`
-- [ ] `layout/feature-gate.tsx`
-- [ ] `layout/mobile-tabs.tsx`
-- [ ] `layout/mode-toggle.tsx`
-- [ ] `layout/nav-config.ts`
-- [ ] `layout/new-menu.tsx`
-- [ ] `layout/notifications-popover.tsx`
-- [ ] `layout/number-switcher.tsx`
-- [ ] `layout/page-header.tsx`
-- [ ] `layout/profile-menu.tsx`
-- [ ] `layout/rail.tsx`
-- [ ] `layout/surface-sync.tsx`
-- [ ] `layout/topbar.tsx`
-- [ ] `layout/url-intent.tsx`
-- [ ] `presence/presence-dot.tsx`
-- [ ] `presence/presence-heartbeat.tsx`
-- [ ] `brand-logo.tsx`
-- [ ] `workspace-logo.tsx`
-- [ ] `made-by-axxeler.tsx`
+- [x] `layout/account-access-alert.tsx`
+- [x] `layout/brand-theme.tsx`
+- [x] `layout/command-palette.tsx`
+- [x] `layout/feature-gate.tsx`
+- [x] `layout/mobile-tabs.tsx`
+- [x] `layout/mode-toggle.tsx`
+- [x] `layout/nav-config.ts`
+- [x] `layout/new-menu.tsx`
+- [x] `layout/notifications-popover.tsx`
+- [x] `layout/number-switcher.tsx`
+- [x] `layout/page-header.tsx`
+- [x] `layout/profile-menu.tsx`
+- [x] `layout/rail.tsx`
+- [x] `layout/surface-sync.tsx`
+- [x] `layout/topbar.tsx`
+- [x] `layout/url-intent.tsx`
+- [x] `presence/presence-dot.tsx`
+- [x] `presence/presence-heartbeat.tsx`
+- [x] `brand-logo.tsx`
+- [x] `workspace-logo.tsx`
+- [x] `made-by-axxeler.tsx`
 
 ### M2 Dashboard
 
@@ -487,12 +494,12 @@ Work happens on `stage-axchat`, one module per commit.
 
 ## D5. Dialogs, drawers, popovers and menus
 
-- [ ] M1 `layout/command-palette.tsx`: Command dialog
-- [ ] M1 `layout/mobile-tabs.tsx`: Drawer
-- [ ] M1 `layout/new-menu.tsx`: Dropdown menu
-- [ ] M1 `layout/notifications-popover.tsx`: Popover
-- [ ] M1 `layout/number-switcher.tsx`: Dropdown menu
-- [ ] M1 `layout/profile-menu.tsx`: Dropdown menu
+- [x] M1 `layout/command-palette.tsx`: Command dialog
+- [x] M1 `layout/mobile-tabs.tsx`: Drawer
+- [x] M1 `layout/new-menu.tsx`: Dropdown menu
+- [x] M1 `layout/notifications-popover.tsx`: Popover
+- [x] M1 `layout/number-switcher.tsx`: Dropdown menu
+- [x] M1 `layout/profile-menu.tsx`: Dropdown menu
 - [ ] M2 `dashboard/failed-messages-dialog.tsx`: Dialog
 - [ ] M3 `inbox/conversation-list.tsx`: Popover
 - [ ] M3 `inbox/media-lightbox.tsx`: Dialog
