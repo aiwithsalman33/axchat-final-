@@ -211,7 +211,12 @@
         "secondPeak": "Second busiest",
         "none": "—",
         "empty": "No messages in this period",
-        "emptyHint": "Messages show up here as customers write to you."
+        "emptyHint": "Messages show up here as customers write to you.",
+        "chartLine": "Line",
+        "chartBar": "Bar",
+        "filterAll": "All",
+        "filterIncoming": "Incoming",
+        "filterOutgoing": "Outgoing"
       },
       "queue": {
         "title": "Reply queue",
@@ -383,6 +388,20 @@
       "connection": {
         "setUp": "Set up",
         "manage": "Manage"
+      },
+      "analyticsBar": {
+        "title": "Performance Breakdown",
+        "description": "Compare pipeline stages, broadcast results, and activity",
+        "tabPipeline": "Pipeline",
+        "tabBroadcast": "Broadcast",
+        "tabActivity": "Activity",
+        "tabHours": "Hours",
+        "dealCount": "Deals",
+        "dealValue": "Value",
+        "newChats": "New chats",
+        "resolved": "Resolved",
+        "dealsWon": "Deals won",
+        "empty": "No chart data for this view yet."
       }
     }
   },
@@ -1237,7 +1256,14 @@
       "toastResumeStartedCapped": "Sending {count} recipients in the background. {remaining} more will need another run.",
       "toastResumeFailed": "Could not resume: {error}",
       "unknownError": "Unknown error",
-      "unknownContact": "Unknown"
+      "unknownContact": "Unknown",
+      "detailsTitle": "Broadcast Details",
+      "templatePreview": "Template preview",
+      "fromLabel": "Channel",
+      "templateLabel": "Template",
+      "recipientsLabel": "Recipients",
+      "createdLabel": "Created",
+      "viewFailed": "View failed"
     },
     "new": {
       "title": "New broadcast",
@@ -2264,7 +2290,16 @@
         "Marketing": "Marketing",
         "Utility": "Utility",
         "Authentication": "Authentication"
-      }
+      },
+      "searchPlaceholder": "Search by name or body…",
+      "filterAll": "All",
+      "statusDraft": "Draft",
+      "statusPending": "Pending",
+      "statusApproved": "Approved",
+      "statusRejected": "Rejected",
+      "statusPaused": "Paused",
+      "statusDisabled": "Disabled",
+      "noMatchingTemplates": "No templates match your filter."
     },
     "roles": {
       "admin": "Admin",

@@ -231,7 +231,7 @@ function StageColumn({
   const { setNodeRef, isOver } = useDroppable({ id: stage.id });
 
   return (
-    <section aria-label={stage.name} className={cn(COLUMN, "rounded-2xl border border-border/80 bg-muted/75")}>
+    <section aria-label={stage.name} className={cn(COLUMN, "rounded-2xl border border-primary-soft-2/55 bg-primary-soft/30")}>
       <div className="flex items-center justify-between gap-2 px-1 pt-1">
         <div className="flex min-w-0 items-center gap-2">
           <span aria-hidden className="size-2.5 shrink-0 rounded-full ring-2 ring-card" style={{ backgroundColor: stage.color }} />
@@ -293,7 +293,7 @@ function ClosedColumn({
   const { setNodeRef, isOver } = useDroppable({ id: CLOSED_COLUMN_ID });
 
   return (
-    <section aria-label={t("closedColumn")} className={cn(COLUMN, "rounded-2xl border border-primary-soft-2 bg-primary-soft/60")}>
+    <section aria-label={t("closedColumn")} className={cn(COLUMN, "rounded-2xl border border-dashed border-primary-soft-2 bg-primary-soft/35")}>
       <SegmentedControl
         size="sm"
         aria-label={t("closedColumn")}

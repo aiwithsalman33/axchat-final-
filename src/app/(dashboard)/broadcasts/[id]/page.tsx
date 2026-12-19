@@ -4,7 +4,8 @@ import { useCallback, useEffect, useMemo, useState } from 'react';
 import { useParams, useRouter } from 'next/navigation';
 import { createClient } from '@/lib/data/client';
 import { fetchAllPages } from '@/lib/data/paged-query';
-import { Broadcast, BroadcastRecipient, RecipientStatus } from '@/types';
+import { Broadcast, BroadcastRecipient, MessageTemplate, RecipientStatus } from '@/types';
+import { cn } from '@/lib/utils';
 import { Button } from '@/components/ui/button';
 import {
   Table,
@@ -15,12 +16,6 @@ import {
   TableRow,
 } from '@/components/ui/table';
 import {
-  DropdownMenu,
-  DropdownMenuContent,
-  DropdownMenuItem,
-  DropdownMenuTrigger,
-} from '@/components/ui/dropdown-menu';
-import {
   ArrowLeft,
   Loader2,
   Users,
@@ -29,12 +24,12 @@ import {
   Eye,
   AlertCircle,
   MessageCircle,
-  Filter,
   Download,
-  ChevronDown,
   Trash2,
   PlayCircle,
   RotateCcw,
+  Calendar,
+  FileText,
 } from 'lucide-react';
 import { toast } from 'sonner';
 import {
@@ -49,21 +44,32 @@ interface StatCardProps {
   value: number;
   total: number;
   icon: React.ReactNode;
-  color: string;
+  iconBg: string;
+  valueClass?: string;
+  highlight?: boolean;
+  action?: React.ReactNode;
 }
 
-function StatCard({ label, value, total, icon, color }: StatCardProps) {
+function StatCard({ label, value, total, icon, iconBg, valueClass = 'text-foreground', highlight, action }: StatCardProps) {
   const pct = total > 0 ? Math.round((value / total) * 100) : 0;
   return (
-    <div className="rounded-xl border border-border bg-card p-4">
-      <div className="flex items-center justify-between">
-        <div className={`flex size-8 items-center justify-center rounded-lg ${color}`}>
-          {icon}
-        </div>
-        <span className="text-xs text-muted-foreground">{pct}%</span>
+    <div
+      className={cn(
+        'flex items-start gap-3 rounded-2xl border bg-card p-4 shadow-card transition-all',
+        highlight ? 'border-status-critical/45 bg-status-critical-bg/30' : 'border-border hover:border-primary-soft-2',
+      )}
+    >
+      <div className={cn('flex size-10 shrink-0 items-center justify-center rounded-xl', iconBg)}>
+        {icon}
       </div>
-      <p className="mt-3 text-2xl font-semibold text-foreground">{value.toLocaleString()}</p>
-      <p className="text-xs text-muted-foreground">{label}</p>
+      <div className="min-w-0 flex-1">
+        <p className="text-2xs font-semibold uppercase tracking-wider text-muted-foreground">{label}</p>
+        <div className="mt-0.5 flex items-baseline gap-1.5">
+          <p className={cn('text-2xl font-bold tabular-nums leading-tight', valueClass)}>{value.toLocaleString()}</p>
+          <span className="text-2xs font-medium text-muted-foreground tabular-nums">{pct}%</span>
+        </div>
+        {action ? <div className="mt-1">{action}</div> : null}
+      </div>
     </div>
   );
 }
@@ -83,7 +89,7 @@ function FunnelChart({ steps }: { steps: FunnelStep[] }) {
   const t = useTranslations('Broadcasts.detail');
   const max = Math.max(...steps.map((s) => s.value), 1);
   return (
-    <div className="rounded-xl border border-border bg-card p-4">
+    <div className="rounded-2xl border border-border bg-card p-5 shadow-card">
       <h3 className="mb-4 text-sm font-medium text-foreground">{t('funnel')}</h3>
       <div className="space-y-2">
         {steps.map((step) => {
@@ -155,6 +161,7 @@ export default function BroadcastDetailPage() {
   const broadcastId = params.id as string;
 
   const [broadcast, setBroadcast] = useState<Broadcast | null>(null);
+  const [templatePreview, setTemplatePreview] = useState<MessageTemplate | null>(null);
   const [recipients, setRecipients] = useState<BroadcastRecipient[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
@@ -181,6 +188,16 @@ export default function BroadcastDetailPage() {
       if (bcError) throw bcError;
       setBroadcast(bc);
       setDeliveryInFlight(await isBroadcastDeliveryInFlight(db, broadcastId));
+
+      if (bc?.template_name) {
+        const { data: tpl } = await db
+          .from('message_templates')
+          .select('*')
+          .eq('name', bc.template_name)
+          .limit(1)
+          .maybeSingle();
+        if (tpl) setTemplatePreview(tpl as MessageTemplate);
+      }
 
       const recs = await fetchAllPages<BroadcastRecipient>((from, to) =>
         db
@@ -464,102 +481,178 @@ export default function BroadcastDetailPage() {
       )}
 
       {/* Stats — 6 cards: Total / Sent / Delivered / Read / Replied / Failed */}
-      <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-6">
+      <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-6">
         <StatCard
           label={t('stats.totalRecipients')}
           value={broadcast.total_recipients}
           total={broadcast.total_recipients}
-          icon={<Users className="size-4" />}
-          color="bg-muted text-muted-foreground"
+          icon={<Users className="size-4.5" />}
+          iconBg="bg-muted text-muted-foreground"
         />
         <StatCard
           label={t('stats.sent')}
           value={broadcast.sent_count}
           total={broadcast.total_recipients}
-          icon={<Send className="size-4" />}
-          color="bg-primary-soft text-link"
+          icon={<Send className="size-4.5" />}
+          iconBg="bg-status-info-bg text-status-info"
+          valueClass="text-status-info"
         />
         <StatCard
           label={t('stats.delivered')}
           value={broadcast.delivered_count}
           total={broadcast.total_recipients}
-          icon={<CheckCheck className="size-4" />}
-          color="bg-teal-500/10 text-teal-700"
+          icon={<CheckCheck className="size-4.5" />}
+          iconBg="bg-status-good-bg text-status-good-text"
+          valueClass="text-status-good-text"
         />
         <StatCard
           label={t('stats.read')}
           value={broadcast.read_count}
           total={broadcast.total_recipients}
-          icon={<Eye className="size-4" />}
-          color="bg-blue-500/10 text-blue-700"
+          icon={<Eye className="size-4.5" />}
+          iconBg="bg-primary-soft text-primary-soft-foreground"
+          valueClass="text-primary"
         />
         <StatCard
           label={t('stats.replied')}
           value={broadcast.replied_count}
           total={broadcast.total_recipients}
-          icon={<MessageCircle className="size-4" />}
-          color="bg-indigo-500/10 text-indigo-700"
+          icon={<MessageCircle className="size-4.5" />}
+          iconBg="bg-primary-soft text-primary"
+          valueClass="text-primary-soft-foreground"
         />
         <StatCard
           label={t('stats.failed')}
           value={broadcast.failed_count}
           total={broadcast.total_recipients}
-          icon={<AlertCircle className="size-4" />}
-          color="bg-status-critical-bg text-status-critical-text"
+          icon={<AlertCircle className="size-4.5" />}
+          iconBg="bg-status-critical-bg text-status-critical-text"
+          valueClass="text-status-critical-text"
+          highlight={broadcast.failed_count > 0}
+          action={
+            broadcast.failed_count > 0 ? (
+              <button
+                type="button"
+                onClick={() => setStatusFilter('failed')}
+                className="text-xs font-semibold text-status-critical-text hover:underline"
+              >
+                {t('viewFailed')} →
+              </button>
+            ) : null
+          }
         />
       </div>
 
-      <FunnelChart steps={funnelSteps} />
+      {/* Broadcast Details + Template Preview phone frame */}
+      <div className="grid grid-cols-1 gap-5 lg:grid-cols-[minmax(0,1.45fr)_320px]">
+        <div className="space-y-5">
+          <div className="rounded-2xl border border-border bg-card p-5 shadow-card">
+            <h3 className="text-md font-semibold text-foreground">{t('detailsTitle')}</h3>
+            <dl className="mt-4 grid grid-cols-1 gap-4 sm:grid-cols-2">
+              <div className="rounded-xl border border-border/70 bg-muted/35 p-3.5">
+                <dt className="flex items-center gap-1.5 text-2xs font-semibold uppercase tracking-wider text-muted-foreground">
+                  <FileText className="size-3.5" aria-hidden />
+                  {t('templateLabel')}
+                </dt>
+                <dd className="mt-1 truncate text-sm font-semibold text-foreground font-mono">
+                  {broadcast.template_name}
+                </dd>
+              </div>
+              <div className="rounded-xl border border-border/70 bg-muted/35 p-3.5">
+                <dt className="flex items-center gap-1.5 text-2xs font-semibold uppercase tracking-wider text-muted-foreground">
+                  <Users className="size-3.5" aria-hidden />
+                  {t('recipientsLabel')}
+                </dt>
+                <dd className="mt-1 text-sm font-semibold text-foreground tabular-nums">
+                  {broadcast.total_recipients.toLocaleString()}
+                </dd>
+              </div>
+              <div className="rounded-xl border border-border/70 bg-muted/35 p-3.5 sm:col-span-2">
+                <dt className="flex items-center gap-1.5 text-2xs font-semibold uppercase tracking-wider text-muted-foreground">
+                  <Calendar className="size-3.5" aria-hidden />
+                  {t('createdLabel')}
+                </dt>
+                <dd className="mt-1 text-sm font-medium text-foreground">
+                  {new Date(broadcast.created_at).toLocaleString()}
+                </dd>
+              </div>
+            </dl>
+          </div>
+          <FunnelChart steps={funnelSteps} />
+        </div>
+
+        {/* Template Preview in phone frame */}
+        <div className="flex flex-col items-center gap-2.5">
+          <p className="text-2xs font-semibold uppercase tracking-wider text-muted-foreground">
+            {t('templatePreview')}
+          </p>
+          <div className="w-full max-w-[300px] rounded-[2.2rem] bg-zinc-900 p-2.5 shadow-pop">
+            <div className="overflow-hidden rounded-[1.7rem] bg-chat">
+              <div className="flex items-center gap-2.5 bg-primary px-4 py-3 text-primary-foreground">
+                <span className="flex size-7 items-center justify-center rounded-full bg-primary-foreground/20 text-xs font-bold">
+                  {broadcast.name.charAt(0).toUpperCase()}
+                </span>
+                <div className="min-w-0">
+                  <p className="truncate text-xs font-semibold">{broadcast.template_name}</p>
+                  <p className="text-2xs opacity-80">{tStatus(status.label)}</p>
+                </div>
+              </div>
+              <div className="min-h-[220px] space-y-2 p-3.5">
+                <div className="overflow-hidden rounded-xl border border-border bg-card shadow-soft">
+                  {templatePreview?.header_content ? (
+                    <p className="px-3 pt-2.5 text-xs font-semibold text-foreground">
+                      {templatePreview.header_content}
+                    </p>
+                  ) : null}
+                  <p className="whitespace-pre-wrap px-3 py-2.5 text-2sm leading-relaxed text-foreground">
+                    {templatePreview?.body_text ?? broadcast.template_name}
+                  </p>
+                  {templatePreview?.footer_text ? (
+                    <p className="px-3 pb-2 text-2xs text-muted-foreground">
+                      {templatePreview.footer_text}
+                    </p>
+                  ) : null}
+                  {templatePreview?.buttons && templatePreview.buttons.length > 0 ? (
+                    <div className="divide-y divide-border border-t border-border">
+                      {templatePreview.buttons.slice(0, 3).map((btn, i) => (
+                        <p key={i} className="py-2 text-center text-xs font-semibold text-primary">
+                          {btn.text}
+                        </p>
+                      ))}
+                    </div>
+                  ) : null}
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
 
       {/* Recipients Table */}
-      <div className="overflow-hidden rounded-xl border border-border bg-card">
-        <div className="flex flex-wrap items-center justify-between gap-2 border-b border-border px-4 py-3">
-          <h2 className="text-sm font-medium text-foreground">
-            {statusFilter !== 'all'
-              ? t('recipientsHeader', { filtered: filteredRecipients.length, total: recipients.length })
-              : t('recipientsHeaderAll', { total: recipients.length })}
-          </h2>
-          <div className="flex items-center gap-2">
-            <DropdownMenu>
-              <DropdownMenuTrigger
-                render={
-                  <Button
-                    variant="outline"
-                    size="sm"
-                  />
-                }
+      <div className="overflow-hidden rounded-2xl border border-border bg-card shadow-card">
+        <div className="flex flex-wrap items-center justify-between gap-3 border-b border-border px-5 py-4">
+          <div className="min-w-0">
+            <h2 className="text-md font-semibold text-foreground">
+              {statusFilter !== 'all'
+                ? t('recipientsHeader', { filtered: filteredRecipients.length, total: recipients.length })
+                : t('recipientsHeaderAll', { total: recipients.length })}
+            </h2>
+          </div>
+          <div className="flex flex-wrap items-center gap-2">
+            {!deliveryInFlight && retryableCount > 0 ? (
+              <Button
+                size="sm"
+                onClick={() => handleResume('failed')}
+                disabled={resumingScope !== null}
               >
-                <Filter className="size-4" />
-                {statusFilter === 'all'
-                  ? t('allStatuses')
-                  : tStatus(getRecipientStatus(statusFilter).label)}
-                <ChevronDown className="size-3.5" />
-              </DropdownMenuTrigger>
-              <DropdownMenuContent>
-                <DropdownMenuItem
-                  onClick={() => setStatusFilter('all')}
-                  className={
-                    statusFilter === 'all' ? 'text-link' : 'text-popover-foreground'
-                  }
-                >
-                  {t('allStatuses')}
-                </DropdownMenuItem>
-                {RECIPIENT_STATUSES.map((s) => (
-                  <DropdownMenuItem
-                    key={s}
-                    onClick={() => setStatusFilter(s)}
-                    className={
-                      statusFilter === s
-                        ? 'text-link'
-                        : 'text-popover-foreground'
-                    }
-                  >
-                    {tStatus(getRecipientStatus(s).label)}
-                  </DropdownMenuItem>
-                ))}
-              </DropdownMenuContent>
-            </DropdownMenu>
-
+                {resumingScope === 'failed' ? (
+                  <Loader2 className="size-4 animate-spin" />
+                ) : (
+                  <RotateCcw className="size-4" />
+                )}
+                {t('retryFailed', { count: retryableCount })}
+              </Button>
+            ) : null}
             <Button
               variant="outline"
               size="sm"
@@ -570,6 +663,32 @@ export default function BroadcastDetailPage() {
               {t('exportCsv')}
             </Button>
           </div>
+        </div>
+
+        {/* Pill filter bar */}
+        <div className="flex flex-wrap items-center gap-1.5 border-b border-border/70 bg-muted/25 px-5 py-3">
+          {(['all', ...RECIPIENT_STATUSES] as const).map((s) => {
+            const active = statusFilter === s;
+            const cnt = s === 'all' ? recipients.length : recipients.filter((r) => r.status === s).length;
+            const label = s === 'all' ? t('allStatuses') : tStatus(getRecipientStatus(s).label);
+            return (
+              <button
+                key={s}
+                type="button"
+                aria-pressed={active}
+                onClick={() => setStatusFilter(s)}
+                className={cn(
+                  'inline-flex items-center gap-1.5 rounded-full border px-3 py-1 text-xs font-medium transition-colors',
+                  active
+                    ? 'border-primary bg-primary-soft text-primary-soft-foreground font-semibold'
+                    : 'border-border bg-card text-muted-foreground hover:border-primary-soft-2 hover:text-foreground',
+                )}
+              >
+                <span>{label}</span>
+                <span className="tabular-nums opacity-80">({cnt})</span>
+              </button>
+            );
+          })}
         </div>
 
         {filteredRecipients.length === 0 ? (
@@ -584,14 +703,13 @@ export default function BroadcastDetailPage() {
           <div className="overflow-x-auto">
             <Table>
               <TableHeader>
-                <TableRow className="hover:bg-transparent">
-                  <TableHead>{t('table.contact')}</TableHead>
-                  <TableHead>{t('table.phone')}</TableHead>
-                  <TableHead>{t('table.status')}</TableHead>
-                  <TableHead>{t('table.sent')}</TableHead>
-                  <TableHead>{t('table.delivered')}</TableHead>
-                  <TableHead>{t('table.read')}</TableHead>
-                  <TableHead>{t('table.error')}</TableHead>
+                <TableRow className="bg-muted/40 hover:bg-muted/40">
+                  <TableHead className="text-2xs font-semibold uppercase tracking-wider text-muted-foreground">{t('table.contact')}</TableHead>
+                  <TableHead className="text-2xs font-semibold uppercase tracking-wider text-muted-foreground">{t('table.status')}</TableHead>
+                  <TableHead className="text-2xs font-semibold uppercase tracking-wider text-muted-foreground">{t('table.sent')}</TableHead>
+                  <TableHead className="hidden text-2xs font-semibold uppercase tracking-wider text-muted-foreground md:table-cell">{t('table.delivered')}</TableHead>
+                  <TableHead className="hidden text-2xs font-semibold uppercase tracking-wider text-muted-foreground lg:table-cell">{t('table.read')}</TableHead>
+                  <TableHead className="text-2xs font-semibold uppercase tracking-wider text-muted-foreground">{t('table.error')}</TableHead>
                 </TableRow>
               </TableHeader>
               <TableBody>
@@ -599,30 +717,32 @@ export default function BroadcastDetailPage() {
                   const rStatus = getRecipientStatus(recipient.status);
                   return (
                     <TableRow key={recipient.id}>
-                      <TableCell className="font-medium text-foreground">
-                        {recipient.contact?.name ?? t('unknownContact')}
-                      </TableCell>
-                      <TableCell className="text-muted-foreground">
-                        {recipient.contact?.phone ?? '-'}
+                      <TableCell>
+                        <p className="font-semibold text-foreground">
+                          {recipient.contact?.name ?? t('unknownContact')}
+                        </p>
+                        <p className="text-xs text-muted-foreground tabular-nums">
+                          {recipient.contact?.phone ?? '-'}
+                        </p>
                       </TableCell>
                       <TableCell>
                         <span
-                          className={`inline-flex items-center rounded-full border px-2 py-0.5 text-xs font-medium ${rStatus.classes}`}
+                          className={`inline-flex items-center rounded-full border px-2.5 py-0.5 text-xs font-semibold ${rStatus.classes}`}
                         >
                           {tStatus(rStatus.label)}
                         </span>
                       </TableCell>
-                      <TableCell className="text-muted-foreground">
+                      <TableCell className="text-2sm text-muted-foreground tabular-nums">
                         {recipient.sent_at
                           ? new Date(recipient.sent_at).toLocaleString()
                           : '-'}
                       </TableCell>
-                      <TableCell className="text-muted-foreground">
+                      <TableCell className="hidden text-2sm text-muted-foreground tabular-nums md:table-cell">
                         {recipient.delivered_at
                           ? new Date(recipient.delivered_at).toLocaleString()
                           : '-'}
                       </TableCell>
-                      <TableCell className="text-muted-foreground">
+                      <TableCell className="hidden text-2sm text-muted-foreground tabular-nums lg:table-cell">
                         {recipient.read_at
                           ? new Date(recipient.read_at).toLocaleString()
                           : '-'}

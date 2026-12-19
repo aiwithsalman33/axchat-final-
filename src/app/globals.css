@@ -10,7 +10,7 @@
 @custom-variant dark (&:is(.dark *));
 
 /* ---- TYPE SCALE ----
- * One font (Inter, variable) and a small set of text tokens. Each
+ * One font (Plus Jakarta Sans, variable) and a small set of text tokens. Each
  * utility sets size, line height, letter spacing and weight together.
  * App and admin:
  *   text-h2   22/28 semibold   page titles

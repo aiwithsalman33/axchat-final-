@@ -22,6 +22,7 @@ import {
 } from '@/lib/dashboard/overview'
 
 import { ActivityFeed } from '@/components/dashboard/activity-feed'
+import { AnalyticsBarCard } from '@/components/dashboard/analytics-bar-card'
 import { AttentionRow } from '@/components/dashboard/attention-row'
 import { CampaignsCard } from '@/components/dashboard/campaigns-card'
 import { KpiRow } from '@/components/dashboard/kpi-row'
@@ -185,8 +186,9 @@ function DashboardPageInner() {
             </div>
           </section>
 
-          <section aria-label={t('sections.performance.title')}>
+          <section aria-label={t('sections.performance.title')} className="space-y-5">
             <KpiRow data={data} currency={defaultCurrency} />
+            <AnalyticsBarCard data={data} />
           </section>
 
           {pipelineCards ? (

@@ -12,6 +12,8 @@ import {
   Pencil,
   RotateCcw,
   Upload,
+  Search,
+  Image as ImageIcon,
 } from 'lucide-react';
 import { createClient } from '@/lib/data/client';
 import {
@@ -32,6 +34,7 @@ import { Label } from '@/components/ui/label';
 import { Textarea } from '@/components/ui/textarea';
 import { Badge } from '@/components/ui/badge';
 import { useTranslations } from 'next-intl';
+import { cn } from '@/lib/utils';
 import { Card, CardContent } from '@/components/ui/card';
 import { SettingsPanelHead } from './settings-panel-head';
 import {
@@ -141,6 +144,8 @@ export function TemplateManager() {
 
   const [loading, setLoading] = useState(true);
   const [templates, setTemplates] = useState<MessageTemplate[]>([]);
+  const [statusFilter, setStatusFilter] = useState<string>('ALL');
+  const [searchQuery, setSearchQuery] = useState('');
   const [dialogOpen, setDialogOpen] = useState(false);
   const [submitting, setSubmitting] = useState(false);
   const [syncing, setSyncing] = useState(false);
@@ -554,117 +559,248 @@ export function TemplateManager() {
           </CardContent>
         </Card>
       ) : (
-        <div className="grid gap-3 xl:grid-cols-2">
-          {templates.map((template) => {
-            const statusKey = template.status || 'DRAFT';
-            const status = templateStatusConfig[statusKey];
+        (() => {
+          const statusCounts = {
+            ALL: templates.length,
+            DRAFT: templates.filter((tpl) => (tpl.status || 'DRAFT') === 'DRAFT').length,
+            PENDING: templates.filter((tpl) => tpl.status === 'PENDING').length,
+            APPROVED: templates.filter((tpl) => tpl.status === 'APPROVED').length,
+            REJECTED: templates.filter((tpl) => tpl.status === 'REJECTED').length,
+            PAUSED: templates.filter((tpl) => tpl.status === 'PAUSED').length,
+            DISABLED: templates.filter((tpl) => tpl.status === 'DISABLED').length,
+          };
+          const filterTabs = [
+            { id: 'ALL', label: t('filterAll'), count: statusCounts.ALL },
+            { id: 'DRAFT', label: t('statusDraft'), count: statusCounts.DRAFT },
+            { id: 'PENDING', label: t('statusPending'), count: statusCounts.PENDING },
+            { id: 'APPROVED', label: t('statusApproved'), count: statusCounts.APPROVED },
+            { id: 'REJECTED', label: t('statusRejected'), count: statusCounts.REJECTED },
+            { id: 'PAUSED', label: t('statusPaused'), count: statusCounts.PAUSED },
+            { id: 'DISABLED', label: t('statusDisabled'), count: statusCounts.DISABLED },
+          ];
+          const q = searchQuery.trim().toLowerCase();
+          const filteredTemplates = templates.filter((tpl) => {
+            const st = tpl.status || 'DRAFT';
+            if (statusFilter !== 'ALL' && st !== statusFilter) return false;
+            if (!q) return true;
             return (
-              <Card key={template.id}>
-                <CardContent className="flex items-start justify-between pt-4">
-                  <div className="space-y-2 min-w-0 flex-1">
-                    <div className="flex items-center gap-2 flex-wrap">
-                      <h3 className="font-medium text-foreground">{template.name}</h3>
-                      <Badge
-                        className={`text-xs border ${categoryColors[template.category] || ''}`}
-                      >
-                        {categoryLabel(template.category)}
-                      </Badge>
-                      <Badge className={`text-xs border ${status.classes}`}>
-                        {status.label}
-                      </Badge>
-                      {template.language && (
-                        <span className="text-xs text-muted-foreground">
-                          {template.language}
-                        </span>
-                      )}
-                      {template.quality_score && (
-                        <span
-                          className={`text-xs font-medium ${
-                            template.quality_score === 'GREEN'
-                              ? 'text-status-good-text'
-                              : template.quality_score === 'YELLOW'
-                                ? 'text-status-warning'
-                                : 'text-status-critical-text'
-                          }`}
-                          title={t('qualityScoreTitle')}
-                        >
-                          {template.quality_score}
-                        </span>
-                      )}
-                    </div>
-                    <p className="text-sm text-muted-foreground line-clamp-2">
-                      {template.body_text}
-                    </p>
-                    {template.footer_text && (
-                      <p className="text-xs text-muted-foreground italic">
-                        {template.footer_text}
-                      </p>
-                    )}
-                    {(template.rejection_reason || template.submission_error) && (
-                      <div className="flex items-start gap-1.5 text-xs text-status-critical-text bg-status-critical-bg border border-status-critical/40 rounded-sm px-2 py-1.5">
-                        <AlertCircle className="size-3.5 mt-0.5 shrink-0" />
-                        <span>
-                          {template.rejection_reason || template.submission_error}
-                        </span>
-                      </div>
-                    )}
-                  </div>
-                  <div className="flex items-center gap-1 shrink-0 ml-2">
-                    {statusKey === 'APPROVED' && (
-                      <Button
-                        variant="ghost"
-                        size="sm"
-                        onClick={() => openEdit(template)}
-                        title={t('editTitle')}
-                        aria-label={t('editLabel')}
-                        className="text-muted-foreground hover:text-link hover:bg-primary-soft h-8 px-2"
-                      >
-                        <Pencil className="size-3.5" />
-                        {t('edit')}
-                      </Button>
-                    )}
-                    {(statusKey === 'REJECTED' || statusKey === 'PAUSED') && (
-                      <Button
-                        variant="ghost"
-                        size="sm"
-                        onClick={() => openEdit(template)}
-                        title={t('resubmitTitle')}
-                        aria-label={t('resubmitLabel')}
-                        className="text-muted-foreground hover:text-link hover:bg-primary-soft h-8 px-2"
-                      >
-                        <RotateCcw className="size-3.5" />
-                        {t('resubmit')}
-                      </Button>
-                    )}
-                    <Button
-                      variant="ghost"
-                      size="icon"
-                      onClick={() => setTemplateToDelete(template)}
-                      disabled={deletingId === template.id}
-                      aria-label={
-                        template.meta_template_id
-                          ? t('deleteMetaLocallyAria')
-                          : t('deleteLocallyAria')
-                      }
-                      title={
-                        template.meta_template_id
-                          ? t('deleteMetaLocallyTitle')
-                          : t('deleteLocallyTitle')
-                      }
-                      className="text-muted-foreground hover:text-status-critical-text hover:bg-status-critical-bg size-8"
-                    >
-                      {deletingId === template.id ? (
-                        <Loader2 className="size-4 animate-spin" />
-                      ) : (
-                        <Trash2 className="size-4" />
-                      )}
-                    </Button>
-                  </div>
-                </CardContent>
-              </Card>
+              tpl.name.toLowerCase().includes(q) ||
+              tpl.body_text.toLowerCase().includes(q) ||
+              (tpl.footer_text ?? '').toLowerCase().includes(q)
             );
-          })}
-        </div>
+          });
+
+          return (
+            <div className="space-y-4">
+              {/* Pill filter bar with counts */}
+              <div className="flex flex-wrap items-center gap-2">
+                {filterTabs.map((tab) => {
+                  const active = statusFilter === tab.id;
+                  return (
+                    <button
+                      key={tab.id}
+                      type="button"
+                      aria-pressed={active}
+                      onClick={() => setStatusFilter(tab.id)}
+                      className={cn(
+                        'inline-flex items-center gap-1.5 rounded-full border px-3 py-1.5 text-xs font-medium transition-all',
+                        active
+                          ? 'border-primary bg-primary text-primary-foreground shadow-soft'
+                          : 'border-border bg-card text-foreground/80 hover:border-primary-soft-2 hover:bg-primary-soft/40 hover:text-foreground',
+                      )}
+                    >
+                      <span>{tab.label}</span>
+                      <span
+                        className={cn(
+                          'inline-flex h-4.5 min-w-4.5 items-center justify-center rounded-full px-1 text-2xs font-semibold tabular-nums',
+                          active
+                            ? 'bg-primary-foreground/20 text-primary-foreground'
+                            : 'bg-primary-soft text-primary-soft-foreground',
+                        )}
+                      >
+                        {tab.count}
+                      </span>
+                    </button>
+                  );
+                })}
+              </div>
+
+              {/* Search box */}
+              <div className="relative max-w-sm">
+                <Search className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-muted-foreground" aria-hidden />
+                <Input
+                  value={searchQuery}
+                  onChange={(e) => setSearchQuery(e.target.value)}
+                  placeholder={t('searchPlaceholder')}
+                  aria-label={t('searchPlaceholder')}
+                  className="pl-9 rounded-xl bg-card"
+                />
+              </div>
+
+              {filteredTemplates.length === 0 ? (
+                <Card className="rounded-2xl">
+                  <CardContent className="flex flex-col items-center justify-center py-10 text-center">
+                    <p className="text-sm text-muted-foreground">{t('noMatchingTemplates')}</p>
+                  </CardContent>
+                </Card>
+              ) : (
+                <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
+                  {filteredTemplates.map((template) => {
+                    const statusKey = template.status || 'DRAFT';
+                    const status = templateStatusConfig[statusKey];
+                    const hasMediaHeader =
+                      template.header_type === 'image' ||
+                      template.header_type === 'video' ||
+                      template.header_type === 'document';
+                    return (
+                      <article
+                        key={template.id}
+                        className="group flex flex-col overflow-hidden rounded-2xl border border-border bg-card shadow-card transition-all hover:border-primary-soft-2 hover:shadow-[0_8px_24px_-10px_rgb(99_85_235/0.18)]"
+                      >
+                        {/* Top WhatsApp bubble preview */}
+                        <div className="flex-1 bg-chat p-3.5">
+                          <div className="overflow-hidden rounded-xl border border-border/80 bg-card shadow-soft">
+                            {hasMediaHeader ? (
+                              <div className="flex h-16 items-center justify-center gap-1.5 border-b border-border/60 bg-muted/60 text-2xs font-semibold uppercase tracking-wider text-muted-foreground">
+                                <ImageIcon className="size-3.5" aria-hidden />
+                                {template.header_type}
+                              </div>
+                            ) : template.header_content ? (
+                              <p className="px-3 pt-2.5 text-xs font-semibold text-foreground line-clamp-1">
+                                {template.header_content}
+                              </p>
+                            ) : null}
+                            <p className="px-3 py-2.5 text-2sm leading-relaxed text-foreground whitespace-pre-wrap line-clamp-4">
+                              {template.body_text}
+                            </p>
+                            {template.footer_text ? (
+                              <p className="px-3 pb-2 text-2xs text-muted-foreground line-clamp-1">
+                                {template.footer_text}
+                              </p>
+                            ) : null}
+                            {template.buttons && template.buttons.length > 0 ? (
+                              <div className="divide-y divide-border/70 border-t border-border/70">
+                                {template.buttons.slice(0, 2).map((btn, i) => (
+                                  <p
+                                    key={i}
+                                    className="truncate px-3 py-1.5 text-center text-xs font-semibold text-primary"
+                                  >
+                                    {btn.text}
+                                  </p>
+                                ))}
+                              </div>
+                            ) : null}
+                          </div>
+                        </div>
+
+                        {/* Metadata & actions */}
+                        <div className="space-y-2.5 border-t border-border/70 p-3.5">
+                          <div className="flex items-start justify-between gap-2">
+                            <div className="min-w-0">
+                              <h3 className="truncate text-sm font-semibold text-foreground" title={template.name}>
+                                {template.name}
+                              </h3>
+                              <p className="mt-0.5 flex items-center gap-1.5 text-2xs text-muted-foreground">
+                                {template.language ? <span className="uppercase">{template.language}</span> : null}
+                                {template.quality_score ? (
+                                  <span
+                                    className={cn(
+                                      'font-semibold',
+                                      template.quality_score === 'GREEN'
+                                        ? 'text-status-good-text'
+                                        : template.quality_score === 'YELLOW'
+                                          ? 'text-status-warning'
+                                          : 'text-status-critical-text',
+                                    )}
+                                    title={t('qualityScoreTitle')}
+                                  >
+                                    · {template.quality_score}
+                                  </span>
+                                ) : null}
+                              </p>
+                            </div>
+                            <Badge className={cn('shrink-0 rounded-full border text-2xs font-semibold uppercase tracking-wide', status.classes)}>
+                              {status.label}
+                            </Badge>
+                          </div>
+
+                          {(template.rejection_reason || template.submission_error) ? (
+                            <div className="flex items-start gap-1.5 rounded-lg border border-status-critical/40 bg-status-critical-bg px-2.5 py-1.5 text-xs text-status-critical-text">
+                              <AlertCircle className="mt-0.5 size-3.5 shrink-0" />
+                              <span className="line-clamp-2">
+                                {template.rejection_reason || template.submission_error}
+                              </span>
+                            </div>
+                          ) : null}
+
+                          <div className="flex items-center justify-between gap-2 pt-0.5">
+                            <Badge
+                              className={cn(
+                                'rounded-md border text-2xs font-semibold',
+                                categoryColors[template.category] || '',
+                              )}
+                            >
+                              {categoryLabel(template.category)}
+                            </Badge>
+                            <div className="flex items-center gap-1">
+                              {statusKey === 'APPROVED' ? (
+                                <Button
+                                  variant="outline"
+                                  size="icon"
+                                  onClick={() => openEdit(template)}
+                                  title={t('editTitle')}
+                                  aria-label={t('editLabel')}
+                                  className="size-7 rounded-lg text-muted-foreground hover:border-primary-soft-2 hover:bg-primary-soft hover:text-primary"
+                                >
+                                  <Pencil className="size-3.5" />
+                                </Button>
+                              ) : null}
+                              {(statusKey === 'REJECTED' || statusKey === 'PAUSED') ? (
+                                <Button
+                                  variant="outline"
+                                  size="icon"
+                                  onClick={() => openEdit(template)}
+                                  title={t('resubmitTitle')}
+                                  aria-label={t('resubmitLabel')}
+                                  className="size-7 rounded-lg text-muted-foreground hover:border-primary-soft-2 hover:bg-primary-soft hover:text-primary"
+                                >
+                                  <RotateCcw className="size-3.5" />
+                                </Button>
+                              ) : null}
+                              <Button
+                                variant="outline"
+                                size="icon"
+                                onClick={() => setTemplateToDelete(template)}
+                                disabled={deletingId === template.id}
+                                aria-label={
+                                  template.meta_template_id
+                                    ? t('deleteMetaLocallyAria')
+                                    : t('deleteLocallyAria')
+                                }
+                                title={
+                                  template.meta_template_id
+                                    ? t('deleteMetaLocallyTitle')
+                                    : t('deleteLocallyTitle')
+                                }
+                                className="size-7 rounded-lg text-muted-foreground hover:border-status-critical/40 hover:bg-status-critical-bg hover:text-status-critical-text"
+                              >
+                                {deletingId === template.id ? (
+                                  <Loader2 className="size-3.5 animate-spin" />
+                                ) : (
+                                  <Trash2 className="size-3.5" />
+                                )}
+                              </Button>
+                            </div>
+                          </div>
+                        </div>
+                      </article>
+                    );
+                  })}
+                </div>
+              )}
+            </div>
+          );
+        })()
       )}
 
       <Dialog

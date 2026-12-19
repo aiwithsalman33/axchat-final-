@@ -1,6 +1,6 @@
 import type { Metadata, Viewport } from "next";
 import { getLocale, getTranslations } from 'next-intl/server';
-import { Inter } from "next/font/google";
+import { Plus_Jakarta_Sans } from "next/font/google";
 import Script from "next/script";
 import { MK_THEME_KEY } from "@/lib/marketing-theme";
 import { RAIL_KEY } from "@/lib/rail-state";
@@ -25,13 +25,10 @@ import {
   APP_SURFACE_PREFIXES,
 } from "@/lib/themes";
 
-// Inter is the one font for the whole product: marketing site, auth,
-// user panel and admin. A neutral, screen-first grotesque built for UI
-// text at small sizes, with tabular figures for numbers in tables and
-// charts. Self-hosted by next/font at build time, so nothing is
-// requested from Google at runtime. Variable weight axis (100–900); the
-// UI sticks to 400–700.
-const inter = Inter({
+// Plus Jakarta Sans is the crisp geometric font across the whole product
+// (matching the ZPROx / Ax Chat reference). Variable weight axis (200–800),
+// self-hosted by next/font at build time.
+const plusJakartaSans = Plus_Jakarta_Sans({
   variable: "--font-sans",
   subsets: ["latin", "latin-ext"],
   display: "swap",
@@ -143,7 +140,7 @@ export default async function RootLayout({
       lang={locale}
       data-theme={DEFAULT_THEME}
       data-mode={DEFAULT_MODE}
-      className={`${inter.variable} h-full antialiased`}
+      className={`${plusJakartaSans.variable} h-full antialiased`}
       // The `theme-boot` script below rewrites `data-theme` and
       // `data-mode` on <html> from localStorage before React hydrates,
       // so for any non-default choice the client DOM intentionally

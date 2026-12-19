@@ -260,7 +260,7 @@ export function ConversationList({
               }}
               aria-label={t("searchPlaceholder")}
               placeholder={t("searchPlaceholder")}
-              className="h-(--control-h) w-full rounded-lg border border-input bg-card pr-8 pl-8 text-sm text-foreground placeholder:text-muted-foreground"
+              className="h-(--control-h) w-full rounded-xl border border-input bg-card pr-8 pl-8 text-sm text-foreground shadow-soft placeholder:text-muted-foreground focus-visible:border-primary"
             />
             {search ? (
               <button
@@ -490,11 +490,11 @@ function ConversationItem({ conversation, isActive, onSelect, t, locale, now }: 
       onClick={handleClick}
       aria-current={isActive ? "true" : undefined}
       className={cn(
-        "relative flex w-full items-start gap-3 border-b border-border px-4 py-3 text-left transition-colors",
-        isActive ? "bg-primary-soft" : "hover:bg-card-2"
+        "relative flex w-full items-start gap-3 border-b border-border/70 px-4 py-3.5 text-left transition-colors",
+        isActive ? "bg-primary-soft/75" : "hover:bg-primary-soft/30"
       )}
     >
-      {isActive ? <span aria-hidden className="absolute inset-y-2 left-0 w-1 rounded-r-full bg-primary" /> : null}
+      {isActive ? <span aria-hidden className="absolute inset-y-0 left-0 w-1 bg-primary" /> : null}
       <PersonAvatar name={displayName} src={contact?.avatar_url} size="md" />
       <div className="min-w-0 flex-1">
         <div className="flex items-baseline justify-between gap-2">
@@ -533,7 +533,7 @@ function ConversationItem({ conversation, isActive, onSelect, t, locale, now }: 
             {tags.slice(0, MAX_ROW_TAGS).map((tag) => (
               <span
                 key={tag.id}
-                className="max-w-28 truncate rounded-md px-2 py-0.5 text-xs font-medium"
+                className="max-w-28 truncate rounded-sm px-2 py-0.5 text-2xs font-bold uppercase tracking-wide"
                 style={tagChipStyle(tag.color)}
               >
                 {tag.name}

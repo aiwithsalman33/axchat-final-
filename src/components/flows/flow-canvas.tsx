@@ -164,7 +164,7 @@ function FlowNodeCard({ data, selected }: NodeProps) {
         } as React.CSSProperties
       }
       className={cn(
-        'bg-card shadow-card relative max-w-[280px] min-w-[230px] rounded-xl border px-3.5 py-3 text-left transition-[box-shadow,border-color,transform] duration-150',
+        'bg-card shadow-card relative max-w-[280px] min-w-[240px] rounded-2xl border px-4 py-3.5 text-left transition-[box-shadow,border-color,transform] duration-150',
         selected
           ? 'border-[var(--nc)]'
           : 'border-border hover:border-primary-soft-2 hover:shadow-[0_6px_18px_-8px_rgb(99_85_235/0.18)]',

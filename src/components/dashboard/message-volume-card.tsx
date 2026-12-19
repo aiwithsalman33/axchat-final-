@@ -1,7 +1,7 @@
 'use client'
 
 import { useState } from 'react'
-import { MessageSquare, BarChart3 } from 'lucide-react'
+import { BarChart3, LineChart as LineChartIcon, MessageSquare } from 'lucide-react'
 import { useFormatter, useTranslations } from 'next-intl'
 
 import { BarChart } from '@/components/tremor/bar-chart'
@@ -21,15 +21,20 @@ import {
   busiestHours,
   type DashboardOverview,
 } from '@/lib/dashboard/overview'
+import { cn } from '@/lib/utils'
 import { EmptyState } from '@/components/ui/empty-state'
 import { Skeleton } from '@/components/ui/skeleton'
 
 type View = 'time' | 'hours'
+type ChartKind = 'line' | 'bar'
+type SeriesFilter = 'all' | 'incoming' | 'outgoing'
 
 export function MessageVolumeCard({ data }: { data: DashboardOverview | null }) {
   const t = useTranslations('Dashboard.overview.volume')
   const format = useFormatter()
   const [view, setView] = useState<View>('time')
+  const [chartKind, setChartKind] = useState<ChartKind>('line')
+  const [seriesFilter, setSeriesFilter] = useState<SeriesFilter>('all')
 
   const hourLabel = (hour: number) =>
     format.dateTime(new Date(2000, 0, 1, hour), { hour: 'numeric' })
@@ -62,6 +67,16 @@ export function MessageVolumeCard({ data }: { data: DashboardOverview | null }) 
     [averageLabel]: Math.round((count / days) * 10) / 10,
   }))
 
+  const activeCategories =
+    seriesFilter === 'incoming'
+      ? [incomingLabel]
+      : seriesFilter === 'outgoing'
+        ? [outgoingLabel]
+        : [incomingLabel, outgoingLabel]
+
+  const activeColors: ('series1' | 'series2')[] =
+    seriesFilter === 'outgoing' ? ['series2'] : ['series1', 'series2'].slice(0, activeCategories.length) as ('series1' | 'series2')[]
+
   const busiestLabel = busiest
     ? byHour
       ? hourLabel(bucketDate(busiest.t).getHours())
@@ -78,7 +93,7 @@ export function MessageVolumeCard({ data }: { data: DashboardOverview | null }) 
           {t('title')}
         </CardTitle>
         <CardDescription>{view === 'time' ? t('description') : t('hoursDescription')}</CardDescription>
-        <CardAction>
+        <CardAction className="flex flex-wrap items-center gap-2">
           <Tabs value={view} onValueChange={(v) => setView(v as View)}>
             <TabsList>
               <TabsTrigger value="time">
@@ -89,6 +104,43 @@ export function MessageVolumeCard({ data }: { data: DashboardOverview | null }) 
               </TabsTrigger>
             </TabsList>
           </Tabs>
+          {view === 'time' ? (
+            <div
+              role="group"
+              className="inline-flex items-center rounded-lg border border-border bg-muted/60 p-0.5"
+            >
+              <button
+                type="button"
+                aria-pressed={chartKind === 'line'}
+                onClick={() => setChartKind('line')}
+                title={t('chartLine')}
+                className={cn(
+                  'inline-flex h-7 items-center gap-1 rounded-md px-2 text-xs font-medium transition-colors',
+                  chartKind === 'line'
+                    ? 'bg-card text-primary shadow-soft'
+                    : 'text-muted-foreground hover:text-foreground',
+                )}
+              >
+                <LineChartIcon className="size-3.5" aria-hidden />
+                <span className="hidden sm:inline">{t('chartLine')}</span>
+              </button>
+              <button
+                type="button"
+                aria-pressed={chartKind === 'bar'}
+                onClick={() => setChartKind('bar')}
+                title={t('chartBar')}
+                className={cn(
+                  'inline-flex h-7 items-center gap-1 rounded-md px-2 text-xs font-medium transition-colors',
+                  chartKind === 'bar'
+                    ? 'bg-card text-primary shadow-soft'
+                    : 'text-muted-foreground hover:text-foreground',
+                )}
+              >
+                <BarChart3 className="size-3.5" aria-hidden />
+                <span className="hidden sm:inline">{t('chartBar')}</span>
+              </button>
+            </div>
+          ) : null}
         </CardAction>
       </CardHeader>
       <CardContent className="flex flex-1 flex-col gap-4">
@@ -98,38 +150,78 @@ export function MessageVolumeCard({ data }: { data: DashboardOverview | null }) 
           <EmptyState compact icon={MessageSquare} title={t('empty')} description={t('emptyHint')} className="flex-1" />
         ) : (
           <>
-            <dl className="grid grid-cols-2 gap-x-6 gap-y-2 sm:flex sm:flex-wrap">
+            <div className="flex flex-wrap items-center justify-between gap-3">
+              <dl className="grid grid-cols-2 gap-x-6 gap-y-2 sm:flex sm:flex-wrap">
+                {view === 'time' ? (
+                  <>
+                    <Stat label={incomingLabel} value={format.number(totalIn)} />
+                    <Stat label={outgoingLabel} value={format.number(totalOut)} />
+                    <Stat
+                      label={byHour ? t('perHour') : t('perDay')}
+                      value={format.number(totalIn / Math.max(1, series.length), { maximumFractionDigits: 0 })}
+                    />
+                    <Stat label={byHour ? t('busiestHour') : t('busiestDay')} value={busiestLabel} />
+                  </>
+                ) : (
+                  <>
+                    <Stat
+                      label={t('peakHour')}
+                      value={peakHours[0] != null ? hourLabel(peakHours[0]) : t('none')}
+                    />
+                    <Stat
+                      label={t('secondPeak')}
+                      value={peakHours[1] != null ? hourLabel(peakHours[1]) : t('none')}
+                    />
+                  </>
+                )}
+              </dl>
               {view === 'time' ? (
-                <>
-                  <Stat label={incomingLabel} value={format.number(totalIn)} />
-                  <Stat label={outgoingLabel} value={format.number(totalOut)} />
-                  <Stat
-                    label={byHour ? t('perHour') : t('perDay')}
-                    value={format.number(totalIn / Math.max(1, series.length), { maximumFractionDigits: 0 })}
-                  />
-                  <Stat label={byHour ? t('busiestHour') : t('busiestDay')} value={busiestLabel} />
-                </>
-              ) : (
-                <>
-                  <Stat
-                    label={t('peakHour')}
-                    value={peakHours[0] != null ? hourLabel(peakHours[0]) : t('none')}
-                  />
-                  <Stat
-                    label={t('secondPeak')}
-                    value={peakHours[1] != null ? hourLabel(peakHours[1]) : t('none')}
-                  />
-                </>
-              )}
-            </dl>
+                <div className="flex flex-wrap items-center gap-1.5">
+                  {(['all', 'incoming', 'outgoing'] as const).map((f) => {
+                    const active = seriesFilter === f
+                    const label =
+                      f === 'all' ? t('filterAll') : f === 'incoming' ? t('filterIncoming') : t('filterOutgoing')
+                    return (
+                      <button
+                        key={f}
+                        type="button"
+                        aria-pressed={active}
+                        onClick={() => setSeriesFilter(f)}
+                        className={cn(
+                          'rounded-full border px-2.5 py-1 text-xs font-medium transition-colors',
+                          active
+                            ? 'border-primary bg-primary text-primary-foreground shadow-soft'
+                            : 'border-border bg-card text-muted-foreground hover:border-primary-soft-2 hover:text-foreground',
+                        )}
+                      >
+                        {label}
+                      </button>
+                    )
+                  })}
+                </div>
+              ) : null}
+            </div>
             {view === 'time' ? (
-              <LineChart
-                className="min-h-60 flex-1"
-                data={timeData}
-                index="label"
-                categories={[incomingLabel, outgoingLabel]}
-                valueFormatter={(v) => format.number(v)}
-              />
+              chartKind === 'line' ? (
+                <LineChart
+                  className="min-h-60 flex-1"
+                  data={timeData}
+                  index="label"
+                  categories={activeCategories}
+                  colors={activeColors}
+                  valueFormatter={(v) => format.number(v)}
+                />
+              ) : (
+                <BarChart
+                  className="min-h-60 flex-1"
+                  data={timeData}
+                  index="label"
+                  categories={activeCategories}
+                  colors={activeColors}
+                  yAxisWidth={36}
+                  valueFormatter={(v) => format.number(v)}
+                />
+              )
             ) : (
               <BarChart
                 className="h-64"

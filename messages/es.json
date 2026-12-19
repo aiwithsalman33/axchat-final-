@@ -211,7 +211,12 @@
         "secondPeak": "Segunda hora con más mensajes",
         "none": "—",
         "empty": "No hay mensajes en este periodo",
-        "emptyHint": "Los mensajes aparecen aquí cuando los clientes te escriben."
+        "emptyHint": "Los mensajes aparecen aquí cuando los clientes te escriben.",
+        "chartLine": "Línea",
+        "chartBar": "Barras",
+        "filterAll": "Todo",
+        "filterIncoming": "Entrantes",
+        "filterOutgoing": "Salientes"
       },
       "queue": {
         "title": "Cola de respuestas",
@@ -383,6 +388,20 @@
       "connection": {
         "setUp": "Configurar",
         "manage": "Gestionar"
+      },
+      "analyticsBar": {
+        "title": "Resumen de rendimiento",
+        "description": "Compara etapas del embudo, difusión y actividad",
+        "tabPipeline": "Embudo",
+        "tabBroadcast": "Difusión",
+        "tabActivity": "Actividad",
+        "tabHours": "Horas",
+        "dealCount": "Tratos",
+        "dealValue": "Valor",
+        "newChats": "Nuevos chats",
+        "resolved": "Resueltos",
+        "dealsWon": "Ganados",
+        "empty": "Aún no hay datos para esta vista."
       }
     }
   },
@@ -1237,7 +1256,14 @@
       "toastResumeStartedCapped": "Enviando a {count} destinatarios en segundo plano. Otros {remaining} necesitarán otra ejecución.",
       "toastResumeFailed": "No se pudo reanudar: {error}",
       "unknownError": "Error desconocido",
-      "unknownContact": "Desconocido"
+      "unknownContact": "Desconocido",
+      "detailsTitle": "Detalles de la difusión",
+      "templatePreview": "Vista previa de plantilla",
+      "fromLabel": "Canal",
+      "templateLabel": "Plantilla",
+      "recipientsLabel": "Destinatarios",
+      "createdLabel": "Creado",
+      "viewFailed": "Ver fallidos"
     },
     "new": {
       "title": "Nueva difusión",
@@ -2264,7 +2290,16 @@
         "Marketing": "Marketing",
         "Utility": "Utilidad",
         "Authentication": "Autenticación"
-      }
+      },
+      "searchPlaceholder": "Buscar por nombre o texto…",
+      "filterAll": "Todas",
+      "statusDraft": "Borrador",
+      "statusPending": "Pendiente",
+      "statusApproved": "Aprobada",
+      "statusRejected": "Rechazada",
+      "statusPaused": "Pausada",
+      "statusDisabled": "Desactivada",
+      "noMatchingTemplates": "Ninguna plantilla coincide con el filtro."
     },
     "roles": {
       "admin": "Administrador",
