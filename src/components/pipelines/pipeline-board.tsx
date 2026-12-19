@@ -231,15 +231,17 @@ function StageColumn({
   const { setNodeRef, isOver } = useDroppable({ id: stage.id });
 
   return (
-    <section aria-label={stage.name} className={cn(COLUMN, "rounded-2xl border border-border/80 bg-muted")}>
-      <div className="flex items-center gap-2 px-1 pt-1">
-        <span aria-hidden className="size-2.5 shrink-0 rounded-full" style={{ backgroundColor: stage.color }} />
-        <h3 className="min-w-0 truncate text-md font-semibold text-foreground">
-          {stage.name}
-          <span className="font-medium text-muted-foreground"> · {deals.length}</span>
-        </h3>
+    <section aria-label={stage.name} className={cn(COLUMN, "rounded-2xl border border-border/80 bg-muted/75")}>
+      <div className="flex items-center justify-between gap-2 px-1 pt-1">
+        <div className="flex min-w-0 items-center gap-2">
+          <span aria-hidden className="size-2.5 shrink-0 rounded-full ring-2 ring-card" style={{ backgroundColor: stage.color }} />
+          <h3 className="min-w-0 truncate text-md font-semibold text-foreground">{stage.name}</h3>
+        </div>
+        <span className="inline-flex h-5 min-w-5 shrink-0 items-center justify-center rounded-full border border-border bg-card px-1.5 text-[11px] font-semibold tabular-nums text-muted-foreground">
+          {deals.length}
+        </span>
       </div>
-      <p className="px-1 text-xs text-muted-foreground tabular-nums">{total}</p>
+      <p className="mt-0.5 px-1 text-xs font-medium text-muted-foreground tabular-nums">{total}</p>
 
       {/* Only the card area is the drop target, so hovering the header
           doesn't light up the whole column. */}
@@ -291,13 +293,13 @@ function ClosedColumn({
   const { setNodeRef, isOver } = useDroppable({ id: CLOSED_COLUMN_ID });
 
   return (
-    <section aria-label={t("closedColumn")} className={cn(COLUMN, "bg-primary-soft")}>
+    <section aria-label={t("closedColumn")} className={cn(COLUMN, "rounded-2xl border border-primary-soft-2 bg-primary-soft/60")}>
       <SegmentedControl
         size="sm"
         aria-label={t("closedColumn")}
         value={side}
         onValueChange={onSideChange}
-        className="w-full bg-card *:flex-1"
+        className="w-full rounded-xl border border-primary-soft-2/80 bg-card p-1 shadow-soft *:flex-1"
         options={[
           { value: "won", label: `${t("won")} · ${counts.won}` },
           { value: "lost", label: `${t("lost")} · ${counts.lost}` },

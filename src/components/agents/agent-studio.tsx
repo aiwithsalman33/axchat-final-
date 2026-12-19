@@ -354,8 +354,8 @@ export function AgentStudio() {
         ) : null}
 
         {/* Status */}
-        <div className="flex flex-wrap items-center gap-4 rounded-xl bg-card p-4 ring-1 ring-border">
-          <span className="flex size-12 items-center justify-center rounded-xl bg-primary text-primary-foreground" aria-hidden>
+        <div className="flex flex-wrap items-center gap-4 rounded-2xl border border-border bg-card p-5 shadow-card">
+          <span className="flex size-12 items-center justify-center rounded-xl border border-primary-soft-2 bg-primary-soft text-primary-soft-foreground shadow-soft" aria-hidden>
             <Bot className="size-6" />
           </span>
           <div className="min-w-0 flex-1">

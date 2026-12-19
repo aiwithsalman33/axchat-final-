@@ -1193,7 +1193,7 @@ export function MessageThread({
               <div key={group.date}>
                 {/* Date separator */}
                 <div className="mb-4 flex items-center justify-center">
-                  <span className="rounded-full bg-border px-2.5 py-0.5 text-xs font-medium text-foreground/75">
+                  <span className="rounded-full border border-border bg-card px-3 py-0.5 text-xs font-medium text-muted-foreground shadow-soft">
                     {formatDateSeparator(group.date, t)}
                   </span>
                 </div>
@@ -1328,12 +1328,12 @@ function WindowPill({
     <span
       title={t("windowTitle")}
       className={cn(
-        "inline-flex w-fit shrink-0 items-center gap-1.5 rounded-md px-2 py-0.5 text-xs font-medium whitespace-nowrap",
+        "inline-flex w-fit shrink-0 items-center gap-1.5 rounded-full border border-transparent px-2.5 py-0.5 text-xs font-medium whitespace-nowrap",
         info.state === "open"
-          ? "bg-status-warning-bg text-status-warning"
+          ? "border-status-warning/20 bg-status-warning-bg text-status-warning"
           : info.state === "closed"
-            ? "bg-status-critical-bg text-status-critical-text"
-            : "bg-muted text-muted-foreground",
+            ? "border-status-critical/20 bg-status-critical-bg text-status-critical-text"
+            : "border-border bg-muted text-muted-foreground",
         className
       )}
     >

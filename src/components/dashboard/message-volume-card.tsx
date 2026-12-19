@@ -71,8 +71,10 @@ export function MessageVolumeCard({ data }: { data: DashboardOverview | null }) 
   return (
     <Card className="h-full">
       <CardHeader>
-        <CardTitle className="flex items-center gap-2">
-          <BarChart3 className="size-4.5 text-muted-foreground" aria-hidden />
+        <CardTitle className="flex items-center gap-2.5">
+          <span className="inline-flex size-8 shrink-0 items-center justify-center rounded-lg border border-primary-soft-2 bg-primary-soft text-primary-soft-foreground">
+            <BarChart3 className="size-4" aria-hidden />
+          </span>
           {t('title')}
         </CardTitle>
         <CardDescription>{view === 'time' ? t('description') : t('hoursDescription')}</CardDescription>

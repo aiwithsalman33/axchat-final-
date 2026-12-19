@@ -188,7 +188,7 @@ export function AdsView() {
   return (
     <div className="space-y-5">
       {/* Filters: one row above everything they affect. */}
-      <div className="flex flex-wrap items-center gap-2">
+      <div className="flex flex-wrap items-center gap-2 rounded-2xl border border-border bg-card p-3 shadow-card">
         <SegmentedControl
           variant="chips"
           className="max-w-full flex-wrap"

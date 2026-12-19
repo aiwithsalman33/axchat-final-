@@ -249,7 +249,7 @@ export default function BroadcastsPage() {
             label: `${v === 'all' ? t('viewAll') : tStatus(v)} · ${counts[v]}`,
           }))}
         />
-        <div className="overflow-x-auto rounded-xl border border-border bg-card">
+        <div className="overflow-x-auto rounded-2xl border border-border bg-card shadow-card">
           <Table>
             <TableHeader>
               <TableRow className="hover:bg-transparent">

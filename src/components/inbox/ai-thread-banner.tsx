@@ -149,7 +149,7 @@ function Banner({
       <div
         role="status"
         className={cn(
-          "flex items-center gap-3 rounded-lg border px-3 py-2 text-2sm",
+          "flex items-center gap-3 rounded-xl border px-3.5 py-2.5 text-2sm shadow-soft",
           tone === "primary" ? "border-primary-soft-2 bg-primary-soft" : "border-border bg-card",
         )}
       >

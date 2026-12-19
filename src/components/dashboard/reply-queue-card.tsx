@@ -40,8 +40,10 @@ export function ReplyQueueCard({ data, now }: { data: DashboardOverview | null; 
   return (
     <Card className="h-full">
       <CardHeader>
-        <CardTitle className="flex items-center gap-2">
-          <Clock className="size-4.5 text-muted-foreground" aria-hidden />
+        <CardTitle className="flex items-center gap-2.5">
+          <span className="flex size-8 shrink-0 items-center justify-center rounded-lg border border-primary-soft-2 bg-primary-soft text-primary-soft-foreground">
+            <Clock className="size-4" aria-hidden />
+          </span>
           {t('title')}
         </CardTitle>
         <CardDescription>{t('description')}</CardDescription>
@@ -74,7 +76,7 @@ export function ReplyQueueCard({ data, now }: { data: DashboardOverview | null; 
                 <li key={q.conversationId}>
                   <Link
                     href={`/inbox?c=${q.conversationId}`}
-                    className="grid grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-3 rounded-lg px-2 py-2 hover:bg-card-2"
+                    className="grid grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-3 rounded-xl px-2.5 py-2 transition-colors hover:bg-primary-soft/50"
                   >
                     <Avatar>
                       {q.avatarUrl ? <AvatarImage src={q.avatarUrl} alt="" /> : null}

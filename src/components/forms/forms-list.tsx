@@ -205,7 +205,7 @@ export function FormsList() {
 
   return (
     <div className="space-y-4">
-      <div className="flex flex-wrap items-center justify-between gap-3">
+      <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-border bg-card p-3.5 shadow-card">
         <Tabs value={filter} onValueChange={(v) => setFilter(v as Filter)}>
           <TabsList>
             {FILTERS.map((f) => (
@@ -268,7 +268,7 @@ export function FormsList() {
       ) : (
         <>
           {/* Desktop: table */}
-          <Card className="hidden overflow-hidden p-0 md:block">
+          <Card className="hidden overflow-hidden rounded-2xl p-0 shadow-card md:block">
             <Table>
               <TableHeader>
                 <TableRow>
