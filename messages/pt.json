@@ -379,6 +379,10 @@
         "broadcast": "Nova transmissão",
         "automation": "Nova automação",
         "deal": "Novo negócio"
+      },
+      "connection": {
+        "setUp": "Configurar",
+        "manage": "Gerenciar"
       }
     }
   },

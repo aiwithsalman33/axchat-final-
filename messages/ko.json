@@ -379,6 +379,10 @@
         "broadcast": "새 브로드캐스트",
         "automation": "새 자동화",
         "deal": "새 거래"
+      },
+      "connection": {
+        "setUp": "설정하기",
+        "manage": "관리"
       }
     }
   },

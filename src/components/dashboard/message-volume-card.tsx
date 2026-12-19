@@ -5,6 +5,7 @@ import { MessageSquare, BarChart3 } from 'lucide-react'
 import { useFormatter, useTranslations } from 'next-intl'
 
 import { BarChart } from '@/components/tremor/bar-chart'
+import { LineChart } from '@/components/tremor/line-chart'
 import {
   Card,
   CardAction,
@@ -68,20 +69,20 @@ export function MessageVolumeCard({ data }: { data: DashboardOverview | null }) 
     : t('none')
 
   return (
-    <Card className="h-full rounded-2xl">
+    <Card className="h-full">
       <CardHeader>
         <CardTitle className="flex items-center gap-2 font-semibold">
-          <BarChart3 className="size-4 text-primary" aria-hidden />
+          <BarChart3 className="size-4.5 text-muted-foreground" aria-hidden />
           {t('title')}
         </CardTitle>
         <CardDescription>{view === 'time' ? t('description') : t('hoursDescription')}</CardDescription>
         <CardAction>
           <Tabs value={view} onValueChange={(v) => setView(v as View)}>
             <TabsList>
-              <TabsTrigger value="time" className="px-2.5 text-xs">
+              <TabsTrigger value="time">
                 {byHour ? t('byHour') : t('byDay')}
               </TabsTrigger>
-              <TabsTrigger value="hours" className="px-2.5 text-xs">
+              <TabsTrigger value="hours">
                 {t('busiestHours')}
               </TabsTrigger>
             </TabsList>
@@ -90,7 +91,7 @@ export function MessageVolumeCard({ data }: { data: DashboardOverview | null }) 
       </CardHeader>
       <CardContent className="flex flex-1 flex-col gap-4">
         {!data ? (
-          <Skeleton className="h-[260px] w-full" />
+          <Skeleton className="h-64 w-full" />
         ) : totalIn + totalOut === 0 ? (
           <EmptyState compact icon={MessageSquare} title={t('empty')} description={t('emptyHint')} className="flex-1" />
         ) : (
@@ -120,24 +121,20 @@ export function MessageVolumeCard({ data }: { data: DashboardOverview | null }) 
               )}
             </dl>
             {view === 'time' ? (
-              <BarChart
-                className="min-h-[240px] flex-1"
+              <LineChart
+                className="min-h-60 flex-1"
                 data={timeData}
                 index="label"
                 categories={[incomingLabel, outgoingLabel]}
-                colors={['teal', 'violet']}
-                type="stacked"
-                yAxisWidth={36}
-                legendPosition="right"
                 valueFormatter={(v) => format.number(v)}
               />
             ) : (
               <BarChart
-                className="min-h-[240px] flex-1"
+                className="h-64"
                 data={hoursData}
                 index="label"
                 categories={[averageLabel]}
-                colors={['teal']}
+                colors={['series1']}
                 yAxisWidth={36}
                 showLegend={false}
                 valueFormatter={(v) => format.number(v, { maximumFractionDigits: 1 })}
@@ -154,7 +151,7 @@ function Stat({ label, value }: { label: string; value: string }) {
   return (
     <div>
       <dt className="text-xs text-muted-foreground">{label}</dt>
-      <dd className="text-base font-semibold text-foreground tabular-nums">{value}</dd>
+      <dd className="text-md font-semibold text-foreground tabular-nums">{value}</dd>
     </div>
   )
 }

@@ -2,10 +2,10 @@
 
 import Link from 'next/link'
 import { useState } from 'react'
-import { AlertTriangle, GitBranch, Kanban } from 'lucide-react'
+import { AlertTriangle } from 'lucide-react'
 import { useFormatter, useTranslations } from 'next-intl'
 
-import { buttonVariants } from '@/components/ui/button'
+import { ICONS } from '@/components/layout/nav-config'
 import {
   Card,
   CardAction,
@@ -48,10 +48,10 @@ export function PipelineCard({
   const pipelineName = pipelines.find((p) => p.id === pipelineId)?.name
 
   return (
-    <Card className="h-full rounded-2xl">
+    <Card className="h-full">
       <CardHeader>
         <CardTitle className="flex items-center gap-2 font-semibold">
-          <Kanban className="size-4 text-primary" aria-hidden />
+          <ICONS.deals className="size-4.5 text-muted-foreground" aria-hidden />
           {t('title')}
         </CardTitle>
         <CardDescription>{t('description')}</CardDescription>
@@ -70,7 +70,7 @@ export function PipelineCard({
               </SelectContent>
             </Select>
           ) : (
-            <Link href="/pipelines" className={buttonVariants({ variant: 'ghost', size: 'sm' })}>
+            <Link href="/pipelines" className="text-2sm font-medium text-link hover:underline">
               {t('link')}
             </Link>
           )}
@@ -80,7 +80,7 @@ export function PipelineCard({
         {!data ? (
           <Skeleton className="h-44 w-full" />
         ) : openDeals === 0 ? (
-          <EmptyState compact icon={GitBranch} title={t('empty')} description={t('emptyHint')} className="flex-1" />
+          <EmptyState compact icon={ICONS.deals} title={t('empty')} description={t('emptyHint')} className="flex-1" />
         ) : (
           <ul className="space-y-2.5">
             {stages.map((s) => (
@@ -89,9 +89,9 @@ export function PipelineCard({
                   <p className="truncate text-foreground">{s.name}</p>
                   <p className="text-xs text-muted-foreground">{t('deals', { count: s.dealCount })}</p>
                 </div>
-                <div className="h-4 rounded bg-muted">
+                <div className="h-2 rounded-full bg-secondary">
                   <div
-                    className="h-full rounded bg-primary"
+                    className="h-full rounded-full bg-primary"
                     style={{ width: `${(barSize(s) / maxBar) * 100}%` }}
                   />
                 </div>

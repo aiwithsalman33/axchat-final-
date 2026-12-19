@@ -4,7 +4,6 @@ import Link from 'next/link'
 import { CheckCircle2, Clock } from 'lucide-react'
 import { useTranslations } from 'next-intl'
 
-import { buttonVariants } from '@/components/ui/button'
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar'
 import { Badge } from '@/components/ui/badge'
 import {
@@ -26,7 +25,7 @@ import { Skeleton } from '@/components/ui/skeleton'
 import { useFormatDuration } from './use-format-duration'
 
 const WAIT_CLASS = {
-  critical: 'text-status-critical',
+  critical: 'text-status-critical-text',
   warning: 'text-status-warning',
   normal: 'text-muted-foreground',
 } as const
@@ -39,20 +38,20 @@ export function ReplyQueueCard({ data, now }: { data: DashboardOverview | null; 
   const names = new Map((data?.replies.team ?? []).map((m) => [m.userId, m.name]))
 
   return (
-    <Card className="h-full rounded-2xl">
+    <Card className="h-full">
       <CardHeader>
         <CardTitle className="flex items-center gap-2 font-semibold">
-          <Clock className="size-4 text-primary" aria-hidden />
+          <Clock className="size-4.5 text-muted-foreground" aria-hidden />
           {t('title')}
         </CardTitle>
         <CardDescription>{t('description')}</CardDescription>
         <CardAction>
-          <Link href="/inbox?filter=waiting" className={buttonVariants({ variant: 'ghost', size: 'sm' })}>
+          <Link href="/inbox?filter=waiting" className="text-2sm font-medium text-link hover:underline">
             {t('openInbox')}
           </Link>
         </CardAction>
       </CardHeader>
-      <CardContent className="flex flex-1 flex-col px-2">
+      <CardContent className="flex flex-1 flex-col px-3">
         {!data ? (
           <div className="space-y-2 px-2">
             {Array.from({ length: 5 }).map((_, i) => (
@@ -75,7 +74,7 @@ export function ReplyQueueCard({ data, now }: { data: DashboardOverview | null; 
                 <li key={q.conversationId}>
                   <Link
                     href={`/inbox?c=${q.conversationId}`}
-                    className="grid grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-3 rounded-lg px-2 py-2 hover:bg-muted/50 focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
+                    className="grid grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-3 rounded-lg px-2 py-2 hover:bg-card-2"
                   >
                     <Avatar>
                       {q.avatarUrl ? <AvatarImage src={q.avatarUrl} alt="" /> : null}

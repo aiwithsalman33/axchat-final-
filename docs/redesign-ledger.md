@@ -9,7 +9,7 @@ Work happens on `stage-axchat`, one module per commit.
 | --- | --- |
 | M0 Foundations | Done |
 | M1 App shell and navigation | Done |
-| M2 Dashboard | Not started |
+| M2 Dashboard | Done |
 | M3 Inbox | Not started |
 | M4 Contacts | Not started |
 | M5 Leads | Not started |
@@ -50,7 +50,7 @@ Work happens on `stage-axchat`, one module per commit.
 - Type steps: `text-h2` 22, `text-h3` 18, `text-md` 15, `text-sm` 14, `text-2sm` 13, `text-xs` 12, `text-2xs` 11 (chart axes and counters only).
 - Muted text on `bg-secondary` is 4.4:1. Use `text-foreground/75` there.
 - Links and active labels use `text-link`, which is readable in dark; `text-primary` is not.
-- Charts: use `series1` and `series2`. `violet` and `teal` still work for existing callers. M2 needs a line chart, which does not exist yet.
+- Charts: use `series1` and `series2`. `violet` and `teal` still work for existing callers. The line chart is `tremor/line-chart.tsx`.
 - `IconTile` ignores `tone` and is always neutral.
 - Outside the component folders, the old `#4f46e5` remains in `opengraph-image.tsx` and the marketing gradient (M20), and in `src/lib/email/templates.ts` and `src/lib/inbox/display.ts` (locked).
 - Icons: take them from `ICONS` in `layout/nav-config.ts`. Add a concept there before drawing a new icon.
@@ -133,25 +133,25 @@ Work happens on `stage-axchat`, one module per commit.
 
 ### M2 Dashboard
 
-- [ ] `dashboard/activity-feed.tsx`
-- [ ] `dashboard/attention-row.tsx`
-- [ ] `dashboard/campaigns-card.tsx`
-- [ ] `dashboard/failed-messages-dialog.tsx`
-- [ ] `dashboard/initials.ts`
-- [ ] `dashboard/kpi-row.tsx`
-- [ ] `dashboard/kpi-tile.tsx`
-- [ ] `dashboard/leads-card.tsx`
-- [ ] `dashboard/message-volume-card.tsx`
-- [ ] `dashboard/meta-health-chip.tsx`
-- [ ] `dashboard/overview-header.tsx`
-- [ ] `dashboard/pipeline-card.tsx`
-- [ ] `dashboard/quick-actions-card.tsx`
-- [ ] `dashboard/reply-queue-card.tsx`
-- [ ] `dashboard/setup-checklist.tsx`
-- [ ] `dashboard/team-card.tsx`
-- [ ] `dashboard/use-format-duration.ts`
-- [ ] `dashboard/use-meta-health.ts`
-- [ ] `dashboard/whatsapp-health-chip.tsx`
+- [x] `dashboard/activity-feed.tsx`
+- [x] `dashboard/attention-row.tsx`
+- [x] `dashboard/campaigns-card.tsx`
+- [x] `dashboard/failed-messages-dialog.tsx`
+- [x] `dashboard/initials.ts`
+- [x] `dashboard/kpi-row.tsx`
+- [x] `dashboard/kpi-tile.tsx`
+- [x] `dashboard/leads-card.tsx`
+- [x] `dashboard/message-volume-card.tsx`
+- [x] `dashboard/meta-health-chip.tsx`
+- [x] `dashboard/overview-header.tsx`
+- [x] `dashboard/pipeline-card.tsx`
+- [x] `dashboard/quick-actions-card.tsx`
+- [x] `dashboard/reply-queue-card.tsx`
+- [x] `dashboard/setup-checklist.tsx`
+- [x] `dashboard/team-card.tsx`
+- [x] `dashboard/use-format-duration.ts`
+- [x] `dashboard/use-meta-health.ts`
+- [x] `dashboard/whatsapp-health-chip.tsx`
 
 ### M3 Inbox
 
@@ -402,7 +402,7 @@ Work happens on `stage-axchat`, one module per commit.
 - [ ] M8 `/(dashboard)/broadcasts/[id]`
 - [ ] M8 `/(dashboard)/broadcasts/new`
 - [ ] M4 `/(dashboard)/contacts`
-- [ ] M2 `/(dashboard)/dashboard`
+- [x] M2 `/(dashboard)/dashboard`
 - [ ] M11 `/(dashboard)/flows`
 - [ ] M11 `/(dashboard)/flows/[id]`
 - [ ] M11 `/(dashboard)/flows/[id]/runs`
@@ -500,7 +500,7 @@ Work happens on `stage-axchat`, one module per commit.
 - [x] M1 `layout/notifications-popover.tsx`: Popover
 - [x] M1 `layout/number-switcher.tsx`: Dropdown menu
 - [x] M1 `layout/profile-menu.tsx`: Dropdown menu
-- [ ] M2 `dashboard/failed-messages-dialog.tsx`: Dialog
+- [x] M2 `dashboard/failed-messages-dialog.tsx`: Dialog
 - [ ] M3 `inbox/conversation-list.tsx`: Popover
 - [ ] M3 `inbox/media-lightbox.tsx`: Dialog
 - [ ] M3 `inbox/message-actions.tsx`: Popover

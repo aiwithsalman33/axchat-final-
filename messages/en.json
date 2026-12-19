@@ -379,6 +379,10 @@
         "broadcast": "New broadcast",
         "automation": "New automation",
         "deal": "New deal"
+      },
+      "connection": {
+        "setUp": "Set up",
+        "manage": "Manage"
       }
     }
   },

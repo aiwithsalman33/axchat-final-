@@ -2,16 +2,9 @@
 
 import Link from 'next/link'
 import { useState } from 'react'
-import {
-  MessageSquare,
-  UserPlus,
-  Briefcase,
-  Radio,
-  Zap,
-  Inbox,
-  Activity,
-} from 'lucide-react'
+import { Activity } from 'lucide-react'
 import type { ComponentType } from 'react'
+import { ICONS } from '@/components/layout/nav-config'
 import type { ActivityItem, ActivityKind } from '@/lib/dashboard/types'
 import { EmptyState } from '@/components/ui/empty-state'
 import { Skeleton } from '@/components/ui/skeleton'
@@ -25,11 +18,11 @@ interface ActivityFeedProps {
 const COLLAPSED = 6
 
 const KIND_ICON: Record<ActivityKind, ComponentType<{ className?: string }>> = {
-  message: MessageSquare,
-  contact: UserPlus,
-  deal: Briefcase,
-  broadcast: Radio,
-  automation: Zap,
+  message: ICONS.inbox,
+  contact: ICONS.contacts,
+  deal: ICONS.deals,
+  broadcast: ICONS.broadcasts,
+  automation: ICONS.automations,
 }
 
 import { useTranslations } from 'next-intl'
@@ -43,13 +36,13 @@ export function ActivityFeed({ items, loading }: ActivityFeedProps) {
   return (
     <section className="overflow-hidden rounded-xl border border-border bg-card">
       <header className="flex items-center justify-between border-b border-border px-5 py-4">
-        <h2 className="flex items-center gap-2 text-base font-semibold text-foreground">
-          <Activity className="size-4 text-primary" aria-hidden />
+        <h2 className="flex items-center gap-2 text-md font-semibold text-foreground">
+          <Activity className="size-4.5 text-muted-foreground" aria-hidden />
           {t('title')}
         </h2>
         <Link
           href="/inbox"
-          className="text-sm font-medium text-primary hover:underline"
+          className="text-2sm font-medium text-link hover:underline"
         >
           {t('viewAll')}
         </Link>
@@ -64,7 +57,7 @@ export function ActivityFeed({ items, loading }: ActivityFeedProps) {
       ) : items.length === 0 ? (
         <div className="p-5">
           <EmptyState compact
-            icon={Inbox}
+            icon={Activity}
             title={t('noActivity')}
             description={t('noActivityHint')}
           />
@@ -76,9 +69,7 @@ export function ActivityFeed({ items, loading }: ActivityFeedProps) {
               const Icon = KIND_ICON[it.kind]
               const row = (
                 <div className="flex items-center gap-3 px-5 py-2.5">
-                  <span className="flex h-7 w-7 flex-shrink-0 items-center justify-center rounded-full bg-muted text-muted-foreground">
-                    <Icon className="h-3.5 w-3.5" />
-                  </span>
+                  <Icon className="size-4.5 shrink-0 text-muted-foreground" />
                   <span className="min-w-0 flex-1 truncate text-sm text-foreground">
                     {it.text}
                   </span>
@@ -88,9 +79,9 @@ export function ActivityFeed({ items, loading }: ActivityFeedProps) {
                 </div>
               )
               return (
-                <li key={it.id} className="transition-colors hover:bg-muted/50">
+                <li key={it.id} className="transition-colors hover:bg-card-2">
                   {it.href ? (
-                    <Link href={it.href} className="block">
+                    <Link href={it.href} data-focus-inset className="block">
                       {row}
                     </Link>
                   ) : (

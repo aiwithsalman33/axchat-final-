@@ -12,12 +12,9 @@ import {
   type OverviewRange,
 } from '@/lib/dashboard/overview'
 import { useFormatDuration } from './use-format-duration'
-import { WhatsAppHealthChip } from './whatsapp-health-chip'
-import { MetaHealthChip } from './meta-health-chip'
 
 /**
- * What needs attention in one line, the WhatsApp and Meta health chips
- * and the range picker. The page title ("Home") is in the top bar, and
+ * What needs attention in one line, and the range picker. The page title ("Home") is in the top bar, and
  * "+ New" lives there too.
  */
 export function OverviewHeader({
@@ -56,10 +53,7 @@ export function OverviewHeader({
         )}
       </div>
       <div className="flex flex-wrap items-center gap-2">
-        <WhatsAppHealthChip />
-        <MetaHealthChip />
         <SegmentedControl
-          variant="chips"
           aria-label={t('rangeLabel')}
           value={String(range)}
           onValueChange={(v) => onRangeChange(Number(v) as OverviewRange)}

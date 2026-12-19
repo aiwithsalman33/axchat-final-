@@ -1,11 +1,11 @@
 'use client'
 
 import Link from 'next/link'
-import { ChevronRight, Kanban, Megaphone, User, Zap } from 'lucide-react'
+import { ChevronRight, type LucideIcon } from 'lucide-react'
 import { useTranslations } from 'next-intl'
 
+import { ICONS } from '@/components/layout/nav-config'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
-import { IconTile, type IconTileTone } from '@/components/ui/icon-tile'
 import { useCan } from '@/hooks/use-can'
 import { useFeatures } from '@/hooks/use-features'
 import type { Feature } from '@/lib/auth/features'
@@ -20,31 +20,31 @@ export function QuickActionsCard() {
   const canCreate = useCan('send-messages')
   const { canSee } = useFeatures()
 
-  const all: { href: string; label: string; icon: typeof User; tone: IconTileTone; feature: Feature }[] = [
-    { href: '/contacts?new=1', label: t('contact'), icon: User, tone: 'indigo', feature: 'contacts' },
-    { href: '/broadcasts/new', label: t('broadcast'), icon: Megaphone, tone: 'violet', feature: 'broadcasts' },
-    { href: '/automations/new', label: t('automation'), icon: Zap, tone: 'amber', feature: 'automations' },
-    { href: '/pipelines?new=1', label: t('deal'), icon: Kanban, tone: 'emerald', feature: 'deals' },
+  const all: { href: string; label: string; icon: LucideIcon; feature: Feature }[] = [
+    { href: '/contacts?new=1', label: t('contact'), icon: ICONS.contacts, feature: 'contacts' },
+    { href: '/broadcasts/new', label: t('broadcast'), icon: ICONS.broadcasts, feature: 'broadcasts' },
+    { href: '/automations/new', label: t('automation'), icon: ICONS.automations, feature: 'automations' },
+    { href: '/pipelines?new=1', label: t('deal'), icon: ICONS.deals, feature: 'deals' },
   ]
   const items = all.filter((i) => canSee(i.feature))
   if (!canCreate || items.length === 0) return null
 
   return (
-    <Card className="rounded-2xl">
+    <Card className="gap-2">
       <CardHeader>
         <CardTitle className="font-semibold">{t('title')}</CardTitle>
       </CardHeader>
-      <CardContent>
-        <ul className="space-y-2">
-          {items.map(({ href, label, icon, tone }) => (
+      <CardContent className="px-2">
+        <ul className="grid gap-1 sm:grid-cols-2 xl:grid-flow-col xl:auto-cols-fr xl:grid-cols-none">
+          {items.map(({ href, label, icon: Icon }) => (
             <li key={href}>
               <Link
                 href={href}
-                className="group flex items-center gap-3 rounded-lg border border-border px-3 py-2.5 text-sm font-medium text-foreground transition-colors hover:border-primary/40 hover:bg-primary-soft/40 focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
+                className="flex min-h-10 items-center gap-3 rounded-lg px-3 text-sm font-medium text-foreground transition-colors hover:bg-secondary"
               >
-                <IconTile icon={icon} tone={tone} size="sm" />
+                <Icon className="size-4.5 shrink-0 text-muted-foreground" aria-hidden />
                 <span className="min-w-0 flex-1 truncate">{label}</span>
-                <ChevronRight className="size-4 text-muted-foreground transition-transform group-hover:translate-x-0.5" aria-hidden />
+                <ChevronRight className="size-4 text-muted-foreground" aria-hidden />
               </Link>
             </li>
           ))}
