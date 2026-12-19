@@ -29,7 +29,7 @@ export default async function OpengraphImage() {
         justifyContent: 'space-between',
         padding: '72px',
         background: '#ffffff',
-        borderTop: '12px solid #5b4cf5',
+        borderTop: '12px solid #6355eb',
         fontFamily: 'sans-serif',
       }}
     >
@@ -56,7 +56,7 @@ export default async function OpengraphImage() {
           Shared inbox · Broadcasts · Automations · Chatbot flows · AI assistant
         </div>
       </div>
-      <div style={{ display: 'flex', fontSize: 26, color: '#5b4cf5', fontWeight: 600 }}>
+      <div style={{ display: 'flex', fontSize: 26, color: '#6355eb', fontWeight: 600 }}>
         {new URL(marketingOrigin()).host}
       </div>
     </div>,

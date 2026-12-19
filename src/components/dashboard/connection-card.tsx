@@ -32,7 +32,7 @@ export function ConnectionCard({
   primary?: boolean
 }) {
   return (
-    <div className="flex min-w-0 items-center gap-3 rounded-xl border border-border bg-card px-5 py-4">
+    <div className="flex min-w-0 items-center gap-3 rounded-xl border border-border bg-card px-5 py-4 shadow-card transition-[border-color,box-shadow] duration-150 hover:border-primary-soft-2 hover:shadow-[0_6px_18px_-8px_rgb(99_85_235/0.16)]">
       <IconTile icon={icon} size="lg" />
       <div className="min-w-0 flex-1">
         <p className="text-sm font-semibold text-foreground">{title}</p>

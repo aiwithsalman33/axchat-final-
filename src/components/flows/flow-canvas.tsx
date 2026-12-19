@@ -159,15 +159,15 @@ function FlowNodeCard({ data, selected }: NodeProps) {
           '--nc-text': c.text,
           borderColor: selected ? c.solid : undefined,
           boxShadow: selected
-            ? `0 0 0 1px ${c.solid}, 0 14px 36px -12px ${c.ring}`
+            ? `0 0 0 3px var(--primary-soft-2), 0 8px 20px -8px rgb(99 85 235 / 0.22)`
             : undefined,
         } as React.CSSProperties
       }
       className={cn(
-        'bg-card relative max-w-[260px] min-w-[220px] rounded-xl border px-3.5 py-3 text-left transition-[box-shadow,border-color]',
+        'bg-card shadow-card relative max-w-[280px] min-w-[230px] rounded-xl border px-3.5 py-3 text-left transition-[box-shadow,border-color,transform] duration-150',
         selected
           ? 'border-[var(--nc)]'
-          : 'border-border hover:border-[var(--nc-ring)]',
+          : 'border-border hover:border-primary-soft-2 hover:shadow-[0_6px_18px_-8px_rgb(99_85_235/0.18)]',
         // Flash overrides hover/selected colors briefly. Tailwind's
         // built-in `animate-pulse` is too gentle; a ring with the
         // amber accent matches the list view's flash semantics.
@@ -545,15 +545,15 @@ function FlowCanvasInner() {
           minZoom={0.2}
           maxZoom={1.5}
         >
-          {/* Dot grid, matching the design's faint canvas backdrop. */}
+          {/* Dot grid, Activepieces-style crisp canvas backdrop. */}
           <Background
             variant={BackgroundVariant.Dots}
-            gap={22}
-            size={1.4}
-            color="var(--border)"
+            gap={18}
+            size={1.25}
+            color="color-mix(in oklab, var(--primary) 18%, var(--border))"
           />
           <Controls
-            className="!border-border !bg-card [&_button]:!border-border [&_button]:!bg-card [&_button:hover]:!bg-muted [&_button_svg]:!fill-foreground !overflow-hidden !rounded-xl !border !shadow-[0_6px_20px_-8px_rgba(0,0,0,0.5)]"
+            className="!border-border !bg-card [&_button]:!border-border [&_button]:!bg-card [&_button:hover]:!bg-primary-soft [&_button_svg]:!fill-foreground !shadow-pop !overflow-hidden !rounded-xl !border"
             showInteractive={false}
           />
           <MiniMap
@@ -564,8 +564,8 @@ function FlowCanvasInner() {
             }
             nodeStrokeWidth={0}
             nodeBorderRadius={3}
-            maskColor="color-mix(in oklch, var(--background) 70%, transparent)"
-            className="!border-border !bg-card !rounded-xl !border !shadow-[0_6px_20px_-8px_rgba(0,0,0,0.5)]"
+            maskColor="color-mix(in oklch, var(--background) 72%, transparent)"
+            className="!border-border !bg-card !shadow-pop !rounded-xl !border"
           />
           <Panel position="top-left" className="!top-4 !left-4">
             <CanvasAddNodeButton t={t} />

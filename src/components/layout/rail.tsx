@@ -29,8 +29,8 @@ function SidebarLink({ entry, pathname, badge }: { entry: NavEntry; pathname: st
       className={cn(
         "group relative flex h-9 items-center gap-3 rounded-lg px-3 text-sm transition-colors in-data-[rail=collapsed]:justify-center in-data-[rail=collapsed]:px-0",
         active
-          ? "bg-primary-soft font-semibold text-primary-soft-foreground"
-          : "font-medium text-foreground/80 hover:bg-secondary hover:text-foreground"
+          ? "border border-primary-soft-2 bg-primary-soft font-semibold text-primary-soft-foreground shadow-[0_1px_2px_rgb(99_85_235/0.06)]"
+          : "border border-transparent font-medium text-foreground/80 hover:bg-secondary hover:text-foreground"
       )}
     >
       <Icon
@@ -63,7 +63,7 @@ function WorkspaceCard() {
   const { account, canEditSettings } = useAuth();
   if (!account?.name) return null;
   return (
-    <div className="flex items-center gap-3 rounded-lg border border-border px-3 py-2 in-data-[rail=collapsed]:hidden">
+    <div className="flex items-center gap-3 rounded-xl border border-border bg-card-2 px-3 py-2.5 in-data-[rail=collapsed]:hidden">
       <div className="min-w-0 flex-1">
         <p className="text-xs text-muted-foreground">{t("profile.workspace")}</p>
         <p className="truncate text-sm font-semibold text-foreground" title={account.name}>

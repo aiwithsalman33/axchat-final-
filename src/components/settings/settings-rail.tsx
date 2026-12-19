@@ -52,7 +52,7 @@ export function SettingsRail({
       className={cn(
         // A grouped vertical list everywhere: the page shows it alone on
         // phones (tap a section to open it) and beside the panel on lg+.
-        'flex flex-col gap-1 rounded-xl border border-border bg-card p-2',
+        'flex flex-col gap-1 rounded-xl border border-border bg-card p-2 shadow-card',
         'lg:sticky lg:top-[calc(var(--topbar-h)+1.5rem)]',
       )}
     >
@@ -84,8 +84,8 @@ export function SettingsRail({
                   className={cn(
                     'relative flex w-full items-center gap-2.5 rounded-lg px-3 py-3 text-left text-sm whitespace-nowrap transition-colors lg:py-2',
                     isActive
-                      ? 'bg-primary-soft font-semibold text-primary-soft-foreground before:absolute before:inset-y-1.5 before:left-0 before:w-[3px] before:rounded-r-full before:bg-primary'
-                      : 'text-muted-foreground hover:bg-muted hover:text-foreground',
+                      ? 'border border-primary-soft-2 bg-primary-soft font-semibold text-primary-soft-foreground'
+                      : 'border border-transparent text-muted-foreground hover:bg-muted hover:text-foreground',
                   )}
                 >
                   <Icon className={cn('size-4 shrink-0', isActive && 'text-link')} />
