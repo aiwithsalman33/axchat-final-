@@ -171,7 +171,7 @@ const STATUS_OPTIONS: { label: string; value: ConversationStatus; color: string 
 
 /**
  * Background of the chat area (active thread and empty state): the alt
- * surface with a faint dot grid in the accent colour (.chat-wallpaper
+ * surface (.chat-wallpaper
  * in globals.css). Defined once so the two render paths can't drift.
  */
 const DOODLE_BG_CLASSES = "chat-wallpaper";
@@ -876,6 +876,8 @@ export function MessageThread({
     [contactDisplayName, t],
   );
 
+  const composerBoxRef = useRef<HTMLDivElement>(null);
+
   const handleStartReply = useCallback(
     (msg: Message) => {
       setReplyTo({
@@ -1024,8 +1026,8 @@ export function MessageThread({
           )}
           <PersonAvatar name={displayName} src={contact.avatar_url} size="md" className="hidden sm:inline-flex" />
           <div className="min-w-0 flex-1">
-            <h2 className="truncate text-base font-semibold text-foreground">{displayName}</h2>
-            <p className="truncate text-sm text-muted-foreground">{contactHandle(contact)}</p>
+            <h2 className="truncate text-sm font-semibold text-foreground">{displayName}</h2>
+            <p className="truncate text-2sm text-muted-foreground">{contactHandle(contact)}</p>
           </div>
 
           <WindowPill info={sessionInfo} locale={locale} t={t} className="hidden @3xl:inline-flex" />
@@ -1072,12 +1074,12 @@ export function MessageThread({
                   variant="outline"
                   size="sm"
                   aria-label={assignLabel}
-                  className={cn("max-w-44 gap-1", assignedAgentId ? "text-primary-soft-foreground" : undefined)}
+                  className={cn("max-w-44 gap-1", assignedAgentId && "text-link @xl:text-foreground")}
                 />
               }
             >
-              <UserPlus className="size-3.5 sm:hidden" aria-hidden />
-              <span className="hidden truncate sm:inline">{assignLabel}</span>
+              <UserPlus className="size-4 @xl:hidden" aria-hidden />
+              <span className="hidden truncate @xl:inline">{assignLabel}</span>
               <ChevronDown className="size-3.5 opacity-70" aria-hidden />
             </DropdownMenuTrigger>
             <DropdownMenuContent align="end" sideOffset={6} className="min-w-56">
@@ -1162,9 +1164,9 @@ export function MessageThread({
         {loading ? (
           <div className="space-y-3" aria-busy="true">
             <span className="sr-only">{t("loadingOlder")}</span>
-            <Skeleton className="h-11 w-2/3 max-w-sm rounded-2xl bg-card" />
-            <Skeleton className="ml-auto h-11 w-1/2 max-w-xs rounded-2xl bg-primary-soft" />
-            <Skeleton className="h-11 w-3/5 max-w-sm rounded-2xl bg-card" />
+            <Skeleton className="h-11 w-2/3 max-w-sm rounded-xl bg-card" />
+            <Skeleton className="ml-auto h-11 w-1/2 max-w-xs rounded-xl bg-primary-soft" />
+            <Skeleton className="h-11 w-3/5 max-w-sm rounded-xl bg-card" />
           </div>
         ) : messages.length === 0 ? (
           <EmptyState
@@ -1191,7 +1193,7 @@ export function MessageThread({
               <div key={group.date}>
                 {/* Date separator */}
                 <div className="mb-4 flex items-center justify-center">
-                  <span className="text-xs font-medium text-muted-foreground">
+                  <span className="rounded-full bg-border px-2.5 py-0.5 text-xs font-medium text-foreground/75">
                     {formatDateSeparator(group.date, t)}
                   </span>
                 </div>
@@ -1264,7 +1266,8 @@ export function MessageThread({
         }}
       />
 
-      {/* Composer */}
+      {/* Composer. The template popover opens above it. */}
+      <div ref={composerBoxRef}>
       <MessageComposer
         conversationId={conversation.id}
         sessionExpired={sessionInfo.expired}
@@ -1275,8 +1278,10 @@ export function MessageThread({
         replyTo={replyTo}
         onClearReply={() => setReplyTo(null)}
       />
+      </div>
 
       <TemplatePicker
+        anchor={composerBoxRef}
         open={templateModalOpen}
         onOpenChange={setTemplateModalOpen}
         onSelect={handleSendTemplate}
@@ -1323,11 +1328,11 @@ function WindowPill({
     <span
       title={t("windowTitle")}
       className={cn(
-        "inline-flex w-fit shrink-0 items-center gap-1.5 rounded-full px-3 py-1 text-xs font-medium whitespace-nowrap",
+        "inline-flex w-fit shrink-0 items-center gap-1.5 rounded-md px-2 py-0.5 text-xs font-medium whitespace-nowrap",
         info.state === "open"
           ? "bg-status-warning-bg text-status-warning"
           : info.state === "closed"
-            ? "bg-status-critical/10 text-status-critical"
+            ? "bg-status-critical-bg text-status-critical-text"
             : "bg-muted text-muted-foreground",
         className
       )}

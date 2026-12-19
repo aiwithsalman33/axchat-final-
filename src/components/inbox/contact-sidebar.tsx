@@ -194,7 +194,7 @@ export function ContactSidebar({ contact, conversation = null, variant = "panel"
 
   const shell = cn(
     "flex h-full flex-col bg-card",
-    variant === "panel" ? "w-80 border-l border-border" : "w-full",
+    variant === "panel" ? "w-65 border-l border-border" : "w-full",
   );
 
   // No conversation open: the thread pane already says "Select a
@@ -208,8 +208,8 @@ export function ContactSidebar({ contact, conversation = null, variant = "panel"
   const openDeal = deals.find((d) => (d.status ?? "open") === "open");
   const latestNote = notes[0];
 
-  const sectionLabel = "mb-2 text-xs font-semibold tracking-wide text-muted-foreground uppercase";
-  const card = "rounded-2xl border border-border bg-card px-4 py-3";
+  const sectionLabel = "mb-2 text-xs font-semibold text-muted-foreground";
+  const card = "rounded-lg border border-border bg-card px-3 py-2.5";
 
   const body =
     status === "loading" ? (
@@ -220,24 +220,24 @@ export function ContactSidebar({ contact, conversation = null, variant = "panel"
           <Skeleton className="h-6 w-14 rounded-md" />
           <Skeleton className="h-6 w-20 rounded-md" />
         </div>
-        <Skeleton className="h-20 w-full rounded-2xl" />
+        <Skeleton className="h-20 w-full rounded-xl" />
         <SkeletonText lines={2} />
       </div>
     ) : status === "error" ? (
       <ErrorState compact title={tSidebar("loadFailed")} onRetry={fetchContactData} />
     ) : (
       <Tabs key={contact.id} defaultValue="details" className="gap-0">
-        <div className="sticky top-0 z-10 bg-card px-5 pt-1">
-          <TabsList variant="line" aria-label={tSidebar("tabsLabel")} className="w-full justify-start gap-3 border-b border-border">
-            <TabsTrigger value="details" className="flex-none px-1">{tSidebar("tabDetails")}</TabsTrigger>
-            <TabsTrigger value="deals" className="flex-none px-1">{tSidebar("deals")}</TabsTrigger>
-            <TabsTrigger value="notes" className="flex-none px-1">{tSidebar("notes")}</TabsTrigger>
-            <TabsTrigger value="activity" className="flex-none px-1">{tSidebar("tabActivity")}</TabsTrigger>
+        <div className="sticky top-0 z-10 bg-card px-4 pt-1">
+          <TabsList variant="line" aria-label={tSidebar("tabsLabel")} className="w-full justify-start gap-2 border-b border-border">
+            <TabsTrigger value="details" className="flex-none px-0.5 text-2sm">{tSidebar("tabDetails")}</TabsTrigger>
+            <TabsTrigger value="deals" className="flex-none px-0.5 text-2sm">{tSidebar("deals")}</TabsTrigger>
+            <TabsTrigger value="notes" className="flex-none px-0.5 text-2sm">{tSidebar("notes")}</TabsTrigger>
+            <TabsTrigger value="activity" className="flex-none px-0.5 text-2sm">{tSidebar("tabActivity")}</TabsTrigger>
           </TabsList>
         </div>
 
         {/* Details */}
-        <TabsContent value="details" className="space-y-5 p-5">
+        <TabsContent value="details" className="space-y-5 p-4">
           <section>
             <div className="flex items-center justify-between">
               <h4 className={sectionLabel}>{tSidebar("tags")}</h4>
@@ -292,7 +292,7 @@ export function ContactSidebar({ contact, conversation = null, variant = "panel"
                   type="button"
                   onClick={handleCopyPhone}
                   aria-label={tSidebar("copyPhone", { handle })}
-                  className="flex min-h-10 w-full items-center gap-2.5 rounded-lg px-2 text-left text-foreground hover:bg-muted"
+                  className="flex min-h-10 w-full items-center gap-2.5 rounded-lg px-2 text-left text-foreground hover:bg-secondary"
                 >
                   <Phone className="size-4 text-muted-foreground" aria-hidden />
                   <span className="flex-1 truncate">{handle}</span>
@@ -320,7 +320,7 @@ export function ContactSidebar({ contact, conversation = null, variant = "panel"
         </TabsContent>
 
         {/* Deals */}
-        <TabsContent value="deals" className="space-y-2.5 p-5">
+        <TabsContent value="deals" className="space-y-2.5 p-4">
           {deals.length === 0 ? (
             <EmptyState compact icon={CircleDollarSign} title={tSidebar("noDeals")} />
           ) : (
@@ -333,8 +333,8 @@ export function ContactSidebar({ contact, conversation = null, variant = "panel"
                       className={cn(
                         "shrink-0 rounded-md px-2 py-0.5 text-xs font-medium",
                         deal.status === "won"
-                          ? "bg-status-good/12 text-status-good-text"
-                          : "bg-status-critical/10 text-status-critical",
+                          ? "bg-status-good-bg text-status-good-text"
+                          : "bg-status-critical-bg text-status-critical-text",
                       )}
                     >
                       {tSidebar(deal.status === "won" ? "statusWon" : "statusLost")}
@@ -351,7 +351,7 @@ export function ContactSidebar({ contact, conversation = null, variant = "panel"
         </TabsContent>
 
         {/* Notes */}
-        <TabsContent value="notes" className="space-y-3 p-5">
+        <TabsContent value="notes" className="space-y-3 p-4">
           <div className="space-y-2">
             <textarea
               value={newNote}
@@ -359,7 +359,7 @@ export function ContactSidebar({ contact, conversation = null, variant = "panel"
               placeholder={tSidebar("addNotePlaceholder")}
               aria-label={tSidebar("addNotePlaceholder")}
               rows={3}
-              className="w-full resize-none rounded-xl border border-input bg-card px-3 py-2 text-sm text-foreground placeholder:text-muted-foreground focus-visible:border-ring"
+              className="w-full resize-none rounded-lg border border-input bg-card px-3 py-2 text-sm text-foreground placeholder:text-muted-foreground focus-visible:border-ring"
             />
             <Button size="sm" onClick={handleAddNote} disabled={!newNote.trim() || addingNote}>
               <Plus aria-hidden />
@@ -383,7 +383,7 @@ export function ContactSidebar({ contact, conversation = null, variant = "panel"
         </TabsContent>
 
         {/* Activity */}
-        <TabsContent value="activity" className="p-5">
+        <TabsContent value="activity" className="p-4">
           {activity.length === 0 ? (
             <EmptyState compact title={tSidebar("noActivity")} />
           ) : (
@@ -392,7 +392,7 @@ export function ContactSidebar({ contact, conversation = null, variant = "panel"
                 const Icon = item.icon;
                 return (
                   <li key={item.id} className="relative">
-                    <span className="absolute top-0.5 -left-[31px] flex size-5 items-center justify-center rounded-full bg-primary-soft text-primary-soft-foreground ring-4 ring-card">
+                    <span className="absolute top-0.5 -left-7.75 flex size-5 items-center justify-center rounded-full bg-secondary text-foreground/75 ring-4 ring-card">
                       <Icon className="size-3" aria-hidden />
                     </span>
                     <p className="text-sm text-foreground">{item.text}</p>
@@ -412,8 +412,8 @@ export function ContactSidebar({ contact, conversation = null, variant = "panel"
     <div className={shell}>
       <ScrollArea className="min-h-0 flex-1">
         <div className="flex flex-col items-center px-5 pt-6 pb-4 text-center">
-          <PersonAvatar name={displayName} src={contact.avatar_url} size="lg" className="[&>[data-slot=avatar]]:size-16 [&>[data-slot=avatar]]:text-xl" />
-          <h3 className="mt-3 text-base font-semibold text-foreground">{displayName}</h3>
+          <PersonAvatar name={displayName} src={contact.avatar_url} size="lg" className="[&>[data-slot=avatar]]:size-16 [&>[data-slot=avatar]]:text-2xl" />
+          <h3 className="mt-3 text-md font-semibold text-foreground">{displayName}</h3>
           <p className="text-sm text-muted-foreground">
             {handle}
             {contact.company ? ` · ${contact.company}` : ""}

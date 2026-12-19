@@ -280,6 +280,7 @@ html[data-mode="light"],
   --chart-4: #d6dcfe;
   --chart-5: #e0e7ff;
   --chart-grid: #eef0f4;
+  --chat: #f6f6f9;
 
   --status-good: #15803d;
   --status-good-text: #15803d;
@@ -737,14 +738,7 @@ html[data-mode="dark"] .brand-logo-dark { display: block; }
 :root[data-surface="app"] .brand-logo-light { display: block; }
 :root[data-surface="app"] .brand-logo-dark { display: none; }
 
-/* Chat background: the alt surface with a faint dot grid in the accent
-   colour (inbox thread and the AI agent's test phone). */
+/* Chat background (inbox thread and the AI agent's test phone). */
 .chat-wallpaper {
-  background-color: var(--card-2);
-  background-image: radial-gradient(
-    circle at 1px 1px,
-    color-mix(in oklab, var(--primary) 9%, transparent) 1px,
-    transparent 0
-  );
-  background-size: 18px 18px;
+  background-color: var(--chat, var(--card-2));
 }

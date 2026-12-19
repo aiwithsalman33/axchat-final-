@@ -59,7 +59,9 @@ import { QuickReplyPicker } from "./quick-reply-picker";
 export type ComposerMediaKind = "image" | "video" | "document" | "audio";
 
 /** Composer tool pills: compact, rounded, 40px on touch. */
-const TOOL_PILL = "h-8 shrink-0 rounded-full px-3 text-xs font-medium pointer-coarse:h-10";
+const TOOL = "shrink-0 px-2 text-foreground/75 pointer-coarse:h-10 pointer-coarse:px-2.5";
+/** Tool names show once the composer is wide enough; they are always read out. */
+const TOOL_LABEL = "sr-only @3xl:not-sr-only";
 
 /** Storage bucket holding agent-sent chat attachments (migration 023). */
 export const CHAT_MEDIA_BUCKET = "chat-media";
@@ -149,6 +151,7 @@ export function MessageComposer({
   const [text, setText] = useState("");
   const [sending, setSending] = useState(false);
   const [drafting, setDrafting] = useState(false);
+  const boxRef = useRef<HTMLDivElement>(null);
   const textareaRef = useRef<HTMLTextAreaElement>(null);
 
   // Enter-to-send only on devices with a mouse/keyboard (fine pointer).
@@ -555,8 +558,8 @@ export function MessageComposer({
   // ---- Render --------------------------------------------------------
 
   return (
-    // A floating card over the chat background rather than a docked bar.
-    <div className="mx-3 mb-3 rounded-2xl bg-card px-3 py-3 shadow-pop ring-1 ring-border sm:mx-5 sm:mb-4 sm:px-4">
+    // One bordered box on the chat background.
+    <div ref={boxRef} className="@container mx-3 mb-3 rounded-xl border border-border bg-card p-2 has-[textarea:focus-visible]:border-ring sm:mx-4 sm:mb-4">
       {replyTo && (
         <div className="mb-2">
           <ReplyQuote
@@ -567,7 +570,7 @@ export function MessageComposer({
         </div>
       )}
       {sessionExpired && (
-        <div className="mb-2.5 flex items-center justify-between gap-3 rounded-xl bg-status-warning-bg px-3 py-2">
+        <div className="mb-2.5 flex items-center justify-between gap-3 rounded-lg bg-status-warning-bg px-3 py-2">
           <p className="text-xs font-medium text-status-warning">
             {t("sessionExpiredHint")}
           </p>
@@ -577,7 +580,7 @@ export function MessageComposer({
             className="shrink-0"
             onClick={onOpenTemplates}
           >
-            <LayoutTemplate className="mr-1 h-3 w-3" />
+            <LayoutTemplate className="mr-1 size-3.5" />
             {t("templates")}
           </Button>
         </div>
@@ -627,7 +630,7 @@ export function MessageComposer({
         />
       ) : recording ? (
         // Recording bar — replaces the composer while the mic is live.
-        <div className="flex items-center gap-3 rounded-xl border border-border bg-muted px-4 py-2.5">
+        <div className="flex items-center gap-3 px-2 py-1.5">
           <span className="flex h-2.5 w-2.5 shrink-0 animate-pulse rounded-full bg-status-critical" />
           <span className="flex-1 text-sm text-foreground">
             {t("recording", { current: formatDuration(recordSeconds), max: formatDuration(MAX_RECORDING_SECONDS) })}
@@ -642,142 +645,141 @@ export function MessageComposer({
           <Button
             size="sm"
             onClick={stopRecording}
-            className="h-9 w-9 shrink-0 bg-primary p-0 hover:bg-primary/90"
+            className="size-9 shrink-0 p-0"
             title={t("stopAndAttach")}
           >
-            <Square className="h-4 w-4" />
+            <Square className="size-4" />
           </Button>
         </div>
       ) : (
-        <div className="space-y-2.5">
-          {/* Tool pills above one input (docs/design/inbox.png). Gated like
-              before: free-form tools need the 24h window, Template and
-              AI draft only need a role that can send. */}
-          <div
-            role="toolbar"
-            aria-label={t("toolsLabel")}
-            className="-mx-1 flex gap-2 overflow-x-auto px-1 pb-0.5 [scrollbar-width:none]"
-          >
-            <Button
-              variant="soft"
-              size="sm"
-              className={TOOL_PILL}
-              disabled={inputsDisabled}
-              title={readOnly ? t("readOnlyTitle") : undefined}
-              onClick={() => setQuickReplyOpen(true)}
+        <div className="space-y-1">
+          <textarea
+            ref={textareaRef}
+            value={text}
+            onChange={handleChange}
+            onKeyDown={handleKeyDown}
+            aria-label={t("messageLabel")}
+            placeholder={
+              readOnly
+                ? t("readOnlyPlaceholder")
+                : sessionExpired
+                  ? t("sessionExpiredPlaceholder")
+                  : t("typeMessageShort")
+            }
+            disabled={sessionExpired || readOnly}
+            rows={1}
+            // GatedButton's wrapping pattern doesn't apply to inputs;
+            // the placeholder also states the read-only case.
+            title={readOnly ? t("readOnlyTitle") : undefined}
+            className={cn(
+              "min-h-11 min-w-0 flex-1 resize-none rounded-lg border border-transparent bg-card px-4 py-2.5 text-sm text-foreground placeholder:text-muted-foreground transition-colors focus-visible:border-ring focus-visible:bg-card",
+              (sessionExpired || readOnly) && "cursor-not-allowed opacity-60"
+            )}
+          />
+          <div className="flex items-center gap-2">
+            {/* Gated: free-form tools need the 24h window, Template and AI draft
+                only need a role that can send. */}
+            <div
+              role="toolbar"
+              aria-label={t("toolsLabel")}
+              className="flex min-w-0 flex-1 items-center gap-0.5 overflow-x-auto [scrollbar-width:none]"
             >
-              <Zap aria-hidden />
-              {t("quickReplies")}
-            </Button>
-            <GatedButton
-              variant="soft"
-              size="sm"
-              canAct={!readOnly}
-              gateReason={tGate("reasons.sendMessages")}
-              title={readOnly ? undefined : t("sendTemplate")}
-              className={TOOL_PILL}
-              onClick={onOpenTemplates}
-            >
-              <LayoutTemplate aria-hidden />
-              {t("pillTemplate")}
-            </GatedButton>
-            <Button
-              variant="soft"
-              size="sm"
-              className={TOOL_PILL}
-              disabled={inputsDisabled}
-              title={readOnly ? t("readOnlyTitle") : t("interactiveMessage")}
-              onClick={() => openInteractiveBuilder()}
-            >
-              <MessageSquareDashed aria-hidden />
-              {t("pillButtons")}
-            </Button>
-            <GatedButton
-              size="sm"
-              canAct={!readOnly}
-              gateReason={tGate("reasons.sendMessages")}
-              disabled={drafting}
-              title={readOnly ? undefined : t("draftWithAI")}
-              className={TOOL_PILL}
-              onClick={handleDraft}
-            >
-              {drafting ? <Loader2 className="animate-spin" aria-hidden /> : <PenLine aria-hidden />}
-              {t("pillAiDraft")}
-            </GatedButton>
-            <Button
-              variant="soft"
-              size="sm"
-              className={TOOL_PILL}
-              disabled={inputsDisabled || busy}
-              title={readOnly ? t("readOnlyTitle") : t("voiceNote")}
-              onClick={() => void startRecording()}
-            >
-              <Mic aria-hidden />
-              {t("pillVoice")}
-            </Button>
-            <DropdownMenu>
-              <DropdownMenuTrigger
-                disabled={inputsDisabled || busy}
-                render={
-                  <Button
-                    variant="soft"
-                    size="sm"
-                    className={TOOL_PILL}
-                    title={readOnly ? t("readOnlyTitle") : t("attachMedia")}
-                  />
-                }
+              <Button
+                variant="ghost"
+                size="sm"
+                className={TOOL}
+                disabled={inputsDisabled}
+                title={readOnly ? t("readOnlyTitle") : t("quickReplies")}
+                onClick={() => setQuickReplyOpen(true)}
               >
-                {busy ? <Loader2 className="animate-spin" aria-hidden /> : <Paperclip aria-hidden />}
-                {t("pillAttach")}
-              </DropdownMenuTrigger>
-              <DropdownMenuContent align="start" side="top" sideOffset={6}>
-                <DropdownMenuItem onClick={() => imageInputRef.current?.click()}>
-                  <ImageIcon className="size-4" aria-hidden />
-                  {t("photo")}
-                </DropdownMenuItem>
-                <DropdownMenuItem onClick={() => videoInputRef.current?.click()}>
-                  <Video className="size-4" aria-hidden />
-                  {t("video")}
-                </DropdownMenuItem>
-                <DropdownMenuItem onClick={() => documentInputRef.current?.click()}>
-                  <FileText className="size-4" aria-hidden />
-                  {t("document")}
-                </DropdownMenuItem>
-              </DropdownMenuContent>
-            </DropdownMenu>
-          </div>
-
-          <div className="flex items-end gap-2">
-            <textarea
-              ref={textareaRef}
-              value={text}
-              onChange={handleChange}
-              onKeyDown={handleKeyDown}
-              aria-label={t("messageLabel")}
-              placeholder={
-                readOnly
-                  ? t("readOnlyPlaceholder")
-                  : sessionExpired
-                    ? t("sessionExpiredPlaceholder")
-                    : t("typeMessageShort")
-              }
-              disabled={sessionExpired || readOnly}
-              rows={1}
-              // GatedButton's wrapping pattern doesn't apply to inputs;
-              // the placeholder also states the read-only case.
-              title={readOnly ? t("readOnlyTitle") : undefined}
-              className={cn(
-                "min-h-11 min-w-0 flex-1 resize-none rounded-xl border border-transparent bg-card-2 px-4 py-2.5 text-sm text-foreground placeholder:text-muted-foreground transition-colors focus-visible:border-ring focus-visible:bg-card",
-                (sessionExpired || readOnly) && "cursor-not-allowed opacity-60"
-              )}
-            />
+                <Zap aria-hidden />
+                <span className={TOOL_LABEL}>{t("quickReplies")}</span>
+              </Button>
+              <GatedButton
+                variant="ghost"
+                size="sm"
+                canAct={!readOnly}
+                gateReason={tGate("reasons.sendMessages")}
+                title={readOnly ? undefined : t("sendTemplate")}
+                className={TOOL}
+                onClick={onOpenTemplates}
+              >
+                <LayoutTemplate aria-hidden />
+                <span className={TOOL_LABEL}>{t("pillTemplate")}</span>
+              </GatedButton>
+              <Button
+                variant="ghost"
+                size="sm"
+                className={TOOL}
+                disabled={inputsDisabled}
+                title={readOnly ? t("readOnlyTitle") : t("interactiveMessage")}
+                onClick={() => openInteractiveBuilder()}
+              >
+                <MessageSquareDashed aria-hidden />
+                <span className={TOOL_LABEL}>{t("pillButtons")}</span>
+              </Button>
+              <GatedButton
+                variant="ghost"
+                size="sm"
+                canAct={!readOnly}
+                gateReason={tGate("reasons.sendMessages")}
+                disabled={drafting}
+                title={readOnly ? undefined : t("draftWithAI")}
+                className={TOOL}
+                onClick={handleDraft}
+              >
+                {drafting ? <Loader2 className="animate-spin" aria-hidden /> : <PenLine aria-hidden />}
+                <span className={TOOL_LABEL}>{t("pillAiDraft")}</span>
+              </GatedButton>
+              <Button
+                variant="ghost"
+                size="sm"
+                className={TOOL}
+                disabled={inputsDisabled || busy}
+                title={readOnly ? t("readOnlyTitle") : t("voiceNote")}
+                onClick={() => void startRecording()}
+              >
+                <Mic aria-hidden />
+                <span className={TOOL_LABEL}>{t("pillVoice")}</span>
+              </Button>
+              <DropdownMenu>
+                <DropdownMenuTrigger
+                  disabled={inputsDisabled || busy}
+                  render={
+                    <Button
+                      variant="ghost"
+                      size="sm"
+                      className={TOOL}
+                      title={readOnly ? t("readOnlyTitle") : t("attachMedia")}
+                    />
+                  }
+                >
+                  {busy ? <Loader2 className="animate-spin" aria-hidden /> : <Paperclip aria-hidden />}
+                  <span className={TOOL_LABEL}>{t("pillAttach")}</span>
+                </DropdownMenuTrigger>
+                <DropdownMenuContent align="start" side="top" sideOffset={6}>
+                  <DropdownMenuItem onClick={() => imageInputRef.current?.click()}>
+                    <ImageIcon className="size-4" aria-hidden />
+                    {t("photo")}
+                  </DropdownMenuItem>
+                  <DropdownMenuItem onClick={() => videoInputRef.current?.click()}>
+                    <Video className="size-4" aria-hidden />
+                    {t("video")}
+                  </DropdownMenuItem>
+                  <DropdownMenuItem onClick={() => documentInputRef.current?.click()}>
+                    <FileText className="size-4" aria-hidden />
+                    {t("document")}
+                  </DropdownMenuItem>
+                </DropdownMenuContent>
+              </DropdownMenu>
+            </div>
             <GatedButton
               canAct={!readOnly}
               gateReason={tGate("reasons.sendMessages")}
               disabled={!text.trim() || sessionExpired || sending}
               onClick={handleSend}
               aria-label={t("send")}
-              className="h-11 shrink-0 rounded-xl px-4 disabled:opacity-50 sm:px-5"
+              className="shrink-0"
             >
               <Send aria-hidden />
               <span className="hidden sm:inline">{t("send")}</span>
@@ -787,7 +789,7 @@ export function MessageComposer({
       )}
 
       {!draft && !recording && (
-        <p className="mt-1.5 hidden text-[11px] text-muted-foreground sm:block">{t("enterHint")}</p>
+        <p className="mt-1 hidden px-2 text-xs text-muted-foreground sm:block">{t("enterHint")}</p>
       )}
 
       {/* Interactive-message builder dialog. */}
@@ -809,14 +811,14 @@ export function MessageComposer({
               onClick={saveAsQuickReply}
             >
               {savingQuickReply ? (
-                <Loader2 className="mr-1 h-4 w-4 animate-spin" />
+                <Loader2 className="mr-1 size-4 animate-spin" />
               ) : (
-                <Zap className="mr-1 h-4 w-4" />
+                <Zap className="mr-1 size-4" />
               )}
               {t("saveAsQuickReply")}
             </Button>
             <Button onClick={sendInteractive}>
-              <Send className="mr-1 h-4 w-4" />
+              <Send className="mr-1 size-4" />
               {t("send")}
             </Button>
           </DialogFooter>
@@ -825,6 +827,7 @@ export function MessageComposer({
 
       {/* Quick-reply picker. */}
       <QuickReplyPicker
+        anchor={boxRef}
         open={quickReplyOpen}
         onOpenChange={setQuickReplyOpen}
         onPick={handlePickQuickReply}
@@ -858,7 +861,7 @@ function MediaDraftPreview({
 }) {
   const tGate = useTranslations("GatedButton");
   return (
-    <div className="rounded-xl border border-border bg-muted/40 p-3">
+    <div className="rounded-xl p-1">
       <div className="flex items-start gap-3">
         <div className="min-w-0 flex-1">
           {draft.kind === "image" && (
@@ -877,7 +880,7 @@ function MediaDraftPreview({
           )}
           {draft.kind === "document" && (
             <div className="flex items-center gap-2 text-sm text-foreground">
-              <FileText className="h-5 w-5 shrink-0 text-muted-foreground" />
+              <FileText className="size-5 shrink-0 text-muted-foreground" />
               <span className="truncate">{draft.filename}</span>
             </div>
           )}
@@ -886,9 +889,9 @@ function MediaDraftPreview({
           type="button"
           onClick={onDiscard}
           aria-label={t("removeAttachment")}
-          className="rounded p-1 text-muted-foreground hover:bg-muted hover:text-foreground"
+          className="rounded-sm p-1 text-muted-foreground hover:bg-muted hover:text-foreground"
         >
-          <X className="h-4 w-4" />
+          <X className="size-4" />
         </button>
       </div>
 
@@ -905,7 +908,7 @@ function MediaDraftPreview({
               }
             }}
             placeholder={t("addCaption")}
-            className="flex-1 rounded-xl border border-border bg-muted px-4 py-2.5 text-sm text-foreground placeholder-muted-foreground outline-none transition-colors focus:border-primary/50"
+            className="flex-1 rounded-lg border border-input bg-card px-4 py-2.5 text-sm text-foreground placeholder:text-muted-foreground outline-none transition-colors"
           />
         )}
         <GatedButton
@@ -915,11 +918,11 @@ function MediaDraftPreview({
           disabled={busy}
           onClick={onSend}
           className={cn(
-            "h-9 w-9 shrink-0 bg-primary p-0 hover:bg-primary/90 disabled:opacity-40",
+            "size-9 shrink-0 p-0",
             draft.kind === "audio" && "ml-auto",
           )}
         >
-          <Send className="h-4 w-4" />
+          <Send className="size-4" />
         </GatedButton>
       </div>
     </div>

@@ -40,7 +40,7 @@ export function InteractivePreview({
   return (
     <div
       className={cn(
-        "w-full max-w-[260px] overflow-hidden rounded-lg bg-card text-foreground shadow-sm ring-1 ring-border",
+        "w-full max-w-65 overflow-hidden rounded-lg border border-border bg-card text-foreground",
         className,
       )}
     >
@@ -56,7 +56,7 @@ export function InteractivePreview({
           )}
         </p>
         {payload.footer ? (
-          <p className="mt-1 break-words text-[11px] text-muted-foreground">
+          <p className="mt-1 break-words text-xs text-muted-foreground">
             {payload.footer}
           </p>
         ) : null}
@@ -69,9 +69,9 @@ export function InteractivePreview({
               key={b.id || i}
               type="button"
               disabled
-              className="flex items-center justify-center gap-1.5 border-t border-border py-2 text-sm font-medium text-primary first:border-t-0"
+              className="flex items-center justify-center gap-1.5 border-t border-border py-2 text-sm font-medium text-link first:border-t-0"
             >
-              <Reply className="h-3.5 w-3.5" />
+              <Reply className="size-4" />
               <span className="truncate">{b.title || buttonLabel}</span>
             </button>
           ))}
@@ -80,9 +80,9 @@ export function InteractivePreview({
         <button
           type="button"
           disabled
-          className="flex w-full items-center justify-center gap-1.5 border-t border-border py-2 text-sm font-medium text-primary"
+          className="flex w-full items-center justify-center gap-1.5 border-t border-border py-2 text-sm font-medium text-link"
         >
-          <List className="h-3.5 w-3.5" />
+          <List className="size-4" />
           <span className="truncate">{payload.button_label || menuLabel}</span>
         </button>
       )}

@@ -18,7 +18,6 @@ import { Button } from "@/components/ui/button";
 import { Chip } from "@/components/ui/chip";
 import { EmptyState } from "@/components/ui/empty-state";
 import { ErrorState } from "@/components/ui/error-state";
-import { IconButton } from "@/components/ui/icon-button";
 import { PersonAvatar } from "@/components/ui/person-avatar";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { ScrollArea } from "@/components/ui/scroll-area";
@@ -69,7 +68,6 @@ export function ConversationList({
   const tp = useTranslations("UiPrimitives");
   const locale = useLocale();
   const [search, setSearch] = useState("");
-  const [searchOpen, setSearchOpen] = useState(false);
   const [loadError, setLoadError] = useState(false);
   const [reloadToken, setReloadToken] = useState(0);
   const [filter, setFilter] = useState<InboxFilter>(initialFilter);
@@ -243,75 +241,60 @@ export function ConversationList({
     clearContactFilters();
     if (statusFilterActive) setFilter("all");
   };
-  const closeSearch = () => {
-    setSearch("");
-    setSearchOpen(false);
-  };
 
   return (
     // Full width on mobile (the list is the only pane); a fixed column
     // next to the thread from lg up.
-    <div className="flex h-full w-full flex-col border-r border-border bg-card lg:w-80 xl:w-[22rem]">
-      <div className="space-y-3 border-b border-border px-4 pt-3">
+    <div className="flex h-full w-full flex-col border-r border-border bg-card lg:w-75">
+      <div className="space-y-2 border-b border-border px-4 pt-3">
         {/* Search + Filters. The design's number chips go above this
             row once an account can have more than one number. */}
         <div className="flex items-center gap-2">
-          {searchOpen || search ? (
-            <div className="relative min-w-0 flex-1">
-              <Search className="absolute top-1/2 left-3 size-4 -translate-y-1/2 text-muted-foreground" aria-hidden />
-              <input
-                autoFocus
-                value={search}
-                onChange={handleSearchChange}
-                onKeyDown={(e) => {
-                  if (e.key === "Escape") closeSearch();
-                }}
-                aria-label={t("searchPlaceholder")}
-                placeholder={t("searchPlaceholder")}
-                className="h-10 w-full rounded-xl border border-input bg-card pr-9 pl-9 text-sm text-foreground placeholder:text-muted-foreground focus-visible:border-ring"
-              />
+          <div className="relative min-w-0 flex-1">
+            <Search className="pointer-events-none absolute top-1/2 left-2.5 size-4 -translate-y-1/2 text-muted-foreground" aria-hidden />
+            <input
+              value={search}
+              onChange={handleSearchChange}
+              onKeyDown={(e) => {
+                if (e.key === "Escape") setSearch("");
+              }}
+              aria-label={t("searchPlaceholder")}
+              placeholder={t("searchPlaceholder")}
+              className="h-(--control-h) w-full rounded-lg border border-input bg-card pr-8 pl-8 text-sm text-foreground placeholder:text-muted-foreground"
+            />
+            {search ? (
               <button
                 type="button"
-                onClick={closeSearch}
+                onClick={() => setSearch("")}
                 aria-label={t("closeSearch")}
-                className="absolute top-1/2 right-1.5 flex size-7 -translate-y-1/2 items-center justify-center rounded-lg text-muted-foreground hover:bg-muted hover:text-foreground"
+                className="absolute top-1/2 right-1 flex size-7 -translate-y-1/2 items-center justify-center rounded-md text-muted-foreground hover:bg-secondary hover:text-foreground"
               >
                 <X className="size-4" aria-hidden />
               </button>
-            </div>
-          ) : (
-            <>
-              <IconButton
-                label={t("searchPlaceholder")}
-                icon={<Search />}
-                variant="outline"
-                size="sm"
-                onClick={() => setSearchOpen(true)}
-              />
-              <div className="flex-1" />
-            </>
-          )}
+            ) : null}
+          </div>
           <Popover>
             <PopoverTrigger
               render={
                 <Button
                   variant={activeFilterCount ? "soft" : "outline"}
-                  size="sm"
+                  size={activeFilterCount ? "default" : "icon"}
+                  title={t("filters")}
+                  className={activeFilterCount ? "gap-1 px-2.5" : undefined}
                   aria-label={activeFilterCount ? t("filtersWithCount", { count: activeFilterCount }) : t("filters")}
                 />
               }
             >
               <SlidersHorizontal aria-hidden />
-              {t("filters")}
               {activeFilterCount ? (
-                <span aria-hidden className="rounded-full bg-primary px-1.5 text-[10px] leading-4 font-semibold text-primary-foreground">
+                <span aria-hidden className="rounded-full bg-primary px-1.5 text-xs leading-4 font-semibold text-primary-foreground">
                   {activeFilterCount}
                 </span>
               ) : null}
             </PopoverTrigger>
             <PopoverContent align="end" sideOffset={8} className="w-[min(20rem,calc(100vw-2rem))] gap-4">
               <fieldset>
-                <legend className="mb-2 text-xs font-semibold tracking-wide text-muted-foreground uppercase">{t("status")}</legend>
+                <legend className="mb-2 text-xs font-semibold text-muted-foreground">{t("status")}</legend>
                 <div className="flex flex-wrap gap-2">
                   {STATUS_FILTERS.map((v) => (
                     <Chip key={v} selected={filter === v} onSelectedChange={(on) => setFilter(on ? v : "all")}>
@@ -322,7 +305,7 @@ export function ConversationList({
               </fieldset>
               {tags.length > 0 ? (
                 <fieldset>
-                  <legend className="mb-2 text-xs font-semibold tracking-wide text-muted-foreground uppercase">{t("tags")}</legend>
+                  <legend className="mb-2 text-xs font-semibold text-muted-foreground">{t("tags")}</legend>
                   <div className="flex max-h-36 flex-wrap gap-2 overflow-y-auto">
                     {tags.map((tag) => (
                       <Chip
@@ -339,7 +322,7 @@ export function ConversationList({
               ) : null}
               {companies.length > 0 ? (
                 <fieldset>
-                  <legend className="mb-2 text-xs font-semibold tracking-wide text-muted-foreground uppercase">{t("company")}</legend>
+                  <legend className="mb-2 text-xs font-semibold text-muted-foreground">{t("company")}</legend>
                   <div className="flex max-h-36 flex-wrap gap-2 overflow-y-auto">
                     {companies.map((co) => (
                       <Chip key={co} selected={selectedCompany === co} onSelectedChange={(on) => setSelectedCompany(on ? co : null)}>
@@ -360,7 +343,7 @@ export function ConversationList({
 
         {/* Views as underlined tabs with counts. Buttons with
             aria-pressed: they filter one list, they don't switch panels. */}
-        <div role="group" aria-label={t("tabsLabel")} className="-mx-4 flex gap-1 overflow-x-auto px-4 [scrollbar-width:none]">
+        <div role="group" aria-label={t("tabsLabel")} className="-mx-4 flex gap-0.5 overflow-x-auto px-2.5 [scrollbar-width:none]">
           {TAB_FILTERS.map((v) => {
             const active = filter === v;
             const count = tabCounts[v];
@@ -371,15 +354,15 @@ export function ConversationList({
                 aria-pressed={active}
                 onClick={() => setFilter(v)}
                 className={cn(
-                  "relative shrink-0 px-2.5 pt-1 pb-3 text-sm font-medium whitespace-nowrap transition-colors",
-                  active ? "text-primary-soft-foreground" : "text-muted-foreground hover:text-foreground"
+                  "relative shrink-0 px-1.5 pt-1 pb-2.5 text-2sm font-medium whitespace-nowrap transition-colors",
+                  active ? "text-link" : "text-muted-foreground hover:text-foreground"
                 )}
               >
                 {labelFor(v)}
                 {count ? <span className="ml-1 tabular-nums">{count}</span> : null}
                 <span
                   aria-hidden
-                  className={cn("absolute inset-x-1 bottom-0 h-0.5 rounded-full", active ? "bg-primary" : "bg-transparent")}
+                  className={cn("absolute inset-x-0 bottom-0 h-0.5", active ? "bg-primary" : "bg-transparent")}
                 />
               </button>
             );
@@ -437,7 +420,7 @@ export function ConversationList({
                   size="sm"
                   onClick={() => {
                     clearContactFilters();
-                    closeSearch();
+                    setSearch("");
                     setFilter("all");
                   }}
                 >
@@ -507,15 +490,15 @@ function ConversationItem({ conversation, isActive, onSelect, t, locale, now }: 
       onClick={handleClick}
       aria-current={isActive ? "true" : undefined}
       className={cn(
-        "relative flex w-full items-start gap-3 border-b border-border px-4 py-3.5 text-left transition-colors",
-        isActive ? "bg-primary-soft/60" : "hover:bg-muted/60"
+        "relative flex w-full items-start gap-3 border-b border-border px-4 py-3 text-left transition-colors",
+        isActive ? "bg-primary-soft" : "hover:bg-card-2"
       )}
     >
-      {isActive ? <span aria-hidden className="absolute inset-y-0 left-0 w-[3px] bg-primary" /> : null}
+      {isActive ? <span aria-hidden className="absolute inset-y-0 left-0 w-0.5 bg-primary" /> : null}
       <PersonAvatar name={displayName} src={contact?.avatar_url} size="md" />
       <div className="min-w-0 flex-1">
         <div className="flex items-baseline justify-between gap-2">
-          <span className={cn("truncate text-[15px] text-foreground", unread ? "font-bold" : "font-semibold")}>
+          <span className={cn("truncate text-sm text-foreground", unread ? "font-semibold" : "font-medium")}>
             {displayName}
           </span>
           <span
@@ -528,11 +511,11 @@ function ConversationItem({ conversation, isActive, onSelect, t, locale, now }: 
           </span>
         </div>
         <div className="mt-0.5 flex items-center justify-between gap-2">
-          <p className={cn("truncate text-sm", unread ? "text-foreground" : "text-muted-foreground")}>
+          <p className={cn("truncate text-2sm", unread ? "text-foreground" : "text-muted-foreground")}>
             {conversation.last_message_text || t("noMessagesYet")}
           </p>
           {unread ? (
-            <span className="flex h-5 min-w-5 shrink-0 items-center justify-center rounded-full bg-primary px-1.5 text-[11px] font-semibold text-primary-foreground">
+            <span className="flex h-5 min-w-5 shrink-0 items-center justify-center rounded-full bg-primary px-1.5 text-xs font-semibold text-primary-foreground">
               <span aria-hidden>{conversation.unread_count}</span>
               <span className="sr-only">{t("unreadCount", { count: conversation.unread_count })}</span>
             </span>
@@ -557,7 +540,7 @@ function ConversationItem({ conversation, isActive, onSelect, t, locale, now }: 
               </span>
             ))}
             {tags.length > MAX_ROW_TAGS ? (
-              <span className="rounded-md bg-muted px-2 py-0.5 text-xs font-medium text-muted-foreground">
+              <span className="rounded-md bg-secondary px-2 py-0.5 text-xs font-medium text-foreground/75">
                 {t("moreTags", { count: tags.length - MAX_ROW_TAGS })}
               </span>
             ) : null}
@@ -567,7 +550,7 @@ function ConversationItem({ conversation, isActive, onSelect, t, locale, now }: 
               </span>
             ) : null}
             {conversation.status !== "open" ? (
-              <span className="rounded-md bg-muted px-2 py-0.5 text-xs font-medium text-muted-foreground">
+              <span className="rounded-md bg-secondary px-2 py-0.5 text-xs font-medium text-foreground/75">
                 {conversation.status === "pending" ? t("filterPending") : t("filterClosed")}
               </span>
             ) : null}

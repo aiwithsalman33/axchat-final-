@@ -10,7 +10,7 @@ Work happens on `stage-axchat`, one module per commit.
 | M0 Foundations | Done |
 | M1 App shell and navigation | Done |
 | M2 Dashboard | Done |
-| M3 Inbox | Not started |
+| M3 Inbox | Done |
 | M4 Contacts | Not started |
 | M5 Leads | Not started |
 | M6 Forms | Not started |
@@ -155,21 +155,21 @@ Work happens on `stage-axchat`, one module per commit.
 
 ### M3 Inbox
 
-- [ ] `inbox/ai-thread-banner.tsx`
-- [ ] `inbox/contact-sidebar.tsx`
-- [ ] `inbox/conversation-list.tsx`
-- [ ] `inbox/media-lightbox.tsx`
-- [ ] `inbox/message-actions.tsx`
-- [ ] `inbox/message-bubble.tsx`
-- [ ] `inbox/message-composer.tsx` (large: 927 lines)
-- [ ] `inbox/message-media.tsx`
-- [ ] `inbox/message-reactions.tsx`
-- [ ] `inbox/message-thread.tsx` (large: 1,339 lines)
-- [ ] `inbox/quick-reply-picker.tsx`
-- [ ] `inbox/reply-quote.tsx`
-- [ ] `inbox/template-picker.tsx`
-- [ ] `interactive/interactive-builder.tsx`
-- [ ] `interactive/interactive-preview.tsx`
+- [x] `inbox/ai-thread-banner.tsx`
+- [x] `inbox/contact-sidebar.tsx`
+- [x] `inbox/conversation-list.tsx`
+- [x] `inbox/media-lightbox.tsx`
+- [x] `inbox/message-actions.tsx`
+- [x] `inbox/message-bubble.tsx`
+- [x] `inbox/message-composer.tsx` (large: 927 lines)
+- [x] `inbox/message-media.tsx`
+- [x] `inbox/message-reactions.tsx`
+- [x] `inbox/message-thread.tsx` (large: 1,339 lines)
+- [x] `inbox/quick-reply-picker.tsx`
+- [x] `inbox/reply-quote.tsx`
+- [x] `inbox/template-picker.tsx`
+- [x] `interactive/interactive-builder.tsx`
+- [x] `interactive/interactive-preview.tsx`
 
 ### M4 Contacts
 
@@ -409,7 +409,7 @@ Work happens on `stage-axchat`, one module per commit.
 - [ ] M6 `/(dashboard)/forms`
 - [ ] M6 `/(dashboard)/forms/[id]/edit`
 - [ ] M6 `/(dashboard)/forms/responses/[responseId]`
-- [ ] M3 `/(dashboard)/inbox`
+- [x] M3 `/(dashboard)/inbox`
 - [ ] M5 `/(dashboard)/leads`
 - [ ] M13 `/(dashboard)/notifications`
 - [ ] M7 `/(dashboard)/pipelines`
@@ -501,14 +501,14 @@ Work happens on `stage-axchat`, one module per commit.
 - [x] M1 `layout/number-switcher.tsx`: Dropdown menu
 - [x] M1 `layout/profile-menu.tsx`: Dropdown menu
 - [x] M2 `dashboard/failed-messages-dialog.tsx`: Dialog
-- [ ] M3 `inbox/conversation-list.tsx`: Popover
-- [ ] M3 `inbox/media-lightbox.tsx`: Dialog
-- [ ] M3 `inbox/message-actions.tsx`: Popover
-- [ ] M3 `inbox/message-composer.tsx`: Dialog, Dropdown menu
-- [ ] M3 `inbox/message-thread.tsx`: Dropdown menu ×2
-- [ ] M3 `inbox/quick-reply-picker.tsx`: Dialog
-- [ ] M3 `inbox/template-picker.tsx`: Dialog, native confirm()
-- [ ] M3 `src/app/(dashboard)/inbox/page.tsx`: Sheet
+- [x] M3 `inbox/conversation-list.tsx`: Popover
+- [x] M3 `inbox/media-lightbox.tsx`: Dialog
+- [x] M3 `inbox/message-actions.tsx`: Popover
+- [x] M3 `inbox/message-composer.tsx`: Dialog, Dropdown menu
+- [x] M3 `inbox/message-thread.tsx`: Dropdown menu ×2
+- [x] M3 `inbox/quick-reply-picker.tsx`: Dialog
+- [x] M3 `inbox/template-picker.tsx`: Dialog, native confirm()
+- [x] M3 `src/app/(dashboard)/inbox/page.tsx`: Sheet
 - [ ] M4 `contacts/contact-detail-view.tsx`: Sheet
 - [ ] M4 `contacts/contact-form.tsx`: Dialog
 - [ ] M4 `contacts/custom-fields-manager.tsx`: Dialog, native confirm()
