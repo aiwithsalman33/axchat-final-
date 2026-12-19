@@ -14,12 +14,10 @@
 //   meant viewers on those browsers saw a silently-disabled
 //   button with no explanation.
 //
-//   Wrapping the disabled button in a `<span title=...>` makes
-//   the tooltip target a non-disabled ancestor that does receive
-//   mouseover, so the tooltip renders everywhere. The span also
-//   serves as a single mounting point for `aria-label` /
-//   `aria-disabled` if a screen reader needs richer signalling
-//   later.
+//   Wrapping the disabled button in a focusable <span> that triggers
+//   the tooltip gives it a non-disabled ancestor that does receive
+//   hover and focus, so the reason shows everywhere. A lock icon
+//   replaces the button's own icon.
 //
 // The minor problem it also solves:
 //
@@ -41,14 +39,16 @@
 //
 // `canAct` defaults to true so unrelated usages still work.
 // When `canAct` is false, the button is `disabled` and the
-// wrapping span gets a `title` of `"Read-only — your role
+// tooltip reads `"Read-only — your role
 // can't ${gateReason}"`.
 // ============================================================
 
 import type { ComponentProps, ReactNode } from "react";
+import { Lock } from "lucide-react";
 import { useTranslations } from "next-intl";
 
 import { Button } from "@/components/ui/button";
+import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
 import { cn } from "@/lib/utils";
 
 interface GatedButtonProps extends Omit<ComponentProps<typeof Button>, "title"> {
@@ -81,23 +81,43 @@ export function GatedButton({
     ? t("readOnly", { action: gateReason })
     : title;
 
-  return (
-    <span
-      // `inline-flex` so the span sizes to the button and doesn't
-      // collapse to zero width / break inline layouts. `title`
-      // here (not on the button) is what makes the tooltip work
-      // in Safari / older Firefox — those browsers don't fire
-      // mouseover on disabled buttons.
-      className={cn("inline-flex", !canAct && "cursor-not-allowed")}
-      title={tooltip}
+  const button = (
+    <Button
+      disabled={effectivelyDisabled}
+      className={cn(
+        className,
+        // The lock takes the place of the button's own icon.
+        !canAct && "[&>svg:not([data-slot=gate-lock])]:hidden",
+      )}
+      {...rest}
     >
-      <Button
-        disabled={effectivelyDisabled}
-        className={className}
-        {...rest}
-      >
-        {children}
-      </Button>
+      {!canAct ? <Lock data-slot="gate-lock" aria-hidden /> : null}
+      {children}
+    </Button>
+  );
+
+  // Gated: the wrapper takes focus and hover, because a disabled button
+  // gets neither, so the reason reaches keyboard, touch and screen
+  // reader users too.
+  if (!canAct && tooltip) {
+    return (
+      <Tooltip>
+        <TooltipTrigger
+          render={<span tabIndex={0} className="inline-flex cursor-not-allowed rounded-lg" />}
+        >
+          {button}
+          <span className="sr-only">{tooltip}</span>
+        </TooltipTrigger>
+        <TooltipContent>{tooltip}</TooltipContent>
+      </Tooltip>
+    );
+  }
+
+  return (
+    // `inline-flex` so the span sizes to the button and doesn't
+    // collapse to zero width / break inline layouts.
+    <span className={cn("inline-flex", !canAct && "cursor-not-allowed")} title={tooltip}>
+      {button}
     </span>
   );
 }

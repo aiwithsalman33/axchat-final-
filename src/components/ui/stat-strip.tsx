@@ -20,7 +20,7 @@ export function StatStrip({ items, count = 4 }: { items: StatStripItem[] | null;
     <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
       {items
         ? items.map((it) => (
-            <div key={it.key} className="flex min-w-0 items-center gap-3 rounded-xl bg-card p-4 shadow-card ring-1 ring-border">
+            <div key={it.key} className="flex min-w-0 items-center gap-3 rounded-xl border border-border bg-card p-4">
               <IconTile icon={it.icon} tone={it.tone} size="lg" />
               <div className="min-w-0">
                 <p className="text-xl leading-tight font-semibold text-foreground tabular-nums">{it.value}</p>
@@ -28,7 +28,7 @@ export function StatStrip({ items, count = 4 }: { items: StatStripItem[] | null;
               </div>
             </div>
           ))
-        : Array.from({ length: count }).map((_, i) => <Skeleton key={i} className="h-[74px] rounded-xl bg-card" />)}
+        : Array.from({ length: count }).map((_, i) => <Skeleton key={i} className="h-18.5 rounded-xl" />)}
     </div>
   )
 }

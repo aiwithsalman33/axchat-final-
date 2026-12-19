@@ -13,7 +13,23 @@
 
 export type ColorUtility = "bg" | "stroke" | "fill" | "text"
 
+// The app's series colours come from --chart-1…5, so a workspace's own
+// accent carries into its charts. `series1` is the first series, then
+// `series2`. `violet` and `teal` are the older names callers still use
+// for the same pair. The rest are Tremor's palette.
 export const chartColors = {
+  series1: {
+    bg: "bg-chart-1",
+    stroke: "stroke-chart-1",
+    fill: "fill-chart-1",
+    text: "text-chart-1",
+  },
+  series2: {
+    bg: "bg-chart-2",
+    stroke: "stroke-chart-2",
+    fill: "fill-chart-2",
+    text: "text-chart-2",
+  },
   blue: {
     bg: "bg-blue-500",
     stroke: "stroke-blue-500",
@@ -27,10 +43,10 @@ export const chartColors = {
     text: "text-emerald-500",
   },
   violet: {
-    bg: "bg-violet-500",
-    stroke: "stroke-violet-500",
-    fill: "fill-violet-500",
-    text: "text-violet-500",
+    bg: "bg-chart-1",
+    stroke: "stroke-chart-1",
+    fill: "fill-chart-1",
+    text: "text-chart-1",
   },
   amber: {
     bg: "bg-amber-500",
@@ -69,10 +85,10 @@ export const chartColors = {
     text: "text-fuchsia-500",
   },
   teal: {
-    bg: "bg-teal-600",
-    stroke: "stroke-teal-600",
-    fill: "fill-teal-600",
-    text: "text-teal-600",
+    bg: "bg-chart-2",
+    stroke: "stroke-chart-2",
+    fill: "fill-chart-2",
+    text: "text-chart-2",
   },
 } as const satisfies {
   [color: string]: {

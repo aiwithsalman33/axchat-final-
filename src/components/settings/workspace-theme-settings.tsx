@@ -17,6 +17,9 @@ import {
 } from '@/lib/brand-color';
 import { cn } from '@/lib/utils';
 
+/** The product default first, then the ready-made colours. */
+const SWATCHES: readonly string[] = [DEFAULT_BRAND_COLOR, ...BRAND_COLOR_PRESETS];
+
 /**
  * Settings → Logo & theme → Theme colour: the picker. One colour (a hex
  * code, the picker or a preset) replaces the default indigo across the
@@ -75,7 +78,7 @@ export function WorkspaceThemeSettings({
               spellCheck={false}
               autoComplete="off"
               disabled={!canEdit}
-              placeholder="#4f46e5"
+              placeholder={DEFAULT_BRAND_COLOR}
               aria-invalid={picked === null || undefined}
               onChange={(e) => onTextChange(e.target.value)}
               className="font-mono uppercase"
@@ -87,7 +90,7 @@ export function WorkspaceThemeSettings({
         <div className="space-y-2">
           <p className="text-sm font-medium text-foreground">{t('presets')}</p>
           <div className="flex flex-wrap gap-2">
-            {BRAND_COLOR_PRESETS.map((hex) => {
+            {SWATCHES.map((hex) => {
               const on = picked === hex;
               return (
                 <button

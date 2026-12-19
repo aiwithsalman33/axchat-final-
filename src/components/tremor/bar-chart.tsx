@@ -10,6 +10,9 @@
 //      for `ChevronLeft` / `ChevronRight` from `lucide-react`,
 //      which is already in the project's deps.
 //
+//   3. Styling follows the app's tokens: legend below the plot, 11px
+//      muted axis labels, --chart-grid lines.
+//
 // Everything else — the chart logic, accessibility behaviour,
 // tooltip / legend / slider implementation — is unchanged from
 // the canonical Tremor Raw source.
@@ -358,7 +361,7 @@ const Legend = React.forwardRef<HTMLOListElement, LegendProps>((props, ref) => {
             ref={scrollButtonsRef}
             className={cx(
               "absolute top-0 right-0 bottom-0 flex h-full items-center justify-center pr-1",
-              "bg-background",
+              "bg-card",
             )}
           >
             <ScrollButton
@@ -469,19 +472,19 @@ const ChartTooltip = ({
     return (
       <div
         className={cx(
-          "rounded-md border text-sm shadow-md",
+          "rounded-lg border text-2sm shadow-pop",
           "border-border",
           "bg-popover",
         )}
       >
-        <div className={cx("border-b border-inherit px-4 py-2")}>
+        <div className={cx("border-b border-inherit px-3 py-2")}>
           <p
             className={cx("font-medium", "text-popover-foreground")}
           >
             {label}
           </p>
         </div>
-        <div className={cx("space-y-1 px-4 py-2")}>
+        <div className={cx("space-y-1 px-3 py-2")}>
           {payload.map(({ value, category, color }, index) => (
             <div
               key={`id-${index}`}
@@ -688,7 +691,7 @@ const BarChart = React.forwardRef<HTMLDivElement, BarChartProps>(
           >
             {showGridLines ? (
               <CartesianGrid
-                className={cx("stroke-border stroke-1")}
+                className={cx("stroke-chart-grid stroke-1")}
                 horizontal={layout !== "vertical"}
                 vertical={layout === "vertical"}
               />
@@ -702,7 +705,7 @@ const BarChart = React.forwardRef<HTMLDivElement, BarChartProps>(
               fill=""
               stroke=""
               className={cx(
-                "text-xs",
+                "text-2xs",
                 "fill-muted-foreground",
                 { "mt-4": layout !== "vertical" },
               )}
@@ -733,7 +736,7 @@ const BarChart = React.forwardRef<HTMLDivElement, BarChartProps>(
                 <Label
                   position="insideBottom"
                   offset={-20}
-                  className="fill-foreground text-sm font-medium"
+                  className="fill-muted-foreground text-2xs"
                 >
                   {xAxisLabel}
                 </Label>
@@ -747,7 +750,7 @@ const BarChart = React.forwardRef<HTMLDivElement, BarChartProps>(
               fill=""
               stroke=""
               className={cx(
-                "text-xs",
+                "text-2xs",
                 "fill-muted-foreground",
               )}
               tick={{
@@ -779,7 +782,7 @@ const BarChart = React.forwardRef<HTMLDivElement, BarChartProps>(
                   style={{ textAnchor: "middle" }}
                   angle={-90}
                   offset={-15}
-                  className="fill-foreground text-sm font-medium"
+                  className="fill-muted-foreground text-2xs"
                 >
                   {yAxisLabel}
                 </Label>
@@ -789,7 +792,7 @@ const BarChart = React.forwardRef<HTMLDivElement, BarChartProps>(
               wrapperStyle={{ outline: "none" }}
               isAnimationActive={true}
               animationDuration={100}
-              cursor={{ fill: "#d1d5db", opacity: "0.15" }}
+              cursor={{ fill: "var(--chart-grid)", opacity: 0.6 }}
               offset={20}
               position={{
                 y: layout === "horizontal" ? 0 : undefined,
@@ -839,7 +842,7 @@ const BarChart = React.forwardRef<HTMLDivElement, BarChartProps>(
             />
             {showLegend ? (
               <RechartsLegend
-                verticalAlign="top"
+                verticalAlign="bottom"
                 height={legendHeight}
                 content={({ payload }) =>
                   ChartLegend(

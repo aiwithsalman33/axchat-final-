@@ -49,7 +49,7 @@ export function ThemedToaster() {
           background: "var(--popover)",
           border: "1px solid var(--border)",
           color: "var(--popover-foreground)",
-          borderRadius: "calc(var(--radius) * 1.2)",
+          borderRadius: "var(--radius)",
           boxShadow: "var(--elev-pop)",
         },
       }}

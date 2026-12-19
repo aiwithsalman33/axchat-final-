@@ -129,7 +129,7 @@ export function Command({
             <div key={g.id} role="group" aria-labelledby={`${base}-g-${g.id}`} className="py-1">
               <div
                 id={`${base}-g-${g.id}`}
-                className="px-3 pt-1.5 pb-1 text-xs font-semibold tracking-wide text-muted-foreground uppercase"
+                className="px-3 pt-1.5 pb-1 text-xs font-medium text-muted-foreground"
               >
                 {g.label}
               </div>
@@ -147,7 +147,7 @@ export function Command({
                     onMouseDown={(e) => e.preventDefault()}
                     onClick={() => item.onSelect()}
                     className={cn(
-                      "flex min-h-11 cursor-pointer items-center gap-3 rounded-lg px-3 text-sm text-foreground",
+                      "flex min-h-10 cursor-pointer items-center gap-3 rounded-lg px-3 text-sm text-foreground",
                       selected && "bg-primary-soft text-primary-soft-foreground"
                     )}
                   >
@@ -200,7 +200,7 @@ export function CommandDialog({
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent
         showCloseButton={false}
-        className="top-[10vh] flex max-h-[80vh] -translate-y-0 flex-col gap-0 overflow-hidden rounded-2xl p-0 shadow-pop sm:max-w-xl"
+        className="top-[10vh] flex max-h-[80vh] -translate-y-0 flex-col gap-0 overflow-hidden p-0 sm:max-w-xl"
       >
         <DialogTitle className="sr-only">{title}</DialogTitle>
         {children}

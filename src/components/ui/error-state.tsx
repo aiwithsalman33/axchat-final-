@@ -33,15 +33,15 @@ export function ErrorState({
         "flex flex-col items-center justify-center text-center",
         compact
           ? "gap-2 px-4 py-8"
-          : "min-h-48 gap-3 rounded-2xl border border-status-critical/25 bg-status-critical/5 px-6 py-10",
+          : "min-h-48 gap-3 rounded-xl border border-border bg-card px-6 py-12",
         className
       )}
     >
-      <div className="flex size-10 items-center justify-center rounded-full bg-status-critical/10 text-status-critical">
+      <div className="flex size-10 items-center justify-center rounded-lg bg-status-critical-bg text-status-critical-text">
         <AlertTriangle className="size-5" aria-hidden />
       </div>
       <p className="text-sm font-semibold text-foreground">{title ?? t("errorTitle")}</p>
-      <p className="max-w-sm text-sm text-muted-foreground">
+      <p className="max-w-sm text-2sm text-muted-foreground">
         {description ?? t("errorDescription")}
       </p>
       {onRetry ? (

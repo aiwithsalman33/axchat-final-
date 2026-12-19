@@ -5,7 +5,7 @@ import { initialsOf } from "@/components/dashboard/initials"
 import { cn } from "@/lib/utils"
 
 const SIZES = {
-  xs: "size-6 text-[10px]",
+  xs: "size-6 text-2xs",
   sm: "size-8 text-xs",
   md: "size-10 text-sm",
   lg: "size-12 text-base",
@@ -14,12 +14,12 @@ const SIZES = {
 const PRESENCE = {
   online: "bg-status-good",
   away: "bg-status-warning",
-  offline: "bg-muted-foreground/50",
+  offline: "bg-input",
 } as const
 
 /**
  * A person or contact: photo when there is one, otherwise initials on
- * the soft purple tint. `presence` adds a status dot; its meaning must
+ * the primary tint. `presence` adds a status dot; its meaning must
  * also be in text nearby (the dot is decorative).
  */
 export function PersonAvatar({
@@ -47,7 +47,7 @@ export function PersonAvatar({
         <span
           aria-hidden
           className={cn(
-            "absolute right-0 bottom-0 rounded-full ring-2 ring-background",
+            "absolute right-0 bottom-0 rounded-full ring-2 ring-card",
             size === "xs" || size === "sm" ? "size-2.5" : "size-3",
             PRESENCE[presence]
           )}
