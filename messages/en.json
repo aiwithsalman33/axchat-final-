@@ -3150,11 +3150,17 @@
   },
   "UiPrimitives": {
     "close": "Close",
+    "cancel": "Cancel",
     "removeItem": "Remove {item}",
     "errorTitle": "Couldn't load this",
     "errorDescription": "Something went wrong on our side. Check your connection and try again.",
     "retry": "Try again",
-    "loading": "Loading…"
+    "loading": "Loading…",
+    "notFoundTitle": "Page not found",
+    "notFoundDescription": "The page you are looking for doesn't exist or may have been moved.",
+    "backHome": "Go to dashboard",
+    "forbiddenTitle": "Access restricted",
+    "forbiddenDescription": "You don't have permission to view this page. Ask your workspace admin for access."
   },
   "GatedButton": {
     "readOnly": "Read-only — your role can't {action}",

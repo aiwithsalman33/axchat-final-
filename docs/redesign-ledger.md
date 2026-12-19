@@ -11,7 +11,7 @@ Work happens on `stage-axchat`, one module per commit.
 | M1 App shell and navigation | Done |
 | M2 Dashboard | Done |
 | M3 Inbox | Done |
-| M4 Contacts | Not started |
+| M4 Contacts | Done |
 | M5 Leads | Not started |
 | M6 Forms | Not started |
 | M7 Deals | Not started |
@@ -173,12 +173,12 @@ Work happens on `stage-axchat`, one module per commit.
 
 ### M4 Contacts
 
-- [ ] src/app/(dashboard)/contacts/page.tsx (large: 978 lines)
-- [ ] `contacts/assignee-select.tsx`
-- [ ] `contacts/contact-detail-view.tsx`
-- [ ] `contacts/contact-form.tsx`
-- [ ] `contacts/custom-fields-manager.tsx`
-- [ ] `contacts/import-modal.tsx`
+- [x] src/app/(dashboard)/contacts/page.tsx (large: 978 lines)
+- [x] `contacts/assignee-select.tsx`
+- [x] `contacts/contact-detail-view.tsx`
+- [x] `contacts/contact-form.tsx`
+- [x] `contacts/custom-fields-manager.tsx`
+- [x] `contacts/import-modal.tsx`
 
 ### M5 Leads
 
@@ -401,7 +401,7 @@ Work happens on `stage-axchat`, one module per commit.
 - [ ] M8 `/(dashboard)/broadcasts`
 - [ ] M8 `/(dashboard)/broadcasts/[id]`
 - [ ] M8 `/(dashboard)/broadcasts/new`
-- [ ] M4 `/(dashboard)/contacts`
+- [x] M4 `/(dashboard)/contacts`
 - [x] M2 `/(dashboard)/dashboard`
 - [ ] M11 `/(dashboard)/flows`
 - [ ] M11 `/(dashboard)/flows/[id]`
