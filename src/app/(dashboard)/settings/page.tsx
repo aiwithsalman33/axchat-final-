@@ -1,7 +1,9 @@
 'use client';
 
 import { Suspense, useEffect, type ReactNode } from 'react';
-import { SettingsRail } from '@/components/settings/settings-rail';
+import Link from 'next/link';
+import { ArrowLeft } from 'lucide-react';
+import { SettingsRail, SettingsTabs } from '@/components/settings/settings-rail';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { useTranslations } from 'next-intl';
 
@@ -84,6 +86,13 @@ function SettingsPageInner() {
 
   return (
     <div className="mx-auto max-w-6xl">
+      <Link
+        href="/dashboard"
+        className="mb-3 inline-flex items-center gap-1.5 text-sm font-medium text-muted-foreground transition-colors hover:text-foreground"
+      >
+        <ArrowLeft className="size-4" />
+        {t('backToHome')}
+      </Link>
       <h1 className="text-2xl font-semibold text-foreground">{t('pageTitle')}</h1>
       <p className="mt-1 text-sm text-muted-foreground">{t('pageDesc')}</p>
 
@@ -94,7 +103,10 @@ function SettingsPageInner() {
             <SettingsRail active={section} onSelect={go} />
           </div>
         </aside>
-        <div className="min-w-0 flex-1">{panel[section]}</div>
+        <div className="min-w-0 flex-1">
+          <SettingsTabs active={section} onSelect={go} />
+          {panel[section]}
+        </div>
       </div>
     </div>
   );
