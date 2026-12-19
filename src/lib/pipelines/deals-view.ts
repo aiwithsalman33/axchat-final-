@@ -1,11 +1,12 @@
 /**
- * The Deals page's two views (board and list), and what the list shows:
+ * The Deals page's views (board, list and analytics), and what the list shows:
  * one status filter at a time, counted per stage, plus won and lost.
  */
 import type { Deal } from "@/types";
 import { isClosed } from "./board-drop";
 
-export type DealsView = "board" | "list";
+export const DEALS_VIEWS = ["board", "list", "analytics"] as const;
+export type DealsView = (typeof DEALS_VIEWS)[number];
 
 const VIEW_KEY = "axchat:deals-view";
 
@@ -13,7 +14,8 @@ const VIEW_KEY = "axchat:deals-view";
 export function readDealsView(): DealsView {
   if (typeof window === "undefined") return "board";
   try {
-    return window.localStorage.getItem(VIEW_KEY) === "list" ? "list" : "board";
+    const saved = window.localStorage.getItem(VIEW_KEY);
+    return DEALS_VIEWS.find((v) => v === saved) ?? "board";
   } catch {
     return "board";
   }

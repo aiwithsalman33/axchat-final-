@@ -85,7 +85,7 @@ export function MessageVolumeCard({ data }: { data: DashboardOverview | null }) 
 
   return (
     <Card className="h-full">
-      <CardHeader>
+      <CardHeader className="flex flex-col gap-2 sm:grid sm:gap-1">
         <CardTitle className="flex items-center gap-2.5">
           <span className="inline-flex size-8 shrink-0 items-center justify-center rounded-lg border border-primary-soft-2 bg-primary-soft text-primary-soft-foreground">
             <BarChart3 className="size-4" aria-hidden />

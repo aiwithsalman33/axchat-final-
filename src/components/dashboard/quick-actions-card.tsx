@@ -35,7 +35,7 @@ export function QuickActionsCard() {
         <CardTitle>{t('title')}</CardTitle>
       </CardHeader>
       <CardContent className="px-2">
-        <ul className="grid gap-1 sm:grid-cols-2 xl:grid-flow-col xl:auto-cols-fr xl:grid-cols-none">
+        <ul className="grid gap-1 sm:grid-cols-2">
           {items.map(({ href, label, icon: Icon }) => (
             <li key={href}>
               <Link
@@ -46,7 +46,7 @@ export function QuickActionsCard() {
                   <Icon className="size-4" aria-hidden />
                 </span>
                 <span className="min-w-0 flex-1 truncate">{label}</span>
-                <ChevronRight className="size-4 text-muted-foreground transition-transform group-hover:translate-x-0.5 group-hover:text-primary-soft-foreground" aria-hidden />
+                <ChevronRight className="size-4 shrink-0 xl:hidden 2xl:block text-muted-foreground transition-transform group-hover:translate-x-0.5 group-hover:text-primary-soft-foreground" aria-hidden />
               </Link>
             </li>
           ))}

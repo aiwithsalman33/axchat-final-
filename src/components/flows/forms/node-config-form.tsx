@@ -975,12 +975,12 @@ function SendMediaForm({
         <label className="mb-1 block text-xs text-muted-foreground">{t("fileLabel")}</label>
         {cfg.media_url ? (
           <div className="flex items-center gap-2 rounded-md border border-border bg-muted px-3 py-2 text-xs">
-            <Paperclip className="size-4 shrink-0 text-status-info" />
+            <Paperclip className="size-4 shrink-0 text-link" />
             <a
               href={cfg.media_url}
               target="_blank"
               rel="noopener noreferrer"
-              className="min-w-0 flex-1 truncate text-foreground hover:text-status-info"
+              className="min-w-0 flex-1 truncate text-foreground hover:text-link"
               title={displayName || cfg.media_url}
             >
               {displayName || cfg.media_url}

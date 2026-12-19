@@ -64,6 +64,13 @@ describe("formatCurrencyShort", () => {
     expect(formatCurrencyShort(1_000, "INR")).toBe("₹1.0k");
   });
 
+  it("shows rupees in lakhs and crores", () => {
+    expect(formatCurrencyShort(418_000, "INR")).toBe("₹4.18L");
+    expect(formatCurrencyShort(12_000_000, "INR")).toBe("₹1.20Cr");
+    expect(formatCurrency(120_000, "INR")).toContain("1,20,000");
+    expect(formatCurrencyTotals({ INR: 418_000, USD: 3_400 }, "INR", formatCurrencyShort)).toBe("₹4.18L + $3.4k");
+  });
+
   it("falls back to the code prefix for unknown currencies (no throw)", () => {
     expect(formatCurrencyShort(1_000, "ZZZ")).toBe("ZZZ 1.0k");
   });

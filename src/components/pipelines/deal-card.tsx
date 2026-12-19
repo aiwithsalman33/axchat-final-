@@ -1,10 +1,10 @@
 "use client";
 
 import { createContext, useContext, type ReactNode } from "react";
-import { FileText, Megaphone } from "lucide-react";
+import { Clock, FileText, Megaphone } from "lucide-react";
 import type { Deal, PipelineStage } from "@/types";
 import { formatCurrency } from "@/lib/currency";
-import { useLocale, useTranslations } from "next-intl";
+import { useFormatter, useLocale, useNow, useTranslations } from "next-intl";
 import { cn } from "@/lib/utils";
 import { dealSource } from "@/lib/pipelines/deal-source";
 
@@ -62,11 +62,10 @@ export function DealSourceBadge({
 }
 
 /**
- * A deal on the board (docs/design/deals.png): title, contact, then
- * value · expected close day. Closed deals end with "· Closed" (won,
- * green) or "· Lost" (red). Assignee initials on the right. A deal
- * opened for a website-form lead carries the form's name; one opened for
- * a Meta lead says so.
+ * A deal on the board: title with where it came from, the value, then how
+ * long it has been open (or when it closes, or closed) and the assignee's
+ * initial. A deal opened for a website-form lead carries the form's name;
+ * one opened for a Meta lead says so.
  */
 export function DealCard({ deal, stage, onEdit, isOverlay }: DealCardProps) {
   const t = useTranslations("Pipelines.card");
@@ -76,6 +75,17 @@ export function DealCard({ deal, stage, onEdit, isOverlay }: DealCardProps) {
   const formTitles = useContext(DealFormTitlesContext);
   const won = deal.status === "won";
   const lost = deal.status === "lost";
+  const format = useFormatter();
+  const now = useNow();
+  const ago = (iso: string) => format.relativeTime(new Date(iso), { now, style: "narrow" });
+  const closedOn = deal.closed_at ?? deal.updated_at ?? deal.created_at;
+  const timing = won
+    ? t("closedAgo", { when: ago(closedOn) })
+    : lost
+      ? t("lostAgo", { when: ago(closedOn) })
+      : deal.expected_close_date
+        ? t("closes", { date: closeDateLabel(deal.expected_close_date, locale) })
+        : ago(deal.created_at);
 
   return (
     <button
@@ -95,9 +105,31 @@ export function DealCard({ deal, stage, onEdit, isOverlay }: DealCardProps) {
       )}
     >
       <div className="flex items-start justify-between gap-2">
-        <h4 className="min-w-0 flex-1 line-clamp-2 text-sm leading-snug font-semibold break-words text-foreground" title={deal.title}>
+        <h4 className="min-w-0 flex-1 line-clamp-2 text-sm leading-snug font-medium break-words text-foreground" title={deal.title}>
           {deal.title}
         </h4>
+        <span className="max-w-[50%] shrink-0">
+          <DealSourceBadge deal={deal} formTitles={formTitles} />
+        </span>
+      </div>
+      <p className="mt-1 text-md font-semibold text-foreground tabular-nums">
+        {formatCurrency(deal.value, deal.currency)}
+      </p>
+      <p className="truncate text-xs text-muted-foreground">{contactLabel}</p>
+      <div className="mt-2 flex min-h-6 items-center justify-between gap-2">
+        <p
+          className={cn(
+            "flex min-w-0 items-center gap-1.5 text-xs",
+            won ? "text-status-good-text" : lost ? "text-status-critical-text" : "text-muted-foreground",
+          )}
+        >
+          {won || lost ? (
+            <span aria-hidden className="size-2 shrink-0 rounded-full bg-current" />
+          ) : (
+            <Clock className="size-3.5 shrink-0" aria-hidden />
+          )}
+          <span className="truncate">{timing}</span>
+        </p>
         {assigneeLabel ? (
           <span
             title={assigneeLabel}
@@ -107,23 +139,6 @@ export function DealCard({ deal, stage, onEdit, isOverlay }: DealCardProps) {
             {assigneeLabel.charAt(0).toUpperCase()}
           </span>
         ) : null}
-      </div>
-      <p className="truncate text-2sm text-muted-foreground">{contactLabel}</p>
-      {/* Value and source share a line, so more deals fit in a column. */}
-      <div className="mt-1.5 flex items-center justify-between gap-2">
-        <p
-          className={cn(
-            "shrink-0 text-2sm font-medium tabular-nums",
-            won ? "text-status-good-text" : lost ? "text-status-critical-text" : "text-foreground",
-          )}
-        >
-          {formatCurrency(deal.value, deal.currency)}
-          {won ? ` · ${t("closedWon")}` : lost ? ` · ${t("lost")}` : null}
-          {!won && !lost && deal.expected_close_date ? (
-            <span className="text-muted-foreground"> · {closeDateLabel(deal.expected_close_date, locale)}</span>
-          ) : null}
-        </p>
-        <DealSourceBadge deal={deal} formTitles={formTitles} />
       </div>
       {/* Stage name for screen readers (the column says it visually). */}
       {stage ? <span className="sr-only">{stage.name}</span> : null}

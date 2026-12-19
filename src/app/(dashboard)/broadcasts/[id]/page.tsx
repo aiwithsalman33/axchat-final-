@@ -29,10 +29,12 @@ import {
   PlayCircle,
   RotateCcw,
   Calendar,
+  Clock,
   FileText,
 } from 'lucide-react';
 import { toast } from 'sonner';
 import {
+  displayStatus,
   getBroadcastStatus,
   getRecipientStatus,
 } from '@/lib/broadcast-status';
@@ -341,20 +343,16 @@ export default function BroadcastDetailPage() {
     );
   }
 
-  const status = getBroadcastStatus(broadcast.status);
+  const status = getBroadcastStatus(displayStatus(broadcast));
 
   const pendingCount = recipients.filter((r) => r.status === 'pending').length;
   const retryableCount = recipients.filter((r) => r.status === 'failed').length;
-  // A campaign whose tab went away sits in 'sending' with recipients
-  // still pending and nothing left to move them. Name that state rather
-  // than leaving a permanently pulsing "sending" badge.
-  const isStalled = broadcast.status === 'sending' && pendingCount > 0;
 
   const funnelSteps: FunnelStep[] = [
     { label: t('stats.sent'), value: broadcast.sent_count, color: 'bg-primary' },
-    { label: t('stats.delivered'), value: broadcast.delivered_count, color: 'bg-teal-500' },
-    { label: t('stats.read'), value: broadcast.read_count, color: 'bg-blue-500' },
-    { label: t('stats.replied'), value: broadcast.replied_count, color: 'bg-indigo-500' },
+    { label: t('stats.delivered'), value: broadcast.delivered_count, color: 'bg-primary' },
+    { label: t('stats.read'), value: broadcast.read_count, color: 'bg-primary' },
+    { label: t('stats.replied'), value: broadcast.replied_count, color: 'bg-primary' },
   ];
 
   return (
@@ -432,56 +430,33 @@ export default function BroadcastDetailPage() {
         )}
       </div>
 
-      {/* Resume / retry (issue #472). Only rendered when there is
-          actually something outstanding. */}
-      {!deliveryInFlight && (pendingCount > 0 || retryableCount > 0) && (
+      {/* Resume (issue #472): only while some recipients are still
+          pending. Retrying failed ones is in the recipients table. */}
+      {!deliveryInFlight && pendingCount > 0 && (
         <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-border bg-card p-4">
           <div className="text-sm">
             <p className="font-medium text-foreground">
-              {isStalled ? t('resumeStalledTitle') : t('resumeTitle')}
+              {t('resumeStalledTitle')}
             </p>
             <p className="mt-0.5 text-muted-foreground">
-              {isStalled
-                ? t('resumeStalledHint', { count: pendingCount })
-                : t('resumeHint', { count: retryableCount })}
+              {t('resumeStalledHint', { count: pendingCount })}
             </p>
           </div>
           <div className="flex flex-wrap items-center gap-2">
-            {pendingCount > 0 && (
-              <Button
-                size="sm"
-                onClick={() => handleResume('pending')}
-                disabled={resumingScope !== null}
-              >
-                {resumingScope === 'pending' ? (
-                  <Loader2 className="size-4 animate-spin" />
-                ) : (
-                  <PlayCircle className="size-4" />
-                )}
-                {t('resumePending', { count: pendingCount })}
-              </Button>
-            )}
-            {retryableCount > 0 && (
-              <Button
-                variant="outline"
-                size="sm"
-                onClick={() => handleResume('failed')}
-                disabled={resumingScope !== null}
-              >
-                {resumingScope === 'failed' ? (
-                  <Loader2 className="size-4 animate-spin" />
-                ) : (
-                  <RotateCcw className="size-4" />
-                )}
-                {t('retryFailed', { count: retryableCount })}
-              </Button>
-            )}
+            <Button size="sm" onClick={() => handleResume('pending')} disabled={resumingScope !== null}>
+              {resumingScope === 'pending' ? (
+                <Loader2 className="size-4 animate-spin" />
+              ) : (
+                <PlayCircle className="size-4" />
+              )}
+              {t('resumePending', { count: pendingCount })}
+            </Button>
           </div>
         </div>
       )}
 
       {/* Stats — 6 cards: Total / Sent / Delivered / Read / Replied / Failed */}
-      <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-6">
+      <div className="grid grid-cols-2 gap-3 lg:grid-cols-3 xl:grid-cols-6">
         <StatCard
           label={t('stats.totalRecipients')}
           value={broadcast.total_recipients}
@@ -494,8 +469,8 @@ export default function BroadcastDetailPage() {
           value={broadcast.sent_count}
           total={broadcast.total_recipients}
           icon={<Send className="size-4.5" />}
-          iconBg="bg-status-info-bg text-status-info"
-          valueClass="text-status-info"
+          iconBg="bg-primary-soft text-primary"
+          valueClass="text-primary"
         />
         <StatCard
           label={t('stats.delivered')}
@@ -567,13 +542,22 @@ export default function BroadcastDetailPage() {
                   {broadcast.total_recipients.toLocaleString()}
                 </dd>
               </div>
-              <div className="rounded-xl border border-border/70 bg-muted/35 p-3.5 sm:col-span-2">
+              <div className="rounded-xl border border-border/70 bg-muted/35 p-3.5">
                 <dt className="flex items-center gap-1.5 text-2xs font-semibold uppercase tracking-wider text-muted-foreground">
                   <Calendar className="size-3.5" aria-hidden />
                   {t('createdLabel')}
                 </dt>
                 <dd className="mt-1 text-sm font-medium text-foreground">
                   {new Date(broadcast.created_at).toLocaleString()}
+                </dd>
+              </div>
+              <div className="rounded-xl border border-border/70 bg-muted/35 p-3.5">
+                <dt className="flex items-center gap-1.5 text-2xs font-semibold uppercase tracking-wider text-muted-foreground">
+                  <Clock className="size-3.5" aria-hidden />
+                  {t('lastActivityLabel')}
+                </dt>
+                <dd className="mt-1 text-sm font-medium text-foreground">
+                  {new Date(broadcast.updated_at ?? broadcast.created_at).toLocaleString()}
                 </dd>
               </div>
             </dl>

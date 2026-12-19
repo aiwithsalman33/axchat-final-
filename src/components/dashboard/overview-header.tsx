@@ -14,19 +14,23 @@ import {
 import { useFormatDuration } from './use-format-duration'
 
 /**
- * What needs attention in one line, and the range picker. The page title ("Home") is in the top bar, and
- * "+ New" lives there too.
+ * A greeting, what needs attention in one line, and the date range that
+ * every figure and chart on the page follows. The page title and "+ New"
+ * are in the top bar.
  */
 export function OverviewHeader({
   data,
   now,
   range,
   onRangeChange,
+  name,
 }: {
   data: DashboardOverview | null
   now: number
   range: OverviewRange
   onRangeChange: (range: OverviewRange) => void
+  /** The signed-in person, for the greeting. */
+  name?: string | null
 }) {
   const t = useTranslations('Dashboard.overview.header')
   const formatDuration = useFormatDuration()
@@ -45,9 +49,10 @@ export function OverviewHeader({
 
   return (
     <div className="flex flex-wrap items-center justify-between gap-3">
-      <div className="min-w-0">
+      <div className="min-w-0 space-y-0.5">
+        <h2 className="truncate text-h2 text-foreground">{name ? t('welcome', { name }) : t('welcomeNoName')}</h2>
         {data ? (
-          <p className="text-sm font-medium text-muted-foreground">{context}</p>
+          <p className="text-sm text-muted-foreground">{context}</p>
         ) : (
           <Skeleton className="h-4 w-72 max-w-full" aria-busy="true" />
         )}

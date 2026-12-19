@@ -16,7 +16,8 @@ import {
 import { EmptyState } from '@/components/ui/empty-state'
 import { Skeleton } from '@/components/ui/skeleton'
 import { bucketDate, type DashboardOverview } from '@/lib/dashboard/overview'
-import { cn } from '@/lib/utils'
+import { formatCurrency, formatCurrencyShort } from '@/lib/currency'
+import { SegmentedControl } from '@/components/ui/segmented-control'
 
 type BreakdownTab = 'activity' | 'pipeline' | 'broadcast' | 'hours'
 type PipelineMetric = 'count' | 'value'
@@ -26,7 +27,7 @@ type PipelineMetric = 'count' | 'value'
  * both a smooth Line Chart (MessageVolumeCard) and a Bar Chart with
  * filter tabs simultaneously — powered 100% by real DashboardOverview data.
  */
-export function AnalyticsBarCard({ data }: { data: DashboardOverview | null }) {
+export function AnalyticsBarCard({ data, currency }: { data: DashboardOverview | null; currency: string }) {
   const t = useTranslations('Dashboard.overview.analyticsBar')
   const tCamp = useTranslations('Dashboard.overview.campaigns')
   const format = useFormatter()
@@ -44,6 +45,7 @@ export function AnalyticsBarCard({ data }: { data: DashboardOverview | null }) {
   const dealsWonLabel = t('dealsWon')
   const countLabel = t('dealCount')
   const valueLabel = t('dealValue')
+  const hoursLabel = t('avgIncoming')
 
   const activityData = (data?.volume.series ?? []).map((p) => {
     const d = bucketDate(p.t)
@@ -79,7 +81,7 @@ export function AnalyticsBarCard({ data }: { data: DashboardOverview | null }) {
 
   const hoursData = (data?.volume.hourly ?? []).map((count, hour) => ({
     label: hourLabel(hour),
-    [newChatsLabel]: Math.round((count / days) * 10) / 10,
+    [hoursLabel]: Math.round((count / days) * 10) / 10,
   }))
 
   const hasActivity = activityData.some(
@@ -90,7 +92,7 @@ export function AnalyticsBarCard({ data }: { data: DashboardOverview | null }) {
   )
   const hasPipeline = pipelineData.some((d) => Number(Object.values(d)[1] ?? 0) > 0)
   const hasBroadcast = broadcastData.some((d) => Number(d[countLabel] ?? 0) > 0)
-  const hasHours = hoursData.some((d) => Number(d[newChatsLabel] ?? 0) > 0)
+  const hasHours = hoursData.some((d) => Number(d[hoursLabel] ?? 0) > 0)
 
   const tabs: { id: BreakdownTab; label: string }[] = [
     { id: 'activity', label: t('tabActivity') },
@@ -101,7 +103,7 @@ export function AnalyticsBarCard({ data }: { data: DashboardOverview | null }) {
 
   return (
     <Card>
-      <CardHeader>
+      <CardHeader className="flex flex-col gap-2 sm:grid sm:gap-1">
         <CardTitle className="flex items-center gap-2.5">
           <span className="inline-flex size-8 shrink-0 items-center justify-center rounded-lg border border-primary-soft-2 bg-primary-soft text-primary-soft-foreground">
             <BarChart2 className="size-4" aria-hidden />
@@ -109,26 +111,14 @@ export function AnalyticsBarCard({ data }: { data: DashboardOverview | null }) {
           {t('title')}
         </CardTitle>
         <CardDescription>{t('description')}</CardDescription>
-        <CardAction className="flex flex-wrap items-center gap-1.5">
-          {tabs.map((item) => {
-            const active = tab === item.id
-            return (
-              <button
-                key={item.id}
-                type="button"
-                aria-pressed={active}
-                onClick={() => setTab(item.id)}
-                className={cn(
-                  'rounded-full border px-3 py-1 text-xs font-semibold transition-colors',
-                  active
-                    ? 'border-primary bg-primary text-primary-foreground shadow-soft'
-                    : 'border-border bg-card text-muted-foreground hover:border-primary-soft-2 hover:text-foreground',
-                )}
-              >
-                {item.label}
-              </button>
-            )
-          })}
+        <CardAction>
+          <SegmentedControl
+            size="sm"
+            aria-label={t('viewLabel')}
+            value={tab}
+            onValueChange={setTab}
+            options={tabs.map((item) => ({ value: item.id, label: item.label }))}
+          />
         </CardAction>
       </CardHeader>
       <CardContent className="space-y-3">
@@ -137,34 +127,29 @@ export function AnalyticsBarCard({ data }: { data: DashboardOverview | null }) {
         ) : (
           <>
             {tab === 'pipeline' && stages.length > 0 ? (
-              <div className="flex items-center justify-end gap-1.5">
-                {(['count', 'value'] as const).map((m) => (
-                  <button
-                    key={m}
-                    type="button"
-                    aria-pressed={pipelineMetric === m}
-                    onClick={() => setPipelineMetric(m)}
-                    className={cn(
-                      'rounded-md border px-2.5 py-1 text-xs font-medium transition-colors',
-                      pipelineMetric === m
-                        ? 'border-primary-soft-2 bg-primary-soft text-primary-soft-foreground'
-                        : 'border-transparent bg-muted text-muted-foreground hover:text-foreground',
-                    )}
-                  >
-                    {m === 'count' ? countLabel : valueLabel}
-                  </button>
-                ))}
+              <div className="flex justify-end">
+                <SegmentedControl
+                  size="sm"
+                  aria-label={t('tabPipeline')}
+                  value={pipelineMetric}
+                  onValueChange={setPipelineMetric}
+                  options={[
+                    { value: 'count', label: countLabel },
+                    { value: 'value', label: valueLabel },
+                  ]}
+                />
               </div>
             ) : null}
 
             {tab === 'activity' ? (
               hasActivity ? (
                 <BarChart
+                  allowDecimals={false}
                   className="h-64"
                   data={activityData}
                   index="label"
                   categories={[newChatsLabel, resolvedLabel, dealsWonLabel]}
-                  colors={['series1', 'series2', 'gray']}
+                  colors={['series1', 'series2', 'series3']}
                   yAxisWidth={36}
                   valueFormatter={(v) => format.number(v)}
                 />
@@ -174,14 +159,20 @@ export function AnalyticsBarCard({ data }: { data: DashboardOverview | null }) {
             ) : tab === 'pipeline' ? (
               hasPipeline ? (
                 <BarChart
+                  allowDecimals={false}
                   className="h-64"
                   data={pipelineData}
                   index="label"
                   categories={[pipelineMetric === 'count' ? countLabel : valueLabel]}
                   colors={['series1']}
                   showLegend={false}
-                  yAxisWidth={48}
-                  valueFormatter={(v) => format.number(v)}
+                  yAxisWidth={56}
+                  valueFormatter={(v) =>
+                    pipelineMetric === 'value' ? formatCurrency(v, currency) : format.number(v)
+                  }
+                  yAxisFormatter={(v) =>
+                    pipelineMetric === 'value' ? formatCurrencyShort(v, currency) : format.number(v)
+                  }
                 />
               ) : (
                 <EmptyState compact icon={BarChart2} title={t('empty')} />
@@ -189,6 +180,7 @@ export function AnalyticsBarCard({ data }: { data: DashboardOverview | null }) {
             ) : tab === 'broadcast' ? (
               hasBroadcast ? (
                 <BarChart
+                  allowDecimals={false}
                   className="h-64"
                   data={broadcastData}
                   index="label"
@@ -206,7 +198,7 @@ export function AnalyticsBarCard({ data }: { data: DashboardOverview | null }) {
                 className="h-64"
                 data={hoursData}
                 index="label"
-                categories={[newChatsLabel]}
+                categories={[hoursLabel]}
                 colors={['series1']}
                 showLegend={false}
                 yAxisWidth={36}

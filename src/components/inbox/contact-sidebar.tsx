@@ -412,7 +412,7 @@ export function ContactSidebar({ contact, conversation = null, variant = "panel"
     <div className={shell}>
       <ScrollArea className="min-h-0 flex-1">
         <div className="flex flex-col items-center border-b border-border/70 bg-primary-soft/25 px-5 pt-6 pb-5 text-center">
-          <PersonAvatar name={displayName} src={contact.avatar_url} size="lg" className="ring-4 ring-card shadow-soft [&>[data-slot=avatar]]:size-16 [&>[data-slot=avatar]]:text-2xl" />
+          <PersonAvatar name={displayName} src={contact.avatar_url} size="lg" className="rounded-full ring-4 ring-card shadow-soft [&>[data-slot=avatar]]:size-16 [&>[data-slot=avatar]]:text-2xl" />
           <h3 className="mt-3 text-md font-semibold tracking-tight text-foreground">{displayName}</h3>
           <p className="mt-0.5 text-xs text-muted-foreground">
             {handle}

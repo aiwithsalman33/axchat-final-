@@ -69,7 +69,8 @@ export function formatCurrency(
   const code = (currency || DEFAULT_CURRENCY).trim();
   const amount = Number(value) || 0;
   try {
-    return new Intl.NumberFormat(undefined, {
+    // Rupees group as lakhs and crores (₹1,20,000) whatever the browser language.
+    return new Intl.NumberFormat(code === "INR" ? "en-IN" : undefined, {
       style: "currency",
       currency: code,
       minimumFractionDigits: 0,
@@ -111,10 +112,12 @@ export function sumByCurrency(
 /**
  * Totals as text, the workspace's own currency first and then the
  * largest: "₹50,000 + $200". Nothing to show reads as zero in `main`.
+ * Pass `formatCurrencyShort` as `format` where space is tight.
  */
 export function formatCurrencyTotals(
   totals: CurrencyTotals,
   main: string = DEFAULT_CURRENCY,
+  format: (value: number, currency: string) => string = formatCurrency,
 ): string {
   const merged = sumByCurrency(
     Object.entries(totals).map(([currency, value]) => ({ currency, value })),
@@ -123,13 +126,14 @@ export function formatCurrencyTotals(
   const parts = Object.entries(merged)
     .filter(([, value]) => value !== 0)
     .sort(([a, x], [b, y]) => Number(b === main) - Number(a === main) || y - x);
-  if (parts.length === 0) return formatCurrency(0, main);
-  return parts.map(([code, value]) => formatCurrency(value, code)).join(" + ");
+  if (parts.length === 0) return format(0, main);
+  return parts.map(([code, value]) => format(value, code)).join(" + ");
 }
 
 /**
  * Compact currency for tight spaces (donut center, legend rows):
- * "$1.2M" / "€34.5k" / "₹900". Uses the currency's symbol from
+ * "$1.2M" / "€34.5k" / "₹900". Rupees from a lakh up read as "₹4.18L"
+ * and "₹1.20Cr". Uses the currency's symbol from
  * CURRENCIES, falling back to the code when we don't carry a symbol.
  */
 export function formatCurrencyShort(
@@ -138,6 +142,9 @@ export function formatCurrencyShort(
 ): string {
   const code = currency || DEFAULT_CURRENCY;
   const symbol = CURRENCIES.find((c) => c.code === code)?.symbol ?? `${code} `;
+  const v = Number(value || 0);
+  if (code === "INR" && v >= 10_000_000) return `${symbol}${(v / 10_000_000).toFixed(2)}Cr`;
+  if (code === "INR" && v >= 100_000) return `${symbol}${(v / 100_000).toFixed(2)}L`;
   return `${symbol}${formatCompactNumber(value)}`;
 }
 

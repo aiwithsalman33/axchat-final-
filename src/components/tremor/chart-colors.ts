@@ -15,7 +15,7 @@ export type ColorUtility = "bg" | "stroke" | "fill" | "text"
 
 // The app's series colours come from --chart-1…2, so a workspace's own
 // accent carries into its charts. `series1` is the first series, then
-// `series2`.
+// `series2` and `series3` (a deep tone of the same accent).
 export const chartColors = {
   series1: {
     bg: "bg-chart-1",
@@ -28,6 +28,12 @@ export const chartColors = {
     stroke: "stroke-chart-2",
     fill: "fill-chart-2",
     text: "text-chart-2",
+  },
+  series3: {
+    bg: "bg-primary-soft-foreground",
+    stroke: "stroke-primary-soft-foreground",
+    fill: "fill-primary-soft-foreground",
+    text: "text-primary-soft-foreground",
   },
   gray: {
     bg: "bg-muted",

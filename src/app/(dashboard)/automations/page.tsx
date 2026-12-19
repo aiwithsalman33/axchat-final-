@@ -48,7 +48,7 @@ import {
   DialogTitle,
 } from "@/components/ui/dialog"
 import { AUTOMATION_TEMPLATES, type TemplateSlug } from "@/lib/automations/templates"
-import { triggerMeta, formatRelative, isKnownTrigger } from "@/lib/automations/trigger-meta"
+import { TRIGGER_PILL, formatRelative, isKnownTrigger } from "@/lib/automations/trigger-meta"
 import { cn } from "@/lib/utils"
 
 const TEMPLATE_ORDER: TemplateSlug[] = [
@@ -294,7 +294,6 @@ function AutomationCard({
 }) {
   const tTriggers = useTranslations("Automations.builder.triggers")
   const tRelative = useTranslations("Automations.relative")
-  const meta = triggerMeta(automation.trigger_type)
   const triggerLabel = isKnownTrigger(automation.trigger_type)
     ? tTriggers(`${automation.trigger_type}.label`)
     : automation.trigger_type
@@ -331,7 +330,7 @@ function AutomationCard({
             <span
               className={cn(
                 "inline-flex items-center rounded-full border px-2 py-0.5 text-xs font-medium",
-                meta.pillClass,
+                TRIGGER_PILL,
               )}
             >
               {triggerLabel}

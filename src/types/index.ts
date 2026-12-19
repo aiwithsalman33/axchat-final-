@@ -458,6 +458,8 @@ export interface Broadcast {
   delivery_locked_at?: string | null;
   delivery_lease_until?: string | null;
   created_at: string;
+  /** Moves with every status or count change. */
+  updated_at?: string;
 }
 
 export interface BroadcastRecipient {

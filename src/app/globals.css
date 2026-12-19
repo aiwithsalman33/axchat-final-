@@ -89,6 +89,7 @@
   --color-destructive-solid: var(--destructive-solid);
   --color-link: var(--link);
   --color-chart-grid: var(--chart-grid);
+  --color-chat: var(--chat);
   --color-accent-foreground: var(--accent-foreground);
   --color-accent: var(--accent);
   --color-muted-foreground: var(--muted-foreground);
@@ -209,6 +210,7 @@ html[data-mode="dark"] {
   --chart-4: #4c5485;
   --chart-5: #343a5c;
   --chart-grid: #24262d;
+  --chat: #121318;
 
   --status-good: #22c55e;
   --status-good-text: #4ade80;
@@ -275,7 +277,8 @@ html[data-mode="light"],
   --ring: #6355eb;
   --sidebar-ring: #6355eb;
 
-  --chart-2: #c4b5fd;
+  /* #b3a1f7, not a paler lilac: the second series must stay visible on white. */
+  --chart-2: #b3a1f7;
   --chart-3: #d6ccfe;
   --chart-4: #e4dfff;
   --chart-5: #f1eeff;

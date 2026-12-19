@@ -113,31 +113,29 @@ export interface BuilderInitial {
 }
 
 // ------------------------------------------------------------
-// Step metadata — one source of truth for icon + label + border color
+// Step metadata — one source of truth for icon + label
 // ------------------------------------------------------------
 
 interface StepMeta {
   label: string
   icon: typeof Zap
-  /** Left-border accent color per spec. */
-  border: string
 }
 
 const STEP_META: Record<AutomationStepType, StepMeta> = {
-  send_message: { label: "send_message", icon: MessageSquare, border: "border-l-primary" },
-  send_buttons: { label: "send_buttons", icon: MousePointerClick, border: "border-l-primary" },
-  send_list: { label: "send_list", icon: List, border: "border-l-primary" },
-  send_template: { label: "send_template", icon: FileText, border: "border-l-primary" },
-  add_tag: { label: "add_tag", icon: Tag, border: "border-l-primary" },
-  remove_tag: { label: "remove_tag", icon: TagIcon, border: "border-l-primary" },
-  assign_conversation: { label: "assign_conversation", icon: UserCheck, border: "border-l-primary" },
-  assign_owner: { label: "assign_owner", icon: UserCog, border: "border-l-primary" },
-  update_contact_field: { label: "update_contact_field", icon: PencilLine, border: "border-l-primary" },
-  create_deal: { label: "create_deal", icon: Briefcase, border: "border-l-primary" },
-  wait: { label: "wait", icon: Hourglass, border: "border-l-border" },
-  condition: { label: "condition", icon: GitBranch, border: "border-l-amber-500" },
-  send_webhook: { label: "send_webhook", icon: Webhook, border: "border-l-primary" },
-  close_conversation: { label: "close_conversation", icon: CircleSlash, border: "border-l-primary" },
+  send_message: { label: "send_message", icon: MessageSquare },
+  send_buttons: { label: "send_buttons", icon: MousePointerClick },
+  send_list: { label: "send_list", icon: List },
+  send_template: { label: "send_template", icon: FileText },
+  add_tag: { label: "add_tag", icon: Tag },
+  remove_tag: { label: "remove_tag", icon: TagIcon },
+  assign_conversation: { label: "assign_conversation", icon: UserCheck },
+  assign_owner: { label: "assign_owner", icon: UserCog },
+  update_contact_field: { label: "update_contact_field", icon: PencilLine },
+  create_deal: { label: "create_deal", icon: Briefcase },
+  wait: { label: "wait", icon: Hourglass },
+  condition: { label: "condition", icon: GitBranch },
+  send_webhook: { label: "send_webhook", icon: Webhook },
+  close_conversation: { label: "close_conversation", icon: CircleSlash },
 }
 
 const ADDABLE_STEPS: AutomationStepType[] = [
@@ -858,17 +856,22 @@ function TriggerCard({
     // Card width: full on mobile, fixed 320px on sm+. The canvas wrapper
     // (max-w-2xl + px-4) keeps this tidy on tablet/desktop.
     <div className="z-10 w-full max-w-[320px] sm:w-80">
-      <div className="rounded-lg border border-border border-l-4 border-l-status-info bg-card shadow-pop">
+      <div
+        className={cn(
+          "rounded-2xl border bg-card shadow-card transition-[border-color,box-shadow]",
+          open ? "border-primary ring-3 ring-primary-soft-2" : "border-primary-soft-2 hover:border-primary/50",
+        )}
+      >
         <button
           type="button"
           onClick={() => setOpen((v) => !v)}
           className="flex w-full items-center gap-3 px-4 py-3 text-left"
         >
-          <div className="flex size-8 items-center justify-center rounded-md bg-status-info-bg text-status-info">
+          <div className="flex size-9 shrink-0 items-center justify-center rounded-lg bg-primary text-primary-foreground">
             <Zap className="size-4" />
           </div>
           <div className="min-w-0 flex-1">
-            <div className="text-xs text-status-info">{t("trigger")}</div>
+            <div className="text-xs font-medium text-primary-soft-foreground">{t("trigger")}</div>
             <div className="truncate text-sm font-medium text-foreground">
               {t(`triggers.${type}.label`)}
             </div>
@@ -1172,8 +1175,8 @@ function StepRenderer({
       <div className={cn("z-10 flex min-w-0 flex-col", width)}>
         <div
           className={cn(
-            "rounded-lg border border-border border-l-4 bg-card shadow-pop",
-            meta.border,
+            "rounded-2xl border bg-card shadow-card transition-[border-color,box-shadow]",
+            expanded ? "border-primary ring-3 ring-primary-soft-2" : "border-border hover:border-primary-soft-2",
           )}
         >
           <button
@@ -1182,7 +1185,7 @@ function StepRenderer({
             className="flex w-full items-center gap-3 px-4 py-3 text-left"
           >
             <GripVertical className="size-4 flex-shrink-0 text-muted-foreground" aria-hidden />
-            <div className="flex size-8 items-center justify-center rounded-md bg-muted text-muted-foreground">
+            <div className="flex size-9 shrink-0 items-center justify-center rounded-lg bg-primary-soft text-primary">
               <Icon className="size-4" />
             </div>
             <div className="min-w-0 flex-1">
@@ -1270,7 +1273,7 @@ function ConditionBranches({
     // it anyway, leaving two columns too narrow to render a step in.
     <div className="@container mt-3 w-full">
       <div className="grid grid-cols-1 gap-3 @sm:grid-cols-2">
-        <BranchColumn label={t("branches.yes")} color="text-link">
+        <BranchColumn label={t("branches.yes")} tone="border-status-good/30 bg-status-good-bg text-status-good-text">
           <StepList
             {...props}
             steps={yes}
@@ -1278,7 +1281,7 @@ function ConditionBranches({
             scope={{ kind: "branch", parentCid: step.cid, branch: "yes" }}
           />
         </BranchColumn>
-        <BranchColumn label={t("branches.no")} color="text-status-critical-text">
+        <BranchColumn label={t("branches.no")} tone="border-border bg-muted text-muted-foreground">
           <StepList
             {...props}
             steps={no}
@@ -1293,16 +1296,16 @@ function ConditionBranches({
 
 function BranchColumn({
   label,
-  color,
+  tone,
   children,
 }: {
   label: string
-  color: string
+  tone: string
   children: React.ReactNode
 }) {
   return (
     <div className="flex min-w-0 flex-col items-center">
-      <div className={cn("mb-2 text-xs font-semibold", color)}>{label}</div>
+      <div className={cn("mb-2 rounded-full border px-2.5 py-0.5 text-xs font-semibold", tone)}>{label}</div>
       {children}
     </div>
   )
@@ -1315,7 +1318,7 @@ function AddButton({ onPick }: { onPick: (t: AutomationStepType) => void }) {
       <div className="h-4 w-[2px] bg-border" aria-hidden />
       <DropdownMenu>
         <DropdownMenuTrigger
-          className="flex size-8 items-center justify-center rounded-full border-2 border-dashed border-border bg-background text-muted-foreground transition-colors hover:border-primary hover:bg-primary-soft hover:text-link data-[popup-open]:border-primary data-[popup-open]:bg-primary-soft-2 data-[popup-open]:text-link"
+          className="flex size-7 items-center justify-center rounded-full border border-primary-soft-2 bg-card text-primary shadow-soft transition-colors hover:border-primary hover:bg-primary hover:text-primary-foreground data-[popup-open]:border-primary data-[popup-open]:bg-primary data-[popup-open]:text-primary-foreground"
           aria-label={t("addStep")}
         >
           <Plus className="size-4" />

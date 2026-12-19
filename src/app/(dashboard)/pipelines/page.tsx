@@ -9,7 +9,8 @@ import { PipelineBoard } from "@/components/pipelines/pipeline-board";
 import { DealsList } from "@/components/pipelines/deals-list";
 import { PipelineSettings } from "@/components/pipelines/pipeline-settings";
 import { DealForm } from "@/components/pipelines/deal-form";
-import { PipelineAnalytics } from "@/components/pipelines/pipeline-analytics";
+import { DealsAnalytics } from "@/components/pipelines/deals-analytics";
+import { PipelineKpis } from "@/components/pipelines/pipeline-analytics";
 import { DealFormTitlesContext } from "@/components/pipelines/deal-card";
 import { ExportDealsDialog } from "@/components/pipelines/export-deals-dialog";
 import { Button } from "@/components/ui/button";
@@ -22,8 +23,9 @@ import {
 } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { Download, FileInput, GitBranch, Kanban, List, Loader2, Plus, Search, Settings } from "lucide-react";
+import { Download, FileInput, GitBranch, Loader2, Plus, Search, Settings } from "lucide-react";
 import { SegmentedControl } from "@/components/ui/segmented-control";
+import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { EmptyState } from "@/components/ui/empty-state";
 import {
   applyDrop,
@@ -38,7 +40,7 @@ import { GatedButton } from "@/components/ui/gated-button";
 import { useTranslations } from "next-intl";
 import { createPipelineWithStages, type CreatedPipeline } from "@/lib/pipelines/create-pipeline";
 import { dealSource, type DealSourceFilter } from "@/lib/pipelines/deal-source";
-import { readDealsView, saveDealsView, type DealsView } from "@/lib/pipelines/deals-view";
+import { DEALS_VIEWS, readDealsView, saveDealsView, type DealsView } from "@/lib/pipelines/deals-view";
 
 // Pipeline creation is admin-class (settings-tier write under
 // the new RLS); deal creation is operational and only requires
@@ -510,22 +512,25 @@ export default function PipelinesPage() {
         />
       ) : (
         <DealFormTitlesContext.Provider value={formTitles}>
+          <Tabs
+            value={view}
+            onValueChange={(v) => {
+              setView(v as DealsView);
+              saveDealsView(v as DealsView);
+            }}
+          >
+            <TabsList aria-label={t("view.label")} className="w-full gap-6">
+              {DEALS_VIEWS.map((v) => (
+                <TabsTrigger key={v} value={v}>
+                  {t(`view.${v}`)}
+                </TabsTrigger>
+              ))}
+            </TabsList>
+          </Tabs>
           {/* Filters (all deals · website forms · Meta leads · other),
-              form, search; add waiting leads and export on the right. */}
+              form, search; add waiting leads and export on the right.
+              They apply to all three views. */}
           <div className="flex flex-wrap items-center gap-2">
-            <SegmentedControl
-              size="sm"
-              aria-label={t("view.label")}
-              value={view}
-              onValueChange={(v) => {
-                setView(v);
-                saveDealsView(v);
-              }}
-              options={[
-                { value: "board", label: t("view.board"), icon: <Kanban aria-hidden /> },
-                { value: "list", label: t("view.list"), icon: <List aria-hidden /> },
-              ]}
-            />
             <SegmentedControl
               size="sm"
               aria-label={t("filters.label")}
@@ -588,24 +593,30 @@ export default function PipelinesPage() {
               </GatedButton>
             </div>
           </div>
-          <PipelineAnalytics stages={stages} deals={visibleDeals} />
-          {view === "list" ? (
-            <DealsList
-              stages={stages}
-              deals={visibleDeals}
-              resetKey={[selectedPipelineId, sourceFilter, formFilter, search].join("|")}
-              canEdit={canCreateDeals}
-              onStageChange={handleDrop}
-              onEditDeal={handleEditDeal}
-            />
+          {view === "analytics" ? (
+            <DealsAnalytics stages={stages} deals={visibleDeals} />
           ) : (
-            <PipelineBoard
-              stages={stages}
-              deals={visibleDeals}
-              onDrop={handleDrop}
-              onAddDeal={handleAddDeal}
-              onEditDeal={handleEditDeal}
-            />
+            <>
+              <PipelineKpis deals={visibleDeals} />
+              {view === "list" ? (
+                <DealsList
+                  stages={stages}
+                  deals={visibleDeals}
+                  resetKey={[selectedPipelineId, sourceFilter, formFilter, search].join("|")}
+                  canEdit={canCreateDeals}
+                  onStageChange={handleDrop}
+                  onEditDeal={handleEditDeal}
+                />
+              ) : (
+                <PipelineBoard
+                  stages={stages}
+                  deals={visibleDeals}
+                  onDrop={handleDrop}
+                  onAddDeal={handleAddDeal}
+                  onEditDeal={handleEditDeal}
+                />
+              )}
+            </>
           )}
         </DealFormTitlesContext.Provider>
       )}

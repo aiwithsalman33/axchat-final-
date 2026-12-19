@@ -53,7 +53,7 @@ function DashboardPageInner() {
   const router = useRouter()
   const searchParams = useSearchParams()
   const range = parseOverviewRange(searchParams.get('range'))
-  const { defaultCurrency } = useAuth()
+  const { defaultCurrency, profile } = useAuth()
   // Staff only see the cards of the features their workspace gave them.
   const { canSee } = useFeatures()
   const pipelineCards = canSee('leads') || canSee('deals') || canSee('broadcasts')
@@ -141,9 +141,9 @@ function DashboardPageInner() {
     )
   }
 
-  // What needs acting on first, then the connections, the headline
-  // figures, message volume beside the reply queue and the team, and the
-  // pipeline, activity and shortcuts. First run (no conversations yet)
+  // What needs acting on first, then message volume beside the connections
+  // and shortcuts, the headline figures, the breakdown beside the reply
+  // queue, and the pipeline and activity. First run (no conversations yet)
   // shows the full checklist instead of an empty dashboard.
   const firstRun = data ? needsSetup(data.setup) : false
   return (
@@ -153,42 +153,52 @@ function DashboardPageInner() {
         now={now}
         range={range}
         onRangeChange={handleRangeChange}
+        name={profile?.full_name?.trim().split(/\s+/)[0]}
       />
 
       {firstRun ? null : <AttentionRow data={data} now={now} />}
 
-      <div className="grid grid-cols-1 gap-4 empty:hidden lg:grid-cols-2">
-        <WhatsAppHealthChip />
-        <MetaHealthChip />
-      </div>
-
       {data && firstRun ? (
-        <SetupChecklist setup={data.setup} />
+        <>
+          <div className="grid grid-cols-1 gap-4 empty:hidden lg:grid-cols-2">
+            <WhatsAppHealthChip />
+            <MetaHealthChip />
+          </div>
+          <SetupChecklist setup={data.setup} />
+        </>
       ) : (
         <>
           {data ? <SetupBar setup={data.setup} /> : null}
 
-          {/* Swiftchats-inspired hero split: volume chart beside action cards. */}
+          {/* The line chart beside the connections and shortcuts. */}
           <section
             aria-label={t('sections.conversations.title')}
             className={cn(
-              'grid grid-cols-1 items-start gap-5',
-              (canSee('inbox') || showTeam) && 'xl:grid-cols-[minmax(0,1.45fr)_minmax(0,1fr)]',
+              'grid grid-cols-1 gap-5',
+              canSee('inbox') && 'xl:grid-cols-[minmax(0,1.6fr)_minmax(0,1fr)]',
             )}
           >
-            <div className="flex min-w-0 flex-col gap-5 *:data-[slot=card]:h-auto">
-              {canSee('inbox') ? <MessageVolumeCard data={data} /> : null}
-            </div>
-            <div className="flex min-w-0 flex-col gap-4 *:data-[slot=card]:h-auto">
-              {canSee('inbox') ? <ReplyQueueCard data={data} now={now} /> : null}
-              {showTeam ? <TeamCard data={data} now={now} /> : null}
+            {canSee('inbox') ? <MessageVolumeCard data={data} /> : null}
+            <div className="flex min-w-0 flex-col gap-5">
+              <WhatsAppHealthChip />
+              <MetaHealthChip />
               <QuickActionsCard />
             </div>
           </section>
 
           <section aria-label={t('sections.performance.title')} className="space-y-5">
             <KpiRow data={data} currency={defaultCurrency} />
-            <AnalyticsBarCard data={data} />
+            {/* The bar chart beside who is waiting. */}
+            <div
+              className={cn(
+                'grid grid-cols-1 gap-5',
+                canSee('inbox') && 'xl:grid-cols-[minmax(0,1.6fr)_minmax(0,1fr)]',
+              )}
+            >
+              <AnalyticsBarCard data={data} currency={defaultCurrency} />
+              {canSee('inbox') ? <ReplyQueueCard data={data} now={now} /> : null}
+            </div>
+            {showTeam ? <TeamCard data={data} now={now} /> : null}
           </section>
 
           {pipelineCards ? (

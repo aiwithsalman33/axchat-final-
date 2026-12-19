@@ -12,7 +12,9 @@ import {
   TableHeader,
   TableRow,
 } from '@/components/ui/table';
-import { Radio, Plus } from 'lucide-react';
+import { Clock, Plus, Radio, Trash2 } from 'lucide-react';
+import { toast } from 'sonner';
+import { ConfirmDialog } from '@/components/ui/confirm-dialog';
 import { PageHeader } from '@/components/layout/page-header';
 import { EmptyState } from '@/components/ui/empty-state';
 import { ErrorState } from '@/components/ui/error-state';
@@ -20,8 +22,8 @@ import { SkeletonRow } from '@/components/ui/skeleton';
 import { useCan } from '@/hooks/use-can';
 import { GatedButton } from '@/components/ui/gated-button';
 import { cn } from '@/lib/utils';
-import { getBroadcastStatus } from '@/lib/broadcast-status';
-import { useTranslations } from 'next-intl';
+import { displayStatus, getBroadcastStatus } from '@/lib/broadcast-status';
+import { useFormatter, useNow, useTranslations } from 'next-intl';
 
 /**
  * Poll cadence while any broadcast is sending. Kept modest so we don't
@@ -34,7 +36,7 @@ const POLL_INTERVAL_MS = 5_000;
  * Status views. No "Scheduled": broadcasts can't be scheduled yet (they
  * send from the wizard straight away); add it when scheduling exists.
  */
-const VIEWS = ['all', 'draft', 'sending', 'sent', 'failed'] as const;
+const VIEWS = ['all', 'draft', 'sending', 'sent', 'partial', 'failed'] as const;
 type View = (typeof VIEWS)[number];
 
 function percent(numerator: number, denominator: number): number {
@@ -78,6 +80,10 @@ export default function BroadcastsPage() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [view, setView] = useState<View>('all');
+  const [toDelete, setToDelete] = useState<Broadcast | null>(null);
+  const [deleting, setDeleting] = useState(false);
+  const format = useFormatter();
+  const now = useNow({ updateInterval: 60_000 });
 
   // Used to kick off polling only while something is actively sending.
   const pollTimer = useRef<ReturnType<typeof setInterval> | null>(null);
@@ -102,6 +108,21 @@ export default function BroadcastsPage() {
   useEffect(() => {
     fetchBroadcasts();
   }, []);
+
+  // Recipients go with the broadcast (cascade), as on the detail page.
+  async function handleDelete() {
+    if (!toDelete) return;
+    setDeleting(true);
+    const { error: deleteError } = await createClient().from('broadcasts').delete().eq('id', toDelete.id);
+    setDeleting(false);
+    setToDelete(null);
+    if (deleteError) {
+      toast.error(t('deleteFailed'));
+      return;
+    }
+    toast.success(t('deleted'));
+    await fetchBroadcasts();
+  }
 
   const anySending = useMemo(
     () => broadcasts.some((b) => b.status === 'sending'),
@@ -145,11 +166,14 @@ export default function BroadcastsPage() {
   }, [anySending]);
 
   const counts = useMemo(() => {
-    const c: Record<View, number> = { all: broadcasts.length, draft: 0, sending: 0, sent: 0, failed: 0 };
-    for (const b of broadcasts) if (b.status in c) c[b.status as View] += 1;
+    const c: Record<View, number> = { all: broadcasts.length, draft: 0, sending: 0, sent: 0, partial: 0, failed: 0 };
+    for (const b of broadcasts) {
+      const status = displayStatus(b);
+      if (status in c) c[status as View] += 1;
+    }
     return c;
   }, [broadcasts]);
-  const visible = view === 'all' ? broadcasts : broadcasts.filter((b) => b.status === view);
+  const visible = view === 'all' ? broadcasts : broadcasts.filter((b) => displayStatus(b) === view);
 
   if (loading) {
     return (
@@ -281,25 +305,28 @@ export default function BroadcastsPage() {
               <TableRow className="bg-muted/50 hover:bg-muted/50">
                 <TableHead className="text-2xs font-semibold tracking-wider uppercase text-muted-foreground">{t('table.name')}</TableHead>
                 <TableHead className="hidden text-2xs font-semibold tracking-wider uppercase text-muted-foreground md:table-cell">{t('table.template')}</TableHead>
-                <TableHead className="hidden text-right text-2xs font-semibold tracking-wider uppercase text-muted-foreground sm:table-cell">
+                <TableHead className="hidden text-2xs font-semibold tracking-wider uppercase text-muted-foreground sm:table-cell">
                   {t('table.recipients')}
                 </TableHead>
                 <TableHead className="hidden text-2xs font-semibold tracking-wider uppercase text-muted-foreground lg:table-cell">{t('table.delivery')}</TableHead>
                 <TableHead className="hidden text-2xs font-semibold tracking-wider uppercase text-muted-foreground lg:table-cell">{t('table.read')}</TableHead>
                 <TableHead className="text-2xs font-semibold tracking-wider uppercase text-muted-foreground">{t('table.status')}</TableHead>
-                <TableHead className="hidden text-2xs font-semibold tracking-wider uppercase text-muted-foreground sm:table-cell">{t('table.date')}</TableHead>
+                <TableHead className="hidden text-2xs font-semibold tracking-wider uppercase text-muted-foreground sm:table-cell">{t('table.lastActivity')}</TableHead>
+                <TableHead className="w-12">
+                  <span className="sr-only">{t('table.actions')}</span>
+                </TableHead>
               </TableRow>
             </TableHeader>
             <TableBody>
               {visible.length === 0 ? (
                 <TableRow className="hover:bg-transparent">
-                  <TableCell colSpan={7} className="p-0">
+                  <TableCell colSpan={8} className="p-0">
                     <EmptyState compact icon={Radio} title={t('noneInView')} />
                   </TableCell>
                 </TableRow>
               ) : null}
               {visible.map((broadcast) => {
-                const status = getBroadcastStatus(broadcast.status);
+                const status = getBroadcastStatus(displayStatus(broadcast));
                 return (
                   <TableRow
                     key={broadcast.id}
@@ -308,15 +335,17 @@ export default function BroadcastsPage() {
                   >
                     <TableCell className="py-3.5">
                       <p className="font-semibold text-foreground">{broadcast.name}</p>
-                      <p className="mt-0.5 text-xs text-muted-foreground md:hidden">
-                        {broadcast.template_name}
+                      <p className="mt-0.5 text-xs text-muted-foreground">
+                        {t('createdOn', {
+                          date: format.dateTime(new Date(broadcast.created_at), { dateStyle: 'medium' }),
+                        })}
                       </p>
                     </TableCell>
-                    <TableCell className="hidden text-2sm text-muted-foreground md:table-cell">
+                    <TableCell className="hidden font-mono text-xs text-muted-foreground md:table-cell">
                       {broadcast.template_name}
                     </TableCell>
-                    <TableCell className="hidden text-right text-2sm font-medium text-foreground tabular-nums sm:table-cell">
-                      {broadcast.total_recipients.toLocaleString()}
+                    <TableCell className="hidden text-2sm font-medium text-foreground tabular-nums sm:table-cell">
+                      {t('contacts', { count: broadcast.total_recipients })}
                     </TableCell>
                     <TableCell className="hidden lg:table-cell">
                       <RateCell
@@ -334,7 +363,7 @@ export default function BroadcastsPage() {
                     </TableCell>
                     <TableCell>
                       <span
-                        className={`inline-flex items-center gap-1.5 rounded-full border px-2.5 py-0.5 text-xs font-semibold uppercase tracking-wide ${status.classes}`}
+                        className={`inline-flex items-center gap-1.5 rounded-full border px-2.5 py-0.5 text-xs font-semibold ${status.classes}`}
                       >
                         <span
                           aria-hidden
@@ -347,7 +376,25 @@ export default function BroadcastsPage() {
                       </span>
                     </TableCell>
                     <TableCell className="hidden text-2sm text-muted-foreground tabular-nums sm:table-cell">
-                      {new Date(broadcast.created_at).toLocaleDateString()}
+                      <span className="inline-flex items-center gap-1.5 whitespace-nowrap">
+                        <Clock className="size-3.5 shrink-0" aria-hidden />
+                        {format.relativeTime(new Date(broadcast.updated_at ?? broadcast.created_at), now)}
+                      </span>
+                    </TableCell>
+                    {/* The row opens the broadcast; this cell only deletes it. */}
+                    <TableCell className="text-right" onClick={(e) => e.stopPropagation()}>
+                      <GatedButton
+                        variant="ghost"
+                        size="icon"
+                        canAct={canCreate}
+                        gateReason={tGate('reasons.createBroadcasts')}
+                        disabled={broadcast.status === 'sending'}
+                        aria-label={t('deleteLabel', { name: broadcast.name })}
+                        onClick={() => setToDelete(broadcast)}
+                        className="text-muted-foreground hover:bg-status-critical-bg hover:text-status-critical-text"
+                      >
+                        <Trash2 className="size-4" />
+                      </GatedButton>
                     </TableCell>
                   </TableRow>
                 );
@@ -357,6 +404,17 @@ export default function BroadcastsPage() {
         </div>
         </div>
       )}
+
+      <ConfirmDialog
+        open={toDelete !== null}
+        onOpenChange={(open) => !open && setToDelete(null)}
+        title={t('deleteTitle')}
+        description={toDelete ? t('deleteDesc', { name: toDelete.name }) : undefined}
+        confirmLabel={t('delete')}
+        cancelLabel={t('cancel')}
+        busy={deleting}
+        onConfirm={handleDelete}
+      />
     </div>
   );
 }

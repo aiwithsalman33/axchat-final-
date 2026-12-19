@@ -12,7 +12,7 @@ import { isWindowClosing } from "@/lib/inbox/inbox-filters";
 import { formatShortTime, shortTime, tagChipStyle, windowLeft } from "@/lib/inbox/display";
 import { cn } from "@/lib/utils";
 import type { Conversation, Tag } from "@/types";
-import { Inbox, Search, SlidersHorizontal, Tag as TagIcon, X } from "lucide-react";
+import { Inbox, MessageCircle, Search, SlidersHorizontal, Tag as TagIcon, X } from "lucide-react";
 import { useLocale, useTranslations } from "next-intl";
 import { Button } from "@/components/ui/button";
 import { Chip } from "@/components/ui/chip";
@@ -491,11 +491,30 @@ function ConversationItem({ conversation, isActive, onSelect, t, locale, now }: 
       aria-current={isActive ? "true" : undefined}
       className={cn(
         "relative flex w-full items-start gap-3 border-b border-border/70 px-4 py-3.5 text-left transition-colors",
-        isActive ? "bg-primary-soft/75" : "hover:bg-primary-soft/30"
+        isActive
+          ? "bg-primary-soft"
+          : unread
+            ? "bg-primary-soft/40 hover:bg-primary-soft/60"
+            : "hover:bg-primary-soft/30"
       )}
     >
       {isActive ? <span aria-hidden className="absolute inset-y-0 left-0 w-1 bg-primary" /> : null}
-      <PersonAvatar name={displayName} src={contact?.avatar_url} size="md" />
+      <span className="relative inline-flex shrink-0">
+        <PersonAvatar
+          name={displayName}
+          src={contact?.avatar_url}
+          size="md"
+          // On the selected row's tint the avatar's own tint would vanish.
+          className={isActive ? "[&_[data-slot=avatar-fallback]]:bg-card" : undefined}
+        />
+        {/* The channel, as on the contact's own phone. Decorative: every chat here is WhatsApp. */}
+        <span
+          aria-hidden
+          className="absolute -right-0.5 -bottom-0.5 flex size-4 items-center justify-center rounded-full bg-status-good text-white ring-2 ring-card"
+        >
+          <MessageCircle className="size-2.5" strokeWidth={3} />
+        </span>
+      </span>
       <div className="min-w-0 flex-1">
         <div className="flex items-baseline justify-between gap-2">
           <span className={cn("truncate text-sm text-foreground", unread ? "font-semibold" : "font-medium")}>

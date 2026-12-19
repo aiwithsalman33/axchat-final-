@@ -3,6 +3,7 @@ import {
   applyEdgeConnection,
   deriveCanvasEdges,
   outgoingSlots,
+  spliceNodeIntoEdge,
   unlinkNodeReferences,
 } from "./edges";
 import type { BuilderNode } from "@/components/flows/shared";
@@ -587,5 +588,43 @@ describe("unlinkNodeReferences", () => {
     expect(after).toHaveLength(2);
     expect(after[0]).toBe(nodes[0]);
     expect(after[1]).toBe(nodes[1]);
+  });
+});
+
+describe("spliceNodeIntoEdge", () => {
+  const node = (node_key: string, position_y: number, config = {}): BuilderNode => ({
+    node_key,
+    node_type: "send_message",
+    config,
+    position_x: 10,
+    position_y,
+  });
+
+  it("wires the new node in and moves what is below down", () => {
+    const out = spliceNodeIntoEdge(
+      [node("a", 0, { next_node_key: "b" }), node("b", 200), node("c", 400), node("new", 0)],
+      { source: "a", sourceHandle: "next", target: "b" },
+      "new",
+      196,
+    );
+    const by = Object.fromEntries(out.map((n) => [n.node_key, n]));
+    expect(by.a.config.next_node_key).toBe("new");
+    expect(by.new.config.next_node_key).toBe("b");
+    expect([by.a, by.new, by.b, by.c].map((n) => n.position_y)).toEqual([0, 200, 396, 596]);
+  });
+
+  it("goes under the source when the connector loops back up", () => {
+    const out = spliceNodeIntoEdge(
+      [node("a", 300, { next_node_key: "b" }), node("b", 0), node("new", 0)],
+      { source: "a", sourceHandle: "next", target: "b" },
+      "new",
+      196,
+    );
+    expect(out.map((n) => n.position_y)).toEqual([300, 0, 496]);
+  });
+
+  it("changes nothing for a slot that isn't there", () => {
+    const nodes = [node("a", 0), node("b", 200), node("new", 0)];
+    expect(spliceNodeIntoEdge(nodes, { source: "a", sourceHandle: "true", target: "b" }, "new", 196)).toBe(nodes);
   });
 });

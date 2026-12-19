@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo } from "react";
+import { useMemo, useState } from "react";
 import type { Deal, PipelineStage } from "@/types";
 import { Info } from "lucide-react";
 import { StatTile } from "@/components/ui/stat-tile";
@@ -11,8 +11,9 @@ import {
   TooltipTrigger,
 } from "@/components/ui/tooltip";
 import { useAuth } from "@/hooks/use-auth";
-import { formatCurrencyTotals, sumByCurrency, type CurrencyTotals } from "@/lib/currency";
-import { useTranslations } from "next-intl";
+import { formatCurrencyShort, formatCurrencyTotals, sumByCurrency, type CurrencyTotals } from "@/lib/currency";
+import { dealKpis } from "@/lib/pipelines/deal-analytics";
+import { useFormatter, useTranslations } from "next-intl";
 
 interface PipelineAnalyticsProps {
   stages: PipelineStage[];
@@ -39,6 +40,67 @@ function computeStageProbability(
   return 0.1 + t * (0.9 - 0.1);
 }
 
+function MetricInfo({ label, tooltip }: { label: string; tooltip: string }) {
+  const t = useTranslations("Pipelines.analytics");
+  return (
+    <Tooltip>
+      <TooltipTrigger
+        render={
+          <button
+            type="button"
+            aria-label={t("howCalculated", { label })}
+            className="inline-flex size-5 shrink-0 items-center justify-center rounded-full text-muted-foreground hover:text-foreground"
+          />
+        }
+      >
+        <Info className="size-3.5" />
+      </TooltipTrigger>
+      <TooltipContent side="top" className="max-w-xs text-left">
+        {tooltip}
+      </TooltipContent>
+    </Tooltip>
+  );
+}
+
+/** The four headline figures above the board and the list. */
+export function PipelineKpis({ deals }: { deals: Deal[] }) {
+  const t = useTranslations("Pipelines.analytics");
+  const format = useFormatter();
+  const { defaultCurrency } = useAuth();
+  const [now] = useState(() => Date.now());
+  const kpis = useMemo(() => dealKpis(deals, now, defaultCurrency), [deals, now, defaultCurrency]);
+  const tiles = [
+    { key: "openPipeline", value: formatCurrencyTotals(kpis.open, defaultCurrency, formatCurrencyShort) },
+    { key: "won30", value: formatCurrencyTotals(kpis.wonRecently, defaultCurrency, formatCurrencyShort) },
+    {
+      key: "winRate",
+      value:
+        kpis.winRate == null
+          ? t("none")
+          : format.number(kpis.winRate, { style: "percent", maximumFractionDigits: 1 }),
+    },
+    {
+      key: "avgCycle",
+      value: kpis.avgCycleDays == null ? t("none") : t("days", { count: Math.round(kpis.avgCycleDays * 10) / 10 }),
+    },
+  ] as const;
+  return (
+    <TooltipProvider>
+      <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
+        {tiles.map(({ key, value }) => (
+          <StatTile
+            key={key}
+            label={t(key)}
+            info={<MetricInfo label={t(key)} tooltip={t(`${key}Tooltip`)} />}
+            value={value}
+          />
+        ))}
+      </div>
+    </TooltipProvider>
+  );
+}
+
+/** The pipeline's totals, at the top of the Analytics tab. */
 export function PipelineAnalytics({ stages, deals }: PipelineAnalyticsProps) {
   const t = useTranslations("Pipelines.analytics");
   const { defaultCurrency } = useAuth();
@@ -92,53 +154,33 @@ export function PipelineAnalytics({ stages, deals }: PipelineAnalyticsProps) {
     };
   }, [deals, sortedStages, defaultCurrency]);
 
-  const info = (label: string, tooltip: string) => (
-    <Tooltip>
-      <TooltipTrigger
-        render={
-          <button
-            type="button"
-            aria-label={t("howCalculated", { label })}
-            className="inline-flex size-5 shrink-0 items-center justify-center rounded-full text-muted-foreground hover:text-foreground"
-          />
-        }
-      >
-        <Info className="size-3.5" />
-      </TooltipTrigger>
-      <TooltipContent side="top" className="max-w-xs text-left">
-        {tooltip}
-      </TooltipContent>
-    </Tooltip>
-  );
-
-  // Five tiles as in docs/design/deals.png. Same numbers as before; won
-  // and lost this month share one tile.
+  // Won and lost this month share one tile.
   return (
     <TooltipProvider>
       <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-5">
         <StatTile
           label={t("totalDeals")}
-          info={info(t("totalDeals"), t("totalDealsTooltip"))}
+          info={<MetricInfo label={t("totalDeals")} tooltip={t("totalDealsTooltip")} />}
           value={String(stats.totalCount)}
         />
         <StatTile
           label={t("pipelineValue")}
-          info={info(t("pipelineValue"), t("pipelineValueTooltip"))}
+          info={<MetricInfo label={t("pipelineValue")} tooltip={t("pipelineValueTooltip")} />}
           value={formatCurrencyTotals(stats.totalValue, defaultCurrency)}
         />
         <StatTile
           label={t("avgDealSize")}
-          info={info(t("avgDealSize"), t("avgDealSizeTooltip"))}
+          info={<MetricInfo label={t("avgDealSize")} tooltip={t("avgDealSizeTooltip")} />}
           value={formatCurrencyTotals(stats.avgValue, defaultCurrency)}
         />
         <StatTile
           label={t("weightedValue")}
-          info={info(t("weightedValue"), t("weightedValueTooltip"))}
+          info={<MetricInfo label={t("weightedValue")} tooltip={t("weightedValueTooltip")} />}
           value={formatCurrencyTotals(stats.weightedValue, defaultCurrency)}
         />
         <StatTile
           label={t("wonLost")}
-          info={info(t("wonLost"), `${t("wonThisMonthTooltip")} ${t("lostThisMonthTooltip")}`)}
+          info={<MetricInfo label={t("wonLost")} tooltip={`${t("wonThisMonthTooltip")} ${t("lostThisMonthTooltip")}`} />}
           value={
             <>
               <span className="text-status-good-text">{stats.wonThisMonth}</span>

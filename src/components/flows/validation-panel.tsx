@@ -23,21 +23,24 @@ import { cn } from "@/lib/utils";
 import type { ValidationIssue } from "@/lib/flows/validate";
 import { useFlowEditor } from "./flow-editor-state";
 
-export function ValidationPanel() {
+/** The all-clear, for the editor's toolbar row. Nothing while there are issues. */
+export function NoIssuesNote() {
+  const { issues } = useFlowEditor();
+  const t = useTranslations("Flows.validation");
+  if (issues.length > 0) return null;
+  return (
+    <p className="flex items-center gap-1.5 truncate text-xs font-medium text-status-good-text">
+      <CircleCheck className="size-4 shrink-0" aria-hidden />
+      {t("noIssues")}
+    </p>
+  );
+}
+
+export function ValidationPanel({ className }: { className?: string }) {
   const { issues, requestFlash } = useFlowEditor();
   const t = useTranslations("Flows.validation");
 
-  if (issues.length === 0) {
-    // Slate-950 base + emerald accents so the panel stays readable when
-    // sticky-positioned over scrolled-behind node cards (a translucent
-    // bg-status-good-bg would bleed through ugly).
-    return (
-      <div className="flex items-center gap-2 rounded-lg border border-status-good/40 bg-background p-3 text-sm font-medium text-status-good-text">
-        <CircleCheck className="size-4 shrink-0" />
-        {t("noIssues")}
-      </div>
-    );
-  }
+  if (issues.length === 0) return null;
   const errors = issues.filter((i) => i.severity === "error");
   const warnings = issues.filter((i) => i.severity === "warning");
   return (
@@ -45,6 +48,7 @@ export function ValidationPanel() {
       className={cn(
         "rounded-lg border bg-background p-3",
         errors.length > 0 ? "border-status-critical/40" : "border-status-warning/40",
+        className,
       )}
     >
       <div className="mb-2 flex items-center gap-2 text-xs text-muted-foreground">

@@ -137,7 +137,9 @@
         "newContact": "New contact",
         "newDeal": "New deal",
         "newBroadcast": "New broadcast",
-        "newAutomation": "New automation"
+        "newAutomation": "New automation",
+        "welcome": "Welcome back, {name}",
+        "welcomeNoName": "Welcome back"
       },
       "health": {
         "title": "WhatsApp number health",
@@ -390,7 +392,7 @@
         "manage": "Manage"
       },
       "analyticsBar": {
-        "title": "Performance Breakdown",
+        "title": "Performance breakdown",
         "description": "Compare pipeline stages, broadcast results, and activity",
         "tabPipeline": "Pipeline",
         "tabBroadcast": "Broadcast",
@@ -401,7 +403,9 @@
         "newChats": "New chats",
         "resolved": "Resolved",
         "dealsWon": "Deals won",
-        "empty": "No chart data for this view yet."
+        "empty": "No chart data for this view yet.",
+        "viewLabel": "Breakdown",
+        "avgIncoming": "Average incoming messages"
       }
     }
   },
@@ -956,7 +960,8 @@
       "view": {
         "label": "View",
         "board": "Board",
-        "list": "List"
+        "list": "List",
+        "analytics": "Analytics"
       }
     },
     "board": {
@@ -998,7 +1003,10 @@
       "lost": "Lost",
       "closedWon": "Closed",
       "fromForm": "Website form",
-      "fromMeta": "Meta lead"
+      "fromMeta": "Meta lead",
+      "closedAgo": "Closed {when}",
+      "lostAgo": "Lost {when}",
+      "closes": "Closes {date}"
     },
     "form": {
       "editDeal": "Edit deal",
@@ -1082,7 +1090,33 @@
       "lostThisMonth": "Lost this month",
       "lostThisMonthTooltip": "Deals marked as Lost since the first day of the current month.",
       "howCalculated": "How {label} is calculated",
-      "wonLost": "Won / lost"
+      "wonLost": "Won / lost",
+      "openPipeline": "Open pipeline",
+      "openPipelineTooltip": "Total value of the deals that are still open.",
+      "won30": "Won (30d)",
+      "won30Tooltip": "Total value of the deals won in the last 30 days.",
+      "winRate": "Win rate",
+      "winRateTooltip": "Won deals as a share of all closed deals (won and lost).",
+      "avgCycle": "Avg deal cycle",
+      "avgCycleTooltip": "Average time from creating a deal to winning it.",
+      "days": "{count, plural, =1 {1 day} other {# days}}",
+      "none": "—",
+      "metric": "Measure",
+      "metricCount": "Deals",
+      "metricValue": "Value",
+      "period": "Period",
+      "lastDays": "{days} days",
+      "trendTitle": "Deals over time",
+      "trendDesc": "New, won and lost deals per week",
+      "created": "New deals",
+      "won": "Won",
+      "lost": "Lost",
+      "stageTitle": "Open deals by stage",
+      "stageDesc": "Where the open pipeline sits now",
+      "sourceTitle": "Deals by source",
+      "sourceDesc": "Created in the period, and how many were won",
+      "empty": "No deals to chart yet.",
+      "otherCurrencies": "Values count deals in {currency} only."
     },
     "formLeads": {
       "untitled": "Form lead",
@@ -1187,14 +1221,25 @@
         "delivery": "Delivery",
         "read": "Read",
         "status": "Status",
-        "date": "Date"
+        "date": "Date",
+        "lastActivity": "Last activity",
+        "actions": "Actions"
       },
       "errorLoad": "Failed to load broadcasts",
       "broadcastInProgress": "Broadcast in progress",
       "retry": "Retry",
       "viewsLabel": "Broadcast status",
       "viewAll": "All",
-      "noneInView": "No broadcasts with this status"
+      "noneInView": "No broadcasts with this status",
+      "contacts": "{count, plural, =1 {1 contact} other {# contacts}}",
+      "deleteLabel": "Delete {name}",
+      "deleteTitle": "Delete this broadcast?",
+      "deleteDesc": "“{name}” and its delivery results will be removed. This can’t be undone.",
+      "delete": "Delete",
+      "cancel": "Cancel",
+      "deleteFailed": "Couldn’t delete the broadcast.",
+      "deleted": "Broadcast deleted",
+      "createdOn": "Created {date}"
     },
     "status": {
       "draft": "Draft",
@@ -1206,7 +1251,8 @@
       "delivered": "Delivered",
       "read": "Read",
       "replied": "Replied",
-      "unknown": "Unknown"
+      "unknown": "Unknown",
+      "partial": "Partial"
     },
     "detail": {
       "backToBroadcasts": "Back to Broadcasts",
@@ -1246,9 +1292,7 @@
       },
       "toastFailedDelete": "Failed to delete: {error}",
       "toastDeleted": "Broadcast deleted",
-      "resumeTitle": "Some recipients need another attempt",
       "resumeStalledTitle": "This campaign stopped part-way",
-      "resumeHint": "{count} recipients failed. Retrying sends them again from the server.",
       "resumeStalledHint": "{count} recipients were never sent — the browser tab running this campaign was closed before it finished. Resuming completes it from the server.",
       "resumePending": "Resume sending ({count})",
       "retryFailed": "Retry failed ({count})",
@@ -1263,7 +1307,8 @@
       "templateLabel": "Template",
       "recipientsLabel": "Recipients",
       "createdLabel": "Created",
-      "viewFailed": "View failed"
+      "viewFailed": "View failed",
+      "lastActivityLabel": "Last activity"
     },
     "new": {
       "title": "New broadcast",
@@ -1953,7 +1998,17 @@
           "label": "End",
           "blurb": "Ends the flow"
         }
-      }
+      },
+      "stepLabel": "Step {step}",
+      "insertStep": "Insert a step here",
+      "closePanel": "Close step settings",
+      "saved": "Saved",
+      "unsaved": "Unsaved changes",
+      "stepReady": "Ready",
+      "stepNeedsWork": "Needs attention",
+      "branchYes": "Yes",
+      "branchElse": "Else",
+      "numberedStep": "{step}. {name}"
     },
     "validation": {
       "noIssues": "No issues. Ready to activate.",
@@ -4204,7 +4259,7 @@
       "automation": "Automation"
     },
     "title": {
-      "home": "Home",
+      "home": "Dashboard",
       "inbox": "Inbox",
       "contacts": "Contacts",
       "deals": "Deals",

@@ -69,7 +69,7 @@ const HEADER_FORMATS: HeaderFormat[] = ['none', 'text', 'image', 'video', 'docum
 
 const categoryColors: Record<string, string> = {
   Marketing: 'bg-primary-soft text-link border-primary-soft-2',
-  Utility: 'bg-status-info-bg text-status-info border-status-info/25',
+  Utility: 'bg-muted text-foreground/75 border-border',
   Authentication: 'bg-status-warning-bg text-status-warning border-status-warning/25',
 };
 

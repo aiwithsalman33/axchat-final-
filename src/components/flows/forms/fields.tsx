@@ -121,7 +121,7 @@ export function NodeKeySelect({
             <SelectItem key={n.node_key} value={n.node_key}>
               <span className="inline-flex items-center gap-1.5">
                 <Icon
-                  className={cn("size-3.5", NODE_META[n.node_type].color)}
+                  className="size-3.5 text-primary"
                 />
                 {n.node_key}
               </span>
