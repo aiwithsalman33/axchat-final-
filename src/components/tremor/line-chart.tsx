@@ -34,8 +34,8 @@ const SERIES_VAR: Record<AvailableChartColorsKeys, string> = {
 }
 
 /**
- * Smooth area-line chart matching the white & light-purple design system:
- * 2.25px curved strokes, soft gradient area fills fading to transparent,
+ * Smooth line chart matching the white & light-purple design system:
+ * 2.25px curved strokes without a fill,
  * dashed horizontal gridlines, crisp hover dots, and a centered legend.
  */
 export function LineChart({
@@ -54,19 +54,7 @@ export function LineChart({
         {/* Out of flow, so it also measures a height that comes from stretching. */}
         <ResponsiveContainer className="absolute inset-0">
           <RechartsAreaChart data={data} margin={{ top: 10, right: 12, bottom: 0, left: 0 }}>
-            <defs>
-              {categories.map((category, i) => {
-                const colorVar = SERIES_VAR[colors[i] ?? "series1"] ?? "var(--chart-1)"
-                const gradId = `area-grad-${i}`
-                return (
-                  <linearGradient key={category} id={gradId} x1="0" y1="0" x2="0" y2="1">
-                    <stop offset="0%" stopColor={colorVar} stopOpacity={i === 0 ? 0.22 : 0.14} />
-                    <stop offset="95%" stopColor={colorVar} stopOpacity={0} />
-                  </linearGradient>
-                )
-              })}
-            </defs>
-            <CartesianGrid className="stroke-chart-grid stroke-1" strokeDasharray="3 3" vertical={false} />
+            <CartesianGrid className="stroke-chart-grid stroke-1" strokeDasharray="2 4" vertical={false} />
             <XAxis
               dataKey={index}
               interval="equidistantPreserveStart"
@@ -128,7 +116,7 @@ export function LineChart({
                   strokeWidth={2.25}
                   strokeLinecap="round"
                   strokeLinejoin="round"
-                  fill={`url(#area-grad-${i})`}
+                  fillOpacity={0}
                   dot={data.length === 1 ? { r: 4, fill: colorVar, strokeWidth: 0 } : false}
                   activeDot={{ r: 5, fill: colorVar, stroke: "var(--card)", strokeWidth: 2 }}
                   isAnimationActive={false}

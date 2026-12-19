@@ -7,10 +7,10 @@ import { AuthProvider, useAuth } from "@/hooks/use-auth";
 import { useTotalUnread } from "@/hooks/use-total-unread";
 import { useUnreadNotifications } from "@/hooks/use-unread-notifications";
 import { Rail } from "@/components/layout/rail";
-import { Topbar } from "@/components/layout/topbar";
+import { HeaderToolsProvider, MobileBar, PageFrame } from "@/components/layout/app-header";
 import { MobileTabs } from "@/components/layout/mobile-tabs";
 import { NumberFilterProvider } from "@/components/layout/number-switcher";
-import { isFillRoute } from "@/components/layout/nav-config";
+import { isEditorRoute, isFillRoute } from "@/components/layout/nav-config";
 import { AccountAccessAlert } from "@/components/layout/account-access-alert";
 import { FeatureGate } from "@/components/layout/feature-gate";
 import { PresenceHeartbeat } from "@/components/presence/presence-heartbeat";
@@ -50,11 +50,8 @@ function DashboardShellInner({ children }: { children: React.ReactNode }) {
           <div className="mt-auto h-14 w-full animate-pulse rounded-xl bg-muted" />
         </div>
         <div className="flex min-w-0 flex-1 flex-col">
-          <div className="flex h-14 items-center justify-between border-b border-border bg-card px-6">
-            <div className="h-6 w-32 animate-pulse rounded-lg bg-muted" />
-            <div className="h-9 w-64 animate-pulse rounded-xl bg-muted" />
-          </div>
           <div className="space-y-6 p-6 lg:p-8">
+            <div className="h-10 w-48 animate-pulse rounded-lg bg-muted" />
             <div className="h-20 w-full animate-pulse rounded-2xl border border-border bg-card" />
             <div className="grid gap-5 xl:grid-cols-[minmax(0,1.45fr)_minmax(0,1fr)]">
               <div className="h-72 animate-pulse rounded-2xl border border-border bg-card" />
@@ -80,7 +77,7 @@ function DashboardShellInner({ children }: { children: React.ReactNode }) {
   return <ShellFrame>{children}</ShellFrame>;
 }
 
-/** The signed-in frame: sidebar, top bar, main, mobile tabs. */
+/** The signed-in frame: sidebar, page heading, main, mobile tabs. */
 function ShellFrame({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();
   const tShell = useTranslations("Shell");
@@ -114,8 +111,28 @@ function ShellFrame({ children }: { children: React.ReactNode }) {
     );
   }
 
+  // The flow editor owns the whole window and has its own header.
+  if (isEditorRoute(pathname)) {
+    return (
+      <NumberFilterProvider numbers={NO_NUMBERS}>
+        <PresenceHeartbeat />
+        <BrowserNotificationsListener />
+        <BrandTheme />
+        <main id="main" tabIndex={-1} className="flex h-dvh min-w-0 flex-col overflow-hidden bg-background outline-none">
+          <div className="px-4 pt-4 empty:hidden">
+            <AccountAccessAlert />
+          </div>
+          <PageFrame hidden>
+            <FeatureGate>{children}</FeatureGate>
+          </PageFrame>
+        </main>
+      </NumberFilterProvider>
+    );
+  }
+
   return (
     <NumberFilterProvider numbers={NO_NUMBERS}>
+      <HeaderToolsProvider unreadNotifications={unreadNotifications}>
       <div className="min-h-dvh bg-background lg:pl-(--rail-w)">
         <a
           href="#main"
@@ -130,19 +147,19 @@ function ShellFrame({ children }: { children: React.ReactNode }) {
         <BrandTheme />
         <Rail unread={unreadChats} />
         <div className="flex min-h-dvh flex-col">
-          <Topbar unreadNotifications={unreadNotifications} />
+          <MobileBar />
           <main
             id="main"
             tabIndex={-1}
             className={cn(
               "min-w-0 outline-none",
               fill
-                ? // Fills the viewport under the top bar (and above the
-                  // mobile tab bar); the page scrolls its own panes.
+                ? // Fills the viewport (on phones, between the top bar
+                  // and the tab bar); the page scrolls its own panes.
                   // flex-none: as a flex-1 item it would grow to fit
                   // its content instead of keeping this height.
-                  "flex flex-none h-[calc(100dvh-3.5rem-var(--tabbar-h)-env(safe-area-inset-bottom))] flex-col overflow-hidden lg:h-[calc(100dvh-var(--topbar-h))]"
-                : "flex-1 px-4 pt-4 pb-[calc(var(--tabbar-h)+env(safe-area-inset-bottom)+1.5rem)] sm:px-6 sm:pt-6 lg:px-8 lg:pb-10"
+                  "flex flex-none h-[calc(100dvh-3.5rem-var(--tabbar-h)-env(safe-area-inset-bottom))] flex-col overflow-hidden lg:h-dvh"
+                : "flex-1 px-4 pt-4 pb-[calc(var(--tabbar-h)+env(safe-area-inset-bottom)+1.5rem)] sm:px-6 sm:pt-6 lg:px-9 lg:pt-8 lg:pb-10"
             )}
           >
             {/* Writes are being rejected and here's why. Renders nothing
@@ -150,13 +167,16 @@ function ShellFrame({ children }: { children: React.ReactNode }) {
             <div className={fill ? "px-4 pt-4 empty:hidden sm:px-6 lg:px-8" : undefined}>
               <AccountAccessAlert />
             </div>
-            <FeatureGate>{children}</FeatureGate>
+            <PageFrame hidden={fill}>
+              <FeatureGate>{children}</FeatureGate>
+            </PageFrame>
             {/* Fill routes (inbox, …) own the whole viewport: no footer. */}
             {fill ? null : <MadeByAxxeler className="mt-10" />}
           </main>
         </div>
         <MobileTabs unreadChats={unreadChats} unreadNotifications={unreadNotifications} />
       </div>
+      </HeaderToolsProvider>
     </NumberFilterProvider>
   );
 }

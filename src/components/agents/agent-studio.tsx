@@ -596,7 +596,7 @@ export function AgentStudio() {
         ) : null}
       </div>
 
-      <div className="lg:sticky lg:top-[calc(var(--topbar-h)+1.5rem)]">
+      <div className="lg:sticky lg:top-6">
         <AgentTestPhone
           agentName={saved.agentName}
           ready={connected && canTest}

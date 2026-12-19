@@ -15,7 +15,8 @@ import {
 } from '@/components/ui/card'
 import { EmptyState } from '@/components/ui/empty-state'
 import { Skeleton } from '@/components/ui/skeleton'
-import { bucketDate, type DashboardOverview } from '@/lib/dashboard/overview'
+import { bucketDate, type DashboardOverview, type OverviewRange } from '@/lib/dashboard/overview'
+import { RangeMenu } from './chat-volume-card'
 import { formatCurrency, formatCurrencyShort } from '@/lib/currency'
 import { SegmentedControl } from '@/components/ui/segmented-control'
 
@@ -23,11 +24,20 @@ type BreakdownTab = 'activity' | 'pipeline' | 'broadcast' | 'hours'
 type PipelineMetric = 'count' | 'value'
 
 /**
- * Always-visible grouped Bar Chart card on the Dashboard so users see
- * both a smooth Line Chart (MessageVolumeCard) and a Bar Chart with
- * filter tabs simultaneously — powered 100% by real DashboardOverview data.
+ * The dashboard's bar chart, under the Chat Volume line chart: activity,
+ * pipeline, the latest broadcast or the busiest hours, for the same period.
  */
-export function AnalyticsBarCard({ data, currency }: { data: DashboardOverview | null; currency: string }) {
+export function AnalyticsBarCard({
+  data,
+  currency,
+  range,
+  onRangeChange,
+}: {
+  data: DashboardOverview | null
+  currency: string
+  range: OverviewRange
+  onRangeChange: (r: OverviewRange) => void
+}) {
   const t = useTranslations('Dashboard.overview.analyticsBar')
   const tCamp = useTranslations('Dashboard.overview.campaigns')
   const format = useFormatter()
@@ -104,21 +114,10 @@ export function AnalyticsBarCard({ data, currency }: { data: DashboardOverview |
   return (
     <Card>
       <CardHeader className="flex flex-col gap-2 sm:grid sm:gap-1">
-        <CardTitle className="flex items-center gap-2.5">
-          <span className="inline-flex size-8 shrink-0 items-center justify-center rounded-lg border border-primary-soft-2 bg-primary-soft text-primary-soft-foreground">
-            <BarChart2 className="size-4" aria-hidden />
-          </span>
-          {t('title')}
-        </CardTitle>
+        <CardTitle className="text-h3">{t('title')}</CardTitle>
         <CardDescription>{t('description')}</CardDescription>
         <CardAction>
-          <SegmentedControl
-            size="sm"
-            aria-label={t('viewLabel')}
-            value={tab}
-            onValueChange={setTab}
-            options={tabs.map((item) => ({ value: item.id, label: item.label }))}
-          />
+          <RangeMenu range={range} onRangeChange={onRangeChange} />
         </CardAction>
       </CardHeader>
       <CardContent className="space-y-3">
@@ -126,8 +125,15 @@ export function AnalyticsBarCard({ data, currency }: { data: DashboardOverview |
           <Skeleton className="h-64 w-full" />
         ) : (
           <>
-            {tab === 'pipeline' && stages.length > 0 ? (
-              <div className="flex justify-end">
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <SegmentedControl
+                size="sm"
+                aria-label={t('viewLabel')}
+                value={tab}
+                onValueChange={setTab}
+                options={tabs.map((item) => ({ value: item.id, label: item.label }))}
+              />
+              {tab === 'pipeline' && stages.length > 0 ? (
                 <SegmentedControl
                   size="sm"
                   aria-label={t('tabPipeline')}
@@ -138,8 +144,8 @@ export function AnalyticsBarCard({ data, currency }: { data: DashboardOverview |
                     { value: 'value', label: valueLabel },
                   ]}
                 />
-              </div>
-            ) : null}
+              ) : null}
+            </div>
 
             {tab === 'activity' ? (
               hasActivity ? (

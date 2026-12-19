@@ -584,3 +584,13 @@ Follows the user's reference images for the dashboard, deals, broadcasts, inbox,
 - Cron routes
 - Auth routes
 - Form submit and embed routes
+
+## D7. Second pass: match the reference screenshots
+
+Rebuilt to follow the eight reference images in white and purple:
+
+- Shell: flat sidebar with header search and bell in the page heading (no top bar), editor routes (flow, automation) fill the window.
+- Dashboard, Deals, Broadcasts (list and detail), Message Templates (new `/templates` page), Inbox (Inboxes column, new-chat dialog, solid tag chips).
+- Flow editor and automation builder share `components/editor/*`: top bar, zoom bar, step card, docked settings panel. "Test flow" runs `lib/flows/simulate.ts` in the browser and sends nothing.
+- `/api/dashboard/home` reads the lead and knowledge counts on the server: the browser's data client may not query those tables.
+- `/templates` added to `PROTECTED_PATHS` in `src/proxy.ts`.

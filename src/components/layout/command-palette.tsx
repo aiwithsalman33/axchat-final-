@@ -10,6 +10,7 @@ import { Command, CommandDialog, type CommandGroup } from "@/components/ui/comma
 import { createClient } from "@/lib/data/client";
 import { useFeatures } from "@/hooks/use-features";
 import { ALL_NAV, ICONS } from "./nav-config";
+import { useCreateItems } from "./new-menu";
 
 const MIN_QUERY = 2;
 const LIMIT = 5;
@@ -128,6 +129,7 @@ export function CommandPalette({
 
   const remote = term.length >= MIN_QUERY ? results : EMPTY;
   const { canSee } = useFeatures();
+  const createItems = useCreateItems();
   const groups: CommandGroup[] = useMemo(() => {
     const q = term.toLowerCase();
     const pages = ALL_NAV.filter((e) => canSee(e.feature) && (!q || t(`title.${e.title}`).toLowerCase().includes(q)));
@@ -165,6 +167,18 @@ export function CommandPalette({
         })),
       },
       {
+        id: "create",
+        label: t("search.create"),
+        items: createItems
+          .filter((i) => i.allowed && (!q || i.label.toLowerCase().includes(q)))
+          .map(({ href, label, icon: Icon }) => ({
+            id: `create-${href}`,
+            label,
+            icon: <Icon />,
+            onSelect: () => go(href),
+          })),
+      },
+      {
         id: "pages",
         label: t("search.pages"),
         items: pages.map((e) => {
@@ -180,7 +194,7 @@ export function CommandPalette({
     ];
     // go is stable enough (router + setters); listing it re-creates per render.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [remote, term, t, canSee]);
+  }, [remote, term, t, canSee, createItems]);
 
   return (
     <CommandDialog

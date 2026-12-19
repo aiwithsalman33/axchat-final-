@@ -142,7 +142,7 @@
         "welcomeNoName": "Boas-vindas de volta"
       },
       "health": {
-        "title": "Saúde do número do WhatsApp",
+        "title": "WhatsApp conectado",
         "quality": {
           "GREEN": "Qualidade: alta",
           "YELLOW": "Qualidade: média",
@@ -152,7 +152,11 @@
         "perDay": "{count}/dia",
         "unlimited": "Sem limite diário",
         "disconnected": "WhatsApp não conectado",
-        "unavailable": "Não foi possível verificar seu número"
+        "unavailable": "Não foi possível verificar seu número",
+        "setupTitle": "Configure o WhatsApp",
+        "setupBody": "Conecte sua API do WhatsApp Business para receber conversas e enviar campanhas",
+        "setupAction": "Configurar WhatsApp",
+        "manage": "Gerenciar"
       },
       "attention": {
         "title": "Precisa de atenção",
@@ -196,29 +200,11 @@
         "targetMax": "{minutes} min"
       },
       "volume": {
-        "title": "Volume de mensagens",
-        "description": "Mensagens recebidas e enviadas",
-        "hoursDescription": "Média de mensagens recebidas por hora do dia",
-        "byDay": "Por dia",
-        "byHour": "Por hora",
-        "busiestHours": "Horários de pico",
-        "incoming": "Recebidas",
-        "outgoing": "Enviadas",
-        "averageIncoming": "Média recebida",
-        "perDay": "Recebidas por dia",
-        "perHour": "Recebidas por hora",
-        "busiestDay": "Dia mais movimentado",
-        "busiestHour": "Hora mais movimentada",
-        "peakHour": "Hora mais movimentada",
-        "secondPeak": "Segunda mais movimentada",
-        "none": "—",
+        "title": "Volume de conversas",
+        "incoming": "Mensagens recebidas",
+        "outgoing": "Mensagens enviadas",
         "empty": "Nenhuma mensagem neste período",
-        "emptyHint": "As mensagens aparecem aqui quando os clientes escrevem para você.",
-        "chartLine": "Linha",
-        "chartBar": "Barras",
-        "filterAll": "Todos",
-        "filterIncoming": "Recebidas",
-        "filterOutgoing": "Enviadas"
+        "emptyHint": "As mensagens aparecem aqui quando os clientes escrevem para você."
       },
       "queue": {
         "title": "Fila de respostas",
@@ -406,15 +392,46 @@
         "empty": "Ainda não há dados para esta visualização.",
         "viewLabel": "Detalhamento",
         "avgIncoming": "Média de mensagens recebidas"
+      },
+      "home": {
+        "subtitle": "Boas-vindas de volta, {name}",
+        "subtitleNoName": "Boas-vindas de volta",
+        "refresh": "Atualizar",
+        "aiTitle": "Agente de IA e conhecimento",
+        "aiDocs": "{count, plural, =0 {Nenhum documento indexado ainda} =1 {1 documento indexado, pronto para responder} other {# documentos indexados, pronto para responder}}",
+        "aiAction": "Abrir AI Studio",
+        "teamTitle": "Configure a equipe",
+        "teamBody": "Convide agentes e defina as permissões",
+        "teamMembers": "{count, plural, =1 {1 membro} other {# membros}}. Convide agentes e defina as permissões",
+        "teamAction": "Adicionar usuário",
+        "dismiss": "Dispensar",
+        "tilesLabel": "Números principais",
+        "openChats": "Conversas abertas",
+        "unassigned": "+{count} sem responsável",
+        "allAssigned": "Todas atribuídas",
+        "newLeads": "Novos leads (7 d)",
+        "metaShare": "{percent}% Meta Ads",
+        "noLeads": "Nenhum lead ainda",
+        "pipelineValue": "Valor do pipeline",
+        "won": "{count, plural, =1 {1 ganho} other {# ganhos}}",
+        "medianReply": "Resposta mediana",
+        "minutesSeconds": "{minutes} min {seconds} s",
+        "withinSla": "Dentro do SLA",
+        "overSla": "Acima da meta de {minutes} min",
+        "noReplies": "Ainda sem respostas",
+        "none": "—",
+        "rangeOption": "{days, plural, =1 {Hoje} other {Últimos # dias}}",
+        "rangeLabel": "Período dos gráficos"
       }
     }
   },
   "Inbox": {
     "page": {
-      "whatsappNotConnected": "O WhatsApp® não está conectado. Vá em Configurações para conectar sua conta."
+      "whatsappNotConnected": "O WhatsApp® não está conectado. Vá em Configurações para conectar sua conta.",
+      "inboxFallback": "Caixa de entrada do WhatsApp"
     },
     "conversationList": {
-      "searchPlaceholder": "Buscar conversas...",
+      "searchPlaceholder": "Buscar por nome ou telefone…",
       "filterAll": "Todas",
       "filterUnread": "Não lidas",
       "filterWaiting": "Aguardando resposta",
@@ -430,11 +447,9 @@
       "noConversations": "Nenhuma conversa encontrada",
       "noMessagesYet": "Nenhuma mensagem ainda",
       "unknown": "Desconhecido",
-      "tabWaiting": "Aguardando",
       "tabsLabel": "Visualizações de conversas",
       "filters": "Filtros",
       "filtersWithCount": "Filtros, {count} ativos",
-      "status": "Status",
       "windowHours": "Janela {hours} h",
       "windowMinutes": "Janela {minutes} min",
       "unassignedChip": "Não atribuída",
@@ -446,7 +461,13 @@
       "emptyDesc": "Novas mensagens do WhatsApp chegam aqui.",
       "noMatchesDesc": "Tente outra visualização ou limpe os filtros.",
       "unreadCount": "{count} não lidas",
-      "closeSearch": "Fechar pesquisa"
+      "closeSearch": "Fechar pesquisa",
+      "inbox": "Caixa de entrada",
+      "contactCount": "{shown} de {total} contatos",
+      "newChat": "Nova conversa",
+      "showInboxes": "Mostrar caixas de entrada",
+      "filterLabel": "Filtro",
+      "filterPlaceholder": "Filtrar conversas"
     },
     "messageThread": {
       "backToConversations": "Voltar às conversas",
@@ -470,8 +491,7 @@
       "me": " (eu)",
       "noMessagesYet": "Nenhuma mensagem ainda",
       "sendTemplateHint": "Envie um modelo para iniciar a conversa",
-      "selectConversation": "Selecione uma conversa",
-      "selectConversationHint": "Escolha uma conversa à esquerda para começar a enviar mensagens",
+      "selectConversation": "Selecione um contato para ver a conversa",
       "today": "Hoje",
       "yesterday": "Ontem",
       "customer": "Cliente",
@@ -662,6 +682,22 @@
       "resumed": "IA retomada.",
       "updateError": "Não foi possível atualizar o assistente de IA.",
       "networkError": "Não foi possível conectar ao servidor."
+    },
+    "inboxes": {
+      "title": "Caixas de entrada",
+      "collapse": "Ocultar caixas de entrada",
+      "search": "Buscar caixas de entrada…",
+      "noNumber": "WhatsApp",
+      "unread": "{count} conversas não lidas",
+      "noMatch": "Nenhuma caixa de entrada corresponde à busca."
+    },
+    "newChat": {
+      "title": "Nova conversa",
+      "description": "Escolha para quem enviar mensagem.",
+      "search": "Buscar contatos…",
+      "needsTemplate": "Ainda sem conversa. Comece com um modelo.",
+      "empty": "Nenhum contato encontrado",
+      "loadFailed": "Não foi possível carregar os contatos"
     }
   },
   "Contacts": {
@@ -936,9 +972,7 @@
         "won": "Ganho"
       },
       "pipelinesLabel": "Pipelines",
-      "pipelineChip": "Pipeline",
       "stageSettings": "Configurar etapas",
-      "dealShort": "Negócio",
       "export": "Exportar",
       "filters": {
         "label": "Mostrar negócios",
@@ -948,7 +982,8 @@
         "form": "Formulário",
         "anyForm": "Todos os formulários",
         "search": "Buscar negócios",
-        "metaLeads": "Leads da Meta"
+        "metaLeads": "Leads da Meta",
+        "clear": "Limpar filtros"
       },
       "formLeads": {
         "importButton": "{count, plural, one {Adicionar # lead} other {Adicionar # leads}}",
@@ -962,7 +997,9 @@
         "board": "Quadro",
         "list": "Lista",
         "analytics": "Análises"
-      }
+      },
+      "filterButton": "Filtrar",
+      "newDeal": "Novo negócio"
     },
     "board": {
       "dropDealHere": "Solte um negócio aqui",
@@ -975,7 +1012,8 @@
       "dropToWin": "Solte um negócio aqui para marcá-lo como ganho",
       "dropToLose": "Solte um negócio aqui para marcá-lo como perdido",
       "viewAllClosed": "Ver todos ({count})",
-      "showRecent": "Mostrar últimos {days} dias"
+      "showRecent": "Mostrar últimos {days} dias",
+      "addDealTo": "Adicionar negócio a {stage}"
     },
     "list": {
       "all": "Todos",
@@ -1002,11 +1040,12 @@
       "won": "Ganho",
       "lost": "Perdido",
       "closedWon": "Fechado",
-      "fromForm": "Formulário do site",
-      "fromMeta": "Lead da Meta",
+      "fromForm": "Formulário web",
+      "fromMeta": "Anúncio da Meta",
       "closedAgo": "Fechado {when}",
       "lostAgo": "Perdido {when}",
-      "closes": "Fecha {date}"
+      "closes": "Fecha {date}",
+      "idle": "Parado {days} d"
     },
     "form": {
       "editDeal": "Editar negócio",
@@ -1210,20 +1249,21 @@
   "Broadcasts": {
     "page": {
       "title": "Disparos",
-      "subtitle": "Envie mensagens em massa para seus contatos usando modelos aprovados.",
+      "subtitle": "Gerencie suas campanhas de transmissão e rascunhos",
       "newBroadcast": "Novo disparo",
       "noBroadcastsYet": "Nenhum disparo ainda",
       "createFirst": "Crie seu primeiro disparo para alcançar seus contatos em escala.",
       "table": {
-        "name": "Nome",
+        "name": "Transmissão",
         "template": "Modelo",
         "recipients": "Destinatários",
-        "delivery": "Entrega",
+        "delivery": "Entregues",
         "read": "Lidas",
         "status": "Status",
         "date": "Data",
         "lastActivity": "Última atividade",
-        "actions": "Ações"
+        "actions": "Ações",
+        "from": "De"
       },
       "errorLoad": "Falha ao carregar os disparos",
       "broadcastInProgress": "Disparo em andamento",
@@ -1238,8 +1278,12 @@
       "delete": "Excluir",
       "cancel": "Cancelar",
       "deleteFailed": "Não foi possível excluir o disparo.",
-      "deleted": "Disparo excluído",
-      "createdOn": "Criado em {date}"
+      "selectAll": "Selecionar todas as transmissões",
+      "selectLabel": "Selecionar {name}",
+      "selectedCount": "{count} selecionadas",
+      "clearSelection": "Limpar",
+      "deleteManyTitle": "Excluir {count} transmissões?",
+      "deletedCount": "{count, plural, =1 {Transmissão excluída} other {# transmissões excluídas}}"
     },
     "status": {
       "draft": "Rascunho",
@@ -1257,19 +1301,13 @@
     "detail": {
       "backToBroadcasts": "Voltar aos disparos",
       "notFound": "Disparo não encontrado",
-      "template": "Modelo: {name}",
-      "createdAt": "Criado em {date}",
       "deletePrompt": "Excluir este disparo?",
       "cancel": "Cancelar",
-      "confirm": "Confirmar",
       "deleting": "Excluindo…",
       "delete": "Excluir",
       "cannotDeleteSending": "Não é possível excluir enquanto um disparo está sendo enviado",
       "deleteHover": "Excluir este disparo",
       "funnel": "Funil",
-      "recipientsHeader": "Destinatários ({filtered} de {total})",
-      "recipientsHeaderAll": "Destinatários ({total})",
-      "allStatuses": "Todos os status",
       "exportCsv": "Exportar CSV",
       "noRecipients": "Nenhum destinatário encontrado.",
       "noRecipientsFilter": "Nenhum destinatário corresponde a este filtro.",
@@ -1280,7 +1318,8 @@
         "sent": "Enviada",
         "delivered": "Entregue",
         "read": "Lida",
-        "error": "Erro"
+        "error": "Erro",
+        "details": "Detalhes"
       },
       "stats": {
         "totalRecipients": "Total de destinatários",
@@ -1295,7 +1334,7 @@
       "resumeStalledTitle": "Esta campanha parou no meio do caminho",
       "resumeStalledHint": "{count} destinatários nunca receberam o envio — a aba do navegador que executava esta campanha foi fechada antes de terminar. Retomar conclui o envio a partir do servidor.",
       "resumePending": "Retomar envio ({count})",
-      "retryFailed": "Tentar novamente os que falharam ({count})",
+      "retryFailed": "Repetir todas as falhas ({count})",
       "toastResumeStarted": "Enviando para {count} destinatários em segundo plano.",
       "toastResumeStartedCapped": "Enviando para {count} destinatários em segundo plano. Outros {remaining} precisarão de mais uma execução.",
       "toastResumeFailed": "Não foi possível retomar: {error}",
@@ -1303,12 +1342,33 @@
       "unknownContact": "Desconhecido",
       "detailsTitle": "Detalhes da transmissão",
       "templatePreview": "Prévia do modelo",
-      "fromLabel": "Canal",
+      "fromLabel": "De",
       "templateLabel": "Modelo",
       "recipientsLabel": "Destinatários",
       "createdLabel": "Criado",
       "viewFailed": "Ver falhas",
-      "lastActivityLabel": "Última atividade"
+      "lastActivityLabel": "Última atividade",
+      "back": "Voltar",
+      "created": "Criada: {date}",
+      "repeat": "Repetir transmissão",
+      "repeatNotSending": "Aguarde o término do envio",
+      "startedLabel": "Campanha iniciada",
+      "completedLabel": "Campanha concluída",
+      "notStarted": "Ainda não enviada",
+      "inProgress": "{count, plural, =1 {Falta 1 destinatário} other {Faltam # destinatários}}",
+      "duration": "Duração: {time}",
+      "contacts": "{count, plural, =1 {1 contato} other {# contatos}}",
+      "activityLog": "Registro de atividades",
+      "entries": "{count, plural, =1 {1 entrada} other {# entradas}}",
+      "log": {
+        "action": "Ação",
+        "sentTo": "Enviado para",
+        "status": "Status",
+        "sentAt": "Enviado em",
+        "broadcast": "Transmissão"
+      },
+      "recipientsTitle": "Destinatários",
+      "filterLabel": "Filtrar destinatários"
     },
     "new": {
       "title": "Novo disparo",
@@ -1327,7 +1387,11 @@
       "broadcastFailed": "Falha no disparo",
       "toastSendTakenOver": "Outro envio assumiu esta transmissão, então esta aba parou de enviar. Abra a transmissão para acompanhar o progresso.",
       "toastSendInterrupted": "O envio parou porque a conexão com o servidor caiu. Abra a transmissão e use Retomar envio para enviar aos destinatários restantes. O botão aparece em até 5 minutos.",
-      "backToBroadcasts": "Voltar para disparos"
+      "backToBroadcasts": "Voltar para disparos",
+      "repeatName": "{name} (repetição)",
+      "toastRepeatFailed": "Não foi possível carregar essa transmissão.",
+      "toastRepeatTemplate": "“{name}” não é mais um modelo aprovado. Escolha outro.",
+      "toastRepeatAudience": "O público não foi salvo com essa transmissão. Escolha quem receberá esta."
     },
     "wizard": {
       "next": "Avançar",
@@ -1532,7 +1596,7 @@
         "update_contact_field": "Atualizar campo do contato",
         "create_deal": "Criar negócio",
         "wait": "Aguardar",
-        "condition": "Condição (Se/Senão)",
+        "condition": "Condição Se / Senão",
         "send_webhook": "Enviar webhook",
         "close_conversation": "Fechar conversa",
         "assign_owner": "Atribuir responsável (lead e contato)"
@@ -1579,7 +1643,6 @@
           "hint": "Alguém envia um dos seus formulários do site"
         }
       },
-      "trigger": "Gatilho",
       "triggerType": "Tipo de gatilho",
       "keywords": "Palavras-chave",
       "keywordsHint": "Lista separada por vírgulas (ex.: olá, ajuda, comprar)",
@@ -1589,9 +1652,6 @@
       "schedule": "Agendamento",
       "scheduleHint": "Expressão cron (ex.: 0 9 * * 1-5)",
       "schedulePlaceholder": "Expressão cron ou HH:mm",
-      "active": "Ativa",
-      "activeAria": "Ativa",
-      "save": "Salvar",
       "saveDraft": "Salvar rascunho",
       "untitled": "Automação sem título",
       "backToAutomations": "Voltar às automações",
@@ -1637,16 +1697,10 @@
         "unknown": "{name} ({lang}) — não está na lista de aprovados",
         "unknownLang": "desconhecido"
       },
-      "branches": {
-        "yes": "Sim",
-        "no": "Não"
-      },
+      "branches": {},
       "addStep": "Adicionar etapa",
       "moveUp": "Mover para cima",
       "moveDown": "Mover para baixo",
-      "kindCondition": "Condição",
-      "kindWait": "Espera",
-      "kindAction": "Ação",
       "delete": "Excluir",
       "config": {
         "messageText": "Texto da mensagem",
@@ -1797,7 +1851,12 @@
         "noLeadsWarning": "{forms}: não cria leads, então as mensagens de WhatsApp são puladas. Ative “Criar um lead” nas configurações do formulário.",
         "noConsentWarning": "{forms}: sem caixa de consentimento do WhatsApp, então todos são pulados enquanto o consentimento for exigido. Adicione uma pergunta de consentimento e marque “Este é o consentimento do WhatsApp”.",
         "consentHint": "Só enviar para quem marcou a caixa de consentimento do WhatsApp do formulário."
-      }
+      },
+      "automations": "Automações",
+      "rename": "Renomear automação",
+      "draft": "Rascunho",
+      "viewLogs": "Histórico de execuções",
+      "numbered": "{step}. {name}"
     }
   },
   "Flows": {
@@ -1967,7 +2026,7 @@
           "blurb": "Envia uma mensagem de texto no WhatsApp"
         },
         "send_buttons": {
-          "label": "Enviar botões",
+          "label": "Enviar botões de resposta",
           "blurb": "Envia botões de resposta rápida"
         },
         "send_list": {
@@ -1983,7 +2042,7 @@
           "blurb": "Faz uma pergunta e salva a resposta"
         },
         "condition": {
-          "label": "Se / senão",
+          "label": "Condição Se / Senão",
           "blurb": "Ramifica com base em uma regra"
         },
         "set_tag": {
@@ -2008,10 +2067,25 @@
       "stepNeedsWork": "Requer atenção",
       "branchYes": "Sim",
       "branchElse": "Senão",
-      "numberedStep": "{step}. {name}"
+      "numberedStep": "{step}. {name}",
+      "tabSetup": "Configuração",
+      "tabTest": "Teste",
+      "tabHistory": "Histórico",
+      "sampleOutput": "Saída de exemplo",
+      "validated": "Validado",
+      "testStep": "Testar etapa",
+      "stepMenu": "Ações da etapa",
+      "noStepRuns": "Nenhuma execução chegou a esta etapa.",
+      "allRuns": "Ver todas as execuções",
+      "startKeyword": "Gatilho por palavra-chave",
+      "startManual": "Início manual",
+      "startFirstMessage": "Gatilho da primeira mensagem",
+      "zoom": "Zoom",
+      "zoomIn": "Aumentar zoom",
+      "zoomOut": "Diminuir zoom",
+      "zoomFit": "Ajustar"
     },
     "validation": {
-      "noIssues": "Nenhum problema. Pronto para ativar.",
       "summary": "{errorCount} {errorCount, plural, =1 {erro} other {erros}}, {warningCount} {warningCount, plural, =1 {aviso} other {avisos}}",
       "jumpToNode": "Ir para o nó {key}"
     },
@@ -2052,16 +2126,49 @@
     "header": {
       "backToFlows": "Voltar aos fluxos",
       "namePlaceholder": "Nome do fluxo",
-      "unsavedHint": "Alterações não salvas — clique em Salvar para mantê-las",
-      "edited": "Editado",
+      "unsavedHint": "Estas alterações ainda não foram salvas",
+      "edited": "Alterações não salvas",
       "runs": "Execuções",
       "delete": "Excluir",
-      "pause": "Pausar",
-      "activate": "Ativar",
-      "fixIssues": "Corrija os problemas abaixo antes de ativar",
-      "save": "Salvar",
+      "fixIssues": "Corrija os problemas abaixo antes de publicar",
       "descriptionPlaceholder": "Adicione uma breve descrição (interna — os clientes não a veem)",
-      "descriptionLabel": "Descrição do fluxo"
+      "descriptionLabel": "Descrição do fluxo",
+      "flows": "Fluxos",
+      "rename": "Renomear fluxo",
+      "published": "Publicado",
+      "publish": "Publicar",
+      "unpublish": "Cancelar publicação",
+      "testFlow": "Testar fluxo",
+      "saveDraft": "Salvar rascunho",
+      "more": "Mais ações",
+      "upToDate": "Todas as alterações estão publicadas"
+    },
+    "test": {
+      "title": "Testar fluxo",
+      "hint": "Uma conversa simulada com suas últimas alterações. Nada é enviado ao WhatsApp.",
+      "close": "Fechar teste",
+      "restart": "Reiniciar",
+      "answer": "Digite uma resposta…",
+      "send": "Enviar resposta",
+      "tapOption": "Toque em uma opção para continuar",
+      "finished": "O teste terminou",
+      "emptyMessage": "Esta mensagem ainda não tem texto",
+      "media": {
+        "image": "Imagem",
+        "video": "Vídeo",
+        "document": "Documento",
+        "missing": "Nenhum arquivo enviado ainda"
+      },
+      "note": {
+        "yes": "Condição atendida: Sim",
+        "else": "Condição não atendida: Senão",
+        "tag_added": "Etiqueta adicionada",
+        "tag_removed": "Etiqueta removida",
+        "handoff": "Transferido para um atendente",
+        "end": "Fluxo encerrado",
+        "dead_end": "Para aqui: nenhuma próxima etapa conectada",
+        "loop": "Parado: estas etapas se repetem sem esperar resposta"
+      }
     }
   },
   "Settings": {
@@ -2232,15 +2339,15 @@
     },
     "templates": {
       "title": "Modelos de mensagem",
-      "description": "Crie modelos e envie-os à Meta para aprovação. Use \"Sincronizar da Meta\" para importar modelos aprovados em outro lugar.",
-      "syncFromMeta": "Sincronizar da Meta",
+      "description": "Crie e gerencie modelos de mensagem do WhatsApp.",
+      "syncFromMeta": "Atualizar tudo da Meta",
       "qualityScoreTitle": "Pontuação de qualidade da Meta",
       "headerTextLabel": "Texto do cabeçalho",
       "editFailedHttp": "Falha na edição (HTTP {status})",
       "submitFailedHttp": "Falha no envio (HTTP {status})",
       "syncing": "Sincronizando…",
       "syncTitle": "Importar modelos aprovados da sua conta do WhatsApp Business na Meta",
-      "newTemplate": "Novo modelo",
+      "newTemplate": "Adicionar modelo",
       "noTemplates": "Nenhum modelo ainda.",
       "createFirst": "Crie seu primeiro modelo de mensagem para começar.",
       "editTitle": "Editar aciona uma nova análise da Meta — o status volta para PENDENTE.",
@@ -2354,7 +2461,32 @@
       "statusRejected": "Rejeitado",
       "statusPaused": "Pausado",
       "statusDisabled": "Desativado",
-      "noMatchingTemplates": "Nenhum modelo corresponde ao filtro."
+      "noMatchingTemplates": "Nenhum modelo corresponde ao filtro.",
+      "filterLabel": "Filtrar modelos",
+      "starred": "Favoritos",
+      "groupTranslations": "Agrupar traduções",
+      "selectedCount": "{count} selecionados",
+      "clearSelection": "Limpar",
+      "deleteSelected": "Excluir",
+      "deleteManyTitle": "Excluir {count} modelos?",
+      "deleteManyDesc": "Serão removidos daqui e da sua conta do WhatsApp Business. Não é possível desfazer: {names}",
+      "toastDeleteManySuccess": "{count} modelos excluídos",
+      "selectLabel": "Selecionar {name}",
+      "starLabel": "Favoritar {name}",
+      "viewLabel": "Ver em um telefone",
+      "viewDesc": "Como os clientes veem esta mensagem.",
+      "duplicateLabel": "Duplicar como novo modelo",
+      "editUnavailable": "Só é possível editar modelos aprovados, rejeitados ou pausados",
+      "mediaHeader": {
+        "image": "Cabeçalho de imagem",
+        "video": "Cabeçalho de vídeo",
+        "document": "Cabeçalho de documento"
+      },
+      "phone": {
+        "business": "Sua empresa",
+        "online": "online",
+        "today": "Hoje"
+      }
     },
     "roles": {
       "admin": "Administrador",
@@ -2988,6 +3120,15 @@
           "resolved": "Resolvido"
         }
       }
+    },
+    "segments": {
+      "overview": "Visão geral",
+      "integrations": "Integrações",
+      "account": "Conta",
+      "team": "Gestão da equipe",
+      "workspace": "Espaço de trabalho",
+      "developer": "Desenvolvedor",
+      "help": "Suporte"
     }
   },
   "SignupPage": {
@@ -4239,10 +4380,10 @@
   "Shell": {
     "nav": {
       "home": "Início",
-      "inbox": "Caixa",
+      "inbox": "Conversas",
       "contacts": "Contatos",
       "deals": "Negócios",
-      "broadcasts": "Disparos",
+      "broadcasts": "Campanhas",
       "automate": "Automatizar",
       "flows": "Fluxos",
       "aiAgent": "Agente IA",
@@ -4251,27 +4392,28 @@
       "more": "Mais",
       "ads": "Anúncios",
       "leads": "Leads",
-      "forms": "Formulários"
-    },
-    "navGroup": {
-      "crm": "CRM",
-      "marketing": "Marketing",
-      "automation": "Automação"
+      "forms": "Formulários",
+      "templates": "Modelos",
+      "support": "Suporte",
+      "developer": "Desenvolvedor"
     },
     "title": {
       "home": "Painel",
-      "inbox": "Caixa de entrada",
+      "inbox": "Conversas",
       "contacts": "Contatos",
       "deals": "Negócios",
-      "broadcasts": "Disparos",
-      "automations": "Automações",
+      "broadcasts": "Campanhas",
+      "automations": "Automação",
       "flows": "Fluxos",
       "aiAgent": "Agente de IA",
       "notifications": "Notificações",
       "settings": "Configurações",
-      "ads": "Anúncios",
+      "ads": "Relatórios de anúncios",
       "leads": "Leads",
-      "forms": "Formulários"
+      "forms": "Formulários",
+      "templates": "Modelos de mensagem",
+      "support": "Suporte",
+      "developer": "Ferramentas de desenvolvedor"
     },
     "primaryNav": "Principal",
     "mobileNav": "Principal (celular)",
@@ -4292,7 +4434,8 @@
       "hintOpen": "Enter para abrir",
       "hintClose": "Esc para fechar",
       "untitledChat": "Conversa",
-      "placeholderShort": "Pesquise conversas, contatos, negócios"
+      "placeholderShort": "Pesquise conversas, contatos, negócios",
+      "create": "Criar"
     },
     "new": {
       "button": "Novo",
@@ -4319,9 +4462,9 @@
     },
     "profile": {
       "menu": "Sua conta",
-      "workspace": "Espaço de trabalho"
+      "workspace": "Espaço de trabalho",
+      "view": "Ver perfil"
     },
-    "collapse": "Recolher",
     "collapseSidebar": "Recolher a barra lateral",
     "expandSidebar": "Expandir a barra lateral",
     "noAccess": {
@@ -4331,12 +4474,18 @@
     },
     "workspaceCard": {
       "change": "Alterar",
-      "changeLabel": "Alterar o logotipo e o tema do espaço de trabalho"
+      "changeLabel": "Alterar o logotipo e o tema do espaço de trabalho",
+      "team": "Equipe: <b>{name}</b>"
     },
     "madeBy": {
       "text": "Feito com <heart></heart> por <brand>Axxeler</brand>",
       "love": "amor"
-    }
+    },
+    "heading": {
+      "deals": "Pipeline de negócios",
+      "broadcasts": "Mensagens de transmissão"
+    },
+    "secondaryNav": "Ferramentas"
   },
   "Ads": {
     "subtitle": "Investimento, leads e custo por lead dos seus anúncios da Meta.",
@@ -5868,5 +6017,9 @@
       "label": "Agente de IA",
       "hint": "Respostas de IA e conhecimento"
     }
+  },
+  "Days": {
+    "today": "Hoje",
+    "yesterday": "Ontem"
   }
 }

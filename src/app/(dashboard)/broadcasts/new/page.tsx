@@ -6,7 +6,9 @@ import { createClient } from '@/lib/data/client';
 import { getCurrentUser } from '@/lib/auth/client';
 import { useAuth } from '@/hooks/use-auth';
 import { toast } from 'sonner';
-import { MessageTemplate } from '@/types';
+import type { Broadcast, BroadcastRecipient, MessageTemplate } from '@/types';
+import { fetchAllPages } from '@/lib/data/paged-query';
+import { parseRepeatAudience } from '@/lib/broadcast-repeat';
 import Link from 'next/link';
 import { ArrowLeft, Check } from 'lucide-react';
 import { PageHeader } from '@/components/layout/page-header';
@@ -50,6 +52,47 @@ export default function NewBroadcastPage() {
   >({});
   const [headerMediaUrl, setHeaderMediaUrl] = useState('');
   const [name, setName] = useState('');
+
+  async function loadRepeat(id: string) {
+    const db = createClient();
+    const { data } = await db.from('broadcasts').select('*').eq('id', id).maybeSingle();
+    const source = data as Broadcast | null;
+    if (!source) {
+      toast.error(t('toastRepeatFailed'));
+      return;
+    }
+    const { data: rows } = await db
+      .from('message_templates')
+      .select('*')
+      .eq('name', source.template_name)
+      .eq('status', 'APPROVED');
+    const templates = (rows ?? []) as MessageTemplate[];
+    const match = templates.find((r) => r.language === source.template_language);
+    if (match) {
+      setTemplate(match);
+      setVariables((source.template_variables ?? {}) as typeof variables);
+    } else toast.info(t('toastRepeatTemplate', { name: source.template_name }));
+
+    const saved = parseRepeatAudience(source.audience_filter);
+    if (saved?.type === 'csv') {
+      // An uploaded list isn't stored, so start from the people it reached.
+      const recipients = await fetchAllPages<BroadcastRecipient>((from, to) =>
+        db
+          .from('broadcast_recipients')
+          .select('*, contact:contacts(*)')
+          .eq('broadcast_id', id)
+          .order('id')
+          .range(from, to),
+      );
+      const csvContacts = recipients.flatMap((r) =>
+        r.contact?.phone ? [{ phone: r.contact.phone, name: r.contact.name ?? undefined }] : [],
+      );
+      setAudience({ ...saved, csvContacts });
+    } else if (saved) setAudience(saved);
+    else toast.info(t('toastRepeatAudience'));
+    setName(t('repeatName', { name: source.name }));
+    if (match) setCurrentStep(1);
+  }
 
   async function handleSend() {
     if (!template) return;
@@ -153,6 +196,10 @@ export default function NewBroadcastPage() {
             if (prefill) setAudience({ type: 'csv', csvContacts: prefill.csvContacts });
           }}
         />
+      </Suspense>
+      {/* "Repeat Broadcast": the same template, audience and variables. */}
+      <Suspense fallback={null}>
+        <UrlIntent param="repeat" onIntent={(id) => void loadRepeat(id)} />
       </Suspense>
       <PageHeader
         back={

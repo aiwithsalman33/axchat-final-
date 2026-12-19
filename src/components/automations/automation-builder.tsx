@@ -2,8 +2,11 @@
 
 import {
   createContext,
+  Fragment,
   useContext,
   useEffect,
+  useMemo,
+  useRef,
   useState,
   type ReactNode,
 } from "react"
@@ -11,11 +14,13 @@ import { useRouter } from "next/navigation"
 import { useTranslations } from "next-intl"
 import { toast } from "sonner"
 import {
-  ArrowLeft,
-  ChevronDown,
+  CircleAlert,
+  History,
+  MoreHorizontal,
+  PauseCircle,
+  X,
   Plus,
   Trash2,
-  GripVertical,
   MessageSquare,
   FileText,
   Tag,
@@ -36,10 +41,19 @@ import {
   List,
 } from "lucide-react"
 
+import { EditorTopBar, UnsavedNote } from "@/components/editor/top-bar"
+import {
+  BRANCH_PILL,
+  BRANCH_TONES,
+  INSERT_BUTTON,
+  PANEL_CLASS,
+  StepCardBody,
+  stepCardClass,
+} from "@/components/editor/step-card"
+import { ZoomBar } from "@/components/editor/zoom-bar"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { Textarea } from "@/components/ui/textarea"
-import { Switch } from "@/components/ui/switch"
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -72,6 +86,11 @@ import {
   type ParentScope,
   type StepPath,
 } from "@/lib/automations/builder-tree"
+import {
+  validateStepsForActivation,
+  validateTriggerForActivation,
+  type ValidationIssue,
+} from "@/lib/automations/validate"
 import { cn } from "@/lib/utils"
 import {
   Select,
@@ -346,7 +365,7 @@ function ResourcesProvider({ children }: { children: ReactNode }) {
 }
 
 const SELECT_CLASS =
-  "w-full rounded-md border border-border bg-muted px-2 py-1.5 text-sm text-foreground focus:border-primary"
+  "h-(--control-h) w-full rounded-lg border border-input bg-card px-3 text-sm text-foreground focus:border-primary"
 
 /** Tag dropdown by name + color, storing the tag's id. Falls back to a
  *  raw id input when no tags exist yet. */
@@ -681,17 +700,29 @@ export function AutomationBuilder({ initial }: { initial: BuilderInitial }) {
   const t = useTranslations("Automations.builder")
   const isEditing = !!initial.id
   const [state, setState] = useState<BuilderInitial>(initial)
+  const tFlow = useTranslations("Flows.header")
   const [saving, setSaving] = useState(false)
-  const [expandedId, setExpandedId] = useState<string | null>(null)
+  const [dirty, setDirty] = useState(false)
+  // The trigger's panel is open on a new automation: that is where it starts.
+  const [selectedId, setSelectedId] = useState<string | null>(initial.id ? null : TRIGGER_ID)
+  const [zoom, setZoom] = useState(1)
+  const stageRef = useRef<HTMLDivElement>(null)
+  const contentRef = useRef<HTMLDivElement>(null)
+
+  // Every edit goes through here, so "Unsaved changes" can't be missed.
+  function edit(updater: (s: BuilderInitial) => BuilderInitial) {
+    setDirty(true)
+    setState(updater)
+  }
 
   function patchTop<K extends keyof BuilderInitial>(key: K, value: BuilderInitial[K]) {
-    setState((s) => ({ ...s, [key]: value }))
+    edit((s) => ({ ...s, [key]: value }))
   }
 
   // --- Step tree mutations (immutable) ---
 
   function updateStep(path: StepPath, updater: (s: BuilderStep) => BuilderStep) {
-    setState((s) => ({ ...s, steps: mapAtPath(s.steps, path, updater) }))
+    edit((s) => ({ ...s, steps: mapAtPath(s.steps, path, updater) }))
   }
 
   function addStepAt(parent: ParentScope, index: number, type: AutomationStepType) {
@@ -702,19 +733,20 @@ export function AutomationBuilder({ initial }: { initial: BuilderInitial }) {
       step_config: blankConfig(type),
       branches: type === "condition" ? { yes: [], no: [] } : undefined,
     }
-    setState((s) => ({ ...s, steps: insertAt(s.steps, parent, index, node) }))
-    setExpandedId(node.cid)
+    edit((s) => ({ ...s, steps: insertAt(s.steps, parent, index, node) }))
+    setSelectedId(node.cid)
   }
 
   function deleteStepAt(path: StepPath) {
-    setState((s) => ({ ...s, steps: removeAt(s.steps, path) }))
+    edit((s) => ({ ...s, steps: removeAt(s.steps, path) }))
   }
 
   function moveStepAt(path: StepPath, direction: -1 | 1) {
-    setState((s) => ({ ...s, steps: moveAt(s.steps, path, direction) }))
+    edit((s) => ({ ...s, steps: moveAt(s.steps, path, direction) }))
   }
 
-  async function save() {
+  /** Saves everything. `isActive` also switches the automation on or off. */
+  async function save(isActive: boolean) {
     setSaving(true)
     try {
       const payload = {
@@ -722,7 +754,7 @@ export function AutomationBuilder({ initial }: { initial: BuilderInitial }) {
         description: state.description || null,
         trigger_type: state.trigger_type,
         trigger_config: state.trigger_config,
-        is_active: state.is_active,
+        is_active: isActive,
         steps: toApiSteps(state.steps),
       }
 
@@ -754,6 +786,8 @@ export function AutomationBuilder({ initial }: { initial: BuilderInitial }) {
         }
         return
       }
+      setDirty(false)
+      setState((s) => ({ ...s, is_active: isActive }))
       toast.success(isEditing ? t("toasts.saved") : t("toasts.created"))
       if (!isEditing && body?.automation?.id) {
         router.replace(`/automations/${body.automation.id}/edit`)
@@ -763,82 +797,316 @@ export function AutomationBuilder({ initial }: { initial: BuilderInitial }) {
     }
   }
 
+  const { issues, nodes } = useMemo(() => {
+    const steps = toApiSteps(state.steps) as Parameters<typeof validateStepsForActivation>[0]
+    return {
+      issues: [
+        ...validateTriggerForActivation(state.trigger_type, state.trigger_config),
+        ...validateStepsForActivation(steps, state.trigger_type),
+      ],
+      nodes: indexSteps(state.steps),
+    }
+  }, [state.steps, state.trigger_type, state.trigger_config])
+
+  const selected = selectedId ? nodes.get(selectedId) : undefined
+  const triggerIssues = issues.filter((i) => i.path.startsWith("trigger"))
+  const live = state.is_active
+
+  // Widest step tree that fits the stage, never larger than life.
+  function fit() {
+    const stage = stageRef.current
+    const content = contentRef.current
+    if (!stage || !content) return
+    const width = (content.scrollWidth * stage.clientWidth) / content.getBoundingClientRect().width
+    setZoom(Math.max(MIN_ZOOM, Math.min(1, (stage.clientWidth - 48) / width)))
+  }
+
   return (
     <div className="fixed inset-0 z-50 flex flex-col bg-background">
-      {/* Top bar. At sub-sm widths the "Active" label is hidden and the
-          switch moves to the right of the save button, so the name input
-          gets maximum width. */}
-      <header className="flex flex-shrink-0 items-center gap-2 border-b border-border bg-card px-3 py-3 sm:gap-3 sm:px-4">
-        <button
-          type="button"
-          onClick={() => router.push("/automations")}
-          className="flex size-9 flex-shrink-0 items-center justify-center rounded-md text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"
-          aria-label={t("backToAutomations")}
-        >
-          <ArrowLeft className="size-4" />
-        </button>
-        <input
-          value={state.name}
-          onChange={(e) => patchTop("name", e.target.value)}
-          placeholder={t("untitled")}
-          className="min-w-0 flex-1 rounded-md bg-transparent px-2 py-1 text-sm font-semibold text-foreground placeholder:text-muted-foreground focus:bg-muted sm:text-md"
-        />
-        <div className="flex items-center gap-2 text-xs text-muted-foreground">
-          <span className="hidden sm:inline">{t("active")}</span>
-          <Switch
-            checked={state.is_active}
-            onCheckedChange={(v) => patchTop("is_active", !!v)}
-            aria-label={t("activeAria")}
-          />
-        </div>
+      <EditorTopBar
+        backHref="/automations"
+        back={t("automations")}
+        backLabel={t("backToAutomations")}
+        name={state.name}
+        onNameChange={(name) => patchTop("name", name)}
+        namePlaceholder={t("untitled")}
+        renameLabel={t("rename")}
+        status={{ live, label: live ? tFlow("published") : t("draft") }}
+      >
+        {dirty ? <UnsavedNote label={tFlow("edited")} title={tFlow("unsavedHint")} /> : null}
+        {isEditing ? (
+          <DropdownMenu>
+            <DropdownMenuTrigger render={<Button variant="ghost" size="icon" aria-label={tFlow("more")} />}>
+              <MoreHorizontal className="size-5" />
+            </DropdownMenuTrigger>
+            <DropdownMenuContent align="end" className="w-52">
+              <DropdownMenuItem onClick={() => router.push(`/automations/${initial.id}/logs`)}>
+                <History className="size-4" />
+                {t("viewLogs")}
+              </DropdownMenuItem>
+              {live ? (
+                <DropdownMenuItem disabled={saving} onClick={() => void save(false)}>
+                  <PauseCircle className="size-4" />
+                  {tFlow("unpublish")}
+                </DropdownMenuItem>
+              ) : null}
+            </DropdownMenuContent>
+          </DropdownMenu>
+        ) : null}
+        {live ? null : (
+          <Button variant="outline" onClick={() => void save(false)} disabled={saving || (isEditing && !dirty)}>
+            {t("saveDraft")}
+          </Button>
+        )}
         <Button
-          onClick={save}
-          disabled={saving}
+          onClick={() => void save(true)}
+          disabled={saving || (live && !dirty)}
+          title={live && !dirty ? tFlow("upToDate") : undefined}
         >
           {saving ? <Loader2 className="size-4 animate-spin" /> : null}
-          {isEditing ? t("save") : t("saveDraft")}
+          {tFlow("publish")}
         </Button>
-      </header>
+      </EditorTopBar>
 
-      {/* Canvas */}
-      <div className="relative flex-1 overflow-y-auto">
-        <div className="absolute inset-0 bg-[radial-gradient(circle,var(--border)_1px,transparent_1px)] [background-size:20px_20px] pointer-events-none" />
-        <div className="relative mx-auto flex max-w-2xl flex-col items-center gap-0 px-4 py-10">
-          <ResourcesProvider>
-            <TriggerTypeContext.Provider value={state.trigger_type}>
-            <TriggerConfigContext.Provider value={state.trigger_config as Record<string, unknown>}>
-            <TriggerCard
-              type={state.trigger_type}
-              config={state.trigger_config}
-              onTypeChange={(tVal) => patchTop("trigger_type", tVal)}
-              onConfigChange={(c) => patchTop("trigger_config", c)}
-              t={t}
-            />
-            <StepList
-              steps={state.steps}
-              basePath={[]}
-              scope={{ kind: "root" }}
-              expandedId={expandedId}
-              setExpandedId={setExpandedId}
-              updateStep={updateStep}
-              addStepAt={addStepAt}
-              deleteStepAt={deleteStepAt}
-              moveStepAt={moveStepAt}
-            />
-            </TriggerConfigContext.Provider>
-            </TriggerTypeContext.Provider>
-          </ResourcesProvider>
-        </div>
-      </div>
+      <ResourcesProvider>
+        <TriggerTypeContext.Provider value={state.trigger_type}>
+          <TriggerConfigContext.Provider value={state.trigger_config as Record<string, unknown>}>
+            <div
+              className="relative flex min-h-0 flex-1 overflow-hidden"
+              onKeyDown={(e) => {
+                if (e.key === "Escape" && !e.defaultPrevented) setSelectedId(null)
+              }}
+            >
+              <div className="relative min-w-0 flex-1">
+                <div
+                  ref={stageRef}
+                  className="absolute inset-0 overflow-auto bg-[radial-gradient(circle,color-mix(in_oklab,var(--primary)_18%,var(--border))_1.1px,transparent_1.1px)] [background-size:22px_22px]"
+                  onClick={(e) => {
+                    if (!(e.target as HTMLElement).closest("button,[role=menu]")) setSelectedId(null)
+                  }}
+                >
+                  <div
+                    ref={contentRef}
+                    style={{ zoom }}
+                    className="mx-auto flex w-fit min-w-full flex-col items-center px-6 pt-12 pb-28"
+                  >
+                    <button
+                      type="button"
+                      aria-pressed={selectedId === TRIGGER_ID}
+                      onClick={() => setSelectedId(TRIGGER_ID)}
+                      className={stepCardClass(selectedId === TRIGGER_ID)}
+                    >
+                      <StepCardBody
+                        icon={<StepIcon icon={Zap} />}
+                        title={t("numbered", { step: "1", name: t(`triggers.${state.trigger_type}.label`) })}
+                        code="trigger"
+                        problem={triggerIssues.length > 0 ? "error" : null}
+                      />
+                    </button>
+                    <StepList
+                      steps={state.steps}
+                      scope={{ kind: "root" }}
+                      nodes={nodes}
+                      issues={issues}
+                      selectedId={selectedId}
+                      onSelect={setSelectedId}
+                      addStepAt={addStepAt}
+                    />
+                  </div>
+                </div>
+                <div className="absolute bottom-5 left-5">
+                  <ZoomBar
+                    zoom={zoom}
+                    onZoomIn={() => setZoom((z) => Math.min(1.5, Math.round(z * 10 + 1) / 10))}
+                    onZoomOut={() => setZoom((z) => Math.max(MIN_ZOOM, Math.round(z * 10 - 1) / 10))}
+                    onFit={fit}
+                  />
+                </div>
+              </div>
+
+              {selectedId === TRIGGER_ID ? (
+                <SettingsPanel
+                  step="1"
+                  title={t(`triggers.${state.trigger_type}.label`)}
+                  code="trigger"
+                  issues={triggerIssues}
+                  dirty={dirty}
+                  onClose={() => setSelectedId(null)}
+                >
+                  <TriggerFields
+                    type={state.trigger_type}
+                    config={state.trigger_config}
+                    onTypeChange={(tVal) => patchTop("trigger_type", tVal)}
+                    onConfigChange={(c) => patchTop("trigger_config", c)}
+                    t={t}
+                  />
+                </SettingsPanel>
+              ) : selected ? (
+                <SettingsPanel
+                  key={selected.step.cid}
+                  step={selected.label}
+                  title={t(`steps.${STEP_META[selected.step.step_type].label}`)}
+                  code={selected.step.step_type}
+                  issues={issuesOf(issues, selected.issuePath)}
+                  dirty={dirty}
+                  onClose={() => setSelectedId(null)}
+                  actions={
+                    <>
+                      <Button
+                        variant="outline"
+                        size="icon"
+                        disabled={selected.index === 0}
+                        aria-label={t("moveUp")}
+                        title={t("moveUp")}
+                        onClick={() => moveStepAt(selected.path, -1)}
+                      >
+                        <ArrowUp className="size-4" />
+                      </Button>
+                      <Button
+                        variant="outline"
+                        size="icon"
+                        disabled={selected.index === selected.total - 1}
+                        aria-label={t("moveDown")}
+                        title={t("moveDown")}
+                        onClick={() => moveStepAt(selected.path, 1)}
+                      >
+                        <ArrowDown className="size-4" />
+                      </Button>
+                      <Button
+                        variant="ghost"
+                        onClick={() => {
+                          deleteStepAt(selected.path)
+                          setSelectedId(null)
+                        }}
+                        className="text-status-critical-text hover:bg-status-critical-bg hover:text-status-critical-text"
+                      >
+                        <Trash2 className="size-4" />
+                        {t("delete")}
+                      </Button>
+                    </>
+                  }
+                >
+                  <StepEditor step={selected.step} onChange={(next) => updateStep(selected.path, () => next)} />
+                </SettingsPanel>
+              ) : null}
+            </div>
+          </TriggerConfigContext.Provider>
+        </TriggerTypeContext.Provider>
+      </ResourcesProvider>
     </div>
   )
 }
 
+const TRIGGER_ID = "trigger"
+const MIN_ZOOM = 0.4
+
+/** Where a step sits: its address, its number ("3", "4a") and its path in the validator's issues. */
+interface StepPlace {
+  step: BuilderStep
+  path: StepPath
+  index: number
+  total: number
+  label: string
+  issuePath: string
+}
+
+/** Every step by client id. The trigger is step 1, so the root list starts at 2. */
+function indexSteps(steps: BuilderStep[]): Map<string, StepPlace> {
+  const out = new Map<string, StepPlace>()
+  const walk = (list: BuilderStep[], base: StepPath, scope: ParentScope, first: number, letters: string, prefix: string) => {
+    list.forEach((step, index) => {
+      const path = childPath(base, scope, index)
+      const issuePath = `${prefix}steps[${index}]`
+      out.set(step.cid, { step, path, index, total: list.length, label: `${first + index}${letters}`, issuePath })
+      for (const branch of ["yes", "no"] as const) {
+        walk(
+          step.branches?.[branch] ?? [],
+          path,
+          { kind: "branch", parentCid: step.cid, branch },
+          first + index + 1,
+          letters + (branch === "yes" ? "a" : "b"),
+          `${issuePath}.${branch}.`,
+        )
+      }
+    })
+  }
+  walk(steps, [], { kind: "root" }, 2, "", "")
+  return out
+}
+
+/** The issues of one step, without those of the steps in its branches. */
+function issuesOf(issues: ValidationIssue[], path: string): ValidationIssue[] {
+  return issues.filter(
+    (i) => i.path === path || (i.path.startsWith(`${path}.`) && !i.path.slice(path.length).includes("steps[")),
+  )
+}
+
 // ------------------------------------------------------------
-// Trigger card
+// Settings panel — docked beside the canvas while a step is selected.
 // ------------------------------------------------------------
 
-function TriggerCard({
+function SettingsPanel({
+  step,
+  title,
+  code,
+  issues,
+  dirty,
+  actions,
+  onClose,
+  children,
+}: {
+  step: string
+  title: string
+  code: string
+  issues: ValidationIssue[]
+  dirty: boolean
+  actions?: ReactNode
+  onClose: () => void
+  children: ReactNode
+}) {
+  const t = useTranslations("Flows.builder")
+  return (
+    <aside aria-label={title} className={PANEL_CLASS}>
+      <header className="flex items-start gap-2 border-b border-border px-6 pt-6 pb-4">
+        <div className="min-w-0 flex-1">
+          <p className="text-xs font-medium tracking-wider text-muted-foreground uppercase">{t("stepLabel", { step })}</p>
+          <h2 className="mt-1 text-xl font-semibold text-foreground">{title}</h2>
+          <code className="mt-2 inline-block max-w-full truncate rounded-md bg-muted px-2 py-0.5 font-mono text-xs text-muted-foreground">
+            {code}
+          </code>
+        </div>
+        <Button variant="ghost" size="icon" onClick={onClose} aria-label={t("closePanel")}>
+          <X className="size-4.5" />
+        </Button>
+      </header>
+      <div className="min-h-0 flex-1 space-y-4 overflow-y-auto px-6 py-5">
+        {children}
+        {issues.length > 0 ? (
+          <ul className="space-y-1.5">
+            {issues.map((issue) => (
+              <li key={issue.path + issue.message} className="flex items-start gap-2 text-xs text-status-critical-text">
+                <CircleAlert className="mt-0.5 size-3.5 shrink-0" aria-hidden />
+                {issue.message}
+              </li>
+            ))}
+          </ul>
+        ) : null}
+      </div>
+      <footer className="flex min-h-17 shrink-0 items-center gap-2 border-t border-border px-6 py-3.5">
+        <p role="status" className="flex-1 text-2sm text-muted-foreground">
+          {dirty ? t("unsaved") : t("saved")}
+        </p>
+        {actions}
+      </footer>
+    </aside>
+  )
+}
+
+// ------------------------------------------------------------
+// Trigger settings
+// ------------------------------------------------------------
+
+function TriggerFields({
   type,
   config,
   onTypeChange,
@@ -851,45 +1119,16 @@ function TriggerCard({
   onConfigChange: (c: Record<string, unknown>) => void
   t: ReturnType<typeof useTranslations>
 }) {
-  const [open, setOpen] = useState(false)
   return (
-    // Card width: full on mobile, fixed 320px on sm+. The canvas wrapper
-    // (max-w-2xl + px-4) keeps this tidy on tablet/desktop.
-    <div className="z-10 w-full max-w-[320px] sm:w-80">
-      <div
-        className={cn(
-          "rounded-2xl border bg-card shadow-card transition-[border-color,box-shadow]",
-          open ? "border-primary ring-3 ring-primary-soft-2" : "border-primary-soft-2 hover:border-primary/50",
-        )}
-      >
-        <button
-          type="button"
-          onClick={() => setOpen((v) => !v)}
-          className="flex w-full items-center gap-3 px-4 py-3 text-left"
-        >
-          <div className="flex size-9 shrink-0 items-center justify-center rounded-lg bg-primary text-primary-foreground">
-            <Zap className="size-4" />
-          </div>
-          <div className="min-w-0 flex-1">
-            <div className="text-xs font-medium text-primary-soft-foreground">{t("trigger")}</div>
-            <div className="truncate text-sm font-medium text-foreground">
-              {t(`triggers.${type}.label`)}
-            </div>
-          </div>
-          <ChevronDown
-            className={cn("size-4 text-muted-foreground transition-transform", open && "rotate-180")}
-          />
-        </button>
-        {open && (
-          <div className="space-y-3 border-t border-border px-4 py-3">
+    <div className="space-y-4">
             <div>
-              <label className="mb-1 block text-xs font-medium text-muted-foreground">
+              <label className="mb-1.5 block text-2sm font-medium text-foreground">
                 {t("triggerType")}
               </label>
               <select
                 value={type}
                 onChange={(e) => onTypeChange(e.target.value as AutomationTriggerType)}
-                className="w-full rounded-lg border border-input bg-card px-2 py-1.5 text-sm text-foreground"
+                className="w-full h-(--control-h) rounded-lg border border-input bg-card px-3 text-sm text-foreground"
               >
                 {TRIGGER_OPTIONS.map((o) => (
                   <option key={o.value} value={o.value}>
@@ -919,7 +1158,7 @@ function TriggerCard({
             )}
             {type === "tag_added" && (
               <div>
-                <label className="mb-1 block text-xs font-medium text-muted-foreground">
+                <label className="mb-1.5 block text-2sm font-medium text-foreground">
                   {t("config.tagLabel")}
                 </label>
                 <TagSelect
@@ -931,7 +1170,7 @@ function TriggerCard({
             )}
             {type === "time_based" && (
               <div>
-                <label className="mb-1 block text-xs font-medium text-muted-foreground">
+                <label className="mb-1.5 block text-2sm font-medium text-foreground">
                   {t("schedule")}
                 </label>
                 <Input
@@ -946,9 +1185,6 @@ function TriggerCard({
                 </p>
               </div>
             )}
-          </div>
-        )}
-      </div>
     </div>
   )
 }
@@ -995,7 +1231,7 @@ function KeywordMatchConfig({
   return (
     <div className="space-y-2">
       <div>
-        <label className="mb-1 block text-xs font-medium text-muted-foreground">
+        <label className="mb-1.5 block text-2sm font-medium text-foreground">
           {t("keywords")}
         </label>
         <Input
@@ -1012,7 +1248,7 @@ function KeywordMatchConfig({
         />
       </div>
       <div>
-        <label className="mb-1 block text-xs font-medium text-muted-foreground">
+        <label className="mb-1.5 block text-2sm font-medium text-foreground">
           {t("config.matchType")}
         </label>
         <select
@@ -1023,7 +1259,7 @@ function KeywordMatchConfig({
               match_type: e.target.value as "exact" | "contains" | "word",
             })
           }
-          className="w-full rounded-lg border border-input bg-card px-2 py-1.5 text-sm text-foreground"
+          className="w-full h-(--control-h) rounded-lg border border-input bg-card px-3 text-sm text-foreground"
         >
           <option value="contains">{t("config.matchContains")}</option>
           <option value="word">{t("config.matchWord")}</option>
@@ -1067,7 +1303,7 @@ function InteractiveReplyConfig({
 
   return (
     <div>
-      <label className="mb-1 block text-xs font-medium text-muted-foreground">
+      <label className="mb-1.5 block text-2sm font-medium text-foreground">
         {t("replyIds")}
       </label>
       <Input
@@ -1094,239 +1330,110 @@ function InteractiveReplyConfig({
 
 interface StepListProps {
   steps: BuilderStep[]
-  /**
-   * Path of the step that owns this list — `[]` for the root canvas,
-   * the condition's own path for a branch column. Combined with
-   * `scope` by `childPath` to address each child.
-   */
-  basePath: StepPath
   /** Which bucket this list reads and writes. */
   scope: ParentScope
-  expandedId: string | null
-  setExpandedId: (id: string | null) => void
-  updateStep: (path: StepPath, updater: (s: BuilderStep) => BuilderStep) => void
+  nodes: Map<string, StepPlace>
+  issues: ValidationIssue[]
+  selectedId: string | null
+  onSelect: (cid: string) => void
   addStepAt: (parent: ParentScope, index: number, type: AutomationStepType) => void
-  deleteStepAt: (path: StepPath) => void
-  moveStepAt: (path: StepPath, direction: -1 | 1) => void
 }
 
-function StepList(props: StepListProps) {
-  const { steps, basePath, scope, ...rest } = props
-
+function StepIcon({ icon: Icon }: { icon: typeof Zap }) {
   return (
-    <div className="flex w-full flex-col items-center">
-      <AddButton onPick={(t) => props.addStepAt(scope, 0, t)} />
-      {steps.map((step, idx) => (
-        <StepRenderer
-          key={step.cid}
-          step={step}
-          index={idx}
-          total={steps.length}
-          basePath={basePath}
-          scope={scope}
-          {...rest}
-        />
-      ))}
+    <span className="flex size-9.5 shrink-0 items-center justify-center rounded-lg bg-primary-soft text-primary">
+      <Icon className="size-[19px]" />
+    </span>
+  )
+}
+
+/**
+ * Steps from top to bottom with a "+" on every connector. A condition ends
+ * its list's connector: it goes on in its two branches instead.
+ */
+function StepList({ steps, scope, ...rest }: StepListProps) {
+  const t = useTranslations("Automations.builder")
+  const { nodes, issues, selectedId, onSelect, addStepAt } = rest
+  return (
+    <div className="flex flex-col items-center">
+      <AddButton last={steps.length === 0} onPick={(type) => addStepAt(scope, 0, type)} />
+      {steps.map((step, index) => {
+        const place = nodes.get(step.cid)
+        const meta = STEP_META[step.step_type]
+        const own = place ? issuesOf(issues, place.issuePath) : []
+        return (
+          <Fragment key={step.cid}>
+            <button
+              type="button"
+              aria-pressed={selectedId === step.cid}
+              title={previewFor(step, t) || undefined}
+              onClick={() => onSelect(step.cid)}
+              className={stepCardClass(selectedId === step.cid)}
+            >
+              <StepCardBody
+                icon={<StepIcon icon={meta.icon} />}
+                title={t("numbered", { step: place?.label ?? "", name: t(`steps.${meta.label}`) })}
+                code={step.step_type}
+                problem={own.length > 0 ? "error" : null}
+              />
+            </button>
+            {step.step_type === "condition" ? (
+              <ConditionBranches step={step} {...rest} />
+            ) : (
+              <AddButton last={index === steps.length - 1} onPick={(type) => addStepAt(scope, index + 1, type)} />
+            )}
+          </Fragment>
+        )
+      })}
     </div>
   )
 }
 
-function StepRenderer({
-  step,
-  index,
-  total,
-  scope,
-  basePath,
-  ...props
-}: {
-  step: BuilderStep
-  index: number
-  total: number
-  scope: ParentScope
-  basePath: StepPath
-} & Omit<StepListProps, "steps" | "basePath" | "scope">) {
-  const t = useTranslations("Automations.builder")
-  const path = childPath(basePath, scope, index)
-  const meta = STEP_META[step.step_type]
-  const Icon = meta.icon
-  const expanded = props.expandedId === step.cid
-  const isCondition = step.step_type === "condition"
-  const nested = basePath.length > 0
-  // Card widths on mobile fill the full canvas column (max-w-2xl px-4
-  // still keeps them reasonable). On sm+ fixed widths come back so the
-  // flow visual stays recognisable — but only at the top level: a
-  // branch column is a fraction of its condition's width, so a 320px
-  // card inside one overflowed its own column and dragged the editor's
-  // controls out of reach (issue #474). Nested cards fill the column
-  // they were given instead.
-  //
-  // A condition is wider than a plain step because it has to hold two
-  // branch columns side by side; 600px (the canvas is max-w-2xl, i.e.
-  // 640px of content) leaves each branch ~294px — near enough to the
-  // 320px a step gets at the top level for the same editors to fit.
-  const width = nested
-    ? "w-full"
-    : isCondition
-      ? "w-full max-w-[600px] sm:w-[600px]"
-      : "w-full max-w-[320px] sm:w-80"
+const LINE = "border-[color-mix(in_oklab,var(--muted-foreground)_55%,var(--border))]"
 
+function ConditionBranches({ step, ...rest }: { step: BuilderStep } & Omit<StepListProps, "steps" | "scope">) {
+  const t = useTranslations("Flows.builder")
   return (
     <>
-      <div className={cn("z-10 flex min-w-0 flex-col", width)}>
-        <div
-          className={cn(
-            "rounded-2xl border bg-card shadow-card transition-[border-color,box-shadow]",
-            expanded ? "border-primary ring-3 ring-primary-soft-2" : "border-border hover:border-primary-soft-2",
-          )}
-        >
-          <button
-            type="button"
-            onClick={() => props.setExpandedId(expanded ? null : step.cid)}
-            className="flex w-full items-center gap-3 px-4 py-3 text-left"
-          >
-            <GripVertical className="size-4 flex-shrink-0 text-muted-foreground" aria-hidden />
-            <div className="flex size-9 shrink-0 items-center justify-center rounded-lg bg-primary-soft text-primary">
-              <Icon className="size-4" />
-            </div>
-            <div className="min-w-0 flex-1">
-              <div className="text-xs text-muted-foreground">
-                {isCondition ? t("kindCondition") : step.step_type === "wait" ? t("kindWait") : t("kindAction")}
-              </div>
-              <div className="truncate text-sm font-medium text-foreground">{t(`steps.${meta.label}`)}</div>
-              <div className="truncate text-xs text-muted-foreground">{previewFor(step, t)}</div>
-            </div>
-            <ChevronDown
-              className={cn("size-4 text-muted-foreground transition-transform", expanded && "rotate-180")}
-            />
-          </button>
-          {expanded && (
-            <div className="border-t border-border px-4 py-3">
-              <StepEditor
-                step={step}
-                onChange={(next) => props.updateStep(path, () => next)}
+      <div className={cn("h-5 border-l-[1.5px]", LINE)} aria-hidden />
+      {/* Equal columns, so the connector above meets them in the middle. */}
+      <div className="grid grid-cols-2">
+        {(["yes", "no"] as const).map((branch) => (
+          <div key={branch} className="flex flex-col items-center px-4">
+            <div className="relative -mx-4 h-5 self-stretch" aria-hidden>
+              <span
+                className={cn(
+                  "absolute inset-y-0 w-1/2 border-t-[1.5px]",
+                  LINE,
+                  branch === "yes" ? "right-0 rounded-tl-xl border-l-[1.5px]" : "left-0 rounded-tr-xl border-r-[1.5px]",
+                )}
               />
-              <div className="mt-3 flex items-center justify-between gap-2 border-t border-border pt-3">
-                <div className="flex gap-1">
-                  <Button
-                    variant="ghost"
-                    size="icon"
-                    disabled={index === 0}
-                    aria-label={t("moveUp")}
-                    onClick={() => props.moveStepAt(path, -1)}
-                  >
-                    <ArrowUp className="size-4" />
-                  </Button>
-                  <Button
-                    variant="ghost"
-                    size="icon"
-                    disabled={index === total - 1}
-                    aria-label={t("moveDown")}
-                    onClick={() => props.moveStepAt(path, 1)}
-                  >
-                    <ArrowDown className="size-4" />
-                  </Button>
-                </div>
-                <Button
-                  variant="destructive"
-                  size="sm"
-                  onClick={() => props.deleteStepAt(path)}
-                >
-                  <Trash2 className="size-4" />
-                  {t("delete")}
-                </Button>
-              </div>
             </div>
-          )}
-        </div>
-
-        {isCondition && (
-          <ConditionBranches step={step} path={path} {...props} />
-        )}
+            <span className={cn(BRANCH_PILL, branch === "yes" ? BRANCH_TONES.yes : BRANCH_TONES.else)}>
+              {t(branch === "yes" ? "branchYes" : "branchElse")}
+            </span>
+            <StepList
+              {...rest}
+              steps={step.branches?.[branch] ?? []}
+              scope={{ kind: "branch", parentCid: step.cid, branch }}
+            />
+          </div>
+        ))}
       </div>
-
-      {/* A condition branches into Yes/No (rendered above by
-          ConditionBranches), so it has no linear "continue" path — adding
-          the trailing connector here would produce a spurious third output. */}
-      {!isCondition && (
-        <AddButton onPick={(t) => props.addStepAt(scope, index + 1, t)} />
-      )}
     </>
   )
 }
 
-function ConditionBranches({
-  step,
-  path,
-  ...props
-}: {
-  step: BuilderStep
-  /** The condition's OWN path. Children hang off it, one marker each. */
-  path: StepPath
-} & Omit<StepListProps, "steps" | "basePath" | "scope">) {
-  const t = useTranslations("Automations.builder")
-  const yes = step.branches?.yes ?? []
-  const no = step.branches?.no ?? []
-  return (
-    // Stack Yes/No vertically until THIS CARD is wide enough for two
-    // columns. A viewport breakpoint can't tell: a condition nested in
-    // a branch is a fraction of the screen, and `sm:grid-cols-2` split
-    // it anyway, leaving two columns too narrow to render a step in.
-    <div className="@container mt-3 w-full">
-      <div className="grid grid-cols-1 gap-3 @sm:grid-cols-2">
-        <BranchColumn label={t("branches.yes")} tone="border-status-good/30 bg-status-good-bg text-status-good-text">
-          <StepList
-            {...props}
-            steps={yes}
-            basePath={path}
-            scope={{ kind: "branch", parentCid: step.cid, branch: "yes" }}
-          />
-        </BranchColumn>
-        <BranchColumn label={t("branches.no")} tone="border-border bg-muted text-muted-foreground">
-          <StepList
-            {...props}
-            steps={no}
-            basePath={path}
-            scope={{ kind: "branch", parentCid: step.cid, branch: "no" }}
-          />
-        </BranchColumn>
-      </div>
-    </div>
-  )
-}
-
-function BranchColumn({
-  label,
-  tone,
-  children,
-}: {
-  label: string
-  tone: string
-  children: React.ReactNode
-}) {
-  return (
-    <div className="flex min-w-0 flex-col items-center">
-      <div className={cn("mb-2 rounded-full border px-2.5 py-0.5 text-xs font-semibold", tone)}>{label}</div>
-      {children}
-    </div>
-  )
-}
-
-function AddButton({ onPick }: { onPick: (t: AutomationStepType) => void }) {
+function AddButton({ last, onPick }: { last: boolean; onPick: (t: AutomationStepType) => void }) {
   const t = useTranslations("Automations.builder")
   return (
-    <div className="relative flex flex-col items-center">
-      <div className="h-4 w-[2px] bg-border" aria-hidden />
+    <div className="flex flex-col items-center">
+      <div className={cn("h-5 border-l-[1.5px]", LINE)} aria-hidden />
       <DropdownMenu>
-        <DropdownMenuTrigger
-          className="flex size-7 items-center justify-center rounded-full border border-primary-soft-2 bg-card text-primary shadow-soft transition-colors hover:border-primary hover:bg-primary hover:text-primary-foreground data-[popup-open]:border-primary data-[popup-open]:bg-primary data-[popup-open]:text-primary-foreground"
-          aria-label={t("addStep")}
-        >
-          <Plus className="size-4" />
+        <DropdownMenuTrigger className={INSERT_BUTTON} aria-label={t("addStep")} title={t("addStep")}>
+          <Plus className="size-3.5" />
         </DropdownMenuTrigger>
-        <DropdownMenuContent
-          align="start"
-          className="max-h-80 min-w-56 overflow-y-auto"
-        >
+        <DropdownMenuContent align="start" className="max-h-80 min-w-60 overflow-y-auto">
           {ADDABLE_STEPS.map((tp) => {
             const Icon = STEP_META[tp].icon
             return (
@@ -1338,7 +1445,7 @@ function AddButton({ onPick }: { onPick: (t: AutomationStepType) => void }) {
           })}
         </DropdownMenuContent>
       </DropdownMenu>
-      <div className="h-4 w-[2px] bg-border" aria-hidden />
+      {last ? null : <div className={cn("h-5 border-l-[1.5px]", LINE)} aria-hidden />}
     </div>
   )
 }
@@ -1367,7 +1474,7 @@ function ConditionEditor({
         <select
           value={subject}
           onChange={(e) => set({ subject: e.target.value })}
-          className="w-full rounded-lg border border-input bg-card px-2 py-1.5 text-sm text-foreground"
+          className="w-full h-(--control-h) rounded-lg border border-input bg-card px-3 text-sm text-foreground"
         >
           <option value="tag_presence">{t("config.subjects.tag_presence")}</option>
           <option value="contact_field">{t("config.subjects.contact_field")}</option>
@@ -1516,7 +1623,7 @@ function StepEditor({
             <select
               value={(cfg.mode as string) ?? "round_robin"}
               onChange={(e) => set({ mode: e.target.value })}
-              className="w-full rounded-lg border border-input bg-card px-2 py-1.5 text-sm text-foreground"
+              className="w-full h-(--control-h) rounded-lg border border-input bg-card px-3 text-sm text-foreground"
             >
               <option value="round_robin">{t("config.modes.round_robin")}</option>
               <option value="specific">{t("config.modes.specific")}</option>
@@ -1594,7 +1701,7 @@ function StepEditor({
             <select
               value={(cfg.unit as string) ?? "hours"}
               onChange={(e) => set({ unit: e.target.value })}
-              className="w-full rounded-lg border border-input bg-card px-2 py-1.5 text-sm text-foreground"
+              className="w-full h-(--control-h) rounded-lg border border-input bg-card px-3 text-sm text-foreground"
             >
               <option value="minutes">{t("config.units.minutes")}</option>
               <option value="hours">{t("config.units.hours")}</option>
@@ -1643,7 +1750,7 @@ function FieldBlock({
 }) {
   return (
     <div className="mb-2 last:mb-0">
-      <label className="mb-1 block text-xs font-medium text-muted-foreground">{label}</label>
+      <label className="mb-1.5 block text-2sm font-medium text-foreground">{label}</label>
       {children}
     </div>
   )

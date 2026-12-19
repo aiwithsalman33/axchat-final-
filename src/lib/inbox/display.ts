@@ -76,7 +76,7 @@ export function formatWindowLeft(ms: number, locale: string): string {
 export function tagChipStyle(color: string | null | undefined): CSSProperties {
   const c = color && /^#[0-9a-f]{3,8}$/i.test(color) ? color : "#4f46e5";
   return {
-    backgroundColor: `color-mix(in oklab, ${c} 14%, white)`,
-    color: `color-mix(in oklab, ${c} 55%, black)`,
+    backgroundColor: `color-mix(in oklab, ${c} 55%, black)`,
+    color: "#ffffff",
   };
 }

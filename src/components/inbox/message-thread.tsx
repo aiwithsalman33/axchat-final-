@@ -32,6 +32,7 @@ import {
 } from "lucide-react";
 import { format, isToday, isYesterday, differenceInHours } from "date-fns";
 import { useLocale, useTranslations } from "next-intl";
+import { WorkspaceMark } from "@/components/workspace-logo";
 import { EmptyState } from "@/components/ui/empty-state";
 import { IconButton } from "@/components/ui/icon-button";
 import { PersonAvatar } from "@/components/ui/person-avatar";
@@ -972,18 +973,11 @@ export function MessageThread({
     [conversation, onAssignChange, t],
   );
 
-  // Empty state — same WhatsApp-style doodle background as the active
-  // thread below, so swapping between empty/selected doesn't change the
-  // pattern under the user's eye.
   if (!conversation || !contact) {
     return (
-      <div className={cn("flex flex-1 flex-col items-center justify-center p-6", DOODLE_BG_CLASSES)}>
-        <EmptyState
-          icon={MessageSquare}
-          title={t("selectConversation")}
-          description={t("selectConversationHint")}
-          className="w-full max-w-sm bg-card"
-        />
+      <div className="flex flex-1 flex-col items-center justify-center gap-5 bg-linear-to-b from-background to-card p-6">
+        <WorkspaceMark className="size-14" />
+        <p className="text-base text-muted-foreground">{t("selectConversation")}</p>
       </div>
     );
   }

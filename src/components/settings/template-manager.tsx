@@ -9,11 +9,10 @@ import {
   RefreshCw,
   AlertCircle,
   X,
-  Pencil,
-  RotateCcw,
   Upload,
   Search,
-  Image as ImageIcon,
+  FileText,
+  Star,
 } from 'lucide-react';
 import { createClient } from '@/lib/data/client';
 import {
@@ -32,11 +31,16 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Textarea } from '@/components/ui/textarea';
-import { Badge } from '@/components/ui/badge';
 import { useTranslations } from 'next-intl';
 import { cn } from '@/lib/utils';
-import { Card, CardContent } from '@/components/ui/card';
-import { SettingsPanelHead } from './settings-panel-head';
+import { PageHeader } from '@/components/layout/page-header';
+import { Checkbox } from '@/components/ui/checkbox';
+import { EmptyState } from '@/components/ui/empty-state';
+import { FilterPills } from '@/components/ui/filter-pills';
+import { PhonePreview } from '@/components/templates/phone-preview';
+import { TemplateCard } from '@/components/templates/template-card';
+import { useStarredTemplates } from '@/hooks/use-starred-templates';
+import { copyName, groupByName } from '@/lib/whatsapp/template-text';
 import {
   Dialog,
   DialogContent,
@@ -57,7 +61,6 @@ import type {
   TemplateButton,
   TemplateSampleValues,
 } from '@/types';
-import { templateStatusConfig } from '@/lib/template-status';
 import {
   extractVariableIndices,
   TEMPLATE_LIMITS,
@@ -67,11 +70,8 @@ const CATEGORIES = ['Marketing', 'Utility', 'Authentication'] as const;
 type HeaderFormat = 'none' | 'text' | 'image' | 'video' | 'document';
 const HEADER_FORMATS: HeaderFormat[] = ['none', 'text', 'image', 'video', 'document'];
 
-const categoryColors: Record<string, string> = {
-  Marketing: 'bg-primary-soft text-link border-primary-soft-2',
-  Utility: 'bg-muted text-foreground/75 border-border',
-  Authentication: 'bg-status-warning-bg text-status-warning border-status-warning/25',
-};
+const STATUS_FILTERS = ['DRAFT', 'PENDING', 'APPROVED', 'REJECTED', 'PAUSED', 'DISABLED'] as const;
+type StatusFilter = 'ALL' | 'STARRED' | (typeof STATUS_FILTERS)[number];
 
 interface TemplateFormData {
   name: string;
@@ -140,11 +140,12 @@ export function TemplateManager() {
   const categoryLabel = (category: string) =>
     t.has(`categoryLabels.${category}`) ? t(`categoryLabels.${category}`) : category;
   const db = createClient();
-  const { user, accountId, loading: authLoading } = useAuth();
+  const { user, account, accountId, loading: authLoading } = useAuth();
+  const businessName = account?.name || t('phone.business');
 
   const [loading, setLoading] = useState(true);
   const [templates, setTemplates] = useState<MessageTemplate[]>([]);
-  const [statusFilter, setStatusFilter] = useState<string>('ALL');
+  const [statusFilter, setStatusFilter] = useState<StatusFilter>('ALL');
   const [searchQuery, setSearchQuery] = useState('');
   const [dialogOpen, setDialogOpen] = useState(false);
   const [submitting, setSubmitting] = useState(false);
@@ -154,15 +155,20 @@ export function TemplateManager() {
   // submit handler from POST /submit to PATCH /[id] and changes the
   // dialog title + CTA. Set to the template id to pre-fill from a row.
   const [editingId, setEditingId] = useState<string | null>(null);
-  const [deletingId, setDeletingId] = useState<string | null>(null);
+  const [deletingIds, setDeletingIds] = useState<ReadonlySet<string>>(new Set());
   const editingTemplate = templates.find((template) => template.id === editingId);
   const categoryLocked =
     editingTemplate !== undefined && !canEditTemplateCategory(editingTemplate.status);
-  // Template selected for the confirm-delete dialog. The destructive
-  // action goes through this two-step so a slip on the trash icon
-  // doesn't take the template off Meta as well as locally.
-  const [templateToDelete, setTemplateToDelete] =
-    useState<MessageTemplate | null>(null);
+  // Templates waiting in the confirm-delete dialog (one from a card, or
+  // the ticked ones). The destructive action goes through this two-step so
+  // a slip on the trash icon doesn't take a template off Meta as well.
+  const [templatesToDelete, setTemplatesToDelete] = useState<MessageTemplate[]>([]);
+  const [selected, setSelected] = useState<ReadonlySet<string>>(new Set());
+  const [viewing, setViewing] = useState<MessageTemplate | null>(null);
+  const [grouped, setGrouped] = useState(true);
+  // Which translation each grouped card shows, by template name.
+  const [shownLanguage, setShownLanguage] = useState<Record<string, string>>({});
+  const [starred, toggleStar] = useStarredTemplates();
   // Header-media upload (image #230; video/document #562). Uploads to the
   // account-scoped chat-media bucket and stores the public URL in
   // header_media_url; the submit route turns that into a Meta
@@ -264,6 +270,13 @@ export function TemplateManager() {
     setDialogOpen(true);
   }
 
+  /** The create form, filled in from an existing template under a new name. */
+  function openDuplicate(template: MessageTemplate) {
+    openEdit(template);
+    setEditingId(null);
+    setForm((prev) => ({ ...prev, name: copyName(template.name, templates.map((tpl) => tpl.name)) }));
+  }
+
   function openCreate() {
     setEditingId(null);
     setForm(emptyForm);
@@ -358,29 +371,32 @@ export function TemplateManager() {
   }
 
   async function confirmDelete() {
-    const target = templateToDelete;
-    if (!target || deletingId) return;
-    setDeletingId(target.id);
-    try {
-      // Route handler scopes the Meta delete via hsm_id (so sibling
-      // language variants survive) and falls through to remove the
-      // local row. Local-only rows skip the Meta call.
-      const res = await fetch(`/api/whatsapp/templates/${target.id}`, {
-        method: 'DELETE',
-      });
-      const data = await res.json().catch(() => ({}));
-      if (!res.ok) {
-        throw new Error(data?.error || t('deleteFailedHttp', { status: res.status }));
+    if (templatesToDelete.length === 0 || deletingIds.size > 0) return;
+    setDeletingIds(new Set(templatesToDelete.map((tpl) => tpl.id)));
+    const done = new Set<string>();
+    let failure: unknown = null;
+    // One at a time: each call also removes the template at Meta.
+    for (const target of templatesToDelete) {
+      try {
+        // Route handler scopes the Meta delete via hsm_id (so sibling
+        // language variants survive) and falls through to remove the
+        // local row. Local-only rows skip the Meta call.
+        const res = await fetch(`/api/whatsapp/templates/${target.id}`, { method: 'DELETE' });
+        const data = await res.json().catch(() => ({}));
+        if (!res.ok) throw new Error(data?.error || t('deleteFailedHttp', { status: res.status }));
+        done.add(target.id);
+      } catch (err) {
+        console.error('Delete error:', err);
+        failure = err;
       }
-      toast.success(t('toastDeleteSuccess'));
-      setTemplates((prev) => prev.filter((t) => t.id !== target.id));
-      setTemplateToDelete(null);
-    } catch (err) {
-      console.error('Delete error:', err);
-      toast.error(err instanceof Error ? err.message : t('toastDeleteError'));
-    } finally {
-      setDeletingId(null);
     }
+    setTemplates((prev) => prev.filter((tpl) => !done.has(tpl.id)));
+    setSelected((prev) => new Set([...prev].filter((id) => !done.has(id))));
+    setDeletingIds(new Set());
+    setTemplatesToDelete([]);
+    if (done.size > 0)
+      toast.success(done.size === 1 ? t('toastDeleteSuccess') : t('toastDeleteManySuccess', { count: done.size }));
+    if (failure) toast.error(failure instanceof Error ? failure.message : t('toastDeleteError'));
   }
 
   // The patch type unions every field across button variants. The
@@ -525,283 +541,139 @@ export function TemplateManager() {
     }
   }
 
+  const q = searchQuery.trim().toLowerCase();
+  const matching = templates.filter((tpl) => {
+    if (statusFilter === 'STARRED') {
+      if (!starred.has(tpl.id)) return false;
+    } else if (statusFilter !== 'ALL' && (tpl.status || 'DRAFT') !== statusFilter) return false;
+    return !q || [tpl.name, tpl.body_text, tpl.footer_text].some((v) => v?.toLowerCase().includes(q));
+  });
+  const cards = grouped ? groupByName(matching) : matching.map((tpl) => [tpl]);
+  // Only what is on screen: a ticked card that a filter hides isn't deleted.
+  const selectedTemplates = matching.filter((tpl) => selected.has(tpl.id));
+  const deleteTarget = templatesToDelete[0];
+
   return (
-    <section className="animate-in fade-in-50 space-y-4 duration-150">
-      <SettingsPanelHead
-        title={t('title')}
+    <section className="space-y-5">
+      <PageHeader
         description={t('description')}
-        action={
-          <div className="flex items-center gap-2">
-            <Button
-              variant="outline"
-              onClick={handleSyncFromMeta}
-              disabled={syncing}
-              title={t('syncTitle')}
-            >
-              <RefreshCw className={`size-4 ${syncing ? 'animate-spin' : ''}`} />
+        actions={
+          <>
+            <Button variant="outline" onClick={handleSyncFromMeta} disabled={syncing} title={t('syncTitle')}>
+              <RefreshCw className={cn(syncing && 'animate-spin')} aria-hidden />
               {syncing ? t('syncing') : t('syncFromMeta')}
             </Button>
             <Button onClick={openCreate}>
-              <Plus className="size-4" />
+              <Plus aria-hidden />
               {t('newTemplate')}
             </Button>
-          </div>
+          </>
         }
       />
 
       {templates.length === 0 ? (
-        <Card>
-          <CardContent className="flex flex-col items-center justify-center py-12 text-center">
-            <p className="text-muted-foreground text-sm">{t('noTemplates')}</p>
-            <p className="text-muted-foreground text-xs mt-1">
-              {t('createFirst')}
-            </p>
-          </CardContent>
-        </Card>
+        <EmptyState icon={FileText} title={t('noTemplates')} description={t('createFirst')} />
       ) : (
-        (() => {
-          const statusCounts = {
-            ALL: templates.length,
-            DRAFT: templates.filter((tpl) => (tpl.status || 'DRAFT') === 'DRAFT').length,
-            PENDING: templates.filter((tpl) => tpl.status === 'PENDING').length,
-            APPROVED: templates.filter((tpl) => tpl.status === 'APPROVED').length,
-            REJECTED: templates.filter((tpl) => tpl.status === 'REJECTED').length,
-            PAUSED: templates.filter((tpl) => tpl.status === 'PAUSED').length,
-            DISABLED: templates.filter((tpl) => tpl.status === 'DISABLED').length,
-          };
-          const filterTabs = [
-            { id: 'ALL', label: t('filterAll'), count: statusCounts.ALL },
-            { id: 'DRAFT', label: t('statusDraft'), count: statusCounts.DRAFT },
-            { id: 'PENDING', label: t('statusPending'), count: statusCounts.PENDING },
-            { id: 'APPROVED', label: t('statusApproved'), count: statusCounts.APPROVED },
-            { id: 'REJECTED', label: t('statusRejected'), count: statusCounts.REJECTED },
-            { id: 'PAUSED', label: t('statusPaused'), count: statusCounts.PAUSED },
-            { id: 'DISABLED', label: t('statusDisabled'), count: statusCounts.DISABLED },
-          ];
-          const q = searchQuery.trim().toLowerCase();
-          const filteredTemplates = templates.filter((tpl) => {
-            const st = tpl.status || 'DRAFT';
-            if (statusFilter !== 'ALL' && st !== statusFilter) return false;
-            if (!q) return true;
-            return (
-              tpl.name.toLowerCase().includes(q) ||
-              tpl.body_text.toLowerCase().includes(q) ||
-              (tpl.footer_text ?? '').toLowerCase().includes(q)
-            );
-          });
+        <>
+          <FilterPills
+            label={t('filterLabel')}
+            value={statusFilter}
+            onValueChange={setStatusFilter}
+            options={[
+              { value: 'ALL', label: t('filterAll'), count: templates.length },
+              ...STATUS_FILTERS.map((s) => ({
+                value: s,
+                label: t(`status${s.charAt(0)}${s.slice(1).toLowerCase()}`),
+                count: templates.filter((tpl) => (tpl.status || 'DRAFT') === s).length,
+              })),
+              {
+                value: 'STARRED',
+                label: t('starred'),
+                icon: Star,
+                count: templates.filter((tpl) => starred.has(tpl.id)).length,
+              },
+            ]}
+          />
 
-          return (
-            <div className="space-y-4">
-              {/* Pill filter bar with counts */}
-              <div className="flex flex-wrap items-center gap-2">
-                {filterTabs.map((tab) => {
-                  const active = statusFilter === tab.id;
-                  return (
-                    <button
-                      key={tab.id}
-                      type="button"
-                      aria-pressed={active}
-                      onClick={() => setStatusFilter(tab.id)}
-                      className={cn(
-                        'inline-flex items-center gap-1.5 rounded-full border px-3 py-1.5 text-xs font-medium transition-all',
-                        active
-                          ? 'border-primary bg-primary text-primary-foreground shadow-soft'
-                          : 'border-border bg-card text-foreground/80 hover:border-primary-soft-2 hover:bg-primary-soft/40 hover:text-foreground',
-                      )}
-                    >
-                      <span>{tab.label}</span>
-                      <span
-                        className={cn(
-                          'inline-flex h-4.5 min-w-4.5 items-center justify-center rounded-full px-1 text-2xs font-semibold tabular-nums',
-                          active
-                            ? 'bg-primary-foreground/20 text-primary-foreground'
-                            : 'bg-primary-soft text-primary-soft-foreground',
-                        )}
-                      >
-                        {tab.count}
-                      </span>
-                    </button>
-                  );
-                })}
-              </div>
-
-              {/* Search box */}
-              <div className="relative max-w-sm">
-                <Search className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-muted-foreground" aria-hidden />
-                <Input
-                  value={searchQuery}
-                  onChange={(e) => setSearchQuery(e.target.value)}
-                  placeholder={t('searchPlaceholder')}
-                  aria-label={t('searchPlaceholder')}
-                  className="pl-9 rounded-xl bg-card"
-                />
-              </div>
-
-              {filteredTemplates.length === 0 ? (
-                <Card className="rounded-2xl">
-                  <CardContent className="flex flex-col items-center justify-center py-10 text-center">
-                    <p className="text-sm text-muted-foreground">{t('noMatchingTemplates')}</p>
-                  </CardContent>
-                </Card>
-              ) : (
-                <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
-                  {filteredTemplates.map((template) => {
-                    const statusKey = template.status || 'DRAFT';
-                    const status = templateStatusConfig[statusKey];
-                    const hasMediaHeader =
-                      template.header_type === 'image' ||
-                      template.header_type === 'video' ||
-                      template.header_type === 'document';
-                    return (
-                      <article
-                        key={template.id}
-                        className="group flex flex-col overflow-hidden rounded-2xl border border-border bg-card shadow-card transition-all hover:border-primary-soft-2 hover:shadow-[0_8px_24px_-10px_rgb(99_85_235/0.18)]"
-                      >
-                        {/* Top WhatsApp bubble preview */}
-                        <div className="flex-1 bg-chat p-3.5">
-                          <div className="overflow-hidden rounded-xl border border-border/80 bg-card shadow-soft">
-                            {hasMediaHeader ? (
-                              <div className="flex h-16 items-center justify-center gap-1.5 border-b border-border/60 bg-muted/60 text-2xs font-semibold uppercase tracking-wider text-muted-foreground">
-                                <ImageIcon className="size-3.5" aria-hidden />
-                                {template.header_type}
-                              </div>
-                            ) : template.header_content ? (
-                              <p className="px-3 pt-2.5 text-xs font-semibold text-foreground line-clamp-1">
-                                {template.header_content}
-                              </p>
-                            ) : null}
-                            <p className="px-3 py-2.5 text-2sm leading-relaxed text-foreground whitespace-pre-wrap line-clamp-4">
-                              {template.body_text}
-                            </p>
-                            {template.footer_text ? (
-                              <p className="px-3 pb-2 text-2xs text-muted-foreground line-clamp-1">
-                                {template.footer_text}
-                              </p>
-                            ) : null}
-                            {template.buttons && template.buttons.length > 0 ? (
-                              <div className="divide-y divide-border/70 border-t border-border/70">
-                                {template.buttons.slice(0, 2).map((btn, i) => (
-                                  <p
-                                    key={i}
-                                    className="truncate px-3 py-1.5 text-center text-xs font-semibold text-primary"
-                                  >
-                                    {btn.text}
-                                  </p>
-                                ))}
-                              </div>
-                            ) : null}
-                          </div>
-                        </div>
-
-                        {/* Metadata & actions */}
-                        <div className="space-y-2.5 border-t border-border/70 p-3.5">
-                          <div className="flex items-start justify-between gap-2">
-                            <div className="min-w-0">
-                              <h3 className="truncate text-sm font-semibold text-foreground" title={template.name}>
-                                {template.name}
-                              </h3>
-                              <p className="mt-0.5 flex items-center gap-1.5 text-2xs text-muted-foreground">
-                                {template.language ? <span className="uppercase">{template.language}</span> : null}
-                                {template.quality_score ? (
-                                  <span
-                                    className={cn(
-                                      'font-semibold',
-                                      template.quality_score === 'GREEN'
-                                        ? 'text-status-good-text'
-                                        : template.quality_score === 'YELLOW'
-                                          ? 'text-status-warning'
-                                          : 'text-status-critical-text',
-                                    )}
-                                    title={t('qualityScoreTitle')}
-                                  >
-                                    · {template.quality_score}
-                                  </span>
-                                ) : null}
-                              </p>
-                            </div>
-                            <Badge className={cn('shrink-0 rounded-full border text-2xs font-semibold uppercase tracking-wide', status.classes)}>
-                              {status.label}
-                            </Badge>
-                          </div>
-
-                          {(template.rejection_reason || template.submission_error) ? (
-                            <div className="flex items-start gap-1.5 rounded-lg border border-status-critical/40 bg-status-critical-bg px-2.5 py-1.5 text-xs text-status-critical-text">
-                              <AlertCircle className="mt-0.5 size-3.5 shrink-0" />
-                              <span className="line-clamp-2">
-                                {template.rejection_reason || template.submission_error}
-                              </span>
-                            </div>
-                          ) : null}
-
-                          <div className="flex items-center justify-between gap-2 pt-0.5">
-                            <Badge
-                              className={cn(
-                                'rounded-md border text-2xs font-semibold',
-                                categoryColors[template.category] || '',
-                              )}
-                            >
-                              {categoryLabel(template.category)}
-                            </Badge>
-                            <div className="flex items-center gap-1">
-                              {statusKey === 'APPROVED' ? (
-                                <Button
-                                  variant="outline"
-                                  size="icon"
-                                  onClick={() => openEdit(template)}
-                                  title={t('editTitle')}
-                                  aria-label={t('editLabel')}
-                                  className="size-7 rounded-lg text-muted-foreground hover:border-primary-soft-2 hover:bg-primary-soft hover:text-primary"
-                                >
-                                  <Pencil className="size-3.5" />
-                                </Button>
-                              ) : null}
-                              {(statusKey === 'REJECTED' || statusKey === 'PAUSED') ? (
-                                <Button
-                                  variant="outline"
-                                  size="icon"
-                                  onClick={() => openEdit(template)}
-                                  title={t('resubmitTitle')}
-                                  aria-label={t('resubmitLabel')}
-                                  className="size-7 rounded-lg text-muted-foreground hover:border-primary-soft-2 hover:bg-primary-soft hover:text-primary"
-                                >
-                                  <RotateCcw className="size-3.5" />
-                                </Button>
-                              ) : null}
-                              <Button
-                                variant="outline"
-                                size="icon"
-                                onClick={() => setTemplateToDelete(template)}
-                                disabled={deletingId === template.id}
-                                aria-label={
-                                  template.meta_template_id
-                                    ? t('deleteMetaLocallyAria')
-                                    : t('deleteLocallyAria')
-                                }
-                                title={
-                                  template.meta_template_id
-                                    ? t('deleteMetaLocallyTitle')
-                                    : t('deleteLocallyTitle')
-                                }
-                                className="size-7 rounded-lg text-muted-foreground hover:border-status-critical/40 hover:bg-status-critical-bg hover:text-status-critical-text"
-                              >
-                                {deletingId === template.id ? (
-                                  <Loader2 className="size-3.5 animate-spin" />
-                                ) : (
-                                  <Trash2 className="size-3.5" />
-                                )}
-                              </Button>
-                            </div>
-                          </div>
-                        </div>
-                      </article>
-                    );
-                  })}
-                </div>
-              )}
+          <div className="flex flex-wrap items-center gap-x-6 gap-y-3">
+            <div className="flex w-full items-center gap-2.5 sm:w-auto">
+              <Search className="size-5 shrink-0 text-muted-foreground" aria-hidden />
+              <Input
+                value={searchQuery}
+                onChange={(e) => setSearchQuery(e.target.value)}
+                placeholder={t('searchPlaceholder')}
+                aria-label={t('searchPlaceholder')}
+                className="h-10 w-full bg-card sm:w-104"
+              />
             </div>
-          );
-        })()
+            <label className="flex cursor-pointer items-center gap-2.5 text-sm text-muted-foreground">
+              <Checkbox checked={grouped} onCheckedChange={(v) => setGrouped(v === true)} />
+              {t('groupTranslations')}
+            </label>
+            {selectedTemplates.length > 0 ? (
+              <div className="flex items-center gap-2 sm:ml-auto">
+                <span className="text-sm text-muted-foreground tabular-nums">
+                  {t('selectedCount', { count: selectedTemplates.length })}
+                </span>
+                <Button variant="ghost" size="sm" onClick={() => setSelected(new Set())}>
+                  {t('clearSelection')}
+                </Button>
+                <Button variant="destructive" size="sm" onClick={() => setTemplatesToDelete(selectedTemplates)}>
+                  <Trash2 aria-hidden />
+                  {t('deleteSelected')}
+                </Button>
+              </div>
+            ) : null}
+          </div>
+
+          {cards.length === 0 ? (
+            <EmptyState compact icon={FileText} title={t('noMatchingTemplates')} />
+          ) : (
+            <div className="grid items-start gap-5 md:grid-cols-2 xl:grid-cols-3">
+              {cards.map((group) => {
+                const template = group.find((tpl) => tpl.id === shownLanguage[group[0].name]) ?? group[0];
+                return (
+                  <TemplateCard
+                    key={grouped ? template.name : template.id}
+                    template={template}
+                    languages={group}
+                    onPickLanguage={(id) => setShownLanguage((prev) => ({ ...prev, [template.name]: id }))}
+                    businessName={businessName}
+                    selected={group.every((tpl) => selected.has(tpl.id))}
+                    onSelectedChange={(on) =>
+                      setSelected((prev) => {
+                        const next = new Set(prev);
+                        for (const tpl of group) {
+                          if (on) next.add(tpl.id);
+                          else next.delete(tpl.id);
+                        }
+                        return next;
+                      })
+                    }
+                    starred={starred.has(template.id)}
+                    onStar={() => toggleStar(template.id)}
+                    onEdit={() => openEdit(template)}
+                    onView={() => setViewing(template)}
+                    onDuplicate={() => openDuplicate(template)}
+                    onDelete={() => setTemplatesToDelete([template])}
+                    deleting={deletingIds.has(template.id)}
+                  />
+                );
+              })}
+            </div>
+          )}
+        </>
       )}
+
+      <Dialog open={viewing !== null} onOpenChange={(open) => !open && setViewing(null)}>
+        <DialogContent className="max-h-[95vh] overflow-y-auto sm:max-w-md">
+          <DialogHeader>
+            <DialogTitle>{viewing?.name}</DialogTitle>
+            <DialogDescription>{t('viewDesc')}</DialogDescription>
+          </DialogHeader>
+          {viewing ? <PhonePreview template={viewing} businessName={businessName} className="my-2" /> : null}
+        </DialogContent>
+      </Dialog>
 
       <Dialog
         open={dialogOpen}
@@ -1259,34 +1131,42 @@ export function TemplateManager() {
           separately so users understand a real Meta delete is happening,
           not just a local cleanup. */}
       <Dialog
-        open={templateToDelete !== null}
+        open={templatesToDelete.length > 0}
         onOpenChange={(open) => {
-          if (!open) setTemplateToDelete(null);
+          if (!open && deletingIds.size === 0) setTemplatesToDelete([]);
         }}
       >
         <DialogContent className="sm:max-w-sm">
           <DialogHeader>
-            <DialogTitle>{t('deleteDialogTitle')}</DialogTitle>
+            <DialogTitle>
+              {templatesToDelete.length > 1
+                ? t('deleteManyTitle', { count: templatesToDelete.length })
+                : t('deleteDialogTitle')}
+            </DialogTitle>
             <DialogDescription>
-              {templateToDelete?.meta_template_id
-                ? t('deleteMetaDesc', { name: templateToDelete.name })
-                : t('deleteLocalDesc', { name: templateToDelete?.name || '' })}
+              {templatesToDelete.length > 1
+                ? t('deleteManyDesc', {
+                    names: templatesToDelete.map((tpl) => `${tpl.name} (${tpl.language ?? 'en_US'})`).join(', '),
+                  })
+                : deleteTarget?.meta_template_id
+                  ? t('deleteMetaDesc', { name: deleteTarget.name })
+                  : t('deleteLocalDesc', { name: deleteTarget?.name || '' })}
             </DialogDescription>
           </DialogHeader>
           <DialogFooter>
             <Button
               variant="outline"
-              onClick={() => setTemplateToDelete(null)}
-              disabled={deletingId !== null}
+              onClick={() => setTemplatesToDelete([])}
+              disabled={deletingIds.size > 0}
             >
               {t('cancel')}
             </Button>
             <Button
               onClick={confirmDelete}
-              disabled={deletingId !== null}
+              disabled={deletingIds.size > 0}
               className="bg-status-critical hover:bg-destructive-solid/90 text-white"
             >
-              {deletingId !== null ? (
+              {deletingIds.size > 0 ? (
                 <>
                   <Loader2 className="size-4 animate-spin" />
                   {t('deleting')}

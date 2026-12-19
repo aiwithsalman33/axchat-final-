@@ -90,6 +90,7 @@
   --color-link: var(--link);
   --color-chart-grid: var(--chart-grid);
   --color-chat: var(--chat);
+  --color-column: var(--column);
   --color-accent-foreground: var(--accent-foreground);
   --color-accent: var(--accent);
   --color-muted-foreground: var(--muted-foreground);
@@ -211,6 +212,7 @@ html[data-mode="dark"] {
   --chart-5: #343a5c;
   --chart-grid: #24262d;
   --chat: #121318;
+  --column: #17171f;
 
   --status-good: #22c55e;
   --status-good-text: #4ade80;
@@ -284,6 +286,8 @@ html[data-mode="light"],
   --chart-5: #f1eeff;
   --chart-grid: #eeecf6;
   --chat: #f7f6fc;
+  /* Deals board columns. */
+  --column: #f1eff9;
 
   --status-good: #15803d;
   --status-good-text: #15803d;
@@ -383,7 +387,6 @@ html[data-theme="violet"],
 
   /* Shell metrics. */
   --rail-w: 16.5rem;
-  --topbar-h: 56px;
   --tabbar-h: 64px;
 }
 

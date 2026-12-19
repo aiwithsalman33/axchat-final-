@@ -43,8 +43,9 @@ describe("reply window", () => {
 });
 
 describe("tagChipStyle", () => {
-  it("tints from the tag colour and falls back to primary for junk", () => {
+  it("darkens the tag colour under white text and falls back to primary for junk", () => {
     expect(tagChipStyle("#16a34a").backgroundColor).toContain("#16a34a");
-    expect(tagChipStyle("javascript:alert(1)").color).toContain("#4f46e5");
+    expect(tagChipStyle("#16a34a").color).toBe("#ffffff");
+    expect(tagChipStyle("javascript:alert(1)").backgroundColor).toContain("#4f46e5");
   });
 });

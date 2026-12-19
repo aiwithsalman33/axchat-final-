@@ -2,7 +2,7 @@
 
 import { useMemo, useState } from "react";
 import type { Deal, PipelineStage } from "@/types";
-import { Info } from "lucide-react";
+import { Info, TrendingUp } from "lucide-react";
 import { StatTile } from "@/components/ui/stat-tile";
 import {
   Tooltip,
@@ -86,14 +86,16 @@ export function PipelineKpis({ deals }: { deals: Deal[] }) {
   ] as const;
   return (
     <TooltipProvider>
-      <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
+      <div className="grid grid-cols-2 gap-4 lg:grid-cols-4">
         {tiles.map(({ key, value }) => (
-          <StatTile
-            key={key}
-            label={t(key)}
-            info={<MetricInfo label={t(key)} tooltip={t(`${key}Tooltip`)} />}
-            value={value}
-          />
+          <div key={key} className="rounded-lg border border-border bg-card p-5 shadow-card">
+            <div className="flex items-center gap-1">
+              <p className="truncate text-sm text-muted-foreground">{t(key)}</p>
+              <MetricInfo label={t(key)} tooltip={t(`${key}Tooltip`)} />
+              <TrendingUp className="ml-auto size-5 shrink-0 text-muted-foreground" aria-hidden />
+            </div>
+            <p className="mt-2.5 truncate text-[1.625rem] leading-8 font-bold tracking-tight text-foreground tabular-nums">{value}</p>
+          </div>
         ))}
       </div>
     </TooltipProvider>

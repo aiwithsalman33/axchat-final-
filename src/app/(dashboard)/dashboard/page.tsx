@@ -2,13 +2,17 @@
 
 import { Suspense, useCallback, useEffect, useRef, useState } from 'react'
 import { useRouter, useSearchParams } from 'next/navigation'
+import { RefreshCw } from 'lucide-react'
 import { useTranslations } from 'next-intl'
 
 import { createClient } from '@/lib/data/client';
 import { useAuth } from '@/hooks/use-auth'
 import { useFeatures } from '@/hooks/use-features'
 import { useRealtime } from '@/hooks/use-realtime'
+import { PageHeader } from '@/components/layout/page-header'
 import { ErrorState } from '@/components/ui/error-state'
+import { IconButton } from '@/components/ui/icon-button'
+import { fetchHomeCounts, type HomeCounts } from '@/lib/dashboard/home'
 import { loadActivity } from '@/lib/dashboard/queries'
 import { cn } from '@/lib/utils'
 import type { ActivityItem } from '@/lib/dashboard/types'
@@ -25,17 +29,16 @@ import { ActivityFeed } from '@/components/dashboard/activity-feed'
 import { AnalyticsBarCard } from '@/components/dashboard/analytics-bar-card'
 import { AttentionRow } from '@/components/dashboard/attention-row'
 import { CampaignsCard } from '@/components/dashboard/campaigns-card'
-import { KpiRow } from '@/components/dashboard/kpi-row'
+import { ChatVolumeCard } from '@/components/dashboard/chat-volume-card'
+import { AiAgentCard, HomeTiles, SetupTeamCard, useTeamCardDismissed } from '@/components/dashboard/home-cards'
 import { LeadsCard } from '@/components/dashboard/leads-card'
-import { MessageVolumeCard } from '@/components/dashboard/message-volume-card'
 import { MetaHealthChip } from '@/components/dashboard/meta-health-chip'
-import { OverviewHeader } from '@/components/dashboard/overview-header'
 import { PipelineCard } from '@/components/dashboard/pipeline-card'
 import { ReplyQueueCard } from '@/components/dashboard/reply-queue-card'
 import { SetupBar, SetupChecklist } from '@/components/dashboard/setup-checklist'
 import { TeamCard } from '@/components/dashboard/team-card'
 import { QuickActionsCard } from '@/components/dashboard/quick-actions-card'
-import { WhatsAppHealthChip } from '@/components/dashboard/whatsapp-health-chip'
+import { WhatsAppBanner } from '@/components/dashboard/whatsapp-banner'
 
 const POLL_MS = 60_000
 const REALTIME_DEBOUNCE_MS = 2_000
@@ -53,13 +56,16 @@ function DashboardPageInner() {
   const router = useRouter()
   const searchParams = useSearchParams()
   const range = parseOverviewRange(searchParams.get('range'))
-  const { defaultCurrency, profile } = useAuth()
+  const { defaultCurrency, profile, canEditSettings } = useAuth()
   // Staff only see the cards of the features their workspace gave them.
   const { canSee } = useFeatures()
   const pipelineCards = canSee('leads') || canSee('deals') || canSee('broadcasts')
 
   const [overview, setOverview] = useState<DashboardOverview | null>(null)
+  const [counts, setCounts] = useState<HomeCounts | null>(null)
   const [failed, setFailed] = useState(false)
+  const [refreshing, setRefreshing] = useState(false)
+  const [teamDismissed, dismissTeam] = useTeamCardDismissed()
   const [activity, setActivity] = useState<ActivityItem[] | null>(null)
   const [activityLoading, setActivityLoading] = useState(true)
   const [now, setNow] = useState(() => Date.now())
@@ -68,7 +74,13 @@ function DashboardPageInner() {
 
   const refresh = useCallback((days: OverviewRange) => {
     const request = ++requestRef.current
-    loadOverview(createClient(), days, browserTimeZone())
+    // The tiles show a dash for a count that didn't load.
+    fetchHomeCounts()
+      .then((next) => {
+        if (request === requestRef.current) setCounts(next)
+      })
+      .catch((err) => console.error('[dashboard] counts failed:', err))
+    return loadOverview(createClient(), days, browserTimeZone())
       .then((data) => {
         if (request !== requestRef.current) return
         setOverview(data)
@@ -83,7 +95,7 @@ function DashboardPageInner() {
   }, [])
 
   useEffect(() => {
-    refresh(range)
+    void refresh(range)
   }, [range, refresh])
 
   useEffect(() => {
@@ -96,7 +108,7 @@ function DashboardPageInner() {
   useEffect(() => {
     const tick = window.setInterval(() => {
       setNow(Date.now())
-      if (document.visibilityState === 'visible') refresh(range)
+      if (document.visibilityState === 'visible') void refresh(range)
     }, POLL_MS)
     return () => window.clearInterval(tick)
   }, [range, refresh])
@@ -110,7 +122,7 @@ function DashboardPageInner() {
 
   const scheduleRefresh = useCallback(() => {
     if (debounceRef.current) window.clearTimeout(debounceRef.current)
-    debounceRef.current = window.setTimeout(() => refresh(range), REALTIME_DEBOUNCE_MS)
+    debounceRef.current = window.setTimeout(() => void refresh(range), REALTIME_DEBOUNCE_MS)
   }, [range, refresh])
 
   useRealtime({
@@ -137,57 +149,64 @@ function DashboardPageInner() {
 
   if (failed && !data) {
     return (
-      <ErrorState title={t('loadFailed')} onRetry={() => refresh(range)} />
+      <ErrorState title={t('loadFailed')} onRetry={() => void refresh(range)} />
     )
   }
 
-  // What needs acting on first, then message volume beside the connections
-  // and shortcuts, the headline figures, the breakdown beside the reply
-  // queue, and the pipeline and activity. First run (no conversations yet)
-  // shows the full checklist instead of an empty dashboard.
+  // The WhatsApp banner, the line chart beside the AI and team cards, and
+  // the four headline tiles; then what needs acting on, the bar chart beside
+  // the reply queue, and the pipeline and activity. First run (no
+  // conversations yet) shows the setup checklist instead of empty cards.
   const firstRun = data ? needsSetup(data.setup) : false
+  const firstName = profile?.full_name?.trim().split(/\s+/)[0]
+  const teamCard = canEditSettings && !teamDismissed
+  const sideCards = canSee('agents') || teamCard
   return (
     <div className="space-y-6">
-      <OverviewHeader
-        data={data}
-        now={now}
-        range={range}
-        onRangeChange={handleRangeChange}
-        name={profile?.full_name?.trim().split(/\s+/)[0]}
+      <PageHeader
+        description={firstName ? t('home.subtitle', { name: firstName }) : t('home.subtitleNoName')}
+        actions={
+          <IconButton
+            label={t('home.refresh')}
+            title={t('home.refresh')}
+            icon={<RefreshCw className={cn(refreshing && 'animate-spin')} />}
+            disabled={refreshing}
+            onClick={() => {
+              setRefreshing(true)
+              void refresh(range).finally(() => setRefreshing(false))
+            }}
+          />
+        }
       />
 
-      {firstRun ? null : <AttentionRow data={data} now={now} />}
+      <WhatsAppBanner />
+
+      {canSee('inbox') || sideCards ? (
+        <div className={cn('grid grid-cols-1 gap-5', canSee('inbox') && sideCards && 'lg:grid-cols-2')}>
+          {canSee('inbox') ? <ChatVolumeCard data={data} range={range} onRangeChange={handleRangeChange} /> : null}
+          {sideCards ? (
+            <div className="flex min-w-0 flex-col gap-5">
+              {canSee('agents') ? <AiAgentCard counts={counts} /> : null}
+              {teamCard ? (
+                <SetupTeamCard memberCount={data?.setup.memberCount ?? null} onDismiss={dismissTeam} />
+              ) : canSee('agents') ? (
+                <QuickActionsCard />
+              ) : null}
+            </div>
+          ) : null}
+        </div>
+      ) : null}
+
+      <HomeTiles data={data} counts={counts} currency={defaultCurrency} />
 
       {data && firstRun ? (
-        <>
-          <div className="grid grid-cols-1 gap-4 empty:hidden lg:grid-cols-2">
-            <WhatsAppHealthChip />
-            <MetaHealthChip />
-          </div>
-          <SetupChecklist setup={data.setup} />
-        </>
+        <SetupChecklist setup={data.setup} />
       ) : (
         <>
+          <AttentionRow data={data} now={now} />
           {data ? <SetupBar setup={data.setup} /> : null}
 
-          {/* The line chart beside the connections and shortcuts. */}
-          <section
-            aria-label={t('sections.conversations.title')}
-            className={cn(
-              'grid grid-cols-1 gap-5',
-              canSee('inbox') && 'xl:grid-cols-[minmax(0,1.6fr)_minmax(0,1fr)]',
-            )}
-          >
-            {canSee('inbox') ? <MessageVolumeCard data={data} /> : null}
-            <div className="flex min-w-0 flex-col gap-5">
-              <WhatsAppHealthChip />
-              <MetaHealthChip />
-              <QuickActionsCard />
-            </div>
-          </section>
-
           <section aria-label={t('sections.performance.title')} className="space-y-5">
-            <KpiRow data={data} currency={defaultCurrency} />
             {/* The bar chart beside who is waiting. */}
             <div
               className={cn(
@@ -195,7 +214,7 @@ function DashboardPageInner() {
                 canSee('inbox') && 'xl:grid-cols-[minmax(0,1.6fr)_minmax(0,1fr)]',
               )}
             >
-              <AnalyticsBarCard data={data} currency={defaultCurrency} />
+              <AnalyticsBarCard data={data} currency={defaultCurrency} range={range} onRangeChange={handleRangeChange} />
               {canSee('inbox') ? <ReplyQueueCard data={data} now={now} /> : null}
             </div>
             {showTeam ? <TeamCard data={data} now={now} /> : null}
@@ -214,7 +233,13 @@ function DashboardPageInner() {
             </section>
           ) : null}
 
-          <ActivityFeed items={activity} loading={activityLoading} />
+          <div className="grid grid-cols-1 gap-5 xl:grid-cols-[minmax(0,1.6fr)_minmax(0,1fr)]">
+            <ActivityFeed items={activity} loading={activityLoading} />
+            <div className="flex min-w-0 flex-col gap-5">
+              <MetaHealthChip />
+              {teamCard ? <QuickActionsCard /> : null}
+            </div>
+          </div>
         </>
       )}
     </div>

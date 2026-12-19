@@ -142,7 +142,7 @@
         "welcomeNoName": "Welcome back"
       },
       "health": {
-        "title": "WhatsApp number health",
+        "title": "WhatsApp connected",
         "quality": {
           "GREEN": "Quality: high",
           "YELLOW": "Quality: medium",
@@ -152,7 +152,11 @@
         "perDay": "{count}/day",
         "unlimited": "No daily limit",
         "disconnected": "WhatsApp not connected",
-        "unavailable": "Couldn't check your number"
+        "unavailable": "Couldn't check your number",
+        "setupTitle": "Setup WhatsApp",
+        "setupBody": "Connect your WhatsApp Business API to start receiving chats and running campaigns",
+        "setupAction": "Setup WhatsApp",
+        "manage": "Manage"
       },
       "attention": {
         "title": "Needs attention",
@@ -196,29 +200,11 @@
         "targetMax": "{minutes} min"
       },
       "volume": {
-        "title": "Message volume",
-        "description": "Incoming and outgoing messages",
-        "hoursDescription": "Average incoming messages by hour of day",
-        "byDay": "By day",
-        "byHour": "By hour",
-        "busiestHours": "Busiest hours",
-        "incoming": "Incoming",
-        "outgoing": "Outgoing",
-        "averageIncoming": "Average incoming",
-        "perDay": "Incoming per day",
-        "perHour": "Incoming per hour",
-        "busiestDay": "Busiest day",
-        "busiestHour": "Busiest hour",
-        "peakHour": "Busiest hour",
-        "secondPeak": "Second busiest",
-        "none": "—",
+        "title": "Chat Volume",
+        "incoming": "Inbound messages",
+        "outgoing": "Outbound messages",
         "empty": "No messages in this period",
-        "emptyHint": "Messages show up here as customers write to you.",
-        "chartLine": "Line",
-        "chartBar": "Bar",
-        "filterAll": "All",
-        "filterIncoming": "Incoming",
-        "filterOutgoing": "Outgoing"
+        "emptyHint": "Messages show up here as customers write to you."
       },
       "queue": {
         "title": "Reply queue",
@@ -406,15 +392,46 @@
         "empty": "No chart data for this view yet.",
         "viewLabel": "Breakdown",
         "avgIncoming": "Average incoming messages"
+      },
+      "home": {
+        "subtitle": "Welcome back, {name}",
+        "subtitleNoName": "Welcome back",
+        "refresh": "Refresh",
+        "aiTitle": "AI Agent & Knowledge",
+        "aiDocs": "{count, plural, =0 {No docs indexed yet} =1 {1 doc indexed, ready to reply} other {# docs indexed, ready to reply}}",
+        "aiAction": "Open AI Studio",
+        "teamTitle": "Setup Team",
+        "teamBody": "Invite agents and set feature permissions",
+        "teamMembers": "{count, plural, =1 {1 member} other {# members}}. Invite agents and set feature permissions",
+        "teamAction": "Add User",
+        "dismiss": "Dismiss",
+        "tilesLabel": "Key figures",
+        "openChats": "Open Chats",
+        "unassigned": "+{count} unassigned",
+        "allAssigned": "All assigned",
+        "newLeads": "New Leads (7d)",
+        "metaShare": "{percent}% Meta Ads",
+        "noLeads": "No leads yet",
+        "pipelineValue": "Pipeline Value",
+        "won": "{count} won",
+        "medianReply": "Median Reply",
+        "minutesSeconds": "{minutes}m {seconds}s",
+        "withinSla": "Within SLA",
+        "overSla": "Over the {minutes} min target",
+        "noReplies": "No replies yet",
+        "none": "—",
+        "rangeOption": "{days, plural, =1 {Today} other {Last # days}}",
+        "rangeLabel": "Period for the charts"
       }
     }
   },
   "Inbox": {
     "page": {
-      "whatsappNotConnected": "WhatsApp® is not connected. Go to Settings to connect your account."
+      "whatsappNotConnected": "WhatsApp® is not connected. Go to Settings to connect your account.",
+      "inboxFallback": "WhatsApp inbox"
     },
     "conversationList": {
-      "searchPlaceholder": "Search conversations...",
+      "searchPlaceholder": "Search by name or phone…",
       "filterAll": "All",
       "filterUnread": "Unread",
       "filterWaiting": "Waiting for reply",
@@ -430,11 +447,9 @@
       "noConversations": "No conversations found",
       "noMessagesYet": "No messages yet",
       "unknown": "Unknown",
-      "tabWaiting": "Waiting",
       "tabsLabel": "Conversation views",
       "filters": "Filters",
       "filtersWithCount": "Filters, {count} active",
-      "status": "Status",
       "windowHours": "Window {hours}h",
       "windowMinutes": "Window {minutes}m",
       "unassignedChip": "Unassigned",
@@ -446,7 +461,13 @@
       "emptyDesc": "New WhatsApp messages land here.",
       "noMatchesDesc": "Try another view or clear the filters.",
       "unreadCount": "{count} unread",
-      "closeSearch": "Close search"
+      "closeSearch": "Close search",
+      "inbox": "Inbox",
+      "contactCount": "{shown} of {total} contacts",
+      "newChat": "New chat",
+      "showInboxes": "Show inboxes",
+      "filterLabel": "Filter",
+      "filterPlaceholder": "Filter chats"
     },
     "messageThread": {
       "backToConversations": "Back to conversations",
@@ -470,8 +491,7 @@
       "me": " (me)",
       "noMessagesYet": "No messages yet",
       "sendTemplateHint": "Send a template to start the conversation",
-      "selectConversation": "Select a conversation",
-      "selectConversationHint": "Choose a conversation from the left to start messaging",
+      "selectConversation": "Select a contact to view chat",
       "today": "Today",
       "yesterday": "Yesterday",
       "customer": "Customer",
@@ -662,6 +682,22 @@
       "resumed": "AI resumed.",
       "updateError": "Couldn’t update the AI assistant.",
       "networkError": "Couldn’t reach the server."
+    },
+    "inboxes": {
+      "title": "Inboxes",
+      "collapse": "Hide inboxes",
+      "search": "Search inboxes…",
+      "noNumber": "WhatsApp",
+      "unread": "{count} unread chats",
+      "noMatch": "No inbox matches your search."
+    },
+    "newChat": {
+      "title": "New chat",
+      "description": "Choose who you want to message.",
+      "search": "Search contacts…",
+      "needsTemplate": "No chat yet. Start with a template.",
+      "empty": "No contacts found",
+      "loadFailed": "Couldn't load contacts"
     }
   },
   "Contacts": {
@@ -936,9 +972,7 @@
         "won": "Won"
       },
       "pipelinesLabel": "Pipelines",
-      "pipelineChip": "Pipeline",
       "stageSettings": "Stage settings",
-      "dealShort": "Deal",
       "export": "Export",
       "filters": {
         "label": "Show deals",
@@ -948,7 +982,8 @@
         "form": "Form",
         "anyForm": "All forms",
         "search": "Search deals",
-        "metaLeads": "Meta leads"
+        "metaLeads": "Meta leads",
+        "clear": "Clear filters"
       },
       "formLeads": {
         "importButton": "{count, plural, one {Add # lead} other {Add # leads}}",
@@ -962,7 +997,9 @@
         "board": "Board",
         "list": "List",
         "analytics": "Analytics"
-      }
+      },
+      "filterButton": "Filter",
+      "newDeal": "New deal"
     },
     "board": {
       "dropDealHere": "Drop a deal here",
@@ -975,7 +1012,8 @@
       "dropToWin": "Drop a deal here to mark it won",
       "dropToLose": "Drop a deal here to mark it lost",
       "viewAllClosed": "View all ({count})",
-      "showRecent": "Show last {days} days"
+      "showRecent": "Show last {days} days",
+      "addDealTo": "Add deal to {stage}"
     },
     "list": {
       "all": "All",
@@ -1002,11 +1040,12 @@
       "won": "Won",
       "lost": "Lost",
       "closedWon": "Closed",
-      "fromForm": "Website form",
-      "fromMeta": "Meta lead",
+      "fromForm": "Web Form",
+      "fromMeta": "Meta Ad",
       "closedAgo": "Closed {when}",
       "lostAgo": "Lost {when}",
-      "closes": "Closes {date}"
+      "closes": "Closes {date}",
+      "idle": "Idle {days}d"
     },
     "form": {
       "editDeal": "Edit deal",
@@ -1210,20 +1249,21 @@
   "Broadcasts": {
     "page": {
       "title": "Broadcasts",
-      "subtitle": "Send bulk messages to your contacts using approved templates.",
+      "subtitle": "Manage your broadcast campaigns and drafts",
       "newBroadcast": "New broadcast",
       "noBroadcastsYet": "No broadcasts yet",
       "createFirst": "Create your first broadcast to reach your contacts at scale.",
       "table": {
-        "name": "Name",
+        "name": "Broadcast",
         "template": "Template",
         "recipients": "Recipients",
-        "delivery": "Delivery",
+        "delivery": "Delivered",
         "read": "Read",
         "status": "Status",
         "date": "Date",
         "lastActivity": "Last activity",
-        "actions": "Actions"
+        "actions": "Actions",
+        "from": "From"
       },
       "errorLoad": "Failed to load broadcasts",
       "broadcastInProgress": "Broadcast in progress",
@@ -1238,8 +1278,12 @@
       "delete": "Delete",
       "cancel": "Cancel",
       "deleteFailed": "Couldn’t delete the broadcast.",
-      "deleted": "Broadcast deleted",
-      "createdOn": "Created {date}"
+      "selectAll": "Select all broadcasts",
+      "selectLabel": "Select {name}",
+      "selectedCount": "{count} selected",
+      "clearSelection": "Clear",
+      "deleteManyTitle": "Delete {count} broadcasts?",
+      "deletedCount": "{count, plural, =1 {Broadcast deleted} other {# broadcasts deleted}}"
     },
     "status": {
       "draft": "Draft",
@@ -1257,19 +1301,13 @@
     "detail": {
       "backToBroadcasts": "Back to Broadcasts",
       "notFound": "Broadcast not found",
-      "template": "Template: {name}",
-      "createdAt": "Created {date}",
       "deletePrompt": "Delete this broadcast?",
       "cancel": "Cancel",
-      "confirm": "Confirm",
       "deleting": "Deleting…",
       "delete": "Delete",
       "cannotDeleteSending": "Cannot delete while a broadcast is actively sending",
       "deleteHover": "Delete this broadcast",
       "funnel": "Funnel",
-      "recipientsHeader": "Recipients ({filtered} of {total})",
-      "recipientsHeaderAll": "Recipients ({total})",
-      "allStatuses": "All statuses",
       "exportCsv": "Export CSV",
       "noRecipients": "No recipients found.",
       "noRecipientsFilter": "No recipients match this filter.",
@@ -1280,7 +1318,8 @@
         "sent": "Sent",
         "delivered": "Delivered",
         "read": "Read",
-        "error": "Error"
+        "error": "Error",
+        "details": "Details"
       },
       "stats": {
         "totalRecipients": "Total recipients",
@@ -1295,7 +1334,7 @@
       "resumeStalledTitle": "This campaign stopped part-way",
       "resumeStalledHint": "{count} recipients were never sent — the browser tab running this campaign was closed before it finished. Resuming completes it from the server.",
       "resumePending": "Resume sending ({count})",
-      "retryFailed": "Retry failed ({count})",
+      "retryFailed": "Retry all failed ({count})",
       "toastResumeStarted": "Sending {count} recipients in the background.",
       "toastResumeStartedCapped": "Sending {count} recipients in the background. {remaining} more will need another run.",
       "toastResumeFailed": "Could not resume: {error}",
@@ -1303,12 +1342,33 @@
       "unknownContact": "Unknown",
       "detailsTitle": "Broadcast Details",
       "templatePreview": "Template preview",
-      "fromLabel": "Channel",
+      "fromLabel": "From",
       "templateLabel": "Template",
       "recipientsLabel": "Recipients",
       "createdLabel": "Created",
       "viewFailed": "View failed",
-      "lastActivityLabel": "Last activity"
+      "lastActivityLabel": "Last activity",
+      "back": "Back",
+      "created": "Created {date}",
+      "repeat": "Repeat Broadcast",
+      "repeatNotSending": "Wait until it finishes sending",
+      "startedLabel": "Campaign started",
+      "completedLabel": "Campaign completed",
+      "notStarted": "Not sent yet",
+      "inProgress": "{count, plural, =1 {1 recipient left} other {# recipients left}}",
+      "duration": "Duration {time}",
+      "contacts": "{count, plural, =1 {1 contact} other {# contacts}}",
+      "activityLog": "Activity Log",
+      "entries": "{count, plural, =1 {1 entry} other {# entries}}",
+      "log": {
+        "action": "Action",
+        "sentTo": "Sent to",
+        "status": "Status",
+        "sentAt": "Sent at",
+        "broadcast": "Broadcast"
+      },
+      "recipientsTitle": "Recipients",
+      "filterLabel": "Filter recipients"
     },
     "new": {
       "title": "New broadcast",
@@ -1327,7 +1387,11 @@
       "broadcastFailed": "Broadcast failed",
       "toastSendTakenOver": "Another delivery took over this broadcast, so this tab stopped sending. Open the broadcast to follow its progress.",
       "toastSendInterrupted": "Sending stopped because the connection to the server dropped. Open the broadcast and select Resume sending to reach the remaining recipients. The button appears within 5 minutes.",
-      "backToBroadcasts": "Back to broadcasts"
+      "backToBroadcasts": "Back to broadcasts",
+      "repeatName": "{name} (repeat)",
+      "toastRepeatFailed": "Couldn’t load that broadcast.",
+      "toastRepeatTemplate": "“{name}” is no longer an approved template. Choose another one.",
+      "toastRepeatAudience": "The audience wasn’t saved with that broadcast. Choose who receives this one."
     },
     "wizard": {
       "next": "Next",
@@ -1532,7 +1596,7 @@
         "update_contact_field": "Update contact field",
         "create_deal": "Create deal",
         "wait": "Wait",
-        "condition": "Condition (If/Else)",
+        "condition": "If / Else condition",
         "send_webhook": "Send webhook",
         "close_conversation": "Close conversation",
         "assign_owner": "Assign Owner (lead & contact)"
@@ -1579,7 +1643,6 @@
           "hint": "Someone submits one of your website forms"
         }
       },
-      "trigger": "Trigger",
       "triggerType": "Trigger type",
       "keywords": "Keywords",
       "keywordsHint": "Comma-separated list (e.g. hello, help, buy)",
@@ -1589,9 +1652,6 @@
       "schedule": "Schedule",
       "scheduleHint": "Cron expression (e.g. 0 9 * * 1-5)",
       "schedulePlaceholder": "Cron expression or HH:mm",
-      "active": "Active",
-      "activeAria": "Active",
-      "save": "Save",
       "saveDraft": "Save draft",
       "untitled": "Untitled automation",
       "backToAutomations": "Back to automations",
@@ -1637,16 +1697,10 @@
         "unknown": "{name} ({lang}) — not in approved list",
         "unknownLang": "unknown"
       },
-      "branches": {
-        "yes": "Yes",
-        "no": "No"
-      },
+      "branches": {},
       "addStep": "Add step",
       "moveUp": "Move up",
       "moveDown": "Move down",
-      "kindCondition": "Condition",
-      "kindWait": "Wait",
-      "kindAction": "Action",
       "delete": "Delete",
       "config": {
         "messageText": "Message text",
@@ -1797,7 +1851,12 @@
         "noLeadsWarning": "{forms}: doesn’t create leads, so WhatsApp messages are skipped. Turn on “Create a lead” in the form’s settings.",
         "noConsentWarning": "{forms}: no WhatsApp opt-in box, so everyone is skipped while consent is required. Add a consent question and tick “This is the WhatsApp opt-in”.",
         "consentHint": "Only message people who ticked the form’s WhatsApp opt-in box."
-      }
+      },
+      "automations": "Automations",
+      "rename": "Rename automation",
+      "draft": "Draft",
+      "viewLogs": "Run history",
+      "numbered": "{step}. {name}"
     }
   },
   "Flows": {
@@ -1967,7 +2026,7 @@
           "blurb": "Sends a WhatsApp text message"
         },
         "send_buttons": {
-          "label": "Send buttons",
+          "label": "Send reply buttons",
           "blurb": "Sends quick-reply buttons"
         },
         "send_list": {
@@ -1983,7 +2042,7 @@
           "blurb": "Asks a question, saves the reply"
         },
         "condition": {
-          "label": "If / else",
+          "label": "If / Else condition",
           "blurb": "Branches on a rule"
         },
         "set_tag": {
@@ -2008,10 +2067,25 @@
       "stepNeedsWork": "Needs attention",
       "branchYes": "Yes",
       "branchElse": "Else",
-      "numberedStep": "{step}. {name}"
+      "numberedStep": "{step}. {name}",
+      "tabSetup": "Setup",
+      "tabTest": "Test",
+      "tabHistory": "Run history",
+      "sampleOutput": "Sample output",
+      "validated": "Validated",
+      "testStep": "Test step",
+      "stepMenu": "Step actions",
+      "noStepRuns": "No runs have reached this step yet.",
+      "allRuns": "View all runs",
+      "startKeyword": "Keyword trigger",
+      "startManual": "Manual start",
+      "startFirstMessage": "First message trigger",
+      "zoom": "Zoom",
+      "zoomIn": "Zoom in",
+      "zoomOut": "Zoom out",
+      "zoomFit": "Fit"
     },
     "validation": {
-      "noIssues": "No issues. Ready to activate.",
       "summary": "{errorCount} {errorCount, plural, =1 {error} other {errors}}, {warningCount} {warningCount, plural, =1 {warning} other {warnings}}",
       "jumpToNode": "Jump to node {key}"
     },
@@ -2052,16 +2126,49 @@
     "header": {
       "backToFlows": "Back to Flows",
       "namePlaceholder": "Flow name",
-      "unsavedHint": "Unsaved changes — hit Save to persist",
-      "edited": "Edited",
+      "unsavedHint": "These changes are not saved yet",
+      "edited": "Unsaved changes",
       "runs": "Runs",
       "delete": "Delete",
-      "pause": "Pause",
-      "activate": "Activate",
-      "fixIssues": "Fix the issues below before activating",
-      "save": "Save",
+      "fixIssues": "Fix the issues below before publishing",
       "descriptionPlaceholder": "Add a short description (internal — customers don't see this)",
-      "descriptionLabel": "Flow description"
+      "descriptionLabel": "Flow description",
+      "flows": "Flows",
+      "rename": "Rename flow",
+      "published": "Published",
+      "publish": "Publish",
+      "unpublish": "Unpublish",
+      "testFlow": "Test flow",
+      "saveDraft": "Save draft",
+      "more": "More actions",
+      "upToDate": "All changes are published"
+    },
+    "test": {
+      "title": "Test flow",
+      "hint": "A pretend chat with your latest changes. Nothing is sent to WhatsApp.",
+      "close": "Close test",
+      "restart": "Restart",
+      "answer": "Type an answer…",
+      "send": "Send answer",
+      "tapOption": "Tap an option to continue",
+      "finished": "The test has finished",
+      "emptyMessage": "This message has no text yet",
+      "media": {
+        "image": "Image",
+        "video": "Video",
+        "document": "Document",
+        "missing": "No file uploaded yet"
+      },
+      "note": {
+        "yes": "Condition met: Yes",
+        "else": "Condition not met: Else",
+        "tag_added": "Tag added",
+        "tag_removed": "Tag removed",
+        "handoff": "Handed off to an agent",
+        "end": "Flow ended",
+        "dead_end": "Stops here: no next step is connected",
+        "loop": "Stopped: these steps repeat without waiting for a reply"
+      }
     }
   },
   "Settings": {
@@ -2232,15 +2339,15 @@
     },
     "templates": {
       "title": "Message templates",
-      "description": "Create templates and submit them to Meta for approval. Use \"Sync from Meta\" to pull templates approved elsewhere.",
-      "syncFromMeta": "Sync from Meta",
+      "description": "Create and manage WhatsApp message templates.",
+      "syncFromMeta": "Refresh All from Meta",
       "qualityScoreTitle": "Meta quality score",
       "headerTextLabel": "Header text",
       "editFailedHttp": "Edit failed (HTTP {status})",
       "submitFailedHttp": "Submit failed (HTTP {status})",
       "syncing": "Syncing…",
       "syncTitle": "Pull approved templates from your Meta WhatsApp Business Account",
-      "newTemplate": "New template",
+      "newTemplate": "Add Template",
       "noTemplates": "No templates yet.",
       "createFirst": "Create your first message template to get started.",
       "editTitle": "Editing triggers Meta re-review — status flips to PENDING.",
@@ -2354,7 +2461,32 @@
       "statusRejected": "Rejected",
       "statusPaused": "Paused",
       "statusDisabled": "Disabled",
-      "noMatchingTemplates": "No templates match your filter."
+      "noMatchingTemplates": "No templates match your filter.",
+      "filterLabel": "Filter templates",
+      "starred": "Starred",
+      "groupTranslations": "Group translations",
+      "selectedCount": "{count} selected",
+      "clearSelection": "Clear",
+      "deleteSelected": "Delete",
+      "deleteManyTitle": "Delete {count} templates?",
+      "deleteManyDesc": "These are removed here and from your WhatsApp Business Account. This can’t be undone: {names}",
+      "toastDeleteManySuccess": "{count} templates deleted",
+      "selectLabel": "Select {name}",
+      "starLabel": "Star {name}",
+      "viewLabel": "Preview on a phone",
+      "viewDesc": "How customers see this message.",
+      "duplicateLabel": "Duplicate as a new template",
+      "editUnavailable": "Only approved, rejected or paused templates can be edited",
+      "mediaHeader": {
+        "image": "Image header",
+        "video": "Video header",
+        "document": "Document header"
+      },
+      "phone": {
+        "business": "Your Business",
+        "online": "online",
+        "today": "Today"
+      }
     },
     "roles": {
       "admin": "Admin",
@@ -2988,6 +3120,15 @@
           "resolved": "Resolved"
         }
       }
+    },
+    "segments": {
+      "overview": "Overview",
+      "integrations": "Integrations",
+      "account": "Account",
+      "team": "Team manager",
+      "workspace": "Workspace",
+      "developer": "Developer",
+      "help": "Support"
     }
   },
   "SignupPage": {
@@ -4239,39 +4380,40 @@
   "Shell": {
     "nav": {
       "home": "Home",
-      "inbox": "Inbox",
+      "inbox": "Chats",
       "contacts": "Contacts",
       "deals": "Deals",
-      "broadcasts": "Broadcasts",
+      "broadcasts": "Campaigns",
       "automate": "Automate",
       "flows": "Flows",
       "aiAgent": "AI Agent",
       "settings": "Settings",
       "notifications": "Alerts",
       "more": "More",
-      "ads": "Ads",
+      "ads": "Ad reports",
       "leads": "Leads",
-      "forms": "Forms"
-    },
-    "navGroup": {
-      "crm": "CRM",
-      "marketing": "Marketing",
-      "automation": "Automation"
+      "forms": "Forms",
+      "templates": "Templates",
+      "support": "Support",
+      "developer": "Developer"
     },
     "title": {
       "home": "Dashboard",
-      "inbox": "Inbox",
+      "inbox": "Chats",
       "contacts": "Contacts",
       "deals": "Deals",
-      "broadcasts": "Broadcasts",
-      "automations": "Automations",
+      "broadcasts": "Campaigns",
+      "automations": "Automation",
       "flows": "Flows",
       "aiAgent": "AI Agent",
       "notifications": "Notifications",
       "settings": "Settings",
-      "ads": "Ads",
+      "ads": "Ad reports",
       "leads": "Leads",
-      "forms": "Forms"
+      "forms": "Forms",
+      "templates": "Message Templates",
+      "support": "Support",
+      "developer": "Developer Tools"
     },
     "primaryNav": "Main",
     "mobileNav": "Main (mobile)",
@@ -4292,7 +4434,8 @@
       "hintOpen": "Enter to open",
       "hintClose": "Esc to close",
       "untitledChat": "Conversation",
-      "placeholderShort": "Search chats, contacts, deals"
+      "placeholderShort": "Search chats, contacts, deals",
+      "create": "Create"
     },
     "new": {
       "button": "New",
@@ -4319,9 +4462,9 @@
     },
     "profile": {
       "menu": "Your account",
-      "workspace": "Workspace"
+      "workspace": "Workspace",
+      "view": "View Profile"
     },
-    "collapse": "Collapse",
     "collapseSidebar": "Collapse sidebar",
     "expandSidebar": "Expand sidebar",
     "noAccess": {
@@ -4331,12 +4474,18 @@
     },
     "workspaceCard": {
       "change": "Change",
-      "changeLabel": "Change workspace logo and theme"
+      "changeLabel": "Change workspace logo and theme",
+      "team": "Team: <b>{name}</b>"
     },
     "madeBy": {
       "text": "Built with <heart></heart> by <brand>Axxeler</brand>",
       "love": "love"
-    }
+    },
+    "heading": {
+      "deals": "Deals Pipeline",
+      "broadcasts": "Broadcast Messages"
+    },
+    "secondaryNav": "Tools"
   },
   "Ads": {
     "subtitle": "Spend, leads and cost per lead from your Meta ads.",
@@ -5868,5 +6017,9 @@
       "label": "AI agent",
       "hint": "AI replies and knowledge"
     }
+  },
+  "Days": {
+    "today": "Today",
+    "yesterday": "Yesterday"
   }
 }

@@ -23,7 +23,17 @@ import {
 } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { Download, FileInput, GitBranch, Loader2, Plus, Search, Settings } from "lucide-react";
+import { ChevronDown, Download, FileInput, Filter, GitBranch, Loader2, Plus, Search, Settings } from "lucide-react";
+import { PageHeader } from "@/components/layout/page-header";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuRadioGroup,
+  DropdownMenuRadioItem,
+  DropdownMenuSeparator,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu";
 import { SegmentedControl } from "@/components/ui/segmented-control";
 import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { EmptyState } from "@/components/ui/empty-state";
@@ -120,6 +130,7 @@ export default function PipelinesPage() {
   const [sourceFilter, setSourceFilter] = useState<"all" | DealSourceFilter>("all");
   const [formFilter, setFormFilter] = useState("");
   const [search, setSearch] = useState("");
+  const [filtersOpen, setFiltersOpen] = useState(false);
   const [exportOpen, setExportOpen] = useState(false);
   // Board or list, remembered in this browser. The first render is always
   // the loading skeleton, so reading it here can't mismatch on hydration.
@@ -408,15 +419,15 @@ export default function PipelinesPage() {
     toast.success(t("toastPipelineCreated"));
   }
 
+  // Counted on the Filter button, so a hidden filter is never a surprise.
+  const formApplies = sourceFilter === "all" || sourceFilter === "form";
+  const activeFilters = [sourceFilter !== "all", formApplies && formFilter !== "", search.trim() !== ""].filter(Boolean).length;
   const selectedPipeline = pipelines.find((p) => p.id === selectedPipelineId);
 
   if (loading) {
     return (
       <div className="space-y-6">
-        <div className="flex items-center justify-between">
-          <div className="h-8 w-48 animate-pulse rounded-sm bg-muted" />
-          <div className="h-9 w-28 animate-pulse rounded-lg bg-muted" />
-        </div>
+        <div className="h-9 w-64 animate-pulse rounded-lg bg-muted" />
         <div className="flex gap-3">
           {[1, 2, 3, 4, 5].map((i) => (
             <div key={i} className="h-96 w-72 animate-pulse rounded-xl bg-card-2" />
@@ -427,7 +438,7 @@ export default function PipelinesPage() {
   }
 
   return (
-    <div className="space-y-4">
+    <div className="space-y-5">
       {/* Deep links: "+ New → Deal" (?new=1) and search results
           (?pipeline=<id>&deal=<id>). */}
       <Suspense fallback={null}>
@@ -447,51 +458,39 @@ export default function PipelinesPage() {
           }}
         />
       </Suspense>
-      {/* Header (docs/design/deals.png): pipeline chips and "+ Pipeline"
-          on the left; Stage settings and "+ Deal" on the right. */}
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <div className="-mx-1 flex min-w-0 flex-1 items-center gap-1.5 overflow-x-auto px-1 py-0.5 [scrollbar-width:none]">
-          {pipelines.length > 0 ? (
-            <SegmentedControl
-              variant="chips"
-              aria-label={t("pipelinesLabel")}
-              value={selectedPipelineId}
-              onValueChange={setSelectedPipelineId}
-              options={pipelines.map((p) => ({ value: p.id, label: p.name }))}
-              className="shrink-0"
-            />
-          ) : null}
-          <GatedButton
-            variant="soft"
-            size="sm"
-            canAct={canEditSettings}
-            gateReason={tGate("reasons.createPipelines")}
-            onClick={() => setNewPipelineOpen(true)}
-            className="shrink-0"
-          >
-            <Plus aria-hidden />
-            {t("pipelineChip")}
-          </GatedButton>
-        </div>
-
-        <div className="flex items-center gap-2">
-          {selectedPipeline ? (
-            <Button variant="outline" onClick={() => setSettingsOpen(true)}>
-              <Settings aria-hidden />
-              {t("stageSettings")}
-            </Button>
-          ) : null}
-          <GatedButton
-            canAct={canCreateDeals}
-            gateReason={tGate("reasons.createDeals")}
-            disabled={!selectedPipelineId || stages.length === 0}
-            onClick={() => handleAddDeal()}
-          >
-            <Plus aria-hidden />
-            {t("dealShort")}
-          </GatedButton>
-        </div>
-      </div>
+      <PageHeader
+        actions={
+          <>
+            {pipelines.length > 0 ? (
+              <Button
+                variant="outline"
+                size="lg"
+                aria-expanded={filtersOpen}
+                aria-controls="deal-filters"
+                onClick={() => setFiltersOpen((v) => !v)}
+              >
+                <Filter aria-hidden />
+                {t("filterButton")}
+                {activeFilters > 0 ? (
+                  <span className="min-w-5 rounded-full bg-primary px-1.5 text-2xs leading-5 font-semibold text-primary-foreground tabular-nums">
+                    {activeFilters}
+                  </span>
+                ) : null}
+              </Button>
+            ) : null}
+            <GatedButton
+              size="lg"
+              canAct={canCreateDeals}
+              gateReason={tGate("reasons.createDeals")}
+              disabled={!selectedPipelineId || stages.length === 0}
+              onClick={() => handleAddDeal()}
+            >
+              <Plus aria-hidden />
+              {t("newDeal")}
+            </GatedButton>
+          </>
+        }
+      />
 
       {/* Board */}
       {pipelines.length === 0 ? (
@@ -512,87 +511,124 @@ export default function PipelinesPage() {
         />
       ) : (
         <DealFormTitlesContext.Provider value={formTitles}>
-          <Tabs
-            value={view}
-            onValueChange={(v) => {
-              setView(v as DealsView);
-              saveDealsView(v as DealsView);
-            }}
-          >
-            <TabsList aria-label={t("view.label")} className="w-full gap-6">
-              {DEALS_VIEWS.map((v) => (
-                <TabsTrigger key={v} value={v}>
-                  {t(`view.${v}`)}
-                </TabsTrigger>
-              ))}
-            </TabsList>
-          </Tabs>
-          {/* Filters (all deals · website forms · Meta leads · other),
-              form, search; add waiting leads and export on the right.
-              They apply to all three views. */}
-          <div className="flex flex-wrap items-center gap-2">
-            <SegmentedControl
-              size="sm"
-              aria-label={t("filters.label")}
-              value={sourceFilter}
-              onValueChange={(v) => setSourceFilter(v as "all" | DealSourceFilter)}
-              options={[
-                { value: "all", label: t("filters.all") },
-                { value: "form", label: t("filters.formLeads") },
-                { value: "meta", label: t("filters.metaLeads") },
-                { value: "other", label: t("filters.other") },
-              ]}
-            />
-            {(sourceFilter === "all" || sourceFilter === "form") && forms.length > 0 ? (
-              <select
-                aria-label={t("filters.form")}
-                value={formFilter}
-                onChange={(e) => setFormFilter(e.target.value)}
-                className="h-8 max-w-52 min-w-0 rounded-lg border border-input bg-card px-2 text-sm text-foreground outline-none focus-visible:border-ring"
-              >
-                <option value="">{t("filters.anyForm")}</option>
-                {forms.map((f) => (
-                  <option key={f.id} value={f.id}>
-                    {f.title}
-                  </option>
+          <div className="flex items-end justify-between gap-4 border-b border-border">
+            <Tabs
+              value={view}
+              onValueChange={(v) => {
+                setView(v as DealsView);
+                saveDealsView(v as DealsView);
+              }}
+            >
+              <TabsList variant="line" aria-label={t("view.label")} className="gap-7">
+                {DEALS_VIEWS.map((v) => (
+                  <TabsTrigger key={v} value={v} className="px-2">
+                    {t(`view.${v}`)}
+                  </TabsTrigger>
                 ))}
-              </select>
-            ) : null}
-            <div className="relative w-full sm:w-56">
-              <Search className="pointer-events-none absolute top-1/2 left-2.5 size-4 -translate-y-1/2 text-muted-foreground" aria-hidden />
-              <Input
-                value={search}
-                onChange={(e) => setSearch(e.target.value)}
-                placeholder={t("filters.search")}
-                aria-label={t("filters.search")}
-                className="h-8 pl-8"
+              </TabsList>
+            </Tabs>
+            {/* Which pipeline, and everything about pipelines themselves. */}
+            <DropdownMenu>
+              <DropdownMenuTrigger render={<Button variant="ghost" className="mb-1 min-w-0 text-muted-foreground" />}>
+                <span className="sr-only">{t("pipelinesLabel")}: </span>
+                <span className="truncate">{selectedPipeline?.name}</span>
+                <ChevronDown aria-hidden />
+              </DropdownMenuTrigger>
+              <DropdownMenuContent align="end" className="w-60">
+                <DropdownMenuRadioGroup value={selectedPipelineId} onValueChange={(v) => setSelectedPipelineId(String(v))}>
+                  {pipelines.map((p) => (
+                    <DropdownMenuRadioItem key={p.id} value={p.id}>
+                      {p.name}
+                    </DropdownMenuRadioItem>
+                  ))}
+                </DropdownMenuRadioGroup>
+                <DropdownMenuSeparator />
+                <DropdownMenuItem disabled={!canEditSettings} onClick={() => setNewPipelineOpen(true)}>
+                  <Plus aria-hidden />
+                  {t("newPipeline")}
+                </DropdownMenuItem>
+                <DropdownMenuItem onClick={() => setSettingsOpen(true)}>
+                  <Settings aria-hidden />
+                  {t("stageSettings")}
+                </DropdownMenuItem>
+                <DropdownMenuItem disabled={!canCreateDeals} onClick={() => setExportOpen(true)}>
+                  <Download aria-hidden />
+                  {t("export")}
+                </DropdownMenuItem>
+              </DropdownMenuContent>
+            </DropdownMenu>
+          </div>
+          {/* Filters (all deals · website forms · Meta leads · other), form
+              and search, behind the Filter button. They apply to all views. */}
+          {filtersOpen ? (
+            <div id="deal-filters" className="flex flex-wrap items-center gap-2 rounded-xl border border-border bg-card p-3">
+              <SegmentedControl
+                size="sm"
+                aria-label={t("filters.label")}
+                value={sourceFilter}
+                onValueChange={(v) => setSourceFilter(v as "all" | DealSourceFilter)}
+                options={[
+                  { value: "all", label: t("filters.all") },
+                  { value: "form", label: t("filters.formLeads") },
+                  { value: "meta", label: t("filters.metaLeads") },
+                  { value: "other", label: t("filters.other") },
+                ]}
               />
-            </div>
-            <div className="flex w-full flex-wrap items-center gap-2 sm:ml-auto sm:w-auto">
-              {pendingFormLeads > 0 && canCreateDeals ? (
-                <Button
-                  variant="soft"
-                  size="sm"
-                  disabled={importing || !selectedPipelineId || stages.length === 0}
-                  onClick={() => void importFormLeads()}
-                  title={t("formLeads.importHint", { pipeline: selectedPipeline?.name ?? "" })}
+              {(sourceFilter === "all" || sourceFilter === "form") && forms.length > 0 ? (
+                <select
+                  aria-label={t("filters.form")}
+                  value={formFilter}
+                  onChange={(e) => setFormFilter(e.target.value)}
+                  className="h-8 max-w-52 min-w-0 rounded-lg border border-input bg-card px-2 text-sm text-foreground outline-none focus-visible:border-ring"
                 >
-                  {importing ? <Loader2 className="animate-spin" aria-hidden /> : <FileInput aria-hidden />}
-                  {t("formLeads.importButton", { count: pendingFormLeads })}
+                  <option value="">{t("filters.anyForm")}</option>
+                  {forms.map((f) => (
+                    <option key={f.id} value={f.id}>
+                      {f.title}
+                    </option>
+                  ))}
+                </select>
+              ) : null}
+              <div className="relative w-full sm:w-64">
+                <Search className="pointer-events-none absolute top-1/2 left-2.5 size-4 -translate-y-1/2 text-muted-foreground" aria-hidden />
+                <Input
+                  value={search}
+                  onChange={(e) => setSearch(e.target.value)}
+                  placeholder={t("filters.search")}
+                  aria-label={t("filters.search")}
+                  className="h-8 pl-8"
+                />
+              </div>
+              {activeFilters > 0 ? (
+                <Button
+                  variant="ghost"
+                  size="sm"
+                  onClick={() => {
+                    setSourceFilter("all");
+                    setFormFilter("");
+                    setSearch("");
+                  }}
+                >
+                  {t("filters.clear")}
                 </Button>
               ) : null}
-              <GatedButton
-                variant="outline"
-                size="sm"
-                canAct={canCreateDeals}
-                gateReason={tGate("reasons.exportDeals")}
-                onClick={() => setExportOpen(true)}
-              >
-                <Download aria-hidden />
-                {t("export")}
-              </GatedButton>
             </div>
-          </div>
+          ) : null}
+          {pendingFormLeads > 0 && canCreateDeals ? (
+            <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-primary-soft-2 bg-primary-soft/60 px-4 py-2.5">
+              <p className="text-sm text-foreground">
+                {t("formLeads.importHint", { pipeline: selectedPipeline?.name ?? "" })}
+              </p>
+              <Button
+                size="sm"
+                disabled={importing || !selectedPipelineId || stages.length === 0}
+                onClick={() => void importFormLeads()}
+              >
+                {importing ? <Loader2 className="animate-spin" aria-hidden /> : <FileInput aria-hidden />}
+                {t("formLeads.importButton", { count: pendingFormLeads })}
+              </Button>
+            </div>
+          ) : null}
           {view === "analytics" ? (
             <DealsAnalytics stages={stages} deals={visibleDeals} />
           ) : (

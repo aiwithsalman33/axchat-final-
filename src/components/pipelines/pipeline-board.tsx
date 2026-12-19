@@ -18,7 +18,8 @@ import {
 import type { Deal, PipelineStage } from "@/types";
 import { DealCard } from "./deal-card";
 import { Button } from "@/components/ui/button";
-import { SegmentedControl } from "@/components/ui/segmented-control";
+import { Radio } from "@base-ui/react/radio";
+import { RadioGroup } from "@base-ui/react/radio-group";
 import { Plus } from "lucide-react";
 import { useAuth } from "@/hooks/use-auth";
 import { formatCurrencyShort, formatCurrencyTotals, sumByCurrency } from "@/lib/currency";
@@ -47,7 +48,7 @@ interface PipelineBoardProps {
 // with the header and "Add deal" always in view. On desktop the height
 // leaves room for the page's header, filters and totals.
 const COLUMN =
-  "max-h-[max(24rem,calc(100dvh-3.5rem-var(--tabbar-h)-env(safe-area-inset-bottom)-2rem))] lg:max-h-[max(28rem,calc(100dvh-var(--topbar-h)-18rem))] flex w-[85vw] min-w-[260px] max-w-[320px] shrink-0 snap-start flex-col rounded-xl p-3 lg:w-auto lg:min-w-[200px] lg:max-w-none lg:flex-1 lg:basis-[240px] lg:shrink lg:snap-none";
+  "max-h-[max(24rem,calc(100dvh-3.5rem-var(--tabbar-h)-env(safe-area-inset-bottom)-2rem))] lg:h-[max(28rem,calc(100dvh-23rem))] lg:max-h-none flex w-[85vw] min-w-[260px] max-w-[320px] shrink-0 snap-start flex-col p-3 lg:w-auto lg:min-w-[232px] lg:max-w-none lg:flex-1 lg:basis-[240px] lg:shrink lg:snap-none";
 
 /**
  * Kanban (docs/design/deals.png): one column per stage with the open
@@ -127,7 +128,7 @@ export function PipelineBoard({ stages, deals, onDrop, onAddDeal, onEditDeal }: 
           here, and scroll snapping would stay on it once they arrive. */}
       <div
         key={stages[0]?.id ?? "loading"}
-        className="pipeline-scroll flex snap-x snap-mandatory gap-3 overflow-x-auto pb-4 lg:snap-none"
+        className="pipeline-scroll flex snap-x snap-mandatory gap-4 overflow-x-auto pb-4 lg:snap-none"
       >
         {sortedStages.map((stage) => {
           const stageDeals = dealsByStage.get(stage.id) ?? [];
@@ -146,6 +147,7 @@ export function PipelineBoard({ stages, deals, onDrop, onAddDeal, onEditDeal }: 
           side={closedSide}
           onSideChange={setClosedSide}
           deals={closed}
+          total={formatCurrencyTotals(sumByCurrency(closed, defaultCurrency), defaultCurrency, formatCurrencyShort)}
           counts={recentCounts}
           showAll={showAllClosed}
           onShowAllChange={setShowAllClosed}
@@ -211,10 +213,18 @@ function ColumnCards({
         className,
       )}
     >
-      <div className="flex min-h-0 flex-auto flex-col gap-2 overflow-y-auto p-1.5 [scrollbar-color:var(--border)_transparent] [scrollbar-width:thin]">
+      <div className="flex min-h-0 flex-auto flex-col gap-3 overflow-y-auto p-1.5 [scrollbar-color:var(--border)_transparent] [scrollbar-width:thin]">
         {children}
       </div>
     </div>
+  );
+}
+
+function CountBadge({ children }: { children: ReactNode }) {
+  return (
+    <span className="inline-flex size-6 shrink-0 items-center justify-center rounded-full bg-primary-soft-2 text-xs font-semibold text-primary-soft-foreground tabular-nums">
+      {children}
+    </span>
   );
 }
 
@@ -236,31 +246,35 @@ function StageColumn({
   const { setNodeRef, isOver } = useDroppable({ id: stage.id });
 
   return (
-    <section aria-label={stage.name} className={cn(COLUMN, "rounded-2xl border border-primary-soft-2/55 bg-primary-soft/30")}>
-      <div className="@container flex items-start justify-between gap-2 px-1 pt-1">
-        <div className="flex min-w-0 items-baseline gap-2">
-          <span aria-hidden className="size-2.5 shrink-0 rounded-full ring-2 ring-card" style={{ backgroundColor: stage.color }} />
-          {/* "New Lead · ₹1.42L" where the columns are wide enough, else the
-              value goes under the name in all of them. */}
-          <h3 className="flex min-w-0 flex-col text-sm font-semibold text-foreground @[15rem]:flex-row @[15rem]:gap-1">
-            <span className="truncate" title={stage.name}>
-              {stage.name}
-            </span>
-            <span className="shrink-0 text-2sm text-muted-foreground tabular-nums @[15rem]:text-sm @[15rem]:text-foreground @[15rem]:before:content-['·_']">
-              {total}
-            </span>
-          </h3>
+    <section aria-label={stage.name} className={cn(COLUMN, "group/column rounded-lg bg-column")}>
+      <div className="@container flex items-start justify-between gap-2 px-0.5 py-1">
+        {/* "New Lead · ₹1.42L" where the columns are wide enough, else the
+            value goes under the name in all of them. */}
+        <h3 className="flex min-w-0 flex-col text-md leading-6 font-semibold text-foreground @[14rem]:flex-row @[14rem]:gap-1.5">
+          <span className="truncate" title={stage.name}>
+            {stage.name}
+          </span>
+          <span className="shrink-0 tabular-nums @[14rem]:before:content-['·_']">{total}</span>
+        </h3>
+        <div className="flex shrink-0 items-center gap-1">
+          <button
+            type="button"
+            onClick={() => onAddDeal(stage.id)}
+            aria-label={t("addDealTo", { stage: stage.name })}
+            title={t("addDeal")}
+            className="flex size-6 items-center justify-center rounded-md text-muted-foreground transition-opacity hover:bg-card hover:text-foreground focus-visible:opacity-100 pointer-fine:opacity-0 pointer-fine:group-hover/column:opacity-100"
+          >
+            <Plus className="size-4" aria-hidden />
+          </button>
+          <CountBadge>{deals.length}</CountBadge>
         </div>
-        <span className="inline-flex h-5 min-w-5 shrink-0 items-center justify-center rounded-full bg-primary-soft-2 px-1.5 text-2xs font-semibold tabular-nums text-primary-soft-foreground">
-          {deals.length}
-        </span>
       </div>
 
       {/* Only the card area is the drop target, so hovering the header
           doesn't light up the whole column. */}
       <ColumnCards dropRef={setNodeRef} className={isOver ? "bg-primary-soft outline-primary" : undefined}>
         {deals.length === 0 ? (
-          <div className="flex flex-1 items-center justify-center rounded-xl border-2 border-dashed border-input/50 py-10 text-xs text-muted-foreground">
+          <div className="flex items-center justify-center rounded-lg border-2 border-dashed border-primary-soft-2 py-10 text-2sm text-muted-foreground">
             {t("dropDealHere")}
           </div>
         ) : (
@@ -268,15 +282,6 @@ function StageColumn({
         )}
       </ColumnCards>
 
-      <Button
-        variant="ghost"
-        size="sm"
-        onClick={() => onAddDeal(stage.id)}
-        className="mt-2 w-full justify-start text-muted-foreground hover:bg-card"
-      >
-        <Plus aria-hidden />
-        {t("addDeal")}
-      </Button>
     </section>
   );
 }
@@ -285,6 +290,7 @@ function ClosedColumn({
   side,
   onSideChange,
   deals,
+  total,
   counts,
   showAll,
   onShowAllChange,
@@ -295,6 +301,7 @@ function ClosedColumn({
   side: ClosedSide;
   onSideChange: (side: ClosedSide) => void;
   deals: Deal[];
+  total: string;
   counts: { won: number; lost: number };
   showAll: boolean;
   onShowAllChange: (all: boolean) => void;
@@ -306,25 +313,36 @@ function ClosedColumn({
   const { setNodeRef, isOver } = useDroppable({ id: CLOSED_COLUMN_ID });
 
   return (
-    <section aria-label={t("closedColumn")} className={cn(COLUMN, "rounded-2xl border border-dashed border-primary-soft-2 bg-primary-soft/35")}>
-      <SegmentedControl
-        size="sm"
-        aria-label={t("closedColumn")}
-        value={side}
-        onValueChange={onSideChange}
-        className="w-full rounded-xl border border-primary-soft-2/80 bg-card p-1 shadow-soft *:flex-1"
-        options={[
-          { value: "won", label: `${t("won")} · ${counts.won}` },
-          { value: "lost", label: `${t("lost")} · ${counts.lost}` },
-        ]}
-      />
-      <p className="mt-1.5 px-1 text-xs text-muted-foreground">
-        {showAll ? t("closedAll") : t("closedRecent", { days: RECENT_CLOSED_DAYS })}
-      </p>
+    <section
+      aria-label={t("closedColumn")}
+      className={cn(COLUMN, "rounded-lg border-2 border-dashed border-primary-soft-2 bg-column/45 lg:min-w-[264px]")}
+    >
+      <div className="flex items-center gap-2.5 py-1" title={showAll ? t("closedAll") : t("closedRecent", { days: RECENT_CLOSED_DAYS })}>
+        <RadioGroup
+          aria-label={t("closedColumn")}
+          value={side}
+          onValueChange={(v) => onSideChange(v as ClosedSide)}
+          className="flex shrink-0 rounded-md bg-status-good-bg p-0.5"
+        >
+          {(["won", "lost"] as const).map((s) => (
+            <Radio.Root
+              key={s}
+              value={s}
+              className="cursor-pointer rounded px-2 py-0.5 text-2sm font-medium text-status-good-text transition-colors outline-none data-checked:bg-card data-checked:shadow-soft"
+            >
+              {t(s)}
+            </Radio.Root>
+          ))}
+        </RadioGroup>
+        <h3 className="min-w-0 flex-1 truncate text-md font-semibold text-foreground tabular-nums">
+          {t(side)} · {total}
+        </h3>
+        <CountBadge>{showAll ? allCount : counts[side]}</CountBadge>
+      </div>
 
       <ColumnCards dropRef={setNodeRef} className={isOver ? "bg-card outline-primary" : undefined}>
         {deals.length === 0 ? (
-          <div className="flex flex-1 items-center justify-center rounded-xl border-2 border-dashed border-primary/25 px-4 py-10 text-center text-xs text-primary-soft-foreground">
+          <div className="flex flex-1 items-center justify-center px-4 py-10 text-center text-xs text-primary-soft-foreground">
             {side === "won" ? t("dropToWin") : t("dropToLose")}
           </div>
         ) : (

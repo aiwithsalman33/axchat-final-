@@ -1,6 +1,7 @@
 'use client';
 
 import { useEffect, useState, useMemo, useRef } from 'react';
+import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { createClient } from '@/lib/data/client';
 import { Broadcast } from '@/types';
@@ -23,7 +24,13 @@ import { useCan } from '@/hooks/use-can';
 import { GatedButton } from '@/components/ui/gated-button';
 import { cn } from '@/lib/utils';
 import { displayStatus, getBroadcastStatus } from '@/lib/broadcast-status';
-import { useFormatter, useNow, useTranslations } from 'next-intl';
+import { useTranslations } from 'next-intl';
+import { useDayFormat } from '@/hooks/use-day-format';
+import { useWhatsAppNumber } from '@/hooks/use-whatsapp-number';
+import { Button } from '@/components/ui/button';
+import { Checkbox } from '@/components/ui/checkbox';
+import { FilterPills } from '@/components/ui/filter-pills';
+import { StatusPill } from '@/components/ui/status-pill';
 
 /**
  * Poll cadence while any broadcast is sending. Kept modest so we don't
@@ -44,31 +51,7 @@ function percent(numerator: number, denominator: number): number {
   return Math.round((numerator / denominator) * 100);
 }
 
-function RateCell({
-  value,
-  total,
-  color,
-}: {
-  value: number;
-  total: number;
-  /** Tailwind bg class for the fill, e.g. "bg-primary" */
-  color: string;
-}) {
-  const pct = percent(value, total);
-  return (
-    <div className="flex items-center gap-2">
-      <span className="w-10 text-right text-xs tabular-nums text-muted-foreground">
-        {pct}%
-      </span>
-      <div className="h-1.5 w-20 overflow-hidden rounded-full bg-muted">
-        <div
-          className={`h-1.5 rounded-full ${color}`}
-          style={{ width: `${pct}%` }}
-        />
-      </div>
-    </div>
-  );
-}
+const HEAD = 'h-13 px-4 text-xs font-semibold tracking-wider whitespace-nowrap text-muted-foreground uppercase';
 
 export default function BroadcastsPage() {
   const router = useRouter();
@@ -80,10 +63,11 @@ export default function BroadcastsPage() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [view, setView] = useState<View>('all');
-  const [toDelete, setToDelete] = useState<Broadcast | null>(null);
+  const [toDelete, setToDelete] = useState<Broadcast[]>([]);
+  const [selectedIds, setSelectedIds] = useState<ReadonlySet<string>>(new Set());
   const [deleting, setDeleting] = useState(false);
-  const format = useFormatter();
-  const now = useNow({ updateInterval: 60_000 });
+  const { day, dayTime } = useDayFormat();
+  const from = useWhatsAppNumber();
 
   // Used to kick off polling only while something is actively sending.
   const pollTimer = useRef<ReturnType<typeof setInterval> | null>(null);
@@ -111,16 +95,20 @@ export default function BroadcastsPage() {
 
   // Recipients go with the broadcast (cascade), as on the detail page.
   async function handleDelete() {
-    if (!toDelete) return;
+    if (toDelete.length === 0) return;
     setDeleting(true);
-    const { error: deleteError } = await createClient().from('broadcasts').delete().eq('id', toDelete.id);
+    const { error: deleteError } = await createClient()
+      .from('broadcasts')
+      .delete()
+      .in('id', toDelete.map((b) => b.id));
     setDeleting(false);
-    setToDelete(null);
+    setToDelete([]);
     if (deleteError) {
       toast.error(t('deleteFailed'));
       return;
     }
-    toast.success(t('deleted'));
+    setSelectedIds(new Set());
+    toast.success(t('deletedCount', { count: toDelete.length }));
     await fetchBroadcasts();
   }
 
@@ -174,6 +162,9 @@ export default function BroadcastsPage() {
     return c;
   }, [broadcasts]);
   const visible = view === 'all' ? broadcasts : broadcasts.filter((b) => displayStatus(b) === view);
+  // One that is sending can't be deleted. Only ticked rows on screen count.
+  const selectable = visible.filter((b) => b.status !== 'sending');
+  const selected = selectable.filter((b) => selectedIds.has(b.id));
 
   if (loading) {
     return (
@@ -236,6 +227,7 @@ export default function BroadcastsPage() {
         description={t('subtitle')}
         actions={
           <GatedButton
+            size="lg"
             canAct={canCreate}
             gateReason={tGate('reasons.createBroadcasts')}
             onClick={() => router.push('/broadcasts/new')}
@@ -264,63 +256,58 @@ export default function BroadcastsPage() {
         />
       ) : (
         <div className="space-y-4">
-        <div
-          role="group"
-          aria-label={t('viewsLabel')}
-          className="flex flex-wrap items-center gap-2"
-        >
-          {VIEWS.map((v) => {
-            const active = view === v;
-            return (
-              <button
-                key={v}
-                type="button"
-                aria-pressed={active}
-                onClick={() => setView(v)}
-                className={cn(
-                  'inline-flex items-center gap-2 rounded-full border px-3.5 py-1.5 text-sm font-medium transition-all',
-                  active
-                    ? 'border-primary bg-primary text-primary-foreground shadow-soft'
-                    : 'border-border bg-card text-foreground/80 hover:border-primary-soft-2 hover:bg-primary-soft/40 hover:text-foreground',
-                )}
-              >
-                <span>{v === 'all' ? t('viewAll') : tStatus(v)}</span>
-                <span
-                  className={cn(
-                    'inline-flex h-5 min-w-5 items-center justify-center rounded-full px-1.5 text-xs font-semibold tabular-nums',
-                    active
-                      ? 'bg-primary-foreground/20 text-primary-foreground'
-                      : 'bg-primary-soft text-primary-soft-foreground',
-                  )}
-                >
-                  {counts[v]}
-                </span>
-              </button>
-            );
-          })}
-        </div>
+        <FilterPills
+          look="box"
+          label={t('viewsLabel')}
+          value={view}
+          onValueChange={setView}
+          options={VIEWS.map((v) => ({
+            value: v,
+            label: v === 'all' ? t('viewAll') : tStatus(v),
+            count: v === 'all' ? undefined : counts[v],
+          }))}
+        />
+        {selected.length > 0 ? (
+          <div className="flex flex-wrap items-center gap-2 rounded-xl border border-primary-soft-2 bg-primary-soft/50 px-4 py-2.5">
+            <span className="text-sm font-medium text-foreground tabular-nums">
+              {t('selectedCount', { count: selected.length })}
+            </span>
+            <Button variant="ghost" size="sm" onClick={() => setSelectedIds(new Set())}>
+              {t('clearSelection')}
+            </Button>
+            <Button variant="destructive" size="sm" className="ml-auto" onClick={() => setToDelete(selected)}>
+              <Trash2 aria-hidden />
+              {t('delete')}
+            </Button>
+          </div>
+        ) : null}
         <div className="overflow-x-auto rounded-2xl border border-border bg-card shadow-card">
           <Table>
             <TableHeader>
-              <TableRow className="bg-muted/50 hover:bg-muted/50">
-                <TableHead className="text-2xs font-semibold tracking-wider uppercase text-muted-foreground">{t('table.name')}</TableHead>
-                <TableHead className="hidden text-2xs font-semibold tracking-wider uppercase text-muted-foreground md:table-cell">{t('table.template')}</TableHead>
-                <TableHead className="hidden text-2xs font-semibold tracking-wider uppercase text-muted-foreground sm:table-cell">
-                  {t('table.recipients')}
+              <TableRow className="bg-muted/60 hover:bg-muted/60">
+                <TableHead className={cn(HEAD, 'w-14 pl-5')}>
+                  <Checkbox
+                    checked={selectable.length > 0 && selected.length === selectable.length}
+                    indeterminate={selected.length > 0 && selected.length < selectable.length}
+                    disabled={!canCreate || selectable.length === 0}
+                    onCheckedChange={(on) => setSelectedIds(new Set(on ? selectable.map((b) => b.id) : []))}
+                    aria-label={t('selectAll')}
+                  />
                 </TableHead>
-                <TableHead className="hidden text-2xs font-semibold tracking-wider uppercase text-muted-foreground lg:table-cell">{t('table.delivery')}</TableHead>
-                <TableHead className="hidden text-2xs font-semibold tracking-wider uppercase text-muted-foreground lg:table-cell">{t('table.read')}</TableHead>
-                <TableHead className="text-2xs font-semibold tracking-wider uppercase text-muted-foreground">{t('table.status')}</TableHead>
-                <TableHead className="hidden text-2xs font-semibold tracking-wider uppercase text-muted-foreground sm:table-cell">{t('table.lastActivity')}</TableHead>
-                <TableHead className="w-12">
-                  <span className="sr-only">{t('table.actions')}</span>
-                </TableHead>
+                <TableHead className={HEAD}>{t('table.name')}</TableHead>
+                {from ? <TableHead className={cn(HEAD, 'hidden xl:table-cell')}>{t('table.from')}</TableHead> : null}
+                <TableHead className={cn(HEAD, 'hidden sm:table-cell')}>{t('table.recipients')}</TableHead>
+                <TableHead className={cn(HEAD, 'hidden lg:table-cell')}>{t('table.template')}</TableHead>
+                <TableHead className={HEAD}>{t('table.status')}</TableHead>
+                <TableHead className={cn(HEAD, 'hidden lg:table-cell')}>{t('table.delivery')}</TableHead>
+                <TableHead className={cn(HEAD, 'hidden md:table-cell')}>{t('table.lastActivity')}</TableHead>
+                <TableHead className={cn(HEAD, 'pr-5 text-right')}>{t('table.actions')}</TableHead>
               </TableRow>
             </TableHeader>
             <TableBody>
               {visible.length === 0 ? (
                 <TableRow className="hover:bg-transparent">
-                  <TableCell colSpan={8} className="p-0">
+                  <TableCell colSpan={9} className="p-0">
                     <EmptyState compact icon={Radio} title={t('noneInView')} />
                   </TableCell>
                 </TableRow>
@@ -330,59 +317,65 @@ export default function BroadcastsPage() {
                 return (
                   <TableRow
                     key={broadcast.id}
-                    className="cursor-pointer transition-colors hover:bg-primary-soft/35"
+                    data-state={selectedIds.has(broadcast.id) ? 'selected' : undefined}
+                    className="cursor-pointer border-0 transition-colors hover:bg-primary-soft/35 data-[state=selected]:bg-primary-soft/50"
                     onClick={() => router.push(`/broadcasts/${broadcast.id}`)}
                   >
-                    <TableCell className="py-3.5">
-                      <p className="font-semibold text-foreground">{broadcast.name}</p>
-                      <p className="mt-0.5 text-xs text-muted-foreground">
-                        {t('createdOn', {
-                          date: format.dateTime(new Date(broadcast.created_at), { dateStyle: 'medium' }),
-                        })}
+                    {/* The row opens the broadcast; this cell only ticks it. */}
+                    <TableCell className="pl-5" onClick={(e) => e.stopPropagation()}>
+                      <Checkbox
+                        checked={selectedIds.has(broadcast.id)}
+                        disabled={!canCreate || broadcast.status === 'sending'}
+                        onCheckedChange={(on) =>
+                          setSelectedIds((prev) => {
+                            const next = new Set(prev);
+                            if (on) next.add(broadcast.id);
+                            else next.delete(broadcast.id);
+                            return next;
+                          })
+                        }
+                        aria-label={t('selectLabel', { name: broadcast.name })}
+                      />
+                    </TableCell>
+                    <TableCell className="px-4 py-4">
+                      <Link
+                        href={`/broadcasts/${broadcast.id}`}
+                        onClick={(e) => e.stopPropagation()}
+                        className="text-md font-semibold text-foreground hover:text-link"
+                      >
+                        {broadcast.name}
+                      </Link>
+                      <p className="mt-0.5 text-2sm text-muted-foreground">
+                        {broadcast.template_name} · {day(broadcast.created_at)}
                       </p>
                     </TableCell>
-                    <TableCell className="hidden font-mono text-xs text-muted-foreground md:table-cell">
-                      {broadcast.template_name}
-                    </TableCell>
-                    <TableCell className="hidden text-2sm font-medium text-foreground tabular-nums sm:table-cell">
+                    {from ? (
+                      <TableCell className="hidden px-4 whitespace-nowrap text-foreground/80 tabular-nums xl:table-cell">
+                        {from}
+                      </TableCell>
+                    ) : null}
+                    <TableCell className="hidden px-4 whitespace-nowrap text-foreground/80 tabular-nums sm:table-cell">
                       {t('contacts', { count: broadcast.total_recipients })}
                     </TableCell>
-                    <TableCell className="hidden lg:table-cell">
-                      <RateCell
-                        value={broadcast.delivered_count}
-                        total={broadcast.total_recipients}
-                        color="bg-primary"
-                      />
-                    </TableCell>
-                    <TableCell className="hidden lg:table-cell">
-                      <RateCell
-                        value={broadcast.read_count}
-                        total={broadcast.total_recipients}
-                        color="bg-chart-2"
-                      />
-                    </TableCell>
-                    <TableCell>
-                      <span
-                        className={`inline-flex items-center gap-1.5 rounded-full border px-2.5 py-0.5 text-xs font-semibold ${status.classes}`}
-                      >
-                        <span
-                          aria-hidden
-                          className={cn(
-                            'size-1.5 rounded-full bg-current',
-                            status.pulse && 'animate-pulse',
-                          )}
-                        />
+                    <TableCell className="hidden px-4 text-foreground/80 lg:table-cell">{broadcast.template_name}</TableCell>
+                    <TableCell className="px-4">
+                      <StatusPill classes={status.classes} pulse={status.pulse}>
                         {tStatus(status.label)}
+                      </StatusPill>
+                    </TableCell>
+                    <TableCell className="hidden px-4 font-semibold whitespace-nowrap text-foreground tabular-nums lg:table-cell">
+                      {broadcast.delivered_count.toLocaleString()}
+                      <span className="ml-1.5 font-normal text-muted-foreground">
+                        {percent(broadcast.delivered_count, broadcast.total_recipients)}%
                       </span>
                     </TableCell>
-                    <TableCell className="hidden text-2sm text-muted-foreground tabular-nums sm:table-cell">
-                      <span className="inline-flex items-center gap-1.5 whitespace-nowrap">
-                        <Clock className="size-3.5 shrink-0" aria-hidden />
-                        {format.relativeTime(new Date(broadcast.updated_at ?? broadcast.created_at), now)}
+                    <TableCell className="hidden px-4 text-foreground/80 tabular-nums md:table-cell">
+                      <span className="inline-flex items-center gap-2 whitespace-nowrap">
+                        <Clock className="size-4 shrink-0 text-muted-foreground" aria-hidden />
+                        {dayTime(broadcast.updated_at ?? broadcast.created_at)}
                       </span>
                     </TableCell>
-                    {/* The row opens the broadcast; this cell only deletes it. */}
-                    <TableCell className="text-right" onClick={(e) => e.stopPropagation()}>
+                    <TableCell className="pr-5 text-right" onClick={(e) => e.stopPropagation()}>
                       <GatedButton
                         variant="ghost"
                         size="icon"
@@ -390,8 +383,8 @@ export default function BroadcastsPage() {
                         gateReason={tGate('reasons.createBroadcasts')}
                         disabled={broadcast.status === 'sending'}
                         aria-label={t('deleteLabel', { name: broadcast.name })}
-                        onClick={() => setToDelete(broadcast)}
-                        className="text-muted-foreground hover:bg-status-critical-bg hover:text-status-critical-text"
+                        onClick={() => setToDelete([broadcast])}
+                        className="text-status-critical-text hover:bg-status-critical-bg hover:text-status-critical-text"
                       >
                         <Trash2 className="size-4" />
                       </GatedButton>
@@ -406,10 +399,10 @@ export default function BroadcastsPage() {
       )}
 
       <ConfirmDialog
-        open={toDelete !== null}
-        onOpenChange={(open) => !open && setToDelete(null)}
-        title={t('deleteTitle')}
-        description={toDelete ? t('deleteDesc', { name: toDelete.name }) : undefined}
+        open={toDelete.length > 0}
+        onOpenChange={(open) => !open && setToDelete([])}
+        title={toDelete.length > 1 ? t('deleteManyTitle', { count: toDelete.length }) : t('deleteTitle')}
+        description={toDelete.length > 0 ? t('deleteDesc', { name: toDelete.map((b) => b.name).join(', ') }) : undefined}
         confirmLabel={t('delete')}
         cancelLabel={t('cancel')}
         busy={deleting}

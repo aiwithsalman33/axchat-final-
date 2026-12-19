@@ -31,7 +31,7 @@ export const templateStatusConfig: Record<
   },
   APPROVED: {
     label: t('APPROVED'),
-    classes: 'bg-primary/20 text-primary border-primary/30',
+    classes: 'bg-status-good-bg text-status-good-text border-transparent',
   },
   REJECTED: {
     label: t('REJECTED'),

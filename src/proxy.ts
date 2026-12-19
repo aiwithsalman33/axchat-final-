@@ -15,6 +15,7 @@ export const PROTECTED_PATHS = [
   '/contacts',
   '/pipelines',
   '/broadcasts',
+  '/templates',
   '/ads',
   '/leads',
   '/forms',

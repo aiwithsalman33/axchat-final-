@@ -5,13 +5,6 @@ import { useParams, useRouter } from "next/navigation";
 import {
   ArrowLeft,
   Loader2,
-  CircleCheck,
-  CircleAlert,
-  Clock,
-  UserPlus,
-  PlayCircle,
-  CircleSlash,
-  PauseCircle,
   ChevronDown,
   ChevronRight,
 } from "lucide-react";
@@ -20,6 +13,7 @@ import { format, formatDistanceToNow } from "date-fns";
 
 import { useTranslations } from "next-intl";
 
+import { RUN_STATUS, type RunStatus } from "@/components/flows/run-status";
 import { Badge } from "@/components/ui/badge";
 import { cn } from "@/lib/utils";
 
@@ -35,14 +29,7 @@ import { cn } from "@/lib/utils";
 
 interface RunRow {
   id: string;
-  status:
-    | "active"
-    | "completed"
-    | "handed_off"
-    | "timed_out"
-    | "paused_by_agent"
-    | "cancelled"
-    | "failed";
+  status: RunStatus;
   current_node_key: string | null;
   started_at: string;
   last_advanced_at: string;
@@ -60,40 +47,6 @@ interface EventRow {
   payload: Record<string, unknown>;
   created_at: string;
 }
-
-const STATUS_META: Record<
-  RunRow["status"],
-  { classes: string; icon: typeof Clock }
-> = {
-  active: {
-    classes: "border-status-good/40 bg-status-good-bg text-status-good-text",
-    icon: PlayCircle,
-  },
-  completed: {
-    classes: "border-border bg-muted text-muted-foreground",
-    icon: CircleCheck,
-  },
-  handed_off: {
-    classes: "border-status-warning/40 bg-status-warning-bg text-status-warning",
-    icon: UserPlus,
-  },
-  timed_out: {
-    classes: "border-border bg-card-2 text-muted-foreground",
-    icon: Clock,
-  },
-  paused_by_agent: {
-    classes: "border-border bg-muted text-muted-foreground",
-    icon: PauseCircle,
-  },
-  cancelled: {
-    classes: "border-border bg-card-2 text-muted-foreground",
-    icon: CircleSlash,
-  },
-  failed: {
-    classes: "border-status-critical/40 bg-status-critical-bg text-status-critical-text",
-    icon: CircleAlert,
-  },
-};
 
 export default function FlowRunsPage() {
   const router = useRouter();
@@ -224,7 +177,7 @@ function RunCard({
   onToggle: () => void;
   t: ReturnType<typeof useTranslations>;
 }) {
-  const meta = STATUS_META[run.status];
+  const meta = RUN_STATUS[run.status];
   const StatusIcon = meta.icon;
   const contactLabel =
     run.contact?.name?.trim() || run.contact?.phone || t("unknownContact");
@@ -252,21 +205,7 @@ function RunCard({
             </span>
             <Badge variant="outline" className={cn("gap-1", meta.classes)}>
               <StatusIcon className="size-3.5" />
-              {t(
-                run.status === "active"
-                  ? "statusActive"
-                  : run.status === "completed"
-                  ? "statusCompleted"
-                  : run.status === "handed_off"
-                  ? "statusHandedOff"
-                  : run.status === "timed_out"
-                  ? "statusTimedOut"
-                  : run.status === "paused_by_agent"
-                  ? "statusPaused"
-                  : run.status === "cancelled"
-                  ? "statusCancelled"
-                  : "statusFailed"
-              )}
+              {t(meta.label)}
             </Badge>
             {run.status === "active" && run.current_node_key && (
               <code className="rounded-sm bg-muted px-1.5 py-0.5 text-xs text-muted-foreground">

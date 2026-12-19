@@ -11,6 +11,9 @@ import {
 } from "@/lib/inbox/conversations";
 import type { Conversation, Message, Contact, ConversationStatus } from "@/types";
 import { useRealtime } from "@/hooks/use-realtime";
+import { InboxesPanel, useInboxesCollapsed } from "@/components/inbox/inboxes-panel";
+import { useAuth } from "@/hooks/use-auth";
+import { useWhatsAppNumber } from "@/hooks/use-whatsapp-number";
 import { ConversationList } from "@/components/inbox/conversation-list";
 import { parseInboxFilter } from "@/lib/inbox/inbox-filters";
 import { MessageThread } from "@/components/inbox/message-thread";
@@ -568,6 +571,10 @@ function InboxPageInner() {
   // it back to the list. On lg+ both panes render side-by-side as
   // before, unchanged.
   const hasActiveConv = !!activeConversation;
+  const { account } = useAuth();
+  const inboxName = account?.name || t("inboxFallback");
+  const inboxNumber = useWhatsAppNumber();
+  const [inboxesCollapsed, setInboxesCollapsed] = useInboxesCollapsed();
 
   return (
     <div className="flex min-h-0 flex-1 flex-col overflow-hidden">
@@ -583,6 +590,18 @@ function InboxPageInner() {
       )}
 
       <div className="flex flex-1 overflow-hidden">
+        {/* Inboxes: on wide screens, and on smaller ones until a chat needs
+            the room. */}
+        {inboxesCollapsed ? null : (
+          <InboxesPanel
+            name={inboxName}
+            number={inboxNumber}
+            unread={conversations.filter((c) => c.unread_count > 0).length}
+            onCollapse={() => setInboxesCollapsed(true)}
+            className={cn("hidden", hasActiveConv ? "min-[1700px]:flex" : "xl:flex")}
+          />
+        )}
+
         {/* Left panel: Conversation list.
             Hidden on mobile when a conversation is selected so the
             thread can occupy the full width. Always visible on lg+. */}
@@ -599,6 +618,9 @@ function InboxPageInner() {
             onConversationsLoaded={handleConversationsLoaded}
             resyncToken={resyncToken}
             initialFilter={parseInboxFilter(searchParams.get("filter"))}
+            name={inboxName}
+            number={inboxNumber}
+            onExpandInboxes={inboxesCollapsed ? () => setInboxesCollapsed(false) : undefined}
           />
         </div>
 

@@ -15,18 +15,18 @@ import {
   MOBILE_TABS,
   NOTIFICATIONS_NAV,
   PRIMARY_NAV,
-  SETTINGS_NAV,
+  SECONDARY_NAV,
   isActive,
   type NavEntry,
 } from "./nav-config";
-import { WorkspaceLine } from "./profile-menu";
+import { WorkspaceLine } from "./profile-row";
 import { useFeatures } from "@/hooks/use-features";
 
 const allTabEntries = MOBILE_TABS.map((href) => PRIMARY_NAV.find((e) => e.href === href)!);
 const allMoreEntries: NavEntry[] = [
   ...PRIMARY_NAV.filter((e) => !(MOBILE_TABS as readonly string[]).includes(e.href)),
   NOTIFICATIONS_NAV,
-  SETTINGS_NAV,
+  ...SECONDARY_NAV,
 ];
 
 const tabClass =

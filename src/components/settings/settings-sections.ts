@@ -103,3 +103,20 @@ export function resolveSection(raw: string | null): SettingsSection {
   if (isSection(raw)) return raw;
   return DEFAULT_SECTION;
 }
+
+/** The segments along the top of Settings, each with the sections under it. */
+export const SEGMENTS = [
+  { id: 'overview', sections: ['overview'] },
+  { id: 'integrations', sections: ['whatsapp', 'meta', 'ai-model'] },
+  { id: 'account', sections: ['profile', 'logo', 'security'] },
+  { id: 'team', sections: ['members', 'assignment'] },
+  { id: 'workspace', sections: ['quick-replies', 'inbox', 'fields', 'deals'] },
+  { id: 'developer', sections: ['api'] },
+  { id: 'help', sections: ['support'] },
+] as const satisfies readonly { id: string; sections: readonly SettingsSection[] }[];
+
+export type SegmentId = (typeof SEGMENTS)[number]['id'];
+
+export function segmentOf(section: SettingsSection): (typeof SEGMENTS)[number] {
+  return SEGMENTS.find((s) => (s.sections as readonly SettingsSection[]).includes(section)) ?? SEGMENTS[0];
+}

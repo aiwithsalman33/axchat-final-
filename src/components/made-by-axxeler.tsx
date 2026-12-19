@@ -9,13 +9,22 @@ export function MadeByAxxeler({ className }: { className?: string }) {
   return (
     <p
       className={cn(
-        'flex items-center justify-center gap-1 text-xs text-muted-foreground select-none',
+        'flex items-center justify-center gap-1 text-xs text-muted-foreground ',
         className,
       )}
     >
       {t.rich('text', {
         heart: () => <Heart className="size-3.5" aria-label={t('love')} role="img" />,
-        brand: (chunks) => <span className="font-medium text-foreground/80">{chunks}</span>,
+        brand: (chunks) => (
+          <a
+            href="https://axxeler.in"
+            target="_blank"
+            rel="noopener noreferrer"
+            className="font-medium text-foreground/80 underline-offset-4 hover:text-link hover:underline"
+          >
+            {chunks}
+          </a>
+        ),
       })}
     </p>
   );
