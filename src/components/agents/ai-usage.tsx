@@ -115,8 +115,8 @@ export function AiUsageCard() {
       <CardHeader>
         <div className="flex items-start justify-between gap-4">
           <div>
-            <CardTitle className="flex items-center gap-2 text-base">
-              <BarChart3 className="h-4 w-4 text-primary" /> {t('title')}
+            <CardTitle className="flex items-center gap-2">
+              <BarChart3 className="size-4 text-link" /> {t('title')}
             </CardTitle>
             <CardDescription>
               {t('description')}
@@ -144,7 +144,7 @@ export function AiUsageCard() {
           <Skeleton className="h-[220px] w-full" />
         ) : !hasSpend ? (
           <div className="flex flex-col items-center justify-center gap-2 py-10 text-center text-sm text-muted-foreground">
-            <BarChart3 className="h-8 w-8 opacity-40" />
+            <BarChart3 className="size-8 opacity-40" />
             <p>{t('empty', { days: data.window_days })}</p>
             <p className="text-xs">
               {t('emptyHint')}
@@ -175,7 +175,7 @@ export function AiUsageCard() {
                 data={chartData}
                 index="day"
                 categories={[tokensLabel]}
-                colors={['violet']}
+                colors={['series1']}
                 valueFormatter={(v) => formatCompactNumber(v)}
                 showLegend={false}
                 yAxisWidth={48}
@@ -236,7 +236,7 @@ function Stat({
   return (
     <div className="rounded-md border border-border p-3">
       <p className="flex items-center gap-1 text-xs text-muted-foreground">
-        {Icon && <Icon className="h-3 w-3" />}
+        {Icon && <Icon className="size-3.5" />}
         {label}
       </p>
       <p className="mt-1 text-lg font-semibold tabular-nums text-foreground">

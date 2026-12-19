@@ -4,7 +4,7 @@
  */
 import { Bot, Check, GitBranch, KeyRound, MessageSquare, UsersRound } from 'lucide-react';
 
-const frame = 'rounded-2xl border border-mk-border bg-mk-surface p-5';
+const frame = 'rounded-xl border border-mk-border bg-mk-surface p-5';
 
 export function PipelineVisual() {
   const cols = [

@@ -6,6 +6,7 @@ import { toast } from "sonner";
 import { useTranslations } from "next-intl";
 
 import { Button } from "@/components/ui/button";
+import { ConfirmDialog } from "@/components/ui/confirm-dialog";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import {
@@ -49,6 +50,8 @@ export function QuickRepliesManager() {
   const [loading, setLoading] = useState(true);
   const [draft, setDraft] = useState<DraftState | null>(null);
   const [saving, setSaving] = useState(false);
+  const [pendingDeleteId, setPendingDeleteId] = useState<string | null>(null);
+  const [deleting, setDeleting] = useState(false);
 
   const load = useCallback(async () => {
     setLoading(true);
@@ -112,18 +115,25 @@ export function QuickRepliesManager() {
     }
   }, [draft, load, t]);
 
-  const remove = useCallback(
-    async (id: string) => {
-      if (!window.confirm(t("deleteConfirm"))) return;
-      const res = await fetch(`/api/quick-replies/${id}`, { method: "DELETE" });
+  const remove = useCallback((id: string) => {
+    setPendingDeleteId(id);
+  }, []);
+
+  const confirmRemove = useCallback(async () => {
+    if (!pendingDeleteId) return;
+    setDeleting(true);
+    try {
+      const res = await fetch(`/api/quick-replies/${pendingDeleteId}`, { method: "DELETE" });
       if (!res.ok) {
         toast.error(t("deleteError"));
         return;
       }
+      setPendingDeleteId(null);
       await load();
-    },
-    [load, t],
-  );
+    } finally {
+      setDeleting(false);
+    }
+  }, [pendingDeleteId, load, t]);
 
   return (
     <div>
@@ -132,7 +142,7 @@ export function QuickRepliesManager() {
         description={t("description")}
         action={
           <Button onClick={openCreate}>
-            <Plus className="mr-1 h-4 w-4" />
+            <Plus className="mr-1 size-4" />
             {t("new")}
           </Button>
         }
@@ -140,7 +150,7 @@ export function QuickRepliesManager() {
 
       {loading ? (
         <div className="flex justify-center py-10">
-          <Loader2 className="h-5 w-5 animate-spin text-muted-foreground" />
+          <Loader2 className="size-5 animate-spin text-muted-foreground" />
         </div>
       ) : items.length === 0 ? (
         <p className="rounded-lg border border-dashed border-border py-10 text-center text-sm text-muted-foreground">
@@ -154,9 +164,9 @@ export function QuickRepliesManager() {
               className="flex items-start gap-3 rounded-lg border border-border bg-card p-3"
             >
               {qr.kind === "interactive" ? (
-                <Zap className="mt-0.5 h-4 w-4 shrink-0 text-primary" />
+                <Zap className="mt-0.5 size-4 shrink-0 text-link" />
               ) : (
-                <MessageSquare className="mt-0.5 h-4 w-4 shrink-0 text-muted-foreground" />
+                <MessageSquare className="mt-0.5 size-4 shrink-0 text-muted-foreground" />
               )}
               <div className="min-w-0 flex-1">
                 <p className="truncate text-sm font-medium text-foreground">{qr.title}</p>
@@ -168,15 +178,15 @@ export function QuickRepliesManager() {
               </div>
               <div className="flex shrink-0 gap-1">
                 <Button variant="ghost" size="icon-sm" onClick={() => openEdit(qr)}>
-                  <Pencil className="h-4 w-4" />
+                  <Pencil className="size-4" />
                 </Button>
                 <Button
                   variant="ghost"
                   size="icon-sm"
                   onClick={() => remove(qr.id)}
-                  className="text-status-critical hover:bg-status-critical/10 hover:text-status-critical"
+                  className="text-status-critical-text hover:bg-status-critical-bg hover:text-status-critical-text"
                 >
-                  <Trash2 className="h-4 w-4" />
+                  <Trash2 className="size-4" />
                 </Button>
               </div>
             </li>
@@ -197,7 +207,6 @@ export function QuickRepliesManager() {
                   value={draft.title}
                   onChange={(e) => setDraft({ ...draft, title: e.target.value })}
                   placeholder={t("namePlaceholder")}
-                  className="bg-muted text-foreground"
                 />
               </div>
               <div className="flex gap-2">
@@ -217,7 +226,7 @@ export function QuickRepliesManager() {
                   value={draft.content_text}
                   onChange={(e) => setDraft({ ...draft, content_text: e.target.value })}
                   placeholder={t("textPlaceholder")}
-                  className="min-h-28 bg-muted text-foreground"
+                  className="min-h-28"
                 />
               ) : (
                 <InteractiveBuilder
@@ -232,12 +241,22 @@ export function QuickRepliesManager() {
               {t("cancel")}
             </Button>
             <Button onClick={save} disabled={saving}>
-              {saving && <Loader2 className="mr-1 h-4 w-4 animate-spin" />}
+              {saving && <Loader2 className="mr-1 size-4 animate-spin" />}
               {t("save")}
             </Button>
           </DialogFooter>
         </DialogContent>
       </Dialog>
+      <ConfirmDialog
+        open={Boolean(pendingDeleteId)}
+        onOpenChange={(open) => !open && setPendingDeleteId(null)}
+        title={t("title")}
+        description={t("deleteConfirm")}
+        confirmLabel={t("deleteConfirm").replace(/[?.!]+$/, '')}
+        cancelLabel={t("cancel")}
+        busy={deleting}
+        onConfirm={() => void confirmRemove()}
+      />
     </div>
   );
 }
@@ -257,7 +276,7 @@ function KindTab({
       onClick={onClick}
       className={
         active
-          ? "flex-1 rounded-md border border-primary bg-primary/10 px-3 py-1.5 text-sm font-medium text-primary"
+          ? "flex-1 rounded-md border border-primary bg-primary-soft px-3 py-1.5 text-sm font-medium text-link"
           : "flex-1 rounded-md border border-border bg-muted px-3 py-1.5 text-sm font-medium text-muted-foreground hover:text-foreground"
       }
     >

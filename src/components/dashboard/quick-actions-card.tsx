@@ -32,7 +32,7 @@ export function QuickActionsCard() {
   return (
     <Card className="gap-2">
       <CardHeader>
-        <CardTitle className="font-semibold">{t('title')}</CardTitle>
+        <CardTitle>{t('title')}</CardTitle>
       </CardHeader>
       <CardContent className="px-2">
         <ul className="grid gap-1 sm:grid-cols-2 xl:grid-flow-col xl:auto-cols-fr xl:grid-cols-none">

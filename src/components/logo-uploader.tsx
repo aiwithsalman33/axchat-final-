@@ -152,7 +152,7 @@ export function LogoUploader({
                   variant="ghost"
                   onClick={onRemove}
                   disabled={busy !== null}
-                  className="text-muted-foreground hover:text-foreground"
+                  className="text-muted-foreground"
                 >
                   {busy === 'remove' ? (
                     <Loader2 className="size-4 animate-spin" />

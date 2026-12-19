@@ -209,7 +209,7 @@ export function FormRenderer(props: FormRendererProps) {
           <img src={theme.logo_url} alt="" className="size-9 rounded-md object-contain" />
         </div>
       ) : null}
-      <h1 className="text-2xl font-semibold tracking-tight text-foreground">{props.title}</h1>
+      <h1 className="text-2xl font-semibold text-foreground">{props.title}</h1>
       {props.description ? <p className="text-sm whitespace-pre-line text-muted-foreground">{props.description}</p> : null}
     </div>
   )
@@ -217,11 +217,11 @@ export function FormRenderer(props: FormRendererProps) {
   if (done) {
     return (
       <div ref={topRef} style={style} className={cn('mx-auto w-full max-w-2xl', props.className)}>
-        <div className="overflow-hidden rounded-2xl border border-border bg-card shadow-sm">
+        <div className="overflow-hidden rounded-xl border border-border bg-card">
           <div className="h-2" style={{ background: accent }} />
           <div className="space-y-4 p-6 text-center sm:p-8" role="status">
             <CheckCircle2 className="mx-auto size-12" style={{ color: accent }} aria-hidden />
-            <h1 className="text-xl font-semibold text-foreground">{t('thanksTitle')}</h1>
+            <h1 className="text-2xl font-semibold text-foreground">{t('thanksTitle')}</h1>
             <p className="text-sm whitespace-pre-line text-muted-foreground">{done.message || t('thanksDefault')}</p>
             {done.reference ? <p className="text-xs text-muted-foreground">{t('reference', { reference: done.reference })}</p> : null}
             {done.whatsappUrl || (!onSubmit && props.previewConfirmation?.whatsappLabel) ? (
@@ -229,7 +229,7 @@ export function FormRenderer(props: FormRendererProps) {
                 href={done.whatsappUrl ?? '#'}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="inline-flex items-center gap-2 rounded-lg bg-[#25D366] px-4 py-2.5 text-sm font-semibold text-white shadow-sm hover:brightness-95"
+                className="inline-flex items-center gap-2 rounded-lg bg-[#25D366] px-4 py-2.5 text-sm font-semibold text-white hover:brightness-95"
                 onClick={(e) => {
                   if (!done.whatsappUrl) e.preventDefault()
                 }}
@@ -247,7 +247,7 @@ export function FormRenderer(props: FormRendererProps) {
 
   if (!section) {
     return (
-      <div style={style} className={cn('mx-auto w-full max-w-2xl rounded-2xl border border-dashed border-border p-8 text-center text-sm text-muted-foreground', props.className)}>
+      <div style={style} className={cn('mx-auto w-full max-w-2xl rounded-xl border border-dashed border-border p-8 text-center text-sm text-muted-foreground', props.className)}>
         {t('empty')}
       </div>
     )
@@ -258,7 +258,7 @@ export function FormRenderer(props: FormRendererProps) {
 
   return (
     <div ref={topRef} style={style} className={cn('mx-auto w-full max-w-2xl', props.className)}>
-      <form onSubmit={submit} noValidate className="overflow-hidden rounded-2xl border border-border bg-card shadow-sm">
+      <form onSubmit={submit} noValidate className="overflow-hidden rounded-xl border border-border bg-card">
         {theme?.cover_url ? (
           // eslint-disable-next-line @next/next/no-img-element -- any https cover the business set
           <img src={theme.cover_url} alt="" className="h-32 w-full object-cover sm:h-40" />
@@ -274,7 +274,7 @@ export function FormRenderer(props: FormRendererProps) {
                 <span>{progress}%</span>
               </div>
               <div className="h-1.5 overflow-hidden rounded-full bg-muted" role="progressbar" aria-valuemin={0} aria-valuemax={100} aria-valuenow={progress} aria-label={t('progress')}>
-                <div className="h-full rounded-full transition-all" style={{ width: `${progress}%`, background: accent }} />
+                <div className="h-full rounded-full transition-colors" style={{ width: `${progress}%`, background: accent }} />
               </div>
             </div>
           ) : null}
@@ -334,7 +334,7 @@ export function FormRenderer(props: FormRendererProps) {
             <button
               type="submit"
               disabled={submitting || (isLast && props.submitDisabled)}
-              className="inline-flex min-w-28 items-center justify-center gap-1.5 rounded-lg px-5 py-2.5 text-sm font-semibold text-white shadow-sm transition hover:brightness-95 focus-visible:ring-3 focus-visible:ring-[var(--form-accent)]/40 focus-visible:outline-none disabled:opacity-60"
+              className="inline-flex min-w-28 items-center justify-center gap-1.5 rounded-lg px-5 py-2.5 text-sm font-semibold text-white transition hover:brightness-95 disabled:opacity-60"
               style={{ background: accent }}
             >
               {submitting ? <Loader2 className="size-4 animate-spin" aria-hidden /> : null}

@@ -194,15 +194,15 @@ export function InviteMemberDialog({
         onOpenChange(next);
       }}
     >
-      <DialogContent className="bg-popover border-border max-h-[90dvh] overflow-y-auto sm:max-w-lg">
+      <DialogContent className="max-h-[90dvh] overflow-y-auto sm:max-w-lg">
         {result ? (
           <>
             <DialogHeader>
-              <DialogTitle className="flex items-center gap-2 text-popover-foreground">
+              <DialogTitle className="flex items-center gap-2">
                 <CheckCircle2 className="size-4 text-status-good-text" aria-hidden />
                 {t('inviteCreated')}
               </DialogTitle>
-              <DialogDescription className="text-muted-foreground">
+              <DialogDescription>
                 {t.rich('inviteCreatedDesc', {
                   role: tRoles(result.role),
                   days: result.expiresInDays,
@@ -212,18 +212,18 @@ export function InviteMemberDialog({
             </DialogHeader>
 
             <div className="space-y-3 py-2">
-              <Label className="text-muted-foreground">{t('inviteLink')}</Label>
+              <Label>{t('inviteLink')}</Label>
               <div className="flex gap-2">
                 <Input
                   readOnly
                   value={result.url}
-                  className="bg-muted border-border text-foreground font-mono text-xs"
+                  className="font-mono text-xs"
                   onFocus={(e) => e.currentTarget.select()}
                 />
                 <Button
                   type="button"
                   onClick={copyToClipboard}
-                  className="bg-primary hover:bg-primary/90 text-primary-foreground shrink-0"
+                  className="shrink-0"
                 >
                   <Copy className="size-4" />
                   {t('copy')}
@@ -262,10 +262,9 @@ export function InviteMemberDialog({
               </a>
             </div>
 
-            <DialogFooter className="bg-popover border-border">
+            <DialogFooter>
               <Button
                 onClick={() => onOpenChange(false)}
-                className="bg-primary hover:bg-primary/90 text-primary-foreground"
               >
                 {t('done')}
               </Button>
@@ -274,20 +273,20 @@ export function InviteMemberDialog({
         ) : (
           <>
             <DialogHeader>
-              <DialogTitle className="text-popover-foreground">{t('dialogTitle')}</DialogTitle>
-              <DialogDescription className="text-muted-foreground">
+              <DialogTitle>{t('dialogTitle')}</DialogTitle>
+              <DialogDescription>
                 {t('dialogDesc')}
               </DialogDescription>
             </DialogHeader>
 
             <div className="space-y-4 py-2">
               <div className="space-y-2">
-                <Label className="text-muted-foreground">{t('roleLabel')}</Label>
+                <Label>{t('roleLabel')}</Label>
                 <Select
                   value={role}
                   onValueChange={(v) => v && setRole(v as InviteRole)}
                 >
-                  <SelectTrigger className="w-full bg-muted border-border text-foreground">
+                  <SelectTrigger className="w-full">
                     <SelectValue>{tRoles(role)}</SelectValue>
                   </SelectTrigger>
                   <SelectContent>
@@ -302,18 +301,18 @@ export function InviteMemberDialog({
               </div>
 
               <div className="space-y-2">
-                <Label className="text-muted-foreground">{tAccess('inviteLabel')}</Label>
+                <Label>{tAccess('inviteLabel')}</Label>
                 <p className="text-xs text-muted-foreground">{tAccess('inviteHint')}</p>
                 <FeaturePicker value={features} onChange={setFeatures} disabled={submitting} />
               </div>
 
               <div className="space-y-2">
-                <Label className="text-muted-foreground">{t('validForLabel')}</Label>
+                <Label>{t('validForLabel')}</Label>
                 <Select
                   value={expiry}
                   onValueChange={(v) => v && setExpiry(v)}
                 >
-                  <SelectTrigger className="w-full bg-muted border-border text-foreground">
+                  <SelectTrigger className="w-full">
                     <SelectValue />
                   </SelectTrigger>
                   <SelectContent>
@@ -327,7 +326,7 @@ export function InviteMemberDialog({
               </div>
 
               <div className="space-y-2">
-                <Label className="text-muted-foreground">
+                <Label>
                   {t('labelTitle')}{' '}
                   <span className="text-xs text-muted-foreground">{t('optional')}</span>
                 </Label>
@@ -336,7 +335,6 @@ export function InviteMemberDialog({
                   value={label}
                   onChange={(e) => setLabel(e.target.value)}
                   maxLength={MAX_LABEL_LEN}
-                  className="bg-muted border-border text-foreground placeholder:text-muted-foreground"
                 />
                 <p className="text-xs text-muted-foreground">
                   {t('labelHint')}
@@ -344,7 +342,7 @@ export function InviteMemberDialog({
               </div>
 
               <div className="space-y-2">
-                <Label htmlFor="invite-email" className="text-muted-foreground">
+                <Label htmlFor="invite-email">
                   {t('emailTitle')}{' '}
                   <span className="text-xs text-muted-foreground">{t('optional')}</span>
                 </Label>
@@ -355,24 +353,21 @@ export function InviteMemberDialog({
                   value={inviteEmail}
                   onChange={(e) => setInviteEmail(e.target.value)}
                   maxLength={254}
-                  className="bg-muted border-border text-foreground placeholder:text-muted-foreground"
                 />
                 <p className="text-xs text-muted-foreground">{t('emailHint')}</p>
               </div>
             </div>
 
-            <DialogFooter className="bg-popover border-border">
+            <DialogFooter>
               <Button
                 variant="outline"
                 onClick={() => onOpenChange(false)}
-                className="border-border text-muted-foreground hover:bg-muted"
               >
                 {t('cancel')}
               </Button>
               <Button
                 onClick={handleCreate}
                 disabled={submitting}
-                className="bg-primary hover:bg-primary/90 text-primary-foreground"
               >
                 {submitting ? (
                   <>

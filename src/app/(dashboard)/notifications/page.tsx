@@ -175,7 +175,7 @@ export default function NotificationsPage() {
 
   if (notifications === null) {
     return (
-      <div className="overflow-hidden rounded-2xl border border-border bg-card shadow-card" aria-busy="true">
+      <div className="overflow-hidden rounded-xl border border-border bg-card" aria-busy="true">
         <span className="sr-only">{t("title")}</span>
         {Array.from({ length: 5 }, (_, i) => (
           <SkeletonRow key={i} className="border-b border-border last:border-0" />
@@ -195,7 +195,7 @@ export default function NotificationsPage() {
             disabled={unreadIds.length === 0 || markingAll}
             onClick={markAllRead}
           >
-            {markingAll ? <Loader2 className="h-4 w-4 animate-spin" /> : <CheckCheck className="h-4 w-4" />}
+            {markingAll ? <Loader2 className="size-4 animate-spin" /> : <CheckCheck className="size-4" />}
             {t("markAllRead")}
           </Button>
         }
@@ -223,11 +223,11 @@ export default function NotificationsPage() {
             <section key={group.id} aria-labelledby={`notif-${group.id}`}>
               <h2
                 id={`notif-${group.id}`}
-                className="mb-2 px-1 text-xs font-semibold tracking-wide text-muted-foreground uppercase"
+                className="mb-2 px-1 text-xs font-semibold text-muted-foreground"
               >
                 {group.label}
               </h2>
-              <ul className="divide-y divide-border overflow-hidden rounded-2xl border border-border bg-card shadow-card">
+              <ul className="divide-y divide-border overflow-hidden rounded-xl border border-border bg-card">
                 {group.rows.map((n) => {
                   const Icon = TYPE_ICON[n.type] ?? Bell;
                   const isUnread = !n.read_at;
@@ -238,7 +238,7 @@ export default function NotificationsPage() {
                         data-focus-inset
                         onClick={() => handleClick(n)}
                         className={cn(
-                          "flex w-full items-start gap-3 px-4 py-3.5 text-left transition-colors hover:bg-muted/60",
+                          "flex w-full items-start gap-3 px-4 py-3.5 text-left transition-colors hover:bg-card-2",
                           isUnread && "bg-primary-soft/40",
                         )}
                       >

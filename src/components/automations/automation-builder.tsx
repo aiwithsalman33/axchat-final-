@@ -348,7 +348,7 @@ function ResourcesProvider({ children }: { children: ReactNode }) {
 }
 
 const SELECT_CLASS =
-  "w-full rounded-md border border-border bg-muted px-2 py-1.5 text-sm text-foreground focus:border-primary focus:outline-none"
+  "w-full rounded-md border border-border bg-muted px-2 py-1.5 text-sm text-foreground focus:border-primary"
 
 /** Tag dropdown by name + color, storing the tag's id. Falls back to a
  *  raw id input when no tags exist yet. */
@@ -368,7 +368,6 @@ function TagSelect({
         placeholder={t("tags.placeholder")}
         value={value}
         onChange={(e) => onChange(e.target.value)}
-        className="bg-muted text-foreground"
       />
     )
   }
@@ -376,7 +375,7 @@ function TagSelect({
   return (
     <div className="flex items-center gap-2">
       <span
-        className="h-3 w-3 shrink-0 rounded-full border border-border"
+        className="size-3.5 shrink-0 rounded-full border border-border"
         style={{ backgroundColor: selected?.color ?? "transparent" }}
         aria-hidden
       />
@@ -461,7 +460,6 @@ function AgentSelect({
         placeholder={t("agents.placeholder")}
         value={value}
         onChange={(e) => onChange(e.target.value)}
-        className="bg-muted text-foreground"
       />
     )
   }
@@ -509,7 +507,6 @@ function DealPipelineFields({
             onChange={(e) =>
               onChange({ pipeline_id: e.target.value, stage_id: stageId })
             }
-            className="bg-muted text-foreground"
           />
         </FieldBlock>
         <FieldBlock label={t("pipelines.stageIdLabel")}>
@@ -518,7 +515,6 @@ function DealPipelineFields({
             onChange={(e) =>
               onChange({ pipeline_id: pipelineId, stage_id: e.target.value })
             }
-            className="bg-muted text-foreground"
           />
         </FieldBlock>
       </>
@@ -616,7 +612,6 @@ function SendTemplateFields({
             onChange={(e) =>
               onChange({ template_name: e.target.value, language })
             }
-            className="bg-muted text-foreground"
           />
         </FieldBlock>
         <FieldBlock label={t("templates.languageLabel")}>
@@ -625,7 +620,6 @@ function SendTemplateFields({
             onChange={(e) =>
               onChange({ template_name: templateName, language: e.target.value })
             }
-            className="bg-muted text-foreground"
           />
         </FieldBlock>
       </>
@@ -776,20 +770,20 @@ export function AutomationBuilder({ initial }: { initial: BuilderInitial }) {
       {/* Top bar. At sub-sm widths the "Active" label is hidden and the
           switch moves to the right of the save button, so the name input
           gets maximum width. */}
-      <header className="flex flex-shrink-0 items-center gap-2 border-b border-border bg-card/80 px-3 py-3 sm:gap-3 sm:px-4">
+      <header className="flex flex-shrink-0 items-center gap-2 border-b border-border bg-card px-3 py-3 sm:gap-3 sm:px-4">
         <button
           type="button"
           onClick={() => router.push("/automations")}
-          className="flex h-9 w-9 flex-shrink-0 items-center justify-center rounded-md text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"
+          className="flex size-9 flex-shrink-0 items-center justify-center rounded-md text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"
           aria-label={t("backToAutomations")}
         >
-          <ArrowLeft className="h-4 w-4" />
+          <ArrowLeft className="size-4" />
         </button>
         <input
           value={state.name}
           onChange={(e) => patchTop("name", e.target.value)}
           placeholder={t("untitled")}
-          className="min-w-0 flex-1 rounded-md bg-transparent px-2 py-1 text-sm font-semibold text-foreground placeholder:text-muted-foreground focus:bg-muted focus:outline-none sm:text-base"
+          className="min-w-0 flex-1 rounded-md bg-transparent px-2 py-1 text-sm font-semibold text-foreground placeholder:text-muted-foreground focus:bg-muted sm:text-md"
         />
         <div className="flex items-center gap-2 text-xs text-muted-foreground">
           <span className="hidden sm:inline">{t("active")}</span>
@@ -802,9 +796,8 @@ export function AutomationBuilder({ initial }: { initial: BuilderInitial }) {
         <Button
           onClick={save}
           disabled={saving}
-          className="bg-primary text-primary-foreground hover:bg-primary/90"
         >
-          {saving ? <Loader2 className="h-4 w-4 animate-spin" /> : null}
+          {saving ? <Loader2 className="size-4 animate-spin" /> : null}
           {isEditing ? t("save") : t("saveDraft")}
         </Button>
       </header>
@@ -865,23 +858,23 @@ function TriggerCard({
     // Card width: full on mobile, fixed 320px on sm+. The canvas wrapper
     // (max-w-2xl + px-4) keeps this tidy on tablet/desktop.
     <div className="z-10 w-full max-w-[320px] sm:w-80">
-      <div className="rounded-lg border border-border border-l-4 border-l-blue-500 bg-card shadow-lg">
+      <div className="rounded-lg border border-border border-l-4 border-l-status-info bg-card shadow-pop">
         <button
           type="button"
           onClick={() => setOpen((v) => !v)}
           className="flex w-full items-center gap-3 px-4 py-3 text-left"
         >
-          <div className="flex h-8 w-8 items-center justify-center rounded-md bg-blue-500/10 text-blue-700">
-            <Zap className="h-4 w-4" />
+          <div className="flex size-8 items-center justify-center rounded-md bg-status-info-bg text-status-info">
+            <Zap className="size-4" />
           </div>
           <div className="min-w-0 flex-1">
-            <div className="text-[11px] uppercase tracking-wide text-blue-700">{t("trigger")}</div>
+            <div className="text-xs text-status-info">{t("trigger")}</div>
             <div className="truncate text-sm font-medium text-foreground">
               {t(`triggers.${type}.label`)}
             </div>
           </div>
           <ChevronDown
-            className={cn("h-4 w-4 text-muted-foreground transition-transform", open && "rotate-180")}
+            className={cn("size-4 text-muted-foreground transition-transform", open && "rotate-180")}
           />
         </button>
         {open && (
@@ -893,7 +886,7 @@ function TriggerCard({
               <select
                 value={type}
                 onChange={(e) => onTypeChange(e.target.value as AutomationTriggerType)}
-                className="w-full rounded-md border border-border bg-muted px-2 py-1.5 text-sm text-foreground focus:border-primary focus:outline-none"
+                className="w-full rounded-lg border border-input bg-card px-2 py-1.5 text-sm text-foreground"
               >
                 {TRIGGER_OPTIONS.map((o) => (
                   <option key={o.value} value={o.value}>
@@ -901,7 +894,7 @@ function TriggerCard({
                   </option>
                 ))}
               </select>
-              <p className="mt-1 text-[11px] text-muted-foreground">
+              <p className="mt-1 text-xs text-muted-foreground">
                 {t(`triggers.${type}.hint`)}
               </p>
             </div>
@@ -944,9 +937,8 @@ function TriggerCard({
                   onChange={(e) =>
                     onConfigChange({ ...config, schedule: e.target.value })
                   }
-                  className="bg-muted text-foreground"
                 />
-                <p className="mt-1 text-[11px] text-muted-foreground">
+                <p className="mt-1 text-xs text-muted-foreground">
                   {t("scheduleHint")}
                 </p>
               </div>
@@ -1014,7 +1006,6 @@ function KeywordMatchConfig({
             }
           }}
           placeholder={t("keywordsHint")}
-          className="bg-muted text-foreground"
         />
       </div>
       <div>
@@ -1029,7 +1020,7 @@ function KeywordMatchConfig({
               match_type: e.target.value as "exact" | "contains" | "word",
             })
           }
-          className="w-full rounded-md border border-border bg-muted px-2 py-1.5 text-sm text-foreground focus:outline-none"
+          className="w-full rounded-lg border border-input bg-card px-2 py-1.5 text-sm text-foreground"
         >
           <option value="contains">{t("config.matchContains")}</option>
           <option value="word">{t("config.matchWord")}</option>
@@ -1087,9 +1078,9 @@ function InteractiveReplyConfig({
           }
         }}
         placeholder={t("replyIdsHint")}
-        className="bg-muted font-mono text-foreground"
+        className="font-mono"
       />
-      <p className="mt-1 text-[11px] text-muted-foreground">{t("replyIdsHelp")}</p>
+      <p className="mt-1 text-xs text-muted-foreground">{t("replyIdsHelp")}</p>
     </div>
   )
 }
@@ -1181,7 +1172,7 @@ function StepRenderer({
       <div className={cn("z-10 flex min-w-0 flex-col", width)}>
         <div
           className={cn(
-            "rounded-lg border border-border border-l-4 bg-card shadow-lg",
+            "rounded-lg border border-border border-l-4 bg-card shadow-pop",
             meta.border,
           )}
         >
@@ -1190,19 +1181,19 @@ function StepRenderer({
             onClick={() => props.setExpandedId(expanded ? null : step.cid)}
             className="flex w-full items-center gap-3 px-4 py-3 text-left"
           >
-            <GripVertical className="h-4 w-4 flex-shrink-0 text-muted-foreground" aria-hidden />
-            <div className="flex h-8 w-8 items-center justify-center rounded-md bg-muted text-muted-foreground">
-              <Icon className="h-4 w-4" />
+            <GripVertical className="size-4 flex-shrink-0 text-muted-foreground" aria-hidden />
+            <div className="flex size-8 items-center justify-center rounded-md bg-muted text-muted-foreground">
+              <Icon className="size-4" />
             </div>
             <div className="min-w-0 flex-1">
-              <div className="text-[11px] uppercase tracking-wide text-muted-foreground">
+              <div className="text-xs text-muted-foreground">
                 {isCondition ? t("kindCondition") : step.step_type === "wait" ? t("kindWait") : t("kindAction")}
               </div>
               <div className="truncate text-sm font-medium text-foreground">{t(`steps.${meta.label}`)}</div>
-              <div className="truncate text-[11px] text-muted-foreground">{previewFor(step, t)}</div>
+              <div className="truncate text-xs text-muted-foreground">{previewFor(step, t)}</div>
             </div>
             <ChevronDown
-              className={cn("h-4 w-4 text-muted-foreground transition-transform", expanded && "rotate-180")}
+              className={cn("size-4 text-muted-foreground transition-transform", expanded && "rotate-180")}
             />
           </button>
           {expanded && (
@@ -1220,7 +1211,7 @@ function StepRenderer({
                     aria-label={t("moveUp")}
                     onClick={() => props.moveStepAt(path, -1)}
                   >
-                    <ArrowUp className="h-4 w-4" />
+                    <ArrowUp className="size-4" />
                   </Button>
                   <Button
                     variant="ghost"
@@ -1229,7 +1220,7 @@ function StepRenderer({
                     aria-label={t("moveDown")}
                     onClick={() => props.moveStepAt(path, 1)}
                   >
-                    <ArrowDown className="h-4 w-4" />
+                    <ArrowDown className="size-4" />
                   </Button>
                 </div>
                 <Button
@@ -1237,7 +1228,7 @@ function StepRenderer({
                   size="sm"
                   onClick={() => props.deleteStepAt(path)}
                 >
-                  <Trash2 className="h-3.5 w-3.5" />
+                  <Trash2 className="size-4" />
                   {t("delete")}
                 </Button>
               </div>
@@ -1279,7 +1270,7 @@ function ConditionBranches({
     // it anyway, leaving two columns too narrow to render a step in.
     <div className="@container mt-3 w-full">
       <div className="grid grid-cols-1 gap-3 @sm:grid-cols-2">
-        <BranchColumn label={t("branches.yes")} color="text-primary">
+        <BranchColumn label={t("branches.yes")} color="text-link">
           <StepList
             {...props}
             steps={yes}
@@ -1287,7 +1278,7 @@ function ConditionBranches({
             scope={{ kind: "branch", parentCid: step.cid, branch: "yes" }}
           />
         </BranchColumn>
-        <BranchColumn label={t("branches.no")} color="text-rose-700">
+        <BranchColumn label={t("branches.no")} color="text-status-critical-text">
           <StepList
             {...props}
             steps={no}
@@ -1311,7 +1302,7 @@ function BranchColumn({
 }) {
   return (
     <div className="flex min-w-0 flex-col items-center">
-      <div className={cn("mb-2 text-[11px] font-semibold uppercase", color)}>{label}</div>
+      <div className={cn("mb-2 text-xs font-semibold", color)}>{label}</div>
       {children}
     </div>
   )
@@ -1324,20 +1315,20 @@ function AddButton({ onPick }: { onPick: (t: AutomationStepType) => void }) {
       <div className="h-4 w-[2px] bg-border" aria-hidden />
       <DropdownMenu>
         <DropdownMenuTrigger
-          className="flex h-8 w-8 items-center justify-center rounded-full border-2 border-dashed border-border bg-background text-muted-foreground transition-colors hover:border-primary hover:bg-primary/10 hover:text-primary data-[popup-open]:border-primary data-[popup-open]:bg-primary/20 data-[popup-open]:text-primary"
+          className="flex size-8 items-center justify-center rounded-full border-2 border-dashed border-border bg-background text-muted-foreground transition-colors hover:border-primary hover:bg-primary-soft hover:text-link data-[popup-open]:border-primary data-[popup-open]:bg-primary-soft-2 data-[popup-open]:text-link"
           aria-label={t("addStep")}
         >
-          <Plus className="h-4 w-4" />
+          <Plus className="size-4" />
         </DropdownMenuTrigger>
         <DropdownMenuContent
           align="start"
-          className="max-h-80 min-w-56 overflow-y-auto border-border bg-popover"
+          className="max-h-80 min-w-56 overflow-y-auto"
         >
           {ADDABLE_STEPS.map((tp) => {
             const Icon = STEP_META[tp].icon
             return (
               <DropdownMenuItem key={tp} onClick={() => onPick(tp)}>
-                <Icon className="h-4 w-4" />
+                <Icon className="size-4" />
                 {t(`steps.${STEP_META[tp].label}`)}
               </DropdownMenuItem>
             )
@@ -1373,7 +1364,7 @@ function ConditionEditor({
         <select
           value={subject}
           onChange={(e) => set({ subject: e.target.value })}
-          className="w-full rounded-md border border-border bg-muted px-2 py-1.5 text-sm text-foreground"
+          className="w-full rounded-lg border border-input bg-card px-2 py-1.5 text-sm text-foreground"
         >
           <option value="tag_presence">{t("config.subjects.tag_presence")}</option>
           <option value="contact_field">{t("config.subjects.contact_field")}</option>
@@ -1383,7 +1374,7 @@ function ConditionEditor({
         </select>
       </FieldBlock>
       {subject === "lead_replied" && (
-        <p className="mb-2 text-[11px] text-muted-foreground">{t("config.leadRepliedHint")}</p>
+        <p className="mb-2 text-xs text-muted-foreground">{t("config.leadRepliedHint")}</p>
       )}
       {subject !== "message_content" && subject !== "lead_replied" && (
         <FieldBlock label={t("config.operandLabel")}>
@@ -1399,14 +1390,13 @@ function ConditionEditor({
             }
             value={(cfg.operand as string) ?? ""}
             onChange={(e) => set({ operand: e.target.value })}
-            className="bg-muted text-foreground"
           />
         </FieldBlock>
       )}
       {subject === "time_of_day" && (
         <FieldBlock label={t("config.timezoneLabel")}>
           <Select value={timezone} onValueChange={(v) => v && set({ timezone: v })}>
-            <SelectTrigger className="w-full bg-muted text-foreground">
+            <SelectTrigger className="w-full">
               <SelectValue />
             </SelectTrigger>
             <SelectContent className="max-h-72">
@@ -1424,7 +1414,6 @@ function ConditionEditor({
           <Input
             value={(cfg.value as string) ?? ""}
             onChange={(e) => set({ value: e.target.value })}
-            className="bg-muted text-foreground"
           />
         </FieldBlock>
       )}
@@ -1453,7 +1442,7 @@ function StepEditor({
             value={(cfg.text as string) ?? ""}
             onChange={(e) => set({ text: e.target.value })}
             placeholder={t("config.placeholderMessageText")}
-            className="min-h-24 bg-muted text-foreground"
+            className="min-h-24"
           />
         </FieldBlock>
       )
@@ -1483,7 +1472,7 @@ function StepEditor({
               type="checkbox"
               checked={cfg.wait_for_reply === true}
               onChange={(e) => set({ wait_for_reply: e.target.checked })}
-              className="mt-0.5 h-3.5 w-3.5 accent-primary"
+              className="mt-0.5 size-4 accent-primary"
             />
             <span>
               {t("config.waitForReply")}
@@ -1524,7 +1513,7 @@ function StepEditor({
             <select
               value={(cfg.mode as string) ?? "round_robin"}
               onChange={(e) => set({ mode: e.target.value })}
-              className="w-full rounded-md border border-border bg-muted px-2 py-1.5 text-sm text-foreground"
+              className="w-full rounded-lg border border-input bg-card px-2 py-1.5 text-sm text-foreground"
             >
               <option value="round_robin">{t("config.modes.round_robin")}</option>
               <option value="specific">{t("config.modes.specific")}</option>
@@ -1559,7 +1548,6 @@ function StepEditor({
               value={(cfg.value as string) ?? ""}
               onChange={(e) => set({ value: e.target.value })}
               placeholder={t.raw("config.placeholderValue")}
-              className="bg-muted text-foreground"
             />
           </FieldBlock>
         </>
@@ -1577,7 +1565,6 @@ function StepEditor({
             <Input
               value={(cfg.title as string) ?? ""}
               onChange={(e) => set({ title: e.target.value })}
-              className="bg-muted text-foreground"
             />
           </FieldBlock>
           <FieldBlock label={t("config.valueLabel")}>
@@ -1585,7 +1572,6 @@ function StepEditor({
               type="number"
               value={(cfg.value as number) ?? 0}
               onChange={(e) => set({ value: Number(e.target.value) })}
-              className="bg-muted text-foreground"
             />
           </FieldBlock>
         </>
@@ -1599,14 +1585,13 @@ function StepEditor({
               min={1}
               value={(cfg.amount as number) ?? 1}
               onChange={(e) => set({ amount: Math.max(1, Number(e.target.value)) })}
-              className="bg-muted text-foreground"
             />
           </FieldBlock>
           <FieldBlock label={t("config.unitLabel")}>
             <select
               value={(cfg.unit as string) ?? "hours"}
               onChange={(e) => set({ unit: e.target.value })}
-              className="w-full rounded-md border border-border bg-muted px-2 py-1.5 text-sm text-foreground"
+              className="w-full rounded-lg border border-input bg-card px-2 py-1.5 text-sm text-foreground"
             >
               <option value="minutes">{t("config.units.minutes")}</option>
               <option value="hours">{t("config.units.hours")}</option>
@@ -1624,14 +1609,13 @@ function StepEditor({
             <Input
               value={(cfg.url as string) ?? ""}
               onChange={(e) => set({ url: e.target.value })}
-              className="bg-muted text-foreground"
             />
           </FieldBlock>
           <FieldBlock label={t("config.bodyTemplateLabel")}>
             <Textarea
               value={(cfg.body_template as string) ?? ""}
               onChange={(e) => set({ body_template: e.target.value })}
-              className="min-h-20 bg-muted font-mono text-xs text-foreground"
+              className="min-h-20 font-mono text-xs"
             />
           </FieldBlock>
         </>

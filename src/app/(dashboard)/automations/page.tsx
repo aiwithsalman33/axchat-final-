@@ -165,7 +165,7 @@ export default function AutomationsPage() {
   if (error) {
     return (
       <div className="flex h-64 flex-col items-center justify-center gap-2">
-        <p className="text-sm text-status-critical">{error}</p>
+        <p className="text-sm text-status-critical-text">{error}</p>
         <Button variant="outline" onClick={() => window.location.reload()}>
           {t("retry")}
         </Button>
@@ -196,7 +196,7 @@ export default function AutomationsPage() {
             gateReason={tGate("reasons.createAutomations")}
             onClick={() => router.push("/automations/new")}
           >
-            <Plus className="h-4 w-4" />
+            <Plus className="size-4" />
             {t("create")}
           </GatedButton>
         }
@@ -204,7 +204,7 @@ export default function AutomationsPage() {
 
       {showTemplates && (
         <section>
-          <h2 className="mb-3 text-[11px] font-semibold tracking-[0.08em] text-muted-foreground uppercase">{t("templatesTitle")}</h2>
+          <h2 className="mb-3 text-xs font-semibold text-muted-foreground">{t("templatesTitle")}</h2>
           <div className="grid grid-cols-1 gap-3 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5">
             {TEMPLATE_ORDER.map((slug) => {
               const t = AUTOMATION_TEMPLATES[slug]
@@ -213,7 +213,7 @@ export default function AutomationsPage() {
                 <button
                   key={slug}
                   onClick={() => startFromTemplate(slug)}
-                  className="group flex flex-col items-start rounded-xl bg-card p-4 text-left shadow-card ring-1 ring-border transition-colors hover:bg-card-2 hover:ring-primary-soft-2"
+                  className="group flex flex-col items-start rounded-xl bg-card p-4 text-left ring-1 ring-border transition-colors hover:bg-card-2 hover:ring-primary-soft-2"
                 >
                   <IconTile icon={Icon} tone={TEMPLATE_TONE[slug]} size="lg" className="mb-3" />
                   <div className="text-sm font-semibold text-foreground">{t.name}</div>
@@ -265,7 +265,7 @@ export default function AutomationsPage() {
               onClick={confirmDelete}
               disabled={deleting}
             >
-              {deleting ? <Loader2 className="h-4 w-4 animate-spin" /> : <Trash2 className="h-4 w-4" />}
+              {deleting ? <Loader2 className="size-4 animate-spin" /> : <Trash2 className="size-4" />}
               {t("delete")}
             </Button>
           </DialogFooter>
@@ -299,13 +299,13 @@ function AutomationCard({
     ? tTriggers(`${automation.trigger_type}.label`)
     : automation.trigger_type
   return (
-    <li className="rounded-2xl border border-border bg-card shadow-card transition-colors hover:border-primary/40">
+    <li className="rounded-xl border border-border bg-card transition-colors hover:border-primary/40">
       <div className="flex items-center gap-4 p-4">
         <div
-          className="flex h-10 w-10 flex-shrink-0 items-center justify-center rounded-lg bg-primary/10"
+          className="flex size-10 flex-shrink-0 items-center justify-center rounded-lg bg-primary-soft"
           aria-hidden
         >
-          <Zap className="h-5 w-5 text-primary" />
+          <Zap className="size-5 text-link" />
         </div>
 
         <button
@@ -330,7 +330,7 @@ function AutomationCard({
           <div className="mt-2 flex flex-wrap items-center gap-2 text-xs text-muted-foreground">
             <span
               className={cn(
-                "inline-flex items-center rounded-full border px-2 py-0.5 text-[11px] font-medium",
+                "inline-flex items-center rounded-full border px-2 py-0.5 text-xs font-medium",
                 meta.pillClass,
               )}
             >
@@ -356,26 +356,26 @@ function AutomationCard({
           <DropdownMenu>
             <DropdownMenuTrigger
               aria-label={t("openMenu")}
-              className="inline-flex h-8 w-8 items-center justify-center rounded-md text-muted-foreground transition-colors hover:bg-muted hover:text-foreground data-[popup-open]:bg-muted"
+              className="inline-flex size-8 items-center justify-center rounded-md text-muted-foreground transition-colors hover:bg-muted hover:text-foreground data-[popup-open]:bg-muted"
             >
-              <MoreVertical className="h-4 w-4" />
+              <MoreVertical className="size-4" />
             </DropdownMenuTrigger>
             <DropdownMenuContent align="end">
               <DropdownMenuItem onClick={onEdit}>
-                <Pencil className="h-4 w-4" />
+                <Pencil className="size-4" />
                 {t("edit")}
               </DropdownMenuItem>
               <DropdownMenuItem onClick={onDuplicate}>
-                <Copy className="h-4 w-4" />
+                <Copy className="size-4" />
                 {t("duplicate")}
               </DropdownMenuItem>
               <DropdownMenuItem onClick={onLogs}>
-                <FileText className="h-4 w-4" />
+                <FileText className="size-4" />
                 {t("viewLogs")}
               </DropdownMenuItem>
               <DropdownMenuSeparator />
               <DropdownMenuItem variant="destructive" onClick={onDelete}>
-                <Trash2 className="h-4 w-4" />
+                <Trash2 className="size-4" />
                 {t("delete")}
               </DropdownMenuItem>
             </DropdownMenuContent>

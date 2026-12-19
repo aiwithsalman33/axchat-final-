@@ -91,28 +91,28 @@ function ResetPasswordInner() {
   if (status === "expired") {
     return (
       <div className="flex min-h-dvh items-center justify-center bg-background px-4 py-10">
-        <Card className="w-full max-w-md rounded-2xl border-border bg-card px-2 py-7 shadow-soft sm:px-4 lg:shadow-none lg:ring-0">
+        <Card className="w-full max-w-md px-2 py-7 sm:px-4 lg:border-0">
           <CardHeader className="items-center text-center">
             <div className="mb-2 flex h-12 w-12 items-center justify-center rounded-xl bg-status-warning-bg">
-              <MailX className="h-6 w-6 text-status-warning" />
+              <MailX className="size-6 text-status-warning" />
             </div>
-            <CardTitle className="text-2xl font-semibold tracking-tight text-foreground">
+            <CardTitle className="text-2xl">
               {t("expiredTitle")}
             </CardTitle>
-            <CardDescription className="text-muted-foreground">
+            <CardDescription>
               {t("expiredDesc")}
             </CardDescription>
           </CardHeader>
           <CardContent className="flex flex-col gap-3">
             <Link href="/forgot-password">
-              <Button className="h-10 w-full bg-primary text-primary-foreground hover:bg-primary/90">
+              <Button className="h-10 w-full">
                 {t("requestNewLink")}
               </Button>
             </Link>
             <Link href="/login">
               <Button
                 variant="outline"
-                className="w-full border-border text-muted-foreground hover:bg-muted hover:text-foreground"
+                className="w-full"
               >
                 {t("backToSignIn")}
               </Button>
@@ -126,22 +126,22 @@ function ResetPasswordInner() {
   if (status === "done") {
     return (
       <div className="flex min-h-dvh items-center justify-center bg-background px-4 py-10">
-        <Card className="w-full max-w-md rounded-2xl border-border bg-card px-2 py-7 shadow-soft sm:px-4 lg:shadow-none lg:ring-0">
+        <Card className="w-full max-w-md px-2 py-7 sm:px-4 lg:border-0">
           <CardHeader className="items-center text-center">
-            <div className="mb-2 flex h-12 w-12 items-center justify-center rounded-xl bg-primary/10">
-              <CheckCircle className="h-6 w-6 text-primary" />
+            <div className="mb-2 flex h-12 w-12 items-center justify-center rounded-xl bg-primary-soft">
+              <CheckCircle className="size-6 text-link" />
             </div>
-            <CardTitle className="text-2xl font-semibold tracking-tight text-foreground">
+            <CardTitle className="text-2xl">
               {t("successTitle")}
             </CardTitle>
-            <CardDescription className="text-muted-foreground">
+            <CardDescription>
               {t("successDesc")}
             </CardDescription>
           </CardHeader>
           <CardContent>
             {/* A reset signs out every session, so continue at /login. */}
             <Link href="/login">
-              <Button className="h-10 w-full bg-primary text-primary-foreground hover:bg-primary/90">
+              <Button className="h-10 w-full">
                 {t("backToSignIn")}
               </Button>
             </Link>
@@ -153,24 +153,24 @@ function ResetPasswordInner() {
 
   return (
     <div className="flex min-h-dvh items-center justify-center bg-background px-4 py-10">
-      <Card className="w-full max-w-md rounded-2xl border-border bg-card px-2 py-7 shadow-soft sm:px-4 lg:shadow-none lg:ring-0">
+      <Card className="w-full max-w-md px-2 py-7 sm:px-4 lg:border-0">
         <CardHeader className="items-center text-center">
           <div className="lg:hidden"><BrandLogo className="mx-auto mb-3 h-12" priority /></div>
-          <CardTitle className="text-2xl font-semibold tracking-tight text-foreground">{t("title")}</CardTitle>
-          <CardDescription className="text-muted-foreground">
+          <CardTitle className="text-2xl">{t("title")}</CardTitle>
+          <CardDescription>
             {t("desc")}
           </CardDescription>
         </CardHeader>
         <CardContent>
           <form onSubmit={handleSubmit} className="flex flex-col gap-4">
             {error && (
-              <div className="rounded-lg border border-status-critical/20 bg-status-critical/10 px-4 py-3 text-sm text-status-critical">
+              <div className="rounded-lg border border-status-critical/20 bg-status-critical-bg px-4 py-3 text-sm text-status-critical-text">
                 {error}
               </div>
             )}
 
             <div className="flex flex-col gap-2">
-              <Label htmlFor="password" className="text-muted-foreground">
+              <Label htmlFor="password">
                 {t("passwordLabel")}
               </Label>
               <Input
@@ -181,12 +181,12 @@ function ResetPasswordInner() {
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
                 required
-                className="bg-card text-foreground placeholder:text-muted-foreground focus-visible:border-primary focus-visible:ring-primary/20"
+                className="focus-visible:border-primary"
               />
             </div>
 
             <div className="flex flex-col gap-2">
-              <Label htmlFor="confirmPassword" className="text-muted-foreground">
+              <Label htmlFor="confirmPassword">
                 {t("confirmPasswordLabel")}
               </Label>
               <Input
@@ -197,14 +197,14 @@ function ResetPasswordInner() {
                 value={confirmPassword}
                 onChange={(e) => setConfirmPassword(e.target.value)}
                 required
-                className="bg-card text-foreground placeholder:text-muted-foreground focus-visible:border-primary focus-visible:ring-primary/20"
+                className="focus-visible:border-primary"
               />
             </div>
 
             <Button
               type="submit"
               disabled={saving}
-              className="mt-2 h-10 w-full bg-primary text-primary-foreground hover:bg-primary/90 disabled:opacity-50"
+              className="mt-2 h-10 w-full"
             >
               {saving ? t("saving") : t("submit")}
             </Button>

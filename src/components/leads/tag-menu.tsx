@@ -104,7 +104,7 @@ export function TagMenu({
                 role="option"
                 aria-selected={false}
                 onClick={() => pick(tag.id)}
-                className="flex w-full items-center gap-2 rounded-md px-2 py-1.5 text-left text-sm hover:bg-muted focus-visible:bg-muted focus-visible:outline-none"
+                className="flex w-full items-center gap-2 rounded-md px-2 py-1.5 text-left text-sm hover:bg-muted focus-visible:bg-muted"
               >
                 <span className="size-2 shrink-0 rounded-full" style={{ background: tag.color ?? 'var(--muted-foreground)' }} aria-hidden />
                 <span className="truncate">{tag.name}</span>
@@ -117,8 +117,8 @@ export function TagMenu({
             type="button"
             onClick={create}
             className={cn(
-              'flex w-full items-center gap-1.5 rounded-md border border-dashed border-primary/50 px-2 py-1.5 text-left text-sm font-medium text-primary',
-              'hover:bg-primary/5',
+              'flex w-full items-center gap-1.5 rounded-md border border-dashed border-primary/50 px-2 py-1.5 text-left text-sm font-medium text-link',
+              'hover:bg-primary-soft',
             )}
           >
             <Plus className="size-3.5 shrink-0" aria-hidden />

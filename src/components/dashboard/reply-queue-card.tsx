@@ -40,7 +40,7 @@ export function ReplyQueueCard({ data, now }: { data: DashboardOverview | null; 
   return (
     <Card className="h-full">
       <CardHeader>
-        <CardTitle className="flex items-center gap-2 font-semibold">
+        <CardTitle className="flex items-center gap-2">
           <Clock className="size-4.5 text-muted-foreground" aria-hidden />
           {t('title')}
         </CardTitle>

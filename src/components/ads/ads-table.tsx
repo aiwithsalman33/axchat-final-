@@ -96,9 +96,9 @@ export function AdsTable({
   }
 
   return (
-    <Card className="rounded-2xl">
+    <Card>
       <CardHeader>
-        <CardTitle className="font-semibold">{t(`title.${level}`)}</CardTitle>
+        <CardTitle>{t(`title.${level}`)}</CardTitle>
         <CardDescription>
           {report?.rowsTruncated ? t('truncated') : canDrill ? t(`hint.${level}`) : t('hint.ad')}
         </CardDescription>
@@ -128,7 +128,7 @@ export function AdsTable({
                         type="button"
                         onClick={() => toggle(c.key)}
                         className={cn(
-                          'inline-flex items-center gap-1 rounded-sm font-medium hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none',
+                          'inline-flex items-center gap-1 rounded-sm font-medium hover:text-foreground',
                           active ? 'text-foreground' : 'text-muted-foreground',
                         )}
                       >
@@ -150,7 +150,7 @@ export function AdsTable({
                       <button
                         type="button"
                         onClick={() => onDrill(r)}
-                        className="group flex max-w-full items-center gap-1 rounded-sm text-left focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
+                        className="group flex max-w-full items-center gap-1 rounded-sm text-left"
                       >
                         <RowName row={r} />
                         <ChevronRight className="size-4 shrink-0 text-muted-foreground group-hover:text-foreground" aria-hidden />

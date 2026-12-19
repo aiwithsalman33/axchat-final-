@@ -117,7 +117,7 @@ export function DealsList({ stages, deals, resetKey, canEdit, onStageChange, onE
 
       <div
         ref={tableRef}
-        className="overflow-hidden rounded-2xl border border-border bg-card [&>[data-slot=table-container]]:[scrollbar-color:var(--border)_transparent] [&>[data-slot=table-container]]:[scrollbar-width:thin] [&>[data-slot=table-container]]:max-h-[max(22rem,calc(100dvh-var(--tabbar-h)-12rem))] lg:[&>[data-slot=table-container]]:max-h-[max(22rem,calc(100dvh-var(--topbar-h)-23rem))]"
+        className="overflow-hidden rounded-xl border border-border bg-card [&>[data-slot=table-container]]:[scrollbar-color:var(--border)_transparent] [&>[data-slot=table-container]]:[scrollbar-width:thin] [&>[data-slot=table-container]]:max-h-[max(22rem,calc(100dvh-var(--tabbar-h)-12rem))] lg:[&>[data-slot=table-container]]:max-h-[max(22rem,calc(100dvh-var(--topbar-h)-23rem))]"
       >
         <Table>
           <TableHeader>
@@ -157,7 +157,7 @@ export function DealsList({ stages, deals, resetKey, canEdit, onStageChange, onE
                           e.stopPropagation();
                           onEditDeal(deal);
                         }}
-                        className="block max-w-full truncate rounded-sm text-left font-semibold text-foreground outline-none hover:underline focus-visible:ring-3 focus-visible:ring-ring/25"
+                        className="block max-w-full truncate rounded-sm text-left font-semibold text-foreground outline-none hover:underline"
                       >
                         {deal.title}
                       </button>
@@ -172,9 +172,9 @@ export function DealsList({ stages, deals, resetKey, canEdit, onStageChange, onE
                         disabled={!canEdit}
                         onChange={(e) => changeStage(deal, e.target.value)}
                         className={cn(
-                          "h-8 w-32 rounded-lg border border-input bg-background px-2 text-sm text-foreground outline-none focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/25 disabled:opacity-70 sm:w-40",
+                          "h-8 w-32 rounded-lg border border-input bg-card px-2 text-sm text-foreground outline-none focus-visible:border-ring disabled:opacity-70 sm:w-40",
                           deal.status === "won" && "text-status-good-text",
-                          deal.status === "lost" && "text-status-critical",
+                          deal.status === "lost" && "text-status-critical-text",
                         )}
                       >
                         {sortedStages.map((s) => (

@@ -221,7 +221,7 @@ export function CrmSettings({
             {options.tags.map((tag) => {
               const on = s.default_tags.includes(tag.id)
               return (
-                <label key={tag.id} className={cn('inline-flex cursor-pointer items-center gap-1.5 rounded-full border px-2.5 py-1 text-xs', on ? 'border-primary bg-primary/5' : 'border-border')}>
+                <label key={tag.id} className={cn('inline-flex cursor-pointer items-center gap-1.5 rounded-full border px-2.5 py-1 text-xs', on ? 'border-primary bg-primary-soft' : 'border-border')}>
                   <input
                     type="checkbox"
                     className="size-3.5 accent-primary"
@@ -364,7 +364,7 @@ export function SettingsTab({ draft, update, options }: { draft: Draft; update: 
             {options.members.map((m) => {
               const on = s.notify.member_ids.includes(m.userId)
               return (
-                <label key={m.userId} className={cn('inline-flex cursor-pointer items-center gap-1.5 rounded-full border px-2.5 py-1 text-xs', on ? 'border-primary bg-primary/5' : 'border-border')}>
+                <label key={m.userId} className={cn('inline-flex cursor-pointer items-center gap-1.5 rounded-full border px-2.5 py-1 text-xs', on ? 'border-primary bg-primary-soft' : 'border-border')}>
                   <input
                     type="checkbox"
                     className="size-3.5 accent-primary"
@@ -428,7 +428,7 @@ export function SettingsTab({ draft, update, options }: { draft: Draft; update: 
               <input
                 id={ids.accent}
                 type="color"
-                className="h-9 w-12 cursor-pointer rounded-md border border-input bg-transparent p-1"
+                className="h-9 w-12 cursor-pointer rounded-lg border border-input bg-transparent p-1"
                 value={theme.accent ?? DEFAULT_ACCENT}
                 onChange={(e) => setTheme({ accent: e.target.value })}
               />

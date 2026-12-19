@@ -28,7 +28,7 @@ type Step = (typeof SCRIPT_STEPS)[number]
 const RETENTION_DAYS = [30, 90, 180, 365, 730]
 
 const selectClass =
-  'h-9 w-full rounded-lg border border-input bg-background px-2.5 text-sm outline-none focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50'
+  'h-9 w-full rounded-lg border border-input bg-card px-2.5 text-sm outline-none focus-visible:border-ring'
 
 const EMPTY_OPTIONS: EditorOptions = { customFields: [], tags: [], members: [], pipelines: [] }
 

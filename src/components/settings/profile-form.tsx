@@ -201,7 +201,7 @@ export function ProfileForm() {
     : '—';
 
   return (
-    <section className="max-w-2xl animate-in fade-in-50 duration-200">
+    <section className="max-w-2xl animate-in fade-in-50 duration-150">
       <SettingsPanelHead
         title={t('title')}
         description={t('description')}
@@ -215,7 +215,7 @@ export function ProfileForm() {
               {currentAvatar ? (
                 <AvatarImage src={currentAvatar} alt={fullName || t('avatarAlt')} />
               ) : null}
-              <AvatarFallback className="bg-primary/10 text-base text-primary">
+              <AvatarFallback className="bg-primary-soft text-md text-link">
                 {initial}
               </AvatarFallback>
             </Avatar>
@@ -243,7 +243,7 @@ export function ProfileForm() {
                   variant="ghost"
                   onClick={onRemoveAvatar}
                   disabled={saving}
-                  className="text-muted-foreground hover:text-foreground"
+                  className="text-muted-foreground"
                 >
                   <Trash2 className="size-4" />
                   {t('remove')}
@@ -257,7 +257,7 @@ export function ProfileForm() {
 
           {/* Name */}
           <div className="space-y-2">
-            <Label htmlFor="profile-full-name" className="text-foreground">
+            <Label htmlFor="profile-full-name">
               {t('displayName')}
             </Label>
             <Input
@@ -273,7 +273,7 @@ export function ProfileForm() {
 
           {/* Email */}
           <div className="space-y-2">
-            <Label htmlFor="profile-email" className="text-foreground">
+            <Label htmlFor="profile-email">
               {t('email')}
             </Label>
             <Input
@@ -285,7 +285,7 @@ export function ProfileForm() {
               required
             />
             {emailChangePending && (
-              <p className="flex items-start gap-2 rounded-md border border-status-warning/30 bg-status-warning-bg px-3 py-2 text-xs text-status-warning dark:text-status-warning">
+              <p className="flex items-start gap-2 rounded-md border border-status-warning/30 bg-status-warning-bg px-3 py-2 text-xs text-status-warning">
                 <Mail className="mt-0.5 size-3.5 shrink-0" />
                 <span>
                   {t.rich('emailChangeHint', { 
@@ -300,7 +300,7 @@ export function ProfileForm() {
 
           {/* Read-only block */}
           <div className="rounded-lg border border-border bg-muted p-4">
-            <p className="mb-3 text-xs font-semibold uppercase tracking-wider text-muted-foreground">
+            <p className="mb-3 text-xs font-semibold text-muted-foreground">
               {t('accountDetails')}
             </p>
             <dl className="grid grid-cols-1 gap-3 text-sm sm:grid-cols-2">

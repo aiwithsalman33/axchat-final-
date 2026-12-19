@@ -261,7 +261,7 @@ export function AdsView() {
         <nav aria-label={t('breadcrumb')} className="flex flex-wrap items-center gap-1 text-sm">
           <button
             type="button"
-            className="text-primary hover:underline"
+            className="text-link hover:underline"
             onClick={() => setParams({ campaign: null, campaignName: null, adset: null, adsetName: null })}
           >
             {t('allCampaigns')}
@@ -269,7 +269,7 @@ export function AdsView() {
           <ChevronRight className="size-4 text-muted-foreground" aria-hidden />
           {adset ? (
             <>
-              <button type="button" className="text-primary hover:underline" onClick={() => setParams({ adset: null, adsetName: null })}>
+              <button type="button" className="text-link hover:underline" onClick={() => setParams({ adset: null, adsetName: null })}>
                 {campaignName ?? campaign}
               </button>
               <ChevronRight className="size-4 text-muted-foreground" aria-hidden />

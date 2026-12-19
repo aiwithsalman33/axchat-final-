@@ -39,7 +39,7 @@ export function ConnectionPicker({ value, onChange, disabled }: { value: EmbedCo
             disabled={disabled}
             className={cn(
               'flex flex-col items-start gap-1.5 rounded-lg border border-border bg-card p-4 text-left outline-none transition-colors',
-              'hover:bg-muted focus-visible:ring-3 focus-visible:ring-ring/50 disabled:pointer-events-none disabled:opacity-60',
+              'hover:bg-muted disabled:pointer-events-none disabled:opacity-60',
               'data-checked:border-primary/50 data-checked:bg-primary-soft',
             )}
           >

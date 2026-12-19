@@ -13,6 +13,7 @@ import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { Card } from '@/components/ui/card'
 import { Checkbox } from '@/components/ui/checkbox'
+import { ConfirmDialog } from '@/components/ui/confirm-dialog'
 import { EmptyState } from '@/components/ui/empty-state'
 import { ErrorState } from '@/components/ui/error-state'
 import { Input } from '@/components/ui/input'
@@ -103,7 +104,24 @@ export function ResponsesTab({ form }: { form: FormView }) {
   const [selected, setSelected] = useState<Set<string>>(new Set())
   const [busy, setBusy] = useState(false)
   const [summary, setSummary] = useState<SummaryResponse | null>(null)
+  const [confirmMessage, setConfirmMessage] = useState<string | null>(null)
+  const confirmResolverRef = useRef<((ok: boolean) => void) | null>(null)
   const requestRef = useRef(0)
+  const tUi = useTranslations('UiPrimitives')
+
+  const askConfirm = useCallback((message: string) => {
+    setConfirmMessage(message)
+    return new Promise<boolean>((resolve) => {
+      confirmResolverRef.current = resolve
+    })
+  }, [])
+
+  const closeConfirm = useCallback((ok: boolean) => {
+    setConfirmMessage(null)
+    const resolve = confirmResolverRef.current
+    confirmResolverRef.current = null
+    resolve?.(ok)
+  }, [])
 
   const setResponseParam = useCallback(
     (id: string | null) => {
@@ -233,7 +251,7 @@ export function ResponsesTab({ form }: { form: FormView }) {
   }
 
   const deleteResponses = async (ids: string[]) => {
-    if (ids.length === 0 || !window.confirm(t('bulk.deleteConfirm', { count: ids.length }))) return false
+    if (ids.length === 0 || !(await askConfirm(t('bulk.deleteConfirm', { count: ids.length })))) return false
     setBusy(true)
     try {
       const out = await bulk({ action: 'delete', ids })
@@ -301,7 +319,7 @@ export function ResponsesTab({ form }: { form: FormView }) {
   }
 
   const deleteOne = async (id: string) => {
-    if (!window.confirm(t('bulk.deleteConfirm', { count: 1 }))) return false
+    if (!(await askConfirm(t('bulk.deleteConfirm', { count: 1 })))) return false
     try {
       const res = await fetch(`/api/forms/${form.id}/responses/${id}`, {
         method: 'DELETE',
@@ -368,7 +386,7 @@ export function ResponsesTab({ form }: { form: FormView }) {
         <ResponsesSummary data={summary} onShowTable={() => setView('table')} />
       ) : (
         <>
-          <div className="bg-card shadow-card ring-border flex flex-wrap items-center gap-2 rounded-xl p-3 ring-1">
+          <div className="bg-card ring-border flex flex-wrap items-center gap-2 rounded-xl p-3 ring-1">
             <div className="relative w-full sm:w-64">
               <Search className="text-muted-foreground pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2" aria-hidden />
               <Input
@@ -417,7 +435,7 @@ export function ResponsesTab({ form }: { form: FormView }) {
             ) : null}
             <div className="flex items-center gap-2 px-1">
               <Switch id="responses-show-spam" checked={showSpam} onCheckedChange={(v) => setShowSpam(Boolean(v))} />
-              <Label htmlFor="responses-show-spam" className="text-sm font-normal">
+              <Label htmlFor="responses-show-spam" className="font-normal">
                 {t('filters.showSpam')}
                 {data?.counts.spam ? <span className="text-muted-foreground ms-1 tabular-nums">({data.counts.spam})</span> : null}
               </Label>
@@ -483,7 +501,7 @@ export function ResponsesTab({ form }: { form: FormView }) {
             </div>
           ) : null}
 
-          <Card className="rounded-2xl py-0">
+          <Card className="py-0">
             {!data ? (
               <div className="space-y-2 p-4">
                 {Array.from({ length: 6 }).map((_, i) => (
@@ -521,7 +539,7 @@ export function ResponsesTab({ form }: { form: FormView }) {
                         <span className="block truncate" title={c.label}>
                           {c.label}
                         </span>
-                        {c.removed ? <span className="block text-[11px] font-normal">{t('table.removed')}</span> : null}
+                        {c.removed ? <span className="block text-xs font-normal">{t('table.removed')}</span> : null}
                       </TableHead>
                     ))}
                   </TableRow>
@@ -564,7 +582,7 @@ export function ResponsesTab({ form }: { form: FormView }) {
                         <TableCell className="max-w-[14rem]">
                           <button
                             type="button"
-                            className="text-foreground focus-visible:ring-ring block max-w-full truncate text-left font-medium hover:underline focus-visible:ring-2 focus-visible:outline-none"
+                            className="text-foreground block max-w-full truncate text-left font-medium hover:underline"
                             onClick={(e) => {
                               e.stopPropagation()
                               setResponseParam(r.id)
@@ -572,7 +590,7 @@ export function ResponsesTab({ form }: { form: FormView }) {
                           >
                             {r.name ?? t('noName')}
                           </button>
-                          {r.reference ? <span className="text-muted-foreground block font-mono text-[11px]">{r.reference}</span> : null}
+                          {r.reference ? <span className="text-muted-foreground block font-mono text-xs">{r.reference}</span> : null}
                         </TableCell>
                         <TableCell className="whitespace-nowrap">{r.phone ?? r.phone_raw ?? '—'}</TableCell>
                         <TableCell className="max-w-[14rem] truncate">{r.email ?? '—'}</TableCell>
@@ -647,6 +665,15 @@ export function ResponsesTab({ form }: { form: FormView }) {
         onClose={() => setResponseParam(null)}
         onStatus={setOneStatus}
         onDelete={deleteOne}
+      />
+      <ConfirmDialog
+        open={Boolean(confirmMessage)}
+        onOpenChange={(open) => !open && closeConfirm(false)}
+        title={t('bulk.delete')}
+        description={confirmMessage ?? undefined}
+        confirmLabel={t('bulk.delete')}
+        cancelLabel={tUi('cancel')}
+        onConfirm={() => closeConfirm(true)}
       />
     </div>
   )

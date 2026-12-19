@@ -252,7 +252,6 @@ function KeywordsInput({
         }
       }}
       placeholder={t('keywordsPlaceholder')}
-      className="bg-muted"
     />
   );
 }
@@ -291,7 +290,7 @@ function TriggerPanel({
               }))
             }
           >
-            <SelectTrigger className="bg-muted">
+            <SelectTrigger>
               <SelectValue />
             </SelectTrigger>
             <SelectContent>
@@ -356,7 +355,7 @@ function EntryPicker({
   if (state.nodes.length === 0) return null;
   return (
     <section className="border-border bg-card flex items-center gap-3 rounded-lg border p-3">
-      <CornerDownRight className="text-primary h-4 w-4 shrink-0" />
+      <CornerDownRight className="text-link size-4 shrink-0" />
       <span className="text-muted-foreground text-xs">{t('entryNodeTitle')}</span>
       <NodeKeySelect
         value={state.entry_node_id}
@@ -410,7 +409,7 @@ function NodeCard({
     <div
       ref={cardRef}
       className={cn(
-        'bg-card relative overflow-hidden rounded-xl border transition-shadow duration-500',
+        'bg-card relative overflow-hidden rounded-xl border transition-shadow duration-150',
         hasError
           ? 'border-status-critical/40'
           : isEntry
@@ -433,18 +432,18 @@ function NodeCard({
         <div className="min-w-0 flex-1">
           <div className="flex items-center gap-2">
             <span
-              className="truncate text-[11px] font-semibold tracking-wider uppercase"
+              className="truncate text-xs font-semibold"
               style={{ color: c.text }}
             >
               {t(`nodes.${node.node_type}.label`)}
             </span>
-            <code className="bg-muted text-muted-foreground rounded px-1.5 py-0.5 text-[10px]">
+            <code className="bg-muted text-muted-foreground rounded-sm px-1.5 py-0.5 text-xs">
               {node.node_key}
             </code>
             {isEntry && (
               <Badge
                 variant="outline"
-                className="border-primary/40 bg-primary/10 text-primary text-[10px]"
+                className="border-primary/40 bg-primary-soft text-link text-xs"
               >
                 {t('badgeEntry')}
               </Badge>
@@ -457,12 +456,12 @@ function NodeCard({
           )}
         </div>
         {hasError && (
-          <CircleAlert className="h-3.5 w-3.5 shrink-0 text-status-critical" />
+          <CircleAlert className="size-4 shrink-0 text-status-critical-text" />
         )}
         {expanded ? (
-          <ChevronUp className="text-muted-foreground h-4 w-4" />
+          <ChevronUp className="text-muted-foreground size-4" />
         ) : (
-          <ChevronDown className="text-muted-foreground h-4 w-4" />
+          <ChevronDown className="text-muted-foreground size-4" />
         )}
       </button>
       {expanded && (
@@ -486,14 +485,14 @@ function NodeCard({
               variant="ghost"
               size="sm"
               onClick={onRemove}
-              className="text-status-critical hover:bg-status-critical/10 hover:text-status-critical"
+              className="text-status-critical-text hover:bg-status-critical-bg hover:text-status-critical-text"
             >
-              <Trash2 className="h-3.5 w-3.5" />
+              <Trash2 className="size-4" />
               {t('removeNode')}
             </Button>
           </div>
           {issues.length > 0 && (
-            <div className="mt-3 flex flex-col gap-1 rounded-md bg-red-500/5 p-2">
+            <div className="mt-3 flex flex-col gap-1 rounded-md bg-status-critical-bg p-2">
               {issues.map((i, ix) => (
                 <IssueLine key={ix} issue={i} />
               ))}
@@ -542,9 +541,9 @@ function NodeConfigWithAdvanced({
           className="text-muted-foreground hover:text-foreground inline-flex items-center gap-1 text-xs"
         >
           {showAdvanced ? (
-            <ChevronUp className="h-3 w-3" />
+            <ChevronUp className="size-3.5" />
           ) : (
-            <ChevronDown className="h-3 w-3" />
+            <ChevronDown className="size-3.5" />
           )}
           {showAdvanced ? t('hideAdvanced') : t('showAdvanced')}
         </button>
@@ -559,11 +558,11 @@ function NodeConfigWithAdvanced({
                 onChange={(e) =>
                   onUpdate({ node_key: slugify(e.target.value, node.node_key) })
                 }
-                className="bg-muted font-mono text-xs"
+                className="font-mono text-xs"
               />
             </div>
             {hasReplyIds && (
-              <p className="text-muted-foreground text-[10px]">
+              <p className="text-muted-foreground text-xs">
                 {t('replyIdsHint')}
               </p>
             )}
@@ -597,10 +596,10 @@ function AddNodeButton({ onAdd, t }: { onAdd: (type: NodeType) => void; t: Retur
         className="border-border bg-card text-foreground hover:bg-muted inline-flex items-center gap-1.5 rounded-md border px-3 py-1.5 text-xs font-medium transition-colors"
         aria-label={t('addNode')}
       >
-        <Plus className="h-3.5 w-3.5" />
+        <Plus className="size-4" />
         {t('addNode')}
       </DropdownMenuTrigger>
-      <DropdownMenuContent align="end" className="border-border bg-popover">
+      <DropdownMenuContent align="end">
         {groupNodeTypesByCategory(types).map((group, i) => (
           // A DropdownMenuGroup (base-ui Menu.Group) is REQUIRED here:
           // DropdownMenuLabel is base-ui's Menu.GroupLabel, which throws
@@ -609,14 +608,14 @@ function AddNodeButton({ onAdd, t }: { onAdd: (type: NodeType) => void; t: Retur
           <Fragment key={group.id}>
             {i > 0 && <DropdownMenuSeparator />}
             <DropdownMenuGroup>
-              <DropdownMenuLabel className="text-muted-foreground text-[11px] font-semibold tracking-wider uppercase">
+              <DropdownMenuLabel className="text-muted-foreground text-xs font-semibold">
                 {t(`categories.${group.id}`)}
               </DropdownMenuLabel>
               {group.types.map((t_type) => {
                 const meta = NODE_META[t_type];
                 return (
                   <DropdownMenuItem key={t_type} onClick={() => onAdd(t_type)}>
-                    <meta.icon className={cn('h-3.5 w-3.5', meta.color)} />
+                    <meta.icon className={cn('size-4', meta.color)} />
                     {t(`nodes.${t_type}.label`)}
                   </DropdownMenuItem>
                 );

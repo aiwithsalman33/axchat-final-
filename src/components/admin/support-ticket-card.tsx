@@ -31,9 +31,9 @@ export interface SupportTicketItem {
 }
 
 const STATUS: Record<Status, { label: string; className: string }> = {
-  open: { label: 'Open', className: 'bg-status-warning/15 text-status-warning' },
-  in_progress: { label: 'In progress', className: 'bg-primary/12 text-primary' },
-  resolved: { label: 'Resolved', className: 'bg-status-good/15 text-status-good' },
+  open: { label: 'Open', className: 'bg-status-warning-bg text-status-warning' },
+  in_progress: { label: 'In progress', className: 'bg-primary-soft text-link' },
+  resolved: { label: 'Resolved', className: 'bg-status-good-bg text-status-good-text' },
 };
 
 const CATEGORY: Record<string, string> = {
@@ -75,7 +75,7 @@ export function SupportTicketCard({ ticket: t }: { ticket: SupportTicketItem }) 
       <div className="flex flex-wrap items-start gap-x-3 gap-y-1">
         <span className="font-mono text-xs text-muted-foreground">#{t.number}</span>
         <h3 className="min-w-0 flex-1 text-sm font-semibold text-foreground">{t.subject}</h3>
-        <span className={cn('rounded-full px-2 py-0.5 text-[11px] font-medium', s.className)}>{s.label}</span>
+        <span className={cn('rounded-full px-2 py-0.5 text-xs font-medium', s.className)}>{s.label}</span>
       </div>
 
       <div className="flex flex-wrap gap-x-4 gap-y-1 text-xs text-muted-foreground">
@@ -84,7 +84,7 @@ export function SupportTicketCard({ ticket: t }: { ticket: SupportTicketItem }) 
         {t.resolvedLabel ? <span>{t.resolvedLabel}</span> : null}
       </div>
 
-      <p className="rounded-lg border border-border bg-muted/40 p-3 text-sm whitespace-pre-line text-foreground">
+      <p className="rounded-lg border border-border bg-card-2 p-3 text-sm whitespace-pre-line text-foreground">
         {t.message}
       </p>
 
@@ -93,7 +93,7 @@ export function SupportTicketCard({ ticket: t }: { ticket: SupportTicketItem }) 
           <dt className="text-muted-foreground">From</dt>
           <dd className="min-w-0 truncate text-foreground">
             {t.userId ? (
-              <Link href={`/admin/users/${t.userId}`} className="text-primary hover:underline">{t.name}</Link>
+              <Link href={`/admin/users/${t.userId}`} className="text-link hover:underline">{t.name}</Link>
             ) : (
               t.name
             )}{' '}

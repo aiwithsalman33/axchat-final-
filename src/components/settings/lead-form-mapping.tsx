@@ -229,7 +229,7 @@ export function LeadFormMapping() {
                     data-focus-inset
                     aria-expanded={expanded}
                     onClick={() => setOpen(expanded ? null : form.formId)}
-                    className="flex w-full items-center gap-3 px-4 py-3 text-left hover:bg-muted/60"
+                    className="flex w-full items-center gap-3 px-4 py-3 text-left hover:bg-card-2"
                   >
                     <span className="min-w-0 flex-1">
                       <span className="block truncate text-sm font-medium">{form.name ?? form.formId}</span>

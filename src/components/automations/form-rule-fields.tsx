@@ -9,7 +9,7 @@ import type { AutomationFormOption } from "@/lib/forms/automation-options"
 import { ANSWER_FILTER_MAX, parseFormTriggerConfig } from "@/lib/forms/form-trigger-config"
 import { IdChecklist, RunTimingFields } from "./lead-rule-fields"
 
-const FIELD = "w-full rounded-md border border-border bg-muted px-2 py-1.5 text-sm text-foreground focus:border-primary focus:outline-none"
+const FIELD = "w-full rounded-md border border-border bg-muted px-2 py-1.5 text-sm text-foreground focus:border-primary"
 const LABEL = "mb-1 block text-xs font-medium text-muted-foreground"
 
 let cached: Promise<AutomationFormOption[]> | null = null
@@ -79,7 +79,7 @@ export function FormTriggerConfig({
 
   return (
     <div className="space-y-3">
-      {forms && forms.length === 0 ? <p className="text-[11px] text-muted-foreground">{t("noForms")}</p> : null}
+      {forms && forms.length === 0 ? <p className="text-xs text-muted-foreground">{t("noForms")}</p> : null}
       {forms ? (
         <IdChecklist
           label={t("forms")}
@@ -132,25 +132,24 @@ export function FormTriggerConfig({
                 value={rawFilter?.value ?? ""}
                 placeholder={t("answerPlaceholder")}
                 onChange={(e) => set({ answer_filter: { field_id: filterField.id, value: e.target.value } })}
-                className="bg-muted text-foreground"
               />
             )
           ) : null}
-          {filterField ? <p className="text-[11px] text-muted-foreground">{t("answerHint", { question: filterField.label })}</p> : null}
+          {filterField ? <p className="text-xs text-muted-foreground">{t("answerHint", { question: filterField.label })}</p> : null}
         </div>
       ) : cfg.formIds.length > 1 ? (
-        <p className="text-[11px] text-muted-foreground">{t("answerOneForm")}</p>
+        <p className="text-xs text-muted-foreground">{t("answerOneForm")}</p>
       ) : null}
 
       {noLeads.length ? (
-        <p className="flex gap-1.5 text-[11px] text-status-warning">
-          <AlertTriangle className="mt-0.5 h-3 w-3 shrink-0" aria-hidden />
+        <p className="flex gap-1.5 text-xs text-status-warning">
+          <AlertTriangle className="mt-0.5 size-3.5 shrink-0" aria-hidden />
           {t("noLeadsWarning", { forms: noLeads.map((f) => f.title).join(", ") })}
         </p>
       ) : null}
       {noConsent.length ? (
-        <p className="flex gap-1.5 text-[11px] text-status-warning">
-          <AlertTriangle className="mt-0.5 h-3 w-3 shrink-0" aria-hidden />
+        <p className="flex gap-1.5 text-xs text-status-warning">
+          <AlertTriangle className="mt-0.5 size-3.5 shrink-0" aria-hidden />
           {t("noConsentWarning", { forms: noConsent.map((f) => f.title).join(", ") })}
         </p>
       ) : null}

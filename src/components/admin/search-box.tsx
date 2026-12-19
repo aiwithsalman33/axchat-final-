@@ -43,7 +43,7 @@ export function SearchBox({ placeholder = 'Search by name, email or workspace' }
         onChange={(e) => onChange(e.target.value)}
         placeholder={placeholder}
         aria-label={placeholder}
-        className="h-9 pr-8 pl-8"
+        className="pr-8 pl-8"
       />
       {pending ? (
         <Loader2 className="absolute top-1/2 right-2.5 size-4 -translate-y-1/2 animate-spin text-muted-foreground" />
@@ -52,7 +52,7 @@ export function SearchBox({ placeholder = 'Search by name, email or workspace' }
           type="button"
           aria-label="Clear search"
           onClick={() => onChange('')}
-          className="absolute top-1/2 right-2 -translate-y-1/2 rounded p-0.5 text-muted-foreground hover:text-foreground"
+          className="absolute top-1/2 right-2 -translate-y-1/2 rounded-sm p-0.5 text-muted-foreground hover:text-foreground"
         >
           <X className="size-3.5" />
         </button>

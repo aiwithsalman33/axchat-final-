@@ -187,7 +187,7 @@ export function AiKnowledgeCard({
       <CardContent className="space-y-4">
         {loading ? (
           <div className="flex items-center py-4 text-sm text-muted-foreground">
-            <Loader2 className="mr-2 h-4 w-4 animate-spin" /> {t('loading')}
+            <Loader2 className="mr-2 size-4 animate-spin" /> {t('loading')}
           </div>
         ) : (
           <>
@@ -212,20 +212,20 @@ export function AiKnowledgeCard({
                         <Button
                           variant="ghost"
                           size="sm"
-                          className="h-8 w-8 p-0"
+                          className="size-8 p-0"
                           onClick={() => void openEdit(doc.id)}
                           title={t('editDoc')}
                         >
-                          <Pencil className="h-4 w-4" />
+                          <Pencil className="size-4" />
                         </Button>
                         <Button
                           variant="ghost"
                           size="sm"
-                          className="h-8 w-8 p-0 text-destructive hover:text-destructive"
+                          className="size-8 p-0 text-destructive hover:text-destructive"
                           onClick={() => void remove(doc.id)}
                           title={t('deleteDoc')}
                         >
-                          <Trash2 className="h-4 w-4" />
+                          <Trash2 className="size-4" />
                         </Button>
                       </span>
                     )}
@@ -262,7 +262,7 @@ export function AiKnowledgeCard({
                     {t('cancel')}
                   </Button>
                   <Button onClick={save} disabled={saving}>
-                    {saving && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
+                    {saving && <Loader2 className="mr-2 size-4 animate-spin" />}
                     {t('saveDoc')}
                   </Button>
                 </div>
@@ -271,7 +271,7 @@ export function AiKnowledgeCard({
               canEdit && (
                 <div className="flex items-center justify-between">
                   <Button variant="outline" size="sm" onClick={openNew}>
-                    <Plus className="mr-2 h-4 w-4" /> {t('addDoc')}
+                    <Plus className="mr-2 size-4" /> {t('addDoc')}
                   </Button>
                   {hasEmbeddingsKey && docs.length > 0 && (
                     <Button
@@ -282,9 +282,9 @@ export function AiKnowledgeCard({
                       title={t('reindexTooltip')}
                     >
                       {reindexing ? (
-                        <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+                        <Loader2 className="mr-2 size-4 animate-spin" />
                       ) : (
-                        <RefreshCw className="mr-2 h-4 w-4" />
+                        <RefreshCw className="mr-2 size-4" />
                       )}
                       {t('reindex')}
                     </Button>

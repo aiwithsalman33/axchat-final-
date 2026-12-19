@@ -68,11 +68,11 @@ export function EditorHeader() {
           onClick={() => router.push("/flows")}
           title={t("backToFlows")}
           aria-label={t("backToFlows")}
-          className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-md text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"
+          className="inline-flex size-8 shrink-0 items-center justify-center rounded-md text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"
         >
-          <ArrowLeft className="h-4 w-4" />
+          <ArrowLeft className="size-4" />
         </button>
-        <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border border-border text-muted-foreground">
+        <span className="flex size-8 shrink-0 items-center justify-center rounded-lg border border-border text-muted-foreground">
           <Workflow className="h-[18px] w-[18px]" />
         </span>
         <input
@@ -81,12 +81,12 @@ export function EditorHeader() {
           placeholder={t("namePlaceholder")}
           spellCheck={false}
           aria-label={t("namePlaceholder")}
-          className="min-w-[120px] max-w-[340px] rounded-lg border border-transparent bg-transparent px-2 py-1 text-lg font-bold leading-tight tracking-tight text-foreground outline-none transition-colors hover:bg-muted focus:border-primary focus:bg-transparent focus:shadow-[0_0_0_3px_var(--primary-soft)]"
+          className="min-w-[120px] max-w-[340px] rounded-lg border border-transparent bg-transparent px-2 py-1 text-lg font-semibold leading-tight text-foreground outline-none transition-colors hover:bg-muted focus:bg-transparent"
         />
         <StatusChip status={state.status} />
         {dirty && (
           <span
-            className="inline-flex shrink-0 items-center gap-1.5 text-[10px] font-medium uppercase tracking-wide text-status-warning"
+            className="inline-flex shrink-0 items-center gap-1.5 text-xs font-medium text-status-warning"
             title={t("unsavedHint")}
             aria-live="polite"
           >
@@ -102,9 +102,9 @@ export function EditorHeader() {
             size="sm"
             onClick={() => router.push(`/flows/${flow.id}/runs`)}
           >
-            <History className="h-3.5 w-3.5" />
+            <History className="size-4" />
             {t("runs")}
-            <span className="ml-0.5 rounded bg-muted px-1.5 py-0.5 font-mono text-[11px] text-muted-foreground">
+            <span className="ml-0.5 rounded-sm bg-muted px-1.5 py-0.5 font-mono text-xs text-muted-foreground">
               {flow.execution_count}
             </span>
           </Button>
@@ -112,9 +112,9 @@ export function EditorHeader() {
             variant="ghost"
             size="sm"
             onClick={() => void deleteFlow()}
-            className="text-status-critical hover:bg-status-critical/10 hover:text-status-critical"
+            className="text-status-critical-text hover:bg-status-critical-bg hover:text-status-critical-text"
           >
-            <Trash2 className="h-3.5 w-3.5" />
+            <Trash2 className="size-4" />
             {t("delete")}
           </Button>
           {state.status === "active" ? (
@@ -125,9 +125,9 @@ export function EditorHeader() {
               disabled={activating}
             >
               {activating ? (
-                <Loader2 className="h-3.5 w-3.5 animate-spin" />
+                <Loader2 className="size-4 animate-spin" />
               ) : (
-                <PauseCircle className="h-3.5 w-3.5" />
+                <PauseCircle className="size-4" />
               )}
               {t("pause")}
             </Button>
@@ -142,18 +142,18 @@ export function EditorHeader() {
               }
             >
               {activating ? (
-                <Loader2 className="h-3.5 w-3.5 animate-spin" />
+                <Loader2 className="size-4 animate-spin" />
               ) : (
-                <PlayCircle className="h-3.5 w-3.5" />
+                <PlayCircle className="size-4" />
               )}
               {t("activate")}
             </Button>
           )}
           <Button onClick={() => void save()} disabled={saving} size="sm">
             {saving ? (
-              <Loader2 className="h-3.5 w-3.5 animate-spin" />
+              <Loader2 className="size-4 animate-spin" />
             ) : (
-              <Save className="h-3.5 w-3.5" />
+              <Save className="size-4" />
             )}
             {t("save")}
           </Button>
@@ -168,7 +168,7 @@ export function EditorHeader() {
         }
         placeholder={t("descriptionPlaceholder")}
         aria-label={t("descriptionLabel")}
-        className="w-full max-w-[78ch] rounded-md border border-transparent bg-transparent px-2 py-1 text-[13px] text-muted-foreground outline-none transition-colors placeholder:text-muted-foreground/60 hover:bg-muted/50 focus:border-primary focus:bg-transparent focus:text-foreground"
+        className="w-full max-w-[78ch] rounded-lg border border-transparent bg-transparent px-2 py-1 text-2sm text-muted-foreground outline-none transition-colors placeholder:text-muted-foreground/60 hover:bg-card-2 focus:bg-transparent focus:text-foreground"
       />
     </div>
   );
@@ -186,22 +186,22 @@ function StatusChip({ status }: { status: BuilderState["status"] }) {
       label: t("statusDraft"),
     },
     active: {
-      cls: "border-status-good/40 bg-status-good/12 text-status-good-text",
+      cls: "border-status-good/40 bg-status-good-bg text-status-good-text",
       label: t("statusActive"),
     },
     archived: {
-      cls: "border-border bg-muted/50 text-muted-foreground",
+      cls: "border-border bg-card-2 text-muted-foreground",
       label: t("statusArchived"),
     },
   }[status];
   return (
     <span
       className={cn(
-        "inline-flex shrink-0 items-center gap-1.5 rounded-full border px-2.5 py-1 text-[11.5px] font-medium",
+        "inline-flex shrink-0 items-center gap-1.5 rounded-full border px-2.5 py-1 text-xs font-medium",
         cfg.cls,
       )}
     >
-      <CircleDot className="h-3 w-3" />
+      <CircleDot className="size-3.5" />
       {cfg.label}
     </span>
   );

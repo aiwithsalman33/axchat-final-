@@ -22,8 +22,8 @@ export async function AuthBrandPanel() {
     >
       <BrandLogo tone="dark" className="h-10 self-start" priority />
       <div className="max-w-md">
-        <p className="text-4xl leading-[1.1] font-bold tracking-[-0.035em] text-balance">{brand.tagline}</p>
-        <ul className="mt-8 space-y-3 text-[15px] text-zinc-300">
+        <p className="text-4xl leading-[1.1] font-semibold text-balance">{brand.tagline}</p>
+        <ul className="mt-8 space-y-3 text-md text-zinc-300">
           {(['official', 'byok', 'roles'] as const).map((k) => (
             <li key={k} className="flex items-center gap-2.5">
               <Check aria-hidden className="size-4 text-emerald-400" />

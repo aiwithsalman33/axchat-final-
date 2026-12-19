@@ -79,7 +79,7 @@ export default async function AdminUsersPage({
         ) : (
           <div className="overflow-x-auto">
             <table className="w-full text-sm">
-              <thead className="bg-muted/50 text-left text-xs text-muted-foreground">
+              <thead className="bg-card-2 text-left text-xs text-muted-foreground">
                 <tr>
                   <th className="px-4 py-2.5 font-medium">User</th>
                   <th className="px-4 py-2.5 font-medium">Status</th>
@@ -93,14 +93,14 @@ export default async function AdminUsersPage({
               </thead>
               <tbody className="divide-y divide-border">
                 {rows.map((u) => (
-                  <tr key={u.id} className="group relative transition-colors hover:bg-muted/40">
+                  <tr key={u.id} className="group relative transition-colors hover:bg-card-2">
                     <td className="px-4 py-3">
                       <div className="flex items-center gap-3">
                         <UserAvatar name={u.name} email={u.email} />
                         <div className="min-w-0">
                           <Link
                             href={`/admin/users/${u.id}`}
-                            className="block truncate font-medium text-foreground after:absolute after:inset-0 after:content-[''] focus-visible:outline-none group-focus-within:underline"
+                            className="block truncate font-medium text-foreground after:absolute after:inset-0 after:content-[''] group-focus-within:underline"
                           >
                             {u.name || u.email}
                           </Link>
@@ -120,7 +120,7 @@ export default async function AdminUsersPage({
                       ) : (
                         <Link
                           href={`/admin/staff?owner=${u.id}`}
-                          className="relative z-10 rounded hover:underline"
+                          className="relative z-10 rounded-sm hover:underline"
                           title="Show this user's staff"
                         >
                           <span className="font-medium text-foreground">{u.staff_count}</span>

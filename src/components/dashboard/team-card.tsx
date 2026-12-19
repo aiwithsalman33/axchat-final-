@@ -38,7 +38,7 @@ export function TeamCard({ data, now }: { data: DashboardOverview | null; now: n
   return (
     <Card className="h-full">
       <CardHeader>
-        <CardTitle className="flex items-center gap-2 font-semibold">
+        <CardTitle className="flex items-center gap-2">
           <Users className="size-4.5 text-muted-foreground" aria-hidden />
           {t('title')}
         </CardTitle>

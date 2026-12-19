@@ -21,8 +21,8 @@ export const dynamic = 'force-dynamic';
 export const metadata: Metadata = { title: 'Settings' };
 
 const CHECK_ICON: Record<CheckState, { icon: typeof Info; className: string; label: string }> = {
-  ok: { icon: CheckCircle2, className: 'text-status-good', label: 'OK' },
-  missing: { icon: XCircle, className: 'text-status-critical', label: 'Missing' },
+  ok: { icon: CheckCircle2, className: 'text-status-good-text', label: 'OK' },
+  missing: { icon: XCircle, className: 'text-status-critical-text', label: 'Missing' },
   placeholder: { icon: AlertTriangle, className: 'text-status-warning', label: 'Template value' },
   info: { icon: Info, className: 'text-muted-foreground', label: 'Info' },
 };
@@ -44,7 +44,7 @@ export default async function AdminSettingsPage() {
             <div className="flex items-center gap-3">
               <UserAvatar name={admin.name} email={admin.email} size="lg" />
               <div className="min-w-0">
-                <p className="truncate text-base font-semibold text-foreground">{admin.name || 'Admin'}</p>
+                <p className="truncate text-md font-semibold text-foreground">{admin.name || 'Admin'}</p>
                 <p className="truncate text-sm text-muted-foreground">{admin.email}</p>
               </div>
             </div>
@@ -71,7 +71,7 @@ export default async function AdminSettingsPage() {
           <ul className="divide-y divide-border">
             {data.admins.map((a) => (
               <li key={a.user_id}>
-                <Link href={`/admin/users/${a.user_id}`} className="flex items-center gap-3 px-4 py-3 transition-colors hover:bg-muted/40">
+                <Link href={`/admin/users/${a.user_id}`} className="flex items-center gap-3 px-4 py-3 transition-colors hover:bg-card-2">
                   <UserAvatar name={a.name} email={a.email} size="sm" />
                   <span className="min-w-0 flex-1">
                     <span className="block truncate text-sm font-medium text-foreground">
@@ -137,7 +137,7 @@ export default async function AdminSettingsPage() {
         ) : (
           <div className="overflow-x-auto">
             <table className="w-full text-sm">
-              <thead className="bg-muted/50 text-left text-xs text-muted-foreground">
+              <thead className="bg-card-2 text-left text-xs text-muted-foreground">
                 <tr>
                   <th className="px-4 py-2.5 font-medium">Action</th>
                   <th className="px-4 py-2.5 font-medium">User</th>
@@ -151,7 +151,7 @@ export default async function AdminSettingsPage() {
                     <td className="px-4 py-2.5 font-medium text-foreground">{AUDIT_LABELS[a.action] ?? a.action}</td>
                     <td className="max-w-56 truncate px-4 py-2.5">
                       {a.target_user_id ? (
-                        <Link href={`/admin/users/${a.target_user_id}`} className="text-primary hover:underline">{a.target_email}</Link>
+                        <Link href={`/admin/users/${a.target_user_id}`} className="text-link hover:underline">{a.target_email}</Link>
                       ) : (
                         <span className="text-muted-foreground">{a.target_email ?? '—'}</span>
                       )}

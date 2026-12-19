@@ -160,7 +160,7 @@ export function UserActions({ target }: { target: ActionTarget }) {
   return (
     <div className="flex flex-col gap-2">
       {!target.approved && !target.disabled && target.teamApproval ? (
-        <p className="rounded-md border border-border bg-muted/40 px-3 py-2 text-xs text-muted-foreground">
+        <p className="rounded-md border border-border bg-card-2 px-3 py-2 text-xs text-muted-foreground">
           Staff sign-up: <strong>{target.teamApproval}</strong> approves this person from Settings → Team members.
         </p>
       ) : null}
@@ -218,7 +218,7 @@ export function UserActions({ target }: { target: ActionTarget }) {
           />
         </>
       ) : (
-        <p className="rounded-lg bg-muted/60 px-3 py-2 text-xs text-muted-foreground">
+        <p className="rounded-lg bg-card-2 px-3 py-2 text-xs text-muted-foreground">
           This is your account. Disabling, deleting and removing admin access are turned off so you can&apos;t lock yourself out.
         </p>
       )}
@@ -245,7 +245,7 @@ export function UserActions({ target }: { target: ActionTarget }) {
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
                   autoComplete="new-password"
-                  className="h-9 pr-9 font-mono"
+                  className="pr-9 font-mono"
                   minLength={6}
                   maxLength={128}
                 />
@@ -353,7 +353,7 @@ export function UserActions({ target }: { target: ActionTarget }) {
         }
       >
         {blocked ? (
-          <div className="rounded-lg border border-status-warning/30 bg-status-warning/10 p-3 text-sm text-foreground">
+          <div className="rounded-lg border border-status-warning/30 bg-status-warning-bg p-3 text-sm text-foreground">
             They own{' '}
             {target.deletePlan.blockedBy.map((w, i) => (
               <span key={w.id}>
@@ -385,7 +385,6 @@ export function UserActions({ target }: { target: ActionTarget }) {
                 value={confirmEmail}
                 onChange={(e) => setConfirmEmail(e.target.value)}
                 autoComplete="off"
-                className="h-9"
               />
             </div>
           </div>
@@ -416,7 +415,7 @@ function ActionRow({
       onClick={onClick}
       disabled={disabled}
       className={
-        'group flex w-full items-center gap-3 rounded-lg border border-border bg-background px-3 py-2.5 text-left transition-colors hover:bg-muted/60 disabled:pointer-events-none disabled:opacity-50 ' +
+        'group flex w-full items-center gap-3 rounded-lg border border-border bg-background px-3 py-2.5 text-left transition-colors hover:bg-card-2 disabled:pointer-events-none disabled:opacity-50' +
         (tone === 'critical'
           ? 'hover:border-status-critical/40'
           : tone === 'warning'
@@ -428,16 +427,16 @@ function ActionRow({
         className={
           'flex size-8 shrink-0 items-center justify-center rounded-md ' +
           (tone === 'critical'
-            ? 'bg-status-critical/10 text-status-critical'
+            ? 'bg-status-critical-bg text-status-critical-text'
             : tone === 'warning'
-              ? 'bg-status-warning/12 text-status-warning'
-              : 'bg-primary/10 text-primary')
+              ? 'bg-status-warning-bg text-status-warning'
+              : 'bg-primary-soft text-link')
         }
       >
         <Icon className="size-4" />
       </span>
       <span className="min-w-0 flex-1">
-        <span className={'block text-sm font-medium ' + (tone === 'critical' ? 'text-status-critical' : 'text-foreground')}>{label}</span>
+        <span className={'block text-sm font-medium' + (tone === 'critical' ? 'text-status-critical-text' : 'text-foreground')}>{label}</span>
         <span className="block truncate text-xs text-muted-foreground">{hint}</span>
       </span>
     </button>

@@ -273,7 +273,7 @@ export function MetaAdsConfig() {
           value={tokenInput}
           onChange={(e) => setTokenInput(e.target.value)}
           placeholder="EAA…"
-          className="font-mono text-sm"
+          className="font-mono"
         />
         <p className="text-xs text-muted-foreground">{t('tokenHint')}</p>
       </div>
@@ -287,7 +287,7 @@ export function MetaAdsConfig() {
           value={secretInput}
           onChange={(e) => setSecretInput(e.target.value)}
           placeholder={data.hasAppSecret ? t('appSecretSaved') : ''}
-          className="font-mono text-sm"
+          className="font-mono"
         />
         <p className="text-xs text-muted-foreground">{t('appSecretHint')}</p>
       </div>
@@ -469,7 +469,7 @@ export function MetaAdsConfig() {
                               <SettingsChip variant="warn">{t('needsAdvertise')}</SettingsChip>
                             ) : null}
                           </div>
-                          {err ? <p className="mt-1.5 pl-7 text-xs text-status-critical">{err}</p> : null}
+                          {err ? <p className="mt-1.5 pl-7 text-xs text-status-critical-text">{err}</p> : null}
                         </li>
                       );
                     })}
@@ -553,7 +553,7 @@ function CopyField({
     <div className="space-y-1.5">
       <Label htmlFor={id}>{label}</Label>
       <div className="flex gap-2">
-        <Input id={id} readOnly value={value} className="bg-muted font-mono text-sm text-muted-foreground" />
+        <Input id={id} readOnly value={value} className="font-mono text-muted-foreground" />
         <Button type="button" variant="outline" size="icon" onClick={() => onCopy(value)} aria-label={copyLabel} className="shrink-0">
           <Copy className="size-4" aria-hidden />
         </Button>

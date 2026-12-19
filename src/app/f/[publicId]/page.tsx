@@ -55,8 +55,8 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 
 function Notice({ title, body, embed }: { title: string; body: string; embed: boolean }) {
   return (
-    <main className={cn('flex justify-center px-4', embed ? 'py-6' : 'min-h-dvh items-center bg-muted/40 py-12')}>
-      <div className="w-full max-w-md rounded-2xl border bg-card p-8 text-center shadow-sm">
+    <main className={cn('flex justify-center px-4', embed ? 'py-6' : 'min-h-dvh items-center bg-card-2 py-12')}>
+      <div className="w-full max-w-md rounded-xl border bg-card p-8 text-center">
         <Lock className="mx-auto mb-3 size-8 text-muted-foreground" aria-hidden />
         <h1 className="text-lg font-semibold">{title}</h1>
         <p className="mt-1 text-sm text-muted-foreground">{body}</p>
@@ -106,7 +106,7 @@ export default async function PublicFormPage({ params, searchParams }: Props) {
 
   return (
     <NextIntlClientProvider locale={locale} messages={messages}>
-      <main lang={locale} className={cn('flex justify-center', embed ? 'p-2' : 'min-h-dvh bg-muted/40 px-3 py-6 sm:py-12')}>
+      <main lang={locale} className={cn('flex justify-center', embed ? 'p-2' : 'min-h-dvh bg-card-2 px-3 py-6 sm:py-12')}>
         <div className="w-full max-w-2xl">
           <PublicForm
             publicId={form.publicId}

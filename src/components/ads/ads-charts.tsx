@@ -35,7 +35,7 @@ export function AdsCharts({ report, currency }: { report: AdsReport | null; curr
             data={data}
             index="label"
             categories={[t('spend')]}
-            colors={['violet']}
+            colors={['series1']}
             showLegend={false}
             yAxisWidth={56}
             valueFormatter={(v) => (currency ? f.money(v) : f.count(v))}
@@ -52,7 +52,7 @@ export function AdsCharts({ report, currency }: { report: AdsReport | null; curr
             data={data}
             index="label"
             categories={[t('leads')]}
-            colors={['teal']}
+            colors={['series2']}
             showLegend={false}
             yAxisWidth={40}
             allowDecimals={false}
@@ -66,9 +66,9 @@ export function AdsCharts({ report, currency }: { report: AdsReport | null; curr
 
 function ChartCard({ title, description, children }: { title: string; description: string; children: React.ReactNode }) {
   return (
-    <Card className="rounded-2xl">
+    <Card>
       <CardHeader>
-        <CardTitle className="font-semibold">{title}</CardTitle>
+        <CardTitle>{title}</CardTitle>
         <CardDescription>{description}</CardDescription>
       </CardHeader>
       <CardContent>{children}</CardContent>

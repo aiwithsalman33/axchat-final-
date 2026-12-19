@@ -32,12 +32,12 @@ export function FilterTabs<T extends string>({
             aria-current={active ? 'page' : undefined}
             className={cn(
               'flex shrink-0 items-center gap-1.5 rounded-md px-3 py-1.5 text-sm font-medium transition-colors',
-              active ? 'bg-primary/12 text-primary' : 'text-muted-foreground hover:bg-muted hover:text-foreground'
+              active ? 'bg-primary-soft text-link' : 'text-muted-foreground hover:bg-muted hover:text-foreground'
             )}
           >
             {o.label}
             {o.count != null ? (
-              <span className={cn('rounded-full px-1.5 text-[11px] tabular-nums', active ? 'bg-primary/15' : 'bg-muted')}>
+              <span className={cn('rounded-full px-1.5 text-xs tabular-nums', active ? 'bg-primary-soft' : 'bg-muted')}>
                 {fmtNumber(o.count)}
               </span>
             ) : null}

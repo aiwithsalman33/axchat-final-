@@ -61,12 +61,12 @@ export function MemberAccessDialog({
 
   return (
     <Dialog open={open} onOpenChange={(next) => !saving && onOpenChange(next)}>
-      <DialogContent className="bg-popover border-border sm:max-w-lg">
+      <DialogContent className="sm:max-w-lg">
         <DialogHeader>
-          <DialogTitle className="text-popover-foreground">
+          <DialogTitle>
             {mode === 'approve' ? t('approveTitle', { name }) : t('title', { name })}
           </DialogTitle>
-          <DialogDescription className="text-muted-foreground">
+          <DialogDescription>
             {mode === 'approve' ? t('approveDesc') : t('desc')}
           </DialogDescription>
         </DialogHeader>
@@ -75,12 +75,11 @@ export function MemberAccessDialog({
           <FeaturePicker value={value} onChange={setValue} disabled={saving} />
         </div>
 
-        <DialogFooter className="bg-popover border-border">
+        <DialogFooter>
           <Button
             variant="outline"
             onClick={() => onOpenChange(false)}
             disabled={saving}
-            className="border-border text-muted-foreground hover:bg-muted"
           >
             {t('cancel')}
           </Button>

@@ -71,21 +71,21 @@ export function InboxSettings() {
   const disabled = !canEditSettings || profileLoading || saved === null;
 
   return (
-    <section className="max-w-2xl animate-in fade-in-50 duration-200">
+    <section className="max-w-2xl animate-in fade-in-50 duration-150">
       <SettingsPanelHead title={t("title")} description={t("description")} />
       <Card>
         <CardHeader>
-          <CardTitle className="flex items-center gap-2 text-foreground">
-            <Timer className="size-4 text-primary" />
+          <CardTitle className="flex items-center gap-2">
+            <Timer className="size-4 text-link" />
             {t("replyTarget")}
           </CardTitle>
-          <CardDescription className="text-muted-foreground">
+          <CardDescription>
             {t("replyTargetDesc")}
           </CardDescription>
         </CardHeader>
         <CardContent className="space-y-4">
           <div className="grid gap-2 sm:max-w-xs">
-            <Label htmlFor="reply-target" className="text-muted-foreground">
+            <Label htmlFor="reply-target">
               {t("minutesLabel")}
             </Label>
             <Input

@@ -62,7 +62,7 @@ export function NewFormDialog({ open, onOpenChange }: { open: boolean; onOpenCha
                 disabled={busy !== null}
                 onClick={() => void create(id)}
                 className={cn(
-                  'flex items-start gap-3 rounded-xl border border-border p-4 text-start transition-colors hover:border-primary/50 hover:bg-muted/40 focus-visible:ring-3 focus-visible:ring-ring/50 focus-visible:outline-none disabled:opacity-60',
+                  'flex items-start gap-3 rounded-xl border border-border p-4 text-start transition-colors hover:border-primary/50 hover:bg-card-2 disabled:opacity-60',
                   id === 'blank' && 'border-dashed',
                 )}
               >

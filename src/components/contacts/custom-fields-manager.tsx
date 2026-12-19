@@ -13,6 +13,7 @@ import {
   DialogDescription,
 } from '@/components/ui/dialog';
 import { Button } from '@/components/ui/button';
+import { ConfirmDialog } from '@/components/ui/confirm-dialog';
 import { Input } from '@/components/ui/input';
 import { Loader2, Plus, Trash2 } from 'lucide-react';
 import { useTranslations } from 'next-intl';
@@ -35,10 +36,10 @@ export function CustomFieldsManager({
   const t = useTranslations('Contacts.customFields');
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="border-border bg-popover text-popover-foreground sm:max-w-md">
+      <DialogContent className="sm:max-w-md">
         <DialogHeader>
-          <DialogTitle className="text-popover-foreground">{t('title')}</DialogTitle>
-          <DialogDescription className="text-muted-foreground">
+          <DialogTitle>{t('title')}</DialogTitle>
+          <DialogDescription>
             {t('desc')}
           </DialogDescription>
         </DialogHeader>
@@ -56,6 +57,7 @@ export function CustomFieldsManager({
  */
 export function CustomFieldsPanel() {
   const t = useTranslations('Contacts.customFields');
+  const tUi = useTranslations('UiPrimitives');
   const db = createClient();
   const { user, accountId } = useAuth();
 
@@ -64,6 +66,7 @@ export function CustomFieldsPanel() {
   const [newName, setNewName] = useState('');
   const [creating, setCreating] = useState(false);
   const [busyId, setBusyId] = useState<string | null>(null);
+  const [pendingDelete, setPendingDelete] = useState<CustomField | null>(null);
 
   const fetchFields = useCallback(async () => {
     if (!accountId) return;
@@ -150,20 +153,20 @@ export function CustomFieldsPanel() {
     return true;
   }
 
-  async function handleDelete(field: CustomField) {
-    if (
-      !window.confirm(
-        t('deleteConfirm', { name: field.field_name })
-      )
-    ) {
-      return;
-    }
+  function handleDelete(field: CustomField) {
+    setPendingDelete(field);
+  }
+
+  async function confirmDelete() {
+    const field = pendingDelete;
+    if (!field) return;
     setBusyId(field.id);
     const { error } = await db
       .from('custom_fields')
       .delete()
       .eq('id', field.id);
     setBusyId(null);
+    setPendingDelete(null);
     if (error) {
       toast.error(t('toastDeleteFailed'));
       return;
@@ -186,12 +189,11 @@ export function CustomFieldsPanel() {
             }
           }}
           placeholder={t('fieldName')}
-          className="bg-muted text-foreground"
         />
         <Button
           onClick={handleCreate}
           disabled={creating || !newName.trim()}
-          className="bg-primary hover:bg-primary/90 text-primary-foreground shrink-0"
+          className="shrink-0"
         >
           {creating ? (
             <Loader2 className="size-4 animate-spin" />
@@ -227,6 +229,16 @@ export function CustomFieldsPanel() {
           </ul>
         )}
       </div>
+      <ConfirmDialog
+        open={Boolean(pendingDelete)}
+        onOpenChange={(open) => !open && setPendingDelete(null)}
+        title={t('deleteTitle')}
+        description={pendingDelete ? t('deleteConfirm', { name: pendingDelete.field_name }) : undefined}
+        confirmLabel={t('deleteTitle')}
+        cancelLabel={tUi('cancel')}
+        busy={Boolean(pendingDelete && busyId === pendingDelete.id)}
+        onConfirm={() => void confirmDelete()}
+      />
     </div>
   );
 }
@@ -267,7 +279,7 @@ function FieldRow({
           if (e.key === 'Enter') e.currentTarget.blur();
         }}
         aria-label={t('renameAria', { name: field.field_name })}
-        className="focus:border-primary h-8 border-transparent bg-transparent text-foreground hover:border-border"
+        className="h-8 border-transparent bg-transparent hover:border-border"
       />
       <Button
         variant="ghost"
@@ -275,7 +287,7 @@ function FieldRow({
         disabled={busy}
         onClick={() => onDelete(field)}
         title={t('deleteTitle')}
-        className="shrink-0 text-muted-foreground hover:text-status-critical"
+        className="shrink-0 text-muted-foreground hover:text-status-critical-text"
       >
         {busy ? (
           <Loader2 className="size-4 animate-spin" />

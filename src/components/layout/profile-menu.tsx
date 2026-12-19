@@ -17,9 +17,9 @@ import {
 import { PersonAvatar } from "@/components/ui/person-avatar";
 import { ICONS } from "./nav-config";
 
-const ROLE_BADGE: Record<AccountRole, { key: string; variant: "warning" | "soft" | "secondary" | "outline" }> = {
-  owner: { key: "roleOwner", variant: "warning" },
-  admin: { key: "roleAdmin", variant: "soft" },
+const ROLE_BADGE: Record<AccountRole, { key: string; variant: "soft" | "info" | "secondary" | "outline" }> = {
+  owner: { key: "roleOwner", variant: "soft" },
+  admin: { key: "roleAdmin", variant: "info" },
   agent: { key: "roleAgent", variant: "secondary" },
   viewer: { key: "roleViewer", variant: "outline" },
 };

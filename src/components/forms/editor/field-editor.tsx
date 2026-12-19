@@ -40,7 +40,7 @@ function mapsToValue(m: MapsTo | undefined): string {
 function Row({ label, htmlFor, children, hint }: { label: string; htmlFor?: string; children: React.ReactNode; hint?: string }) {
   return (
     <div className="space-y-1.5">
-      <Label htmlFor={htmlFor} className="text-xs text-muted-foreground">
+      <Label htmlFor={htmlFor}>
         {label}
       </Label>
       {children}
@@ -238,7 +238,7 @@ export function FieldEditor({
                 const kinds = field.file?.kinds ?? []
                 const on = kinds.includes(k)
                 return (
-                  <label key={k} className={cn('inline-flex cursor-pointer items-center gap-1.5 rounded-lg border px-2.5 py-1.5 text-sm', on ? 'border-primary bg-primary/5' : 'border-border')}>
+                  <label key={k} className={cn('inline-flex cursor-pointer items-center gap-1.5 rounded-lg border px-2.5 py-1.5 text-sm', on ? 'border-primary bg-primary-soft' : 'border-border')}>
                     <input
                       type="checkbox"
                       className="size-3.5 accent-primary"

@@ -127,7 +127,7 @@ export function AutoAssignSettings() {
   };
 
   return (
-    <section className="max-w-3xl animate-in fade-in-50 duration-200">
+    <section className="max-w-3xl animate-in fade-in-50 duration-150">
       <SettingsPanelHead
         title={t('title')}
         description={t('description')}
@@ -145,8 +145,8 @@ export function AutoAssignSettings() {
         <ErrorState onRetry={() => void load()} />
       ) : !draft || !members ? (
         <div className="space-y-4">
-          <Skeleton className="h-48 w-full rounded-2xl" />
-          <Skeleton className="h-48 w-full rounded-2xl" />
+          <Skeleton className="h-48 w-full rounded-xl" />
+          <Skeleton className="h-48 w-full rounded-xl" />
         </div>
       ) : (
         <div className="space-y-4">
@@ -190,11 +190,11 @@ function ScopeCard({
   const switchId = `auto-assign-${scope}`;
 
   return (
-    <Card className={cn('rounded-2xl', !draft.enabled && 'opacity-90')}>
+    <Card className={cn('', !draft.enabled && 'opacity-90')}>
       <CardHeader className="flex flex-row items-start justify-between gap-4">
         <div className="min-w-0 space-y-1">
-          <CardTitle className="flex items-center gap-2 text-foreground">
-            <Icon className="size-4 text-primary" aria-hidden />
+          <CardTitle className="flex items-center gap-2">
+            <Icon className="size-4 text-link" aria-hidden />
             {t(`${scope}.title`)}
           </CardTitle>
           <CardDescription>{t(`${scope}.description`)}</CardDescription>

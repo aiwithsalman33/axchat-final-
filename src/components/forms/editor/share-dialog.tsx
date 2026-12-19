@@ -162,7 +162,7 @@ export function ShareDialog({
             <div className="grid gap-3 sm:grid-cols-2">
               {UTM_KEYS.map((k) => (
                 <div key={k} className="space-y-1">
-                  <Label htmlFor={`${ids}-${k}`} className="font-mono text-xs">
+                  <Label htmlFor={`${ids}-${k}`} className="font-mono">
                     {k}
                   </Label>
                   <Input

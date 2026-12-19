@@ -113,8 +113,8 @@ function SortableField({
       style={{ transform: CSS.Translate.toString(transform), transition }}
       className={cn(
         'rounded-xl border bg-card transition-shadow',
-        selected ? 'border-primary shadow-sm ring-1 ring-primary/30' : 'border-border hover:border-foreground/20',
-        isDragging && 'z-10 opacity-80 shadow-lg',
+        selected ? 'border-primary ring-1 ring-primary/30' : 'border-border hover:border-foreground/20',
+        isDragging && 'z-10 opacity-80 shadow-pop',
       )}
     >
       <div className="flex items-start gap-1 p-3">
@@ -124,13 +124,13 @@ function SortableField({
             ref={setActivatorNodeRef}
             {...attributes}
             {...listeners}
-            className="mt-0.5 cursor-grab touch-none rounded p-1 text-muted-foreground hover:bg-muted active:cursor-grabbing"
+            className="mt-0.5 cursor-grab touch-none rounded-sm p-1 text-muted-foreground hover:bg-muted active:cursor-grabbing"
             aria-label={t('editor.dragHandle', { label: field.label || t(`fieldTypes.${field.type}`) })}
           >
             <GripVertical className="size-4" aria-hidden />
           </button>
         ) : null}
-        <button type="button" onClick={onSelect} className="flex min-w-0 flex-1 items-start gap-2.5 rounded text-start" aria-expanded={selected}>
+        <button type="button" onClick={onSelect} className="flex min-w-0 flex-1 items-start gap-2.5 rounded-sm text-start" aria-expanded={selected}>
           <Icon className="mt-1 size-4 shrink-0 text-muted-foreground" aria-hidden />
           <span className="min-w-0 flex-1">
             <span className="block truncate text-sm font-medium text-foreground">
@@ -157,7 +157,7 @@ function SortableField({
 function SectionDrop({ id, empty, children }: { id: string; empty: boolean; children: ReactNode }) {
   const { setNodeRef, isOver } = useDroppable({ id: `${SECTION_DROP}${id}` })
   return (
-    <div ref={setNodeRef} className={cn('space-y-2', empty && 'min-h-16 rounded-xl border border-dashed border-border', isOver && empty && 'border-primary bg-primary/5')}>
+    <div ref={setNodeRef} className={cn('space-y-2', empty && 'min-h-16 rounded-xl border border-dashed border-border', isOver && empty && 'border-primary bg-primary-soft')}>
       {children}
     </div>
   )
@@ -402,7 +402,7 @@ export function QuestionsTab({
                 ]}
               />
             </div>
-            <div className={cn('max-h-[calc(100vh-8rem)] overflow-y-auto rounded-2xl bg-muted/50 p-3', device === 'mobile' && 'mx-auto w-[375px] max-w-full rounded-[2rem] border-8 border-foreground/80 p-2')}>
+            <div className={cn('max-h-[calc(100vh-8rem)] overflow-y-auto rounded-xl bg-card-2 p-3', device === 'mobile' && 'mx-auto w-[375px] max-w-full rounded-[2rem] border-8 border-foreground/80 p-2')}>
               <FormRenderer
                 schema={schema}
                 title={draft.title}
@@ -446,7 +446,7 @@ export function QuestionsTab({
               {confirmSection && sectionHasPublished(confirmSection) ? t('editor.deleteSectionPublished') : t('editor.deleteSectionBody')}
             </DialogDescription>
           </DialogHeader>
-          <DialogFooter className="gap-2">
+          <DialogFooter>
             <Button variant="outline" onClick={() => setConfirmSection(null)}>
               {t('cancel')}
             </Button>

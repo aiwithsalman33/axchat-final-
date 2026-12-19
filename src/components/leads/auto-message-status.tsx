@@ -20,8 +20,8 @@ const TONE: Record<AutoMessageStatus, string> = {
   pending: 'text-muted-foreground',
   sent: 'text-muted-foreground',
   delivered: 'text-muted-foreground',
-  read: 'text-primary',
-  failed: 'text-status-critical',
+  read: 'text-link',
+  failed: 'text-status-critical-text',
   skipped: 'text-status-warning',
 }
 
@@ -46,7 +46,7 @@ export function AutoMessageStatusIcon({ status, error }: { status: AutoMessageSt
     <Tooltip>
       <TooltipTrigger
         className={cn(
-          'inline-flex size-6 items-center justify-center rounded-md focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none',
+          'inline-flex size-6 items-center justify-center rounded-md',
           TONE[status],
         )}
         aria-label={label}

@@ -15,10 +15,10 @@ import { FILE_KINDS, type AnswerError, type AnswerValue, type FormField } from '
  */
 
 export const inputClass =
-  'w-full min-w-0 rounded-lg border border-input bg-background px-3 py-2.5 text-base text-foreground shadow-xs outline-none transition-colors placeholder:text-muted-foreground focus-visible:border-[var(--form-accent)] focus-visible:ring-3 focus-visible:ring-[var(--form-accent)]/25 aria-invalid:border-destructive aria-invalid:ring-3 aria-invalid:ring-destructive/20 disabled:cursor-not-allowed disabled:opacity-60 sm:text-sm dark:bg-input/30'
+  'w-full min-w-0 rounded-lg border border-input bg-card px-3 py-2.5 text-md text-foreground outline-none transition-colors placeholder:text-muted-foreground focus-visible:border-[var(--form-accent)] aria-invalid:border-destructive aria-invalid:ring-3 aria-invalid:ring-destructive/20 disabled:cursor-not-allowed disabled:opacity-60 sm:text-sm'
 
 const choiceClass =
-  'size-4 shrink-0 accent-[var(--form-accent)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--form-accent)]'
+  'size-4 shrink-0 accent-[var(--form-accent)]'
 
 /** Country codes offered next to a phone field (the field's default is added when missing). */
 export const PHONE_COUNTRIES = ['91', '1', '44', '971', '966', '974', '965', '968', '973', '65', '60', '61', '94', '977', '880', '92', '27', '234', '254', '49', '33', '34', '55', '52', '82', '81'] as const
@@ -67,7 +67,7 @@ function Shell({
           <>
             <Label
               {...(as === 'fieldset' ? {} : { htmlFor: inputId })}
-              className="block text-sm font-medium text-foreground"
+              className="block"
             >
               {field.label}
               {field.required ? (
@@ -281,7 +281,7 @@ function ChoiceInput({ field, value, onChange, error, disabled }: FieldProps) {
               key={o.id}
               className={cn(
                 'flex cursor-pointer items-center gap-3 rounded-lg border px-3 py-2.5 text-sm transition-colors',
-                checked ? 'border-[var(--form-accent)] bg-[var(--form-accent)]/5' : 'border-border hover:bg-muted/50',
+                checked ? 'border-[var(--form-accent)] bg-[var(--form-accent)]/5' : 'border-border hover:bg-card-2',
                 disabled && 'cursor-not-allowed opacity-60',
               )}
             >
@@ -321,7 +321,7 @@ function ScaleInput({ field, value, onChange, error, disabled }: FieldProps) {
             key={p}
             className={cn(
               'flex size-10 cursor-pointer items-center justify-center rounded-lg border text-sm font-medium transition-colors focus-within:ring-3 focus-within:ring-[var(--form-accent)]/30',
-              current === p ? 'border-[var(--form-accent)] bg-[var(--form-accent)] text-white' : 'border-border hover:bg-muted/50',
+              current === p ? 'border-[var(--form-accent)] bg-[var(--form-accent)] text-white' : 'border-border hover:bg-card-2',
               disabled && 'cursor-not-allowed opacity-60',
             )}
           >
@@ -351,9 +351,9 @@ function RatingInput({ field, value, onChange, error, disabled }: FieldProps) {
     <Shell field={field} inputId={id} error={error} as="fieldset">
       <div className="flex gap-1" role="radiogroup" onMouseLeave={() => setHover(0)}>
         {Array.from({ length: stars }, (_, i) => i + 1).map((n) => (
-          <label key={n} className={cn('cursor-pointer rounded p-0.5 focus-within:ring-3 focus-within:ring-[var(--form-accent)]/30', disabled && 'cursor-not-allowed')} onMouseEnter={() => !disabled && setHover(n)}>
+          <label key={n} className={cn('cursor-pointer rounded-sm p-0.5 focus-within:ring-3 focus-within:ring-[var(--form-accent)]/30', disabled && 'cursor-not-allowed')} onMouseEnter={() => !disabled && setHover(n)}>
             <input type="radio" name={field.id} value={n} className="sr-only" checked={current === n} disabled={disabled} onChange={() => onChange(n)} aria-label={t('stars', { count: n })} />
-            <Star className={cn('size-7 transition-colors', n <= shown ? 'fill-amber-400 text-amber-400' : 'text-muted-foreground/50')} aria-hidden />
+            <Star className={cn('size-7 transition-colors', n <= shown ? 'fill-status-warning text-status-warning' : 'text-muted-foreground/50')} aria-hidden />
           </label>
         ))}
       </div>
@@ -459,7 +459,7 @@ function FileInput({ field, error, disabled, onUpload, files = [], onFilesChange
             <span className="shrink-0 text-xs text-muted-foreground">{formatBytes(f.size)}</span>
             <button
               type="button"
-              className="rounded p-1 text-muted-foreground hover:bg-muted hover:text-foreground"
+              className="rounded-sm p-1 text-muted-foreground hover:bg-muted hover:text-foreground"
               aria-label={t('removeFile', { name: f.name })}
               disabled={disabled}
               onClick={() => {
@@ -476,7 +476,7 @@ function FileInput({ field, error, disabled, onUpload, files = [], onFilesChange
           <label
             htmlFor={id}
             className={cn(
-              'flex cursor-pointer items-center justify-center gap-2 rounded-lg border border-dashed border-border px-3 py-4 text-sm text-muted-foreground transition-colors hover:bg-muted/40',
+              'flex cursor-pointer items-center justify-center gap-2 rounded-lg border border-dashed border-border px-3 py-4 text-sm text-muted-foreground transition-colors hover:bg-card-2',
               (disabled || busy) && 'cursor-not-allowed opacity-60',
             )}
           >
