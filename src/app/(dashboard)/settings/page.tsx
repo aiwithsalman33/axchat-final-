@@ -1,9 +1,9 @@
 'use client';
 
 import { Suspense, useEffect, type ReactNode } from 'react';
+import { SettingsRail } from '@/components/settings/settings-rail';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { useTranslations } from 'next-intl';
-import { cn } from '@/lib/utils';
 
 import { SettingsOverview } from '@/components/settings/settings-overview';
 import { ProfileForm } from '@/components/settings/profile-form';
@@ -21,9 +21,7 @@ import { AiModelSettings } from '@/components/settings/ai-model-settings';
 import { WorkspaceLogoSettings } from '@/components/settings/workspace-logo-settings';
 import { SupportContact } from '@/components/settings/support-contact';
 import {
-  SEGMENTS,
   resolveSection,
-  segmentOf,
   type SettingsSection,
 } from '@/components/settings/settings-sections';
 
@@ -84,58 +82,20 @@ function SettingsPageInner() {
     support: <SupportContact />,
   };
 
-  const segment = segmentOf(section);
-
   return (
-    <div className="mx-auto max-w-5xl">
+    <div className="mx-auto max-w-6xl">
       <h1 className="text-2xl font-semibold text-foreground">{t('pageTitle')}</h1>
       <p className="mt-1 text-sm text-muted-foreground">{t('pageDesc')}</p>
 
-      {/* Segments, then the sections inside the chosen one. */}
-      <nav aria-label={t('sectionsNav')} className="mt-5 flex gap-2 overflow-x-auto pb-1 [scrollbar-width:none]">
-        {SEGMENTS.map((seg) => {
-          const active = seg.id === segment.id;
-          return (
-            <button
-              key={seg.id}
-              type="button"
-              aria-current={active ? 'page' : undefined}
-              onClick={() => go(seg.sections[0])}
-              className={cn(
-                'h-10 shrink-0 rounded-lg border px-4.5 text-sm font-medium transition-colors',
-                active
-                  ? 'border-primary bg-primary text-primary-foreground'
-                  : 'border-border bg-card text-foreground/85 hover:border-primary-soft-2 hover:text-foreground',
-              )}
-            >
-              {t(`segments.${seg.id}`)}
-            </button>
-          );
-        })}
-      </nav>
-      {segment.sections.length > 1 ? (
-        <div role="tablist" className="mt-4 flex gap-6 overflow-x-auto border-b border-border [scrollbar-width:none]">
-          {segment.sections.map((s) => (
-            <button
-              key={s}
-              type="button"
-              role="tab"
-              aria-selected={s === section}
-              onClick={() => go(s)}
-              className={cn(
-                '-mb-px shrink-0 border-b-2 pb-3 text-sm font-medium whitespace-nowrap transition-colors',
-                s === section
-                  ? 'border-primary text-primary-soft-foreground'
-                  : 'border-transparent text-muted-foreground hover:text-foreground',
-              )}
-            >
-              {t(`sections.${s}`)}
-            </button>
-          ))}
-        </div>
-      ) : null}
-
-      <div className="mt-6 min-w-0">{panel[section]}</div>
+      <div className="mt-6 flex flex-col gap-6 lg:flex-row lg:items-start lg:gap-8">
+        {/* Section nav: a sticky card beside the content, a scroller on phones. */}
+        <aside className="lg:sticky lg:top-6 lg:w-64 lg:shrink-0">
+          <div className="max-lg:overflow-x-auto rounded-2xl border border-border bg-card p-2.5 shadow-card max-lg:[&_nav]:flex-row max-lg:[&_nav>div]:flex-row max-lg:[&_nav>div]:items-center">
+            <SettingsRail active={section} onSelect={go} />
+          </div>
+        </aside>
+        <div className="min-w-0 flex-1">{panel[section]}</div>
+      </div>
     </div>
   );
 }

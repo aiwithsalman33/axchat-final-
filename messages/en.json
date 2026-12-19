@@ -2087,7 +2087,8 @@
     },
     "validation": {
       "summary": "{errorCount} {errorCount, plural, =1 {error} other {errors}}, {warningCount} {warningCount, plural, =1 {warning} other {warnings}}",
-      "jumpToNode": "Jump to node {key}"
+      "jumpToNode": "Jump to node {key}",
+      "noIssues": "No issues. Ready to activate."
     },
     "editorState": {
       "saved": "Saved.",
@@ -2141,7 +2142,10 @@
       "testFlow": "Test flow",
       "saveDraft": "Save draft",
       "more": "More actions",
-      "upToDate": "All changes are published"
+      "upToDate": "All changes are published",
+      "pause": "Pause",
+      "activate": "Activate",
+      "save": "Save"
     },
     "test": {
       "title": "Test flow",
@@ -2626,7 +2630,9 @@
       "account": "Account",
       "workspace": "Workspace",
       "developer": "Developer",
-      "help": "Help"
+      "help": "Support",
+      "integrations": "Integrations",
+      "team": "Team manager"
     },
     "profile": {
       "title": "Your profile",

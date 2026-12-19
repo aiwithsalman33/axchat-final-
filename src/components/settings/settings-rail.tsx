@@ -61,7 +61,7 @@ export function SettingsRail({
             className="flex flex-col gap-0.5"
           >
             {label ? (
-              <div className="px-3 pt-4 pb-1 text-xs font-semibold text-muted-foreground">
+              <div className="px-3 pt-4 pb-1.5 text-2xs font-semibold tracking-wider text-muted-foreground uppercase max-lg:hidden">
                 {t(`groups.${group}`)}
               </div>
             ) : null}
@@ -77,13 +77,13 @@ export function SettingsRail({
                   onClick={() => onSelect(s)}
                   aria-current={isActive ? 'page' : undefined}
                   className={cn(
-                    'relative flex w-full items-center gap-2.5 rounded-xl px-3 py-3 text-left text-sm whitespace-nowrap transition-colors lg:py-2',
+                    'relative flex h-10 w-full items-center gap-3 rounded-lg px-3 text-left text-sm font-medium whitespace-nowrap transition-colors',
                     isActive
-                      ? 'border border-primary-soft-2 bg-primary-soft font-semibold text-primary-soft-foreground'
-                      : 'border border-transparent text-muted-foreground hover:bg-muted hover:text-foreground',
+                      ? 'bg-primary-soft text-primary-soft-foreground'
+                      : 'text-foreground/80 hover:bg-secondary hover:text-foreground',
                   )}
                 >
-                  <Icon className={cn('size-4 shrink-0', isActive && 'text-link')} />
+                  <Icon className={cn('size-4.5 shrink-0 stroke-[1.75]', isActive && 'text-primary')} />
                   <span className="flex-1">{t(`sections.${s}`)}</span>
                   {hints?.[s] != null ? (
                     <span

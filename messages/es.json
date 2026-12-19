@@ -2087,7 +2087,8 @@
     },
     "validation": {
       "summary": "{errorCount} {errorCount, plural, =1 {error} other {errores}}, {warningCount} {warningCount, plural, =1 {advertencia} other {advertencias}}",
-      "jumpToNode": "Ir al nodo {key}"
+      "jumpToNode": "Ir al nodo {key}",
+      "noIssues": "Sin problemas. Listo para activar."
     },
     "editorState": {
       "saved": "Guardado.",
@@ -2141,7 +2142,10 @@
       "testFlow": "Probar flujo",
       "saveDraft": "Guardar borrador",
       "more": "Más acciones",
-      "upToDate": "Todos los cambios están publicados"
+      "upToDate": "Todos los cambios están publicados",
+      "pause": "Pausar",
+      "activate": "Activar",
+      "save": "Guardar"
     },
     "test": {
       "title": "Probar flujo",
@@ -2626,7 +2630,9 @@
       "account": "Cuenta",
       "workspace": "Espacio de trabajo",
       "developer": "Desarrolladores",
-      "help": "Ayuda"
+      "help": "Soporte",
+      "integrations": "Integraciones",
+      "team": "Gestión del equipo"
     },
     "profile": {
       "title": "Tu perfil",

@@ -54,31 +54,33 @@ export interface SectionMeta {
   id: SettingsSection;
   label: string;
   icon: LucideIcon;
-  group: 'top' | 'account' | 'workspace' | 'developer' | 'help';
+  group: 'top' | 'integrations' | 'account' | 'team' | 'workspace' | 'developer' | 'help';
 }
 
 export const SECTION_META: Record<SettingsSection, SectionMeta> = {
   overview: { id: 'overview', label: 'Overview', icon: LayoutGrid, group: 'top' },
   profile: { id: 'profile', label: 'Your profile', icon: User, group: 'account' },
   security: { id: 'security', label: 'Login & security', icon: Shield, group: 'account' },
-  logo: { id: 'logo', label: 'Logo & theme', icon: ImageIcon, group: 'workspace' },
-  whatsapp: { id: 'whatsapp', label: 'WhatsApp', icon: PlugZap, group: 'workspace' },
-  meta: { id: 'meta', label: 'Meta Ads & Leads', icon: Megaphone, group: 'workspace' },
-  'ai-model': { id: 'ai-model', label: 'AI model', icon: Cpu, group: 'workspace' },
+  logo: { id: 'logo', label: 'Logo & theme', icon: ImageIcon, group: 'account' },
+  whatsapp: { id: 'whatsapp', label: 'WhatsApp', icon: PlugZap, group: 'integrations' },
+  meta: { id: 'meta', label: 'Meta Ads & Leads', icon: Megaphone, group: 'integrations' },
+  'ai-model': { id: 'ai-model', label: 'AI model', icon: Cpu, group: 'integrations' },
   templates: { id: 'templates', label: 'Templates', icon: FileText, group: 'workspace' },
   'quick-replies': { id: 'quick-replies', label: 'Quick replies', icon: Zap, group: 'workspace' },
   inbox: { id: 'inbox', label: 'Inbox', icon: Inbox, group: 'workspace' },
   fields: { id: 'fields', label: 'Fields & tags', icon: Tags, group: 'workspace' },
   deals: { id: 'deals', label: 'Deals & currency', icon: Coins, group: 'workspace' },
-  members: { id: 'members', label: 'Team members', icon: UsersRound, group: 'workspace' },
-  assignment: { id: 'assignment', label: 'Auto-assign', icon: Shuffle, group: 'workspace' },
+  members: { id: 'members', label: 'Team members', icon: UsersRound, group: 'team' },
+  assignment: { id: 'assignment', label: 'Auto-assign', icon: Shuffle, group: 'team' },
   api: { id: 'api', label: 'API keys', icon: KeyRound, group: 'developer' },
   support: { id: 'support', label: 'Help & support', icon: LifeBuoy, group: 'help' },
 };
 
 export const RAIL_GROUPS: { label: string | null; group: SectionMeta['group'] }[] = [
   { label: null, group: 'top' },
+  { label: 'Integrations', group: 'integrations' },
   { label: 'Account', group: 'account' },
+  { label: 'Team manager', group: 'team' },
   { label: 'Workspace', group: 'workspace' },
   { label: 'Developer', group: 'developer' },
   { label: 'Help', group: 'help' },
@@ -104,19 +106,3 @@ export function resolveSection(raw: string | null): SettingsSection {
   return DEFAULT_SECTION;
 }
 
-/** The segments along the top of Settings, each with the sections under it. */
-export const SEGMENTS = [
-  { id: 'overview', sections: ['overview'] },
-  { id: 'integrations', sections: ['whatsapp', 'meta', 'ai-model'] },
-  { id: 'account', sections: ['profile', 'logo', 'security'] },
-  { id: 'team', sections: ['members', 'assignment'] },
-  { id: 'workspace', sections: ['quick-replies', 'inbox', 'fields', 'deals'] },
-  { id: 'developer', sections: ['api'] },
-  { id: 'help', sections: ['support'] },
-] as const satisfies readonly { id: string; sections: readonly SettingsSection[] }[];
-
-export type SegmentId = (typeof SEGMENTS)[number]['id'];
-
-export function segmentOf(section: SettingsSection): (typeof SEGMENTS)[number] {
-  return SEGMENTS.find((s) => (s.sections as readonly SettingsSection[]).includes(section)) ?? SEGMENTS[0];
-}

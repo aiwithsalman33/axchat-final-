@@ -12,15 +12,29 @@
  * Both views read the same flashKey so the panel doesn't need
  * per-view plumbing.
  *
- * Trigger-scoped issues are not clickable: the trigger sits at the top
- * of the list view and in the Start step's panel on the canvas.
+ * Trigger-scoped issues are NOT clickable from canvas — trigger
+ * config is a list-only panel (it's a flat form, not a graph
+ * concept). User can switch to List to address them.
  */
 
-import { CircleAlert } from "lucide-react";
+import { CircleAlert, CircleCheck } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { cn } from "@/lib/utils";
 import type { ValidationIssue } from "@/lib/flows/validate";
 import { useFlowEditor } from "./flow-editor-state";
+
+/** The all-clear, for the editor's toolbar row. Nothing while there are issues. */
+export function NoIssuesNote() {
+  const { issues } = useFlowEditor();
+  const t = useTranslations("Flows.validation");
+  if (issues.length > 0) return null;
+  return (
+    <p className="flex items-center gap-1.5 truncate text-xs font-medium text-status-good-text">
+      <CircleCheck className="size-4 shrink-0" aria-hidden />
+      {t("noIssues")}
+    </p>
+  );
+}
 
 export function ValidationPanel({ className }: { className?: string }) {
   const { issues, requestFlash } = useFlowEditor();

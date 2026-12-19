@@ -650,11 +650,11 @@ export default function ContactsPage() {
       )}
 
       {/* Table */}
-      <div className="overflow-hidden rounded-xl border border-border bg-card">
+      <div className="overflow-hidden rounded-2xl border border-border bg-card shadow-card">
         <Table>
           <TableHeader>
-            <TableRow className="hover:bg-transparent">
-              <TableHead className="w-10">
+            <TableRow className="bg-muted/60 hover:bg-muted/60">
+              <TableHead className="w-10 text-xs font-semibold tracking-wider uppercase">
                 <Checkbox
                   checked={allOnPageSelected}
                   indeterminate={!allOnPageSelected && someOnPageSelected}
@@ -663,14 +663,14 @@ export default function ContactsPage() {
                   aria-label={t('selectAllOnPage')}
                 />
               </TableHead>
-              <TableHead>{t('tableColumns.name')}</TableHead>
-              <TableHead className="max-sm:hidden">{t('tableColumns.phone')}</TableHead>
-              <TableHead className="hidden md:table-cell">{t('tableColumns.email')}</TableHead>
-              <TableHead className="hidden lg:table-cell">{t('tableColumns.company')}</TableHead>
-              <TableHead className="hidden md:table-cell">{t('tableColumns.tags')}</TableHead>
-              <TableHead className="hidden xl:table-cell">{t('tableColumns.assignedTo')}</TableHead>
-              <TableHead className="hidden lg:table-cell">{t('tableColumns.createdAt')}</TableHead>
-              <TableHead className="w-12" />
+              <TableHead className="text-xs font-semibold tracking-wider uppercase">{t('tableColumns.name')}</TableHead>
+              <TableHead className="max-sm:hidden text-xs font-semibold tracking-wider uppercase">{t('tableColumns.phone')}</TableHead>
+              <TableHead className="hidden md:table-cell text-xs font-semibold tracking-wider uppercase">{t('tableColumns.email')}</TableHead>
+              <TableHead className="hidden lg:table-cell text-xs font-semibold tracking-wider uppercase">{t('tableColumns.company')}</TableHead>
+              <TableHead className="hidden md:table-cell text-xs font-semibold tracking-wider uppercase">{t('tableColumns.tags')}</TableHead>
+              <TableHead className="hidden xl:table-cell text-xs font-semibold tracking-wider uppercase">{t('tableColumns.assignedTo')}</TableHead>
+              <TableHead className="hidden lg:table-cell text-xs font-semibold tracking-wider uppercase">{t('tableColumns.createdAt')}</TableHead>
+              <TableHead className="w-12 text-xs font-semibold tracking-wider uppercase" />
             </TableRow>
           </TableHeader>
           <TableBody>
