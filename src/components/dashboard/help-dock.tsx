@@ -33,7 +33,7 @@ export function HelpDock() {
           actions={
             <>
               <DockLink href="/settings?tab=support">{t('help.contact')}</DockLink>
-              <DockLink href="/docs" external>
+              <DockLink href="/guide">
                 {t('help.center')}
               </DockLink>
             </>
@@ -59,7 +59,7 @@ export function HelpDock() {
               <DockLink href={TUTORIALS_URL} external>
                 {t('videos.watch')}
               </DockLink>
-              <DockLink href="/docs" external icon={BookOpen}>
+              <DockLink href="/guide" icon={BookOpen}>
                 {t('videos.docs')}
               </DockLink>
             </>

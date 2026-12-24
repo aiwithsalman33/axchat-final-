@@ -478,7 +478,7 @@
         "title": "Help & Support",
         "body": "Stuck on something? Message our team or browse the Help Center.",
         "contact": "Contact support",
-        "center": "Help Center"
+        "center": "Setup guide"
       },
       "tour": {
         "title": "Product tour",
@@ -489,7 +489,7 @@
         "title": "Video tutorials & docs",
         "body": "Short videos and step-by-step guides for every key task.",
         "watch": "Watch tutorials",
-        "docs": "Read the docs"
+        "docs": "Read the guide"
       }
     }
   },
@@ -4501,7 +4501,8 @@
       "forms": "Formularios",
       "templates": "Plantillas",
       "support": "Soporte",
-      "developer": "Desarrollo"
+      "developer": "Desarrollo",
+      "guide": "Guide"
     },
     "title": {
       "home": "Panel",
@@ -4519,7 +4520,8 @@
       "forms": "Formularios",
       "templates": "Plantillas de mensajes",
       "support": "Soporte",
-      "developer": "Herramientas para desarrolladores"
+      "developer": "Herramientas para desarrolladores",
+      "guide": "Setup guide"
     },
     "primaryNav": "Principal",
     "mobileNav": "Principal (móvil)",

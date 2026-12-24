@@ -24,6 +24,7 @@ export const PROTECTED_PATHS = [
   '/agents',
   '/notifications',
   '/settings',
+  '/guide',
   // Platform admin panel (the page itself 404s for non-admins).
   '/admin',
 ];
