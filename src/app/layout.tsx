@@ -29,18 +29,17 @@ import {
 // shapes. Bricolage Grotesque is the display face for headings, with
 // more character than the usual geometric sans. Both are variable and
 // self-hosted by next/font at build time.
-const FALLBACK = ["ui-sans-serif", "system-ui", "Segoe UI", "Roboto", "Helvetica Neue", "Arial", "sans-serif"];
 const onest = Onest({
   variable: "--font-body",
   subsets: ["latin", "latin-ext"],
   display: "swap",
-  fallback: FALLBACK,
+  fallback: ["ui-sans-serif", "system-ui", "Segoe UI", "Roboto", "Helvetica Neue", "Arial", "sans-serif"],
 });
 const bricolage = Bricolage_Grotesque({
   variable: "--font-display",
   subsets: ["latin", "latin-ext"],
   display: "swap",
-  fallback: FALLBACK,
+  fallback: ["ui-sans-serif", "system-ui", "Segoe UI", "Roboto", "Helvetica Neue", "Arial", "sans-serif"],
 });
 
 export async function generateMetadata(): Promise<Metadata> {
