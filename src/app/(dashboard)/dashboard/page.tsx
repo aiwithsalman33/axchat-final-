@@ -2,7 +2,8 @@
 
 import { Suspense, useCallback, useEffect, useRef, useState } from 'react'
 import { useRouter, useSearchParams } from 'next/navigation'
-import { RefreshCw } from 'lucide-react'
+import Link from 'next/link'
+import { LifeBuoy, RefreshCw } from 'lucide-react'
 import { useTranslations } from 'next-intl'
 
 import { createClient } from '@/lib/data/client';
@@ -39,6 +40,9 @@ import { SetupBar, SetupChecklist } from '@/components/dashboard/setup-checklist
 import { TeamCard } from '@/components/dashboard/team-card'
 import { QuickActionsCard } from '@/components/dashboard/quick-actions-card'
 import { WhatsAppBanner } from '@/components/dashboard/whatsapp-banner'
+import { HelpDock } from '@/components/dashboard/help-dock'
+import { ProductTour } from '@/components/dashboard/product-tour'
+import { buttonVariants } from '@/components/ui/button'
 
 const POLL_MS = 60_000
 const REALTIME_DEBOUNCE_MS = 2_000
@@ -149,7 +153,10 @@ function DashboardPageInner() {
 
   if (failed && !data) {
     return (
-      <ErrorState title={t('loadFailed')} onRetry={() => void refresh(range)} />
+      <div className="space-y-6">
+        <ErrorState title={t('loadFailed')} onRetry={() => void refresh(range)} />
+        <HelpDock />
+      </div>
     )
   }
 
@@ -166,6 +173,11 @@ function DashboardPageInner() {
       <PageHeader
         description={firstName ? t('home.subtitle', { name: firstName }) : t('home.subtitleNoName')}
         actions={
+          <>
+          <Link href="/settings?tab=support" className={buttonVariants({ variant: 'outline', size: 'sm' })}>
+            <LifeBuoy aria-hidden />
+            {t('home.helpCenter')}
+          </Link>
           <IconButton
             label={t('home.refresh')}
             title={t('home.refresh')}
@@ -176,6 +188,7 @@ function DashboardPageInner() {
               void refresh(range).finally(() => setRefreshing(false))
             }}
           />
+          </>
         }
       />
 
@@ -242,6 +255,10 @@ function DashboardPageInner() {
           </div>
         </>
       )}
+
+      {/* Pinned footer: always last, outside every condition above. */}
+      <HelpDock />
+      <ProductTour />
     </div>
   )
 }

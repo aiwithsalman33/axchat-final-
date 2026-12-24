@@ -13,7 +13,10 @@ import {
   Search,
   FileText,
   Star,
+  LayoutTemplate,
 } from 'lucide-react';
+import { StarterLibraryDialog } from '@/components/templates/starter-library-dialog';
+import type { StarterTemplate } from '@/lib/templates/starter-library';
 import { createClient } from '@/lib/data/client';
 import {
   uploadAccountMedia,
@@ -165,6 +168,7 @@ export function TemplateManager() {
   const [templatesToDelete, setTemplatesToDelete] = useState<MessageTemplate[]>([]);
   const [selected, setSelected] = useState<ReadonlySet<string>>(new Set());
   const [viewing, setViewing] = useState<MessageTemplate | null>(null);
+  const [libraryOpen, setLibraryOpen] = useState(false);
   const [grouped, setGrouped] = useState(true);
   // Which translation each grouped card shows, by template name.
   const [shownLanguage, setShownLanguage] = useState<Record<string, string>>({});
@@ -275,6 +279,25 @@ export function TemplateManager() {
     openEdit(template);
     setEditingId(null);
     setForm((prev) => ({ ...prev, name: copyName(template.name, templates.map((tpl) => tpl.name)) }));
+  }
+
+  /** The create form, filled in from a ready-made library template. */
+  function openFromLibrary(starter: StarterTemplate) {
+    const taken = templates.map((tpl) => tpl.name);
+    setEditingId(null);
+    setForm({
+      ...emptyForm,
+      name: taken.includes(starter.name) ? copyName(starter.name, taken) : starter.name,
+      category: starter.category,
+      header_format: starter.header ? 'text' : 'none',
+      header_content: starter.header ?? '',
+      body_text: starter.body,
+      body_samples: [...starter.samples],
+      footer_text: starter.footer ?? '',
+      buttons: (starter.buttons ?? []).map((b) => ({ ...b })),
+    });
+    setLibraryOpen(false);
+    setDialogOpen(true);
   }
 
   function openCreate() {
@@ -563,6 +586,10 @@ export function TemplateManager() {
               <RefreshCw className={cn(syncing && 'animate-spin')} aria-hidden />
               {syncing ? t('syncing') : t('syncFromMeta')}
             </Button>
+            <Button variant="outline" onClick={() => setLibraryOpen(true)}>
+              <LayoutTemplate aria-hidden />
+              {t('library.open')}
+            </Button>
             <Button onClick={openCreate}>
               <Plus aria-hidden />
               {t('newTemplate')}
@@ -572,7 +599,17 @@ export function TemplateManager() {
       />
 
       {templates.length === 0 ? (
-        <EmptyState icon={FileText} title={t('noTemplates')} description={t('createFirst')} />
+        <EmptyState
+          icon={FileText}
+          title={t('noTemplates')}
+          description={t('createFirst')}
+          action={
+            <Button onClick={() => setLibraryOpen(true)}>
+              <LayoutTemplate aria-hidden />
+              {t('library.open')}
+            </Button>
+          }
+        />
       ) : (
         <>
           <FilterPills
@@ -664,6 +701,8 @@ export function TemplateManager() {
           )}
         </>
       )}
+
+      <StarterLibraryDialog open={libraryOpen} onOpenChange={setLibraryOpen} onPick={openFromLibrary} />
 
       <Dialog open={viewing !== null} onOpenChange={(open) => !open && setViewing(null)}>
         <DialogContent className="max-h-[95vh] overflow-y-auto sm:max-w-md">
