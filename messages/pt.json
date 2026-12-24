@@ -421,7 +421,75 @@
         "noReplies": "Ainda sem respostas",
         "none": "—",
         "rangeOption": "{days, plural, =1 {Hoje} other {Últimos # dias}}",
-        "rangeLabel": "Período dos gráficos"
+        "rangeLabel": "Período dos gráficos",
+        "helpCenter": "Help Center"
+      }
+    },
+    "tour": {
+      "skip": "Skip tour",
+      "back": "Back",
+      "next": "Next",
+      "start": "Start tour",
+      "finish": "Get started",
+      "openIt": "Open it",
+      "stepOf": "Step {step} of {total}",
+      "steps": {
+        "welcome": {
+          "title": "Welcome to Ax Chat",
+          "body": "Take a quick tour of the main parts of the platform. It takes under a minute, and you can replay it from the bottom of your dashboard."
+        },
+        "dashboard": {
+          "title": "Your dashboard",
+          "body": "See chat volume, reply times, campaigns and your pipeline at a glance, updated live."
+        },
+        "inbox": {
+          "title": "Shared inbox",
+          "body": "Every WhatsApp conversation in one place. Assign chats, reply as a team and use AI-drafted replies."
+        },
+        "contacts": {
+          "title": "Contacts",
+          "body": "Your customer list with tags and custom fields. Import, segment and open any chat history."
+        },
+        "templates": {
+          "title": "Templates",
+          "body": "Create WhatsApp message templates, or start from the ready-made library, and send them for Meta approval."
+        },
+        "broadcasts": {
+          "title": "Broadcasts",
+          "body": "Send approved templates to many contacts at once and track delivery and replies."
+        },
+        "automations": {
+          "title": "Automations & flows",
+          "body": "Reply automatically, route chats and build chatbot flows without code."
+        },
+        "settings": {
+          "title": "Settings",
+          "body": "Connect WhatsApp, invite your team and set up your workspace from one grid of cards."
+        },
+        "help": {
+          "title": "Help is always close",
+          "body": "Help & support, this tour and video tutorials are pinned to the bottom of your dashboard."
+        }
+      }
+    },
+    "helpDock": {
+      "label": "Help and learning",
+      "help": {
+        "title": "Help & Support",
+        "body": "Stuck on something? Message our team or browse the Help Center.",
+        "contact": "Contact support",
+        "center": "Help Center"
+      },
+      "tour": {
+        "title": "Product tour",
+        "body": "A guided walk through the platform in under a minute.",
+        "start": "Start the tour"
+      },
+      "videos": {
+        "title": "Video tutorials & docs",
+        "body": "Short videos and step-by-step guides for every key task.",
+        "watch": "Watch tutorials",
+        "docs": "Read the docs"
       }
     }
   },
@@ -2490,6 +2558,20 @@
         "business": "Sua empresa",
         "online": "online",
         "today": "Hoje"
+      },
+      "library": {
+        "open": "Template library",
+        "title": "Template library",
+        "description": "Start from a ready-made template. Pick one, adjust the text, and submit it to Meta for approval.",
+        "all": "All",
+        "use": "Use this template",
+        "useCase": {
+          "sales": "Sales",
+          "orders": "Orders & payments",
+          "support": "Support",
+          "engagement": "Engagement",
+          "appointments": "Appointments"
+        }
       }
     },
     "roles": {
@@ -3135,6 +3217,24 @@
       "workspace": "Espaço de trabalho",
       "developer": "Desenvolvedor",
       "help": "Suporte"
+    },
+    "cardDesc": {
+      "overview": "Your account at a glance",
+      "profile": "Name, photo and language",
+      "security": "Password, sessions and sign-in",
+      "logo": "Workspace logo and theme",
+      "whatsapp": "Connect and manage your number",
+      "meta": "Ad accounts and lead forms",
+      "ai-model": "Pick the AI model for replies",
+      "templates": "WhatsApp message templates",
+      "quick-replies": "Saved replies for the inbox",
+      "inbox": "Inbox behaviour and alerts",
+      "fields": "Contact fields and tags",
+      "deals": "Deal stages and currency",
+      "members": "Invite and manage your team",
+      "assignment": "Share chats across the team",
+      "api": "Keys for the public API",
+      "support": "Contact us and track requests"
     }
   },
   "SignupPage": {

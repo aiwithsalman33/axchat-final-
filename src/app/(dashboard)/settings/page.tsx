@@ -8,6 +8,7 @@ import { useRouter, useSearchParams } from 'next/navigation';
 import { useTranslations } from 'next-intl';
 
 import { SettingsOverview } from '@/components/settings/settings-overview';
+import { SettingsCardGrid } from '@/components/settings/settings-card-grid';
 import { ProfileForm } from '@/components/settings/profile-form';
 import { SecurityPanel } from '@/components/settings/security-panel';
 import { WhatsAppConfig } from '@/components/settings/whatsapp-config';
@@ -65,7 +66,12 @@ function SettingsPageInner() {
   };
 
   const panel: Record<SettingsSection, ReactNode> = {
-    overview: <SettingsOverview onSelect={go} />,
+    overview: (
+      <>
+        <SettingsOverview onSelect={go} />
+        <SettingsCardGrid onSelect={go} />
+      </>
+    ),
     profile: <ProfileForm />,
     security: <SecurityPanel />,
     logo: <WorkspaceLogoSettings />,
@@ -86,16 +92,31 @@ function SettingsPageInner() {
 
   return (
     <div className="mx-auto max-w-6xl">
-      <Link
-        href="/dashboard"
-        className="mb-3 inline-flex items-center gap-1.5 text-sm font-medium text-muted-foreground transition-colors hover:text-foreground"
-      >
-        <ArrowLeft className="size-4" />
-        {t('backToHome')}
-      </Link>
+      {section === 'overview' ? (
+        <Link
+          href="/dashboard"
+          className="mb-3 inline-flex items-center gap-1.5 text-sm font-medium text-muted-foreground transition-colors hover:text-foreground"
+        >
+          <ArrowLeft className="size-4" />
+          {t('backToHome')}
+        </Link>
+      ) : (
+        <button
+          type="button"
+          onClick={() => go('overview')}
+          className="mb-3 inline-flex items-center gap-1.5 text-sm font-medium text-muted-foreground transition-colors hover:text-foreground"
+        >
+          <ArrowLeft className="size-4" />
+          {t('allSettings')}
+        </button>
+      )}
       <h1 className="text-2xl font-semibold text-foreground">{t('pageTitle')}</h1>
       <p className="mt-1 text-sm text-muted-foreground">{t('pageDesc')}</p>
 
+      {section === 'overview' ? (
+        // The landing is a card grid: no side nav, the cards are the nav.
+        <div className="mt-6">{panel.overview}</div>
+      ) : (
       <div className="mt-6 flex flex-col gap-6 lg:flex-row lg:items-start lg:gap-8">
         {/* Section nav: a sticky card beside the content, a scroller on phones. */}
         <aside className="lg:sticky lg:top-6 lg:w-64 lg:shrink-0">
@@ -108,6 +129,7 @@ function SettingsPageInner() {
           {panel[section]}
         </div>
       </div>
+      )}
     </div>
   );
 }

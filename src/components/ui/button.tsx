@@ -4,14 +4,14 @@ import { cva, type VariantProps } from "class-variance-authority"
 import { cn } from "@/lib/utils"
 
 const buttonVariants = cva(
-  "group/button inline-flex shrink-0 items-center justify-center rounded-lg border bg-clip-padding text-sm font-medium whitespace-nowrap transition-[color,background-color,border-color,box-shadow,transform] duration-150 outline-none select-none active:scale-[0.99] disabled:pointer-events-none disabled:opacity-50 aria-invalid:border-destructive [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4.5",
+  "group/button inline-flex shrink-0 items-center justify-center rounded-xl border bg-clip-padding text-sm font-medium whitespace-nowrap transition-[color,background-color,border-color,box-shadow,transform] duration-150 outline-none select-none active:scale-[0.97] disabled:pointer-events-none disabled:opacity-50 aria-invalid:border-destructive [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4.5",
   {
     variants: {
       variant: {
-        default: "border-transparent bg-primary text-primary-foreground shadow-[0_1px_2px_rgb(17_24_39/0.1),inset_0_1px_0_rgb(255_255_255/0.16)] hover:bg-primary-hover hover:shadow-[0_3px_10px_-3px_rgb(99_85_235/0.4)]",
+        default: "border-transparent bg-primary text-primary-foreground shadow-[0_1px_2px_rgb(17_24_39/0.1),inset_0_1px_0_rgb(255_255_255/0.16)] hover:-translate-y-px hover:bg-primary-hover hover:shadow-[0_6px_16px_-6px_rgb(99_85_235/0.55)] active:translate-y-0",
         soft: "border-primary-soft-2 bg-primary-soft text-primary-soft-foreground hover:bg-primary-soft-2 aria-expanded:bg-primary-soft-2",
         outline:
-          "border-border bg-card text-foreground shadow-[0_1px_2px_rgb(17_24_39/0.03)] hover:bg-card-2 hover:border-input/50 aria-expanded:bg-secondary",
+          "border-border bg-card text-foreground shadow-[0_1px_2px_rgb(17_24_39/0.03)] hover:-translate-y-px hover:bg-card-2 hover:border-primary/40 active:translate-y-0 aria-expanded:bg-secondary",
         secondary:
           "border-transparent bg-secondary text-secondary-foreground hover:bg-border aria-expanded:bg-border",
         ghost:
