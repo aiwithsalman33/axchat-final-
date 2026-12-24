@@ -478,7 +478,7 @@
         "title": "Help & Support",
         "body": "Stuck on something? Message our team or browse the Help Center.",
         "contact": "Contact support",
-        "center": "Help Center"
+        "center": "Setup guide"
       },
       "tour": {
         "title": "Product tour",
@@ -489,7 +489,7 @@
         "title": "Video tutorials & docs",
         "body": "Short videos and step-by-step guides for every key task.",
         "watch": "Watch tutorials",
-        "docs": "Read the docs"
+        "docs": "Read the guide"
       }
     }
   },
@@ -4501,7 +4501,8 @@
       "forms": "양식",
       "templates": "템플릿",
       "support": "지원",
-      "developer": "개발자"
+      "developer": "개발자",
+      "guide": "Guide"
     },
     "title": {
       "home": "대시보드",
@@ -4519,7 +4520,8 @@
       "forms": "양식",
       "templates": "메시지 템플릿",
       "support": "지원",
-      "developer": "개발자 도구"
+      "developer": "개발자 도구",
+      "guide": "Setup guide"
     },
     "primaryNav": "주 메뉴",
     "mobileNav": "주 메뉴 (모바일)",

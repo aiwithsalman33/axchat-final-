@@ -1,5 +1,6 @@
 import {
   Bell,
+  BookOpen,
   Bot,
   ChartColumn,
   ChartLine,
@@ -53,6 +54,7 @@ export const ICONS = {
   phoneNumber: Phone,
   profile: User,
   support: CircleHelp,
+  guide: BookOpen,
   developer: CodeXml,
   admin: ShieldCheck,
   signOut: LogOut,
@@ -99,6 +101,7 @@ export const PRIMARY_NAV: NavEntry[] = [
 /** Below the hairline: reports, settings and help. */
 export const SECONDARY_NAV: NavEntry[] = [
   { href: "/ads", nav: "ads", title: "ads", icon: ICONS.ads, feature: "ads" },
+  { href: "/guide", nav: "guide", title: "guide", icon: ICONS.guide },
   { href: "/settings", nav: "settings", title: "settings", icon: ICONS.settings },
   { href: "/settings?tab=support", nav: "support", title: "support", icon: ICONS.support },
   { href: "/settings?tab=api", nav: "developer", title: "developer", icon: ICONS.developer },
