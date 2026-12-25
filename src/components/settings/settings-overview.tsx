@@ -1,7 +1,6 @@
 'use client';
 
 import { useEffect, useState, type ReactNode } from 'react';
-import { ChevronRight, Loader2 } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 
 import { createClient } from '@/lib/data/client';
@@ -9,10 +8,9 @@ import { useAuth } from '@/hooks/use-auth';
 import { CURRENCIES } from '@/lib/currency';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { Card } from '@/components/ui/card';
-import { IconTile } from '@/components/ui/icon-tile';
-import { cn } from '@/lib/utils';
 
-import { SECTION_META, type SettingsSection } from './settings-sections';
+import { type SettingsSection } from './settings-sections';
+import { SettingsCardGrid, type SectionStatus } from './settings-card-grid';
 import { SettingsChip, StatusDot } from './settings-chip';
 import { ROLE_META } from './role-meta';
 
@@ -39,7 +37,6 @@ export function SettingsOverview({
     useAuth();
   const t = useTranslations('Settings.overview');
   const tRoles = useTranslations('Settings.roles');
-  const tSections = useTranslations('Settings.sections');
 
   const [counts, setCounts] = useState<OverviewCounts | null>(null);
   const [countsLoading, setCountsLoading] = useState(true);
@@ -208,6 +205,9 @@ export function SettingsOverview({
             })}`,
     },
   ];
+  const status: Partial<Record<SettingsSection, SectionStatus>> = Object.fromEntries(
+    tiles.map(({ section, loading, subtitle }) => [section, { loading, subtitle }]),
+  );
 
   return (
     <section className="animate-in fade-in-50 duration-150">
@@ -239,40 +239,9 @@ export function SettingsOverview({
         ) : null}
       </Card>
 
-      {/* Status tiles */}
-      <div className="mt-4 grid gap-2.5 sm:grid-cols-2 xl:grid-cols-3">
-        {tiles.map(({ section, loading, subtitle }) => {
-          const meta = SECTION_META[section];
-          const Icon = meta.icon;
-          return (
-            <button
-              key={section}
-              type="button"
-              onClick={() => onSelect(section)}
-              className={cn(
-                'group flex h-[72px] items-center gap-3 rounded-xl border border-border bg-card px-3.5 text-left shadow-card transition-[border-color,box-shadow,background-color] duration-150',
-                'hover:border-primary-soft-2 hover:bg-card-2 hover:shadow-[0_8px_20px_-8px_rgb(99_85_235/0.16)]',
-              )}
-            >
-              <IconTile icon={Icon} />
-              <span className="min-w-0 flex-1">
-                <span className="block text-sm font-semibold text-foreground">
-                  {tSections(section)}
-                </span>
-                <span className="mt-0.5 flex items-center gap-1.5 text-xs text-muted-foreground">
-                  {loading ? (
-                    <>
-                      <Loader2 className="size-3 animate-spin" /> {t('loading')}
-                    </>
-                  ) : (
-                    subtitle
-                  )}
-                </span>
-              </span>
-              <ChevronRight className="size-4 shrink-0 text-muted-foreground transition-transform group-hover:translate-x-0.5" />
-            </button>
-          );
-        })}
+      {/* Every section once, grouped; the busy ones show their live status. */}
+      <div className="mt-6">
+        <SettingsCardGrid onSelect={onSelect} status={status} />
       </div>
     </section>
   );

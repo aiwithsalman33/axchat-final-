@@ -8,7 +8,6 @@ import { useRouter, useSearchParams } from 'next/navigation';
 import { useTranslations } from 'next-intl';
 
 import { SettingsOverview } from '@/components/settings/settings-overview';
-import { SettingsCardGrid } from '@/components/settings/settings-card-grid';
 import { ProfileForm } from '@/components/settings/profile-form';
 import { SecurityPanel } from '@/components/settings/security-panel';
 import { WhatsAppConfig } from '@/components/settings/whatsapp-config';
@@ -66,12 +65,7 @@ function SettingsPageInner() {
   };
 
   const panel: Record<SettingsSection, ReactNode> = {
-    overview: (
-      <>
-        <SettingsOverview onSelect={go} />
-        <SettingsCardGrid onSelect={go} />
-      </>
-    ),
+    overview: <SettingsOverview onSelect={go} />,
     profile: <ProfileForm />,
     security: <SecurityPanel />,
     logo: <WorkspaceLogoSettings />,
@@ -113,23 +107,18 @@ function SettingsPageInner() {
       <h1 className="text-2xl font-semibold text-foreground">{t('pageTitle')}</h1>
       <p className="mt-1 text-sm text-muted-foreground">{t('pageDesc')}</p>
 
-      {section === 'overview' ? (
-        // The landing is a card grid: no side nav, the cards are the nav.
-        <div className="mt-6">{panel.overview}</div>
-      ) : (
+      {/* One layout everywhere: the section nav beside the content, a scroller on phones. */}
       <div className="mt-6 flex flex-col gap-6 lg:flex-row lg:items-start lg:gap-8">
-        {/* Section nav: a sticky card beside the content, a scroller on phones. */}
-        <aside className="lg:sticky lg:top-6 lg:w-64 lg:shrink-0">
+        <aside className="lg:sticky lg:top-6 lg:w-60 lg:shrink-0">
           <div className="max-lg:overflow-x-auto rounded-2xl border border-border bg-card p-2.5 shadow-card max-lg:[&_nav]:flex-row max-lg:[&_nav>div]:flex-row max-lg:[&_nav>div]:items-center">
             <SettingsRail active={section} onSelect={go} />
           </div>
         </aside>
         <div className="min-w-0 flex-1">
-          <SettingsTabs active={section} onSelect={go} />
+          {section !== 'overview' ? <SettingsTabs active={section} onSelect={go} /> : null}
           {panel[section]}
         </div>
       </div>
-      )}
     </div>
   );
 }

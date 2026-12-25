@@ -1,6 +1,7 @@
 'use client';
 
-import { ChevronRight } from 'lucide-react';
+import type { ReactNode } from 'react';
+import { ChevronRight, Loader2 } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 
 import { cn } from '@/lib/utils';
@@ -16,11 +17,23 @@ import {
  * A card opens that section's own page (`?tab=`). Replaces the long
  * one-by-one vertical list as the way into Settings.
  */
-export function SettingsCardGrid({ onSelect }: { onSelect: (section: SettingsSection) => void }) {
+export interface SectionStatus {
+  loading: boolean;
+  subtitle: ReactNode;
+}
+
+export function SettingsCardGrid({
+  onSelect,
+  status = {},
+}: {
+  onSelect: (section: SettingsSection) => void;
+  /** Live status shown in place of a card's description (WhatsApp connected, member count …). */
+  status?: Partial<Record<SettingsSection, SectionStatus>>;
+}) {
   const t = useTranslations('Settings');
 
   return (
-    <div className="mt-6 space-y-5">
+    <div className="space-y-6">
       {RAIL_GROUPS.filter(({ group }) => group !== 'top').map(({ group }) => {
         const items = SETTINGS_SECTIONS.filter((s) => SECTION_META[s].group === group);
         if (items.length === 0) return null;
@@ -35,6 +48,7 @@ export function SettingsCardGrid({ onSelect }: { onSelect: (section: SettingsSec
             <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2 xl:grid-cols-3">
               {items.map((section) => {
                 const Icon = SECTION_META[section].icon;
+                const live = status[section];
                 return (
                   <button
                     key={section}
@@ -53,8 +67,14 @@ export function SettingsCardGrid({ onSelect }: { onSelect: (section: SettingsSec
                       <span className="block truncate text-sm font-semibold text-foreground">
                         {t(`sections.${section}`)}
                       </span>
-                      <span className="block truncate text-xs text-muted-foreground">
-                        {t(`cardDesc.${section}`)}
+                      <span className="mt-0.5 flex items-center gap-1.5 truncate text-xs text-muted-foreground">
+                        {live?.loading ? (
+                          <>
+                            <Loader2 className="size-3 animate-spin" aria-hidden /> {t('overview.loading')}
+                          </>
+                        ) : (
+                          live?.subtitle ?? t(`cardDesc.${section}`)
+                        )}
                       </span>
                     </span>
                     <ChevronRight
