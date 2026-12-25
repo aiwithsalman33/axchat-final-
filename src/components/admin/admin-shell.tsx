@@ -135,6 +135,7 @@ export function AdminShell({
               <p className="truncate text-sm font-medium text-foreground">{user.name || 'Admin'}</p>
               <p className="truncate text-xs text-muted-foreground">{user.email}</p>
             </div>
+            <ModeToggle className="size-8" />
             <button
               type="button"
               onClick={signOut}

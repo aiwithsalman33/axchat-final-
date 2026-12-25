@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { ImpersonationBanner } from "@/components/admin/impersonation-banner";
 import { IntlProvider } from "@/components/intl-provider";
 import { SurfaceSync } from "@/components/layout/surface-sync";
 import { DashboardShell } from "./dashboard-shell";
@@ -29,6 +30,7 @@ export default function DashboardLayout({
   return (
     <IntlProvider>
       <SurfaceSync value="app" />
+      <ImpersonationBanner />
       <DashboardShell>{children}</DashboardShell>
     </IntlProvider>
   );

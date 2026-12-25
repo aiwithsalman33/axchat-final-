@@ -30,6 +30,7 @@ import {
   verifyUsers,
   type ActionResult,
 } from '@/app/admin/actions';
+import { impersonateUser } from '@/app/admin/impersonate-actions';
 import { Button } from '@/components/ui/button';
 import { Checkbox } from '@/components/ui/checkbox';
 import {
@@ -136,7 +137,9 @@ type DialogKey = 'password' | 'disable' | 'admin' | 'sessions' | 'delete' | null
 
 export function UserActions({ target }: { target: ActionTarget }) {
   const router = useRouter();
-  const { pending, run } = useAction();
+  const { pending: actionPending, run } = useAction();
+  const [viewPending, start] = useTransition();
+  const pending = actionPending || viewPending;
   const [open, setOpen] = useState<DialogKey>(null);
   const close = () => setOpen(null);
 
@@ -180,6 +183,20 @@ export function UserActions({ target }: { target: ActionTarget }) {
         </div>
       ) : null}
 
+      {!target.isSelf ? (
+        <ActionRow
+          icon={Eye}
+          label="View as this user"
+          hint="Open their panel signed in as them (1 hour)"
+          disabled={pending || target.disabled}
+          onClick={() =>
+            start(async () => {
+              const res = await impersonateUser(target.id);
+              if (res && !res.ok) toast.error(res.error);
+            })
+          }
+        />
+      ) : null}
       <ActionRow icon={KeyRound} label="Set a new password" hint="No current password needed" onClick={openPassword} disabled={pending} />
       {!target.isSelf ? (
         <>
