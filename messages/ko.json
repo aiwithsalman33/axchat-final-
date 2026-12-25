@@ -6018,6 +6018,15 @@
       "not_detected": "스크립트 미감지",
       "waiting": "첫 제출 대기 중",
       "blocked": "마지막 시도 차단됨: {reason}"
+    },
+    "sections": {
+      "label": "양식 유형",
+      "general": "일반 양식",
+      "generalDesc": "자체 링크가 있는 양식: 어디서나 공유",
+      "website": "웹사이트 양식",
+      "websiteDesc": "웹사이트의 자체 양식 수집 (스크립트 또는 웹훅)",
+      "websiteEmptyTitle": "아직 웹사이트 양식이 없습니다",
+      "websiteEmptyDesc": "웹사이트의 양식(문의, 견적, 계산기 등)을 연결하면 제출 내용이 여기와 리드에 표시됩니다."
     }
   },
   "FormPublic": {

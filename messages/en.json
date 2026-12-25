@@ -6018,6 +6018,15 @@
       "not_detected": "Script not detected",
       "waiting": "Waiting for first submission",
       "blocked": "Last attempt blocked: {reason}"
+    },
+    "sections": {
+      "label": "Form type",
+      "general": "General forms",
+      "generalDesc": "Forms with their own link: share anywhere",
+      "website": "Website forms",
+      "websiteDesc": "Capture your website's own forms (script or webhook)",
+      "websiteEmptyTitle": "No website forms yet",
+      "websiteEmptyDesc": "Connect a form on your website (contact, quote, calculator…) and its submissions land here and in Leads."
     }
   },
   "FormPublic": {

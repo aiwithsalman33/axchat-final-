@@ -6018,6 +6018,15 @@
       "not_detected": "Script não detectado",
       "waiting": "Aguardando o primeiro envio",
       "blocked": "Última tentativa bloqueada: {reason}"
+    },
+    "sections": {
+      "label": "Tipo de formulário",
+      "general": "Formulários gerais",
+      "generalDesc": "Formulários com link próprio: compartilhe onde quiser",
+      "website": "Formulários do site",
+      "websiteDesc": "Capture os formulários do seu site (script ou webhook)",
+      "websiteEmptyTitle": "Nenhum formulário do site ainda",
+      "websiteEmptyDesc": "Conecte um formulário do seu site (contato, orçamento, calculadora…) e os envios chegam aqui e em Leads."
     }
   },
   "FormPublic": {

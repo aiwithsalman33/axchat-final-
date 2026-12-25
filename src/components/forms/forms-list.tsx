@@ -2,10 +2,10 @@
 
 import { useCallback, useEffect, useRef, useState } from 'react'
 import Link from 'next/link'
-import { useRouter } from 'next/navigation'
+import { useRouter, useSearchParams } from 'next/navigation'
 import { useFormatter, useNow, useTranslations } from 'next-intl'
 import { toast } from 'sonner'
-import { ClipboardList, Copy, Download, Globe, Link2, Lock, LockOpen, MoreHorizontal, Pause, Pencil, Play, Plus, Search, Trash2 } from 'lucide-react'
+import { ClipboardList, Code2, Copy, Download, Globe, Link2, Lock, LockOpen, MoreHorizontal, Pause, Pencil, Play, Plus, Search, Trash2 } from 'lucide-react'
 
 import { Button } from '@/components/ui/button'
 import { Card } from '@/components/ui/card'
@@ -76,6 +76,16 @@ export function FormsList() {
   const format = useFormatter()
   const now = useNow({ updateInterval: 60_000 })
   const router = useRouter()
+  const searchParams = useSearchParams()
+  // General forms (hosted /f pages) and Website forms (a site's own form
+  // through embed.js or the webhook) are separate sections (?type=website).
+  const section: 'general' | 'website' = searchParams.get('type') === 'website' ? 'website' : 'general'
+  const setSection = (next: 'general' | 'website') => {
+    const sp = new URLSearchParams(searchParams.toString())
+    if (next === 'website') sp.set('type', 'website')
+    else sp.delete('type')
+    router.replace(`/forms${sp.size ? `?${sp.toString()}` : ''}`, { scroll: false })
+  }
   const [data, setData] = useState<ListResponse | null>(null)
   const [failed, setFailed] = useState(false)
   const [filter, setFilter] = useState<Filter>('all')
@@ -157,7 +167,10 @@ export function FormsList() {
 
   const canEdit = data?.canEdit ?? false
   const canExport = data?.canExport ?? false
-  const forms = data?.forms ?? []
+  const allForms = data?.forms ?? []
+  const websiteCount = allForms.filter((f) => f.kind === 'embed').length
+  const generalCount = allForms.length - websiteCount
+  const forms = allForms.filter((f) => (section === 'website') === (f.kind === 'embed'))
   const filtered = filter !== 'all' || q !== ''
 
   const actions = (f: ListItem) => (
@@ -205,6 +218,47 @@ export function FormsList() {
 
   return (
     <div className="space-y-4">
+      {/* Two kinds of form, two sections. */}
+      <div role="tablist" aria-label={t('sections.label')} className="grid gap-2.5 sm:grid-cols-2">
+        {(
+          [
+            { id: 'general', icon: ClipboardList, count: generalCount },
+            { id: 'website', icon: Code2, count: websiteCount },
+          ] as const
+        ).map(({ id, icon: Icon, count }) => {
+          const active = section === id
+          return (
+            <button
+              key={id}
+              type="button"
+              role="tab"
+              aria-selected={active}
+              onClick={() => setSection(id)}
+              className={cn(
+                'flex items-center gap-3 rounded-2xl border bg-card p-3.5 text-left shadow-card transition-colors',
+                active ? 'border-primary ring-1 ring-primary' : 'border-border hover:border-primary-soft-2 hover:bg-card-2',
+              )}
+            >
+              <span
+                className={cn(
+                  'grid size-10 shrink-0 place-items-center rounded-xl',
+                  active ? 'bg-primary text-primary-foreground' : 'bg-primary-soft text-link',
+                )}
+              >
+                <Icon className="size-5" aria-hidden />
+              </span>
+              <span className="min-w-0 flex-1">
+                <span className="flex items-center gap-2 text-sm font-semibold text-foreground">
+                  {t(`sections.${id}`)}
+                  {data ? <span className="text-xs font-medium tabular-nums text-muted-foreground">{count}</span> : null}
+                </span>
+                <span className="block truncate text-xs text-muted-foreground">{t(`sections.${id}Desc`)}</span>
+              </span>
+            </button>
+          )
+        })}
+      </div>
+
       <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-border bg-card p-3.5 shadow-card">
         <Tabs value={filter} onValueChange={(v) => setFilter(v as Filter)}>
           <TabsList>
@@ -232,14 +286,15 @@ export function FormsList() {
             </Button>
           ) : null}
           {canEdit ? (
-            <Button variant="outline" onClick={() => setWebsiteOpen(true)}>
-              <Globe aria-hidden /> {t('newWebsiteForm')}
-            </Button>
-          ) : null}
-          {canEdit ? (
-            <Button onClick={() => setNewOpen(true)}>
-              <Plus aria-hidden /> {t('newForm')}
-            </Button>
+            section === 'website' ? (
+              <Button onClick={() => setWebsiteOpen(true)}>
+                <Plus aria-hidden /> {t('newWebsiteForm')}
+              </Button>
+            ) : (
+              <Button onClick={() => setNewOpen(true)}>
+                <Plus aria-hidden /> {t('newForm')}
+              </Button>
+            )
           ) : null}
         </div>
       </div>
@@ -254,14 +309,20 @@ export function FormsList() {
         </Card>
       ) : forms.length === 0 ? (
         <EmptyState
-          icon={ClipboardList}
-          title={filtered ? t('emptyFiltered') : t('emptyTitle')}
-          description={filtered ? undefined : t('emptyDescription')}
+          icon={section === 'website' ? Globe : ClipboardList}
+          title={filtered ? t('emptyFiltered') : section === 'website' ? t('sections.websiteEmptyTitle') : t('emptyTitle')}
+          description={filtered ? undefined : section === 'website' ? t('sections.websiteEmptyDesc') : t('emptyDescription')}
           action={
             canEdit && !filtered ? (
-              <Button onClick={() => setNewOpen(true)}>
-                <Plus aria-hidden /> {t('newForm')}
-              </Button>
+              section === 'website' ? (
+                <Button onClick={() => setWebsiteOpen(true)}>
+                  <Plus aria-hidden /> {t('newWebsiteForm')}
+                </Button>
+              ) : (
+                <Button onClick={() => setNewOpen(true)}>
+                  <Plus aria-hidden /> {t('newForm')}
+                </Button>
+              )
             ) : undefined
           }
         />
