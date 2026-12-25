@@ -21,7 +21,7 @@ import {
   TableRow,
 } from '@/components/ui/table';
 import { Checkbox } from '@/components/ui/checkbox';
-import { Tabs, TabsList, TabsTrigger } from '@/components/ui/tabs';
+import Link from 'next/link';
 import { Badge } from '@/components/ui/badge';
 import {
   DropdownMenu,
@@ -105,7 +105,9 @@ export default function ContactsPage() {
   const [totalCount, setTotalCount] = useState(0);
   // Tag filter — contacts shown must have ANY of these tags (OR).
   const [selectedTagIds, setSelectedTagIds] = useState<string[]>([]);
-  const [kind, setKind] = useState<ContactKind>('all');
+  // Contacts = WhatsApp chat history, plus people added or imported by
+  // hand. Leads that never chatted live in the Leads panel only (0040).
+  const kind: ContactKind = 'contacts';
   const [kindCounts, setKindCounts] = useState<KindCounts | null>(null);
   // Owner filter: '' = anyone, 'me', 'none' (unassigned) or a member's user id.
   const [assigned, setAssigned] = useState('');
@@ -443,27 +445,16 @@ export default function ContactsPage() {
         }
       />
 
-      {/* All · Contacts · Leads · Form leads */}
-      <Tabs
-        value={kind}
-        onValueChange={(v) => {
-          setKind(v as ContactKind);
-          setPage(0);
-        }}
-      >
-        <TabsList aria-label={t('kindTabs.label')}>
-          {(['all', 'contacts', 'leads', 'form_leads'] as const).map((k) => (
-            <TabsTrigger key={k} value={k} className="group gap-1.5">
-              {t(`kindTabs.${k}`)}
-              {kindCounts && (
-                <span className="text-xs font-medium tabular-nums text-muted-foreground group-data-active:text-link">
-                  {kindCounts[k].toLocaleString()}
-                </span>
-              )}
-            </TabsTrigger>
-          ))}
-        </TabsList>
-      </Tabs>
+      {/* Leads (Meta, website forms, added by hand) live in the Leads panel. */}
+      <p className="text-sm text-muted-foreground">
+        {t('chatHistoryNote')}{' '}
+        <Link href="/leads" className="font-medium text-link underline-offset-2 hover:underline">
+          {t('openLeads')}
+        </Link>
+        {kindCounts ? (
+          <span className="ml-2 tabular-nums">· {t('contactsCount', { count: kindCounts.contacts })}</span>
+        ) : null}
+      </p>
 
       {/* Search + tag filter */}
       <div className="space-y-2 rounded-2xl border border-border bg-card p-3.5 shadow-card">
@@ -692,14 +683,10 @@ export default function ContactsPage() {
                     title={
                       hasActiveFilters
                         ? t('noContactsMatch')
-                        : kind === 'leads'
-                          ? t('noLeadContactsYet')
-                          : kind === 'form_leads'
-                            ? t('noFormLeadContactsYet')
-                            : t('noContactsYet')
+                        : t('noContactsYet')
                     }
                     action={
-                      !hasActiveFilters && kind !== 'leads' && kind !== 'form_leads' ? (
+                      !hasActiveFilters ? (
                         <GatedButton
                           canAct={canEdit}
                           gateReason={tGate('reasons.addOrImportContacts')}
@@ -740,7 +727,7 @@ export default function ContactsPage() {
                           {contact.phone}
                         </span>
                       </span>
-                      {contact.isLead && kind !== 'leads' && kind !== 'form_leads' && (
+                      {contact.isLead && (
                         <Badge variant="soft" className="ml-0.5">
                           {t('leadBadge')}
                         </Badge>

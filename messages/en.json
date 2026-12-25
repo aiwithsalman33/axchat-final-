@@ -832,7 +832,10 @@
       "assignTo": "Assign to",
       "toastAssigned": "{count, plural, one {# contact assigned} other {# contacts assigned}}",
       "toastAssignFailed": "Couldn’t assign the contacts.",
-      "noFormLeadContactsYet": "No contacts from website forms yet. They appear here when someone fills in one of your forms with a phone number."
+      "noFormLeadContactsYet": "No contacts from website forms yet. They appear here when someone fills in one of your forms with a phone number.",
+      "chatHistoryNote": "People you have chatted with on WhatsApp, and contacts you added or imported. Meta and website leads are in the Leads panel.",
+      "openLeads": "Open Leads →",
+      "contactsCount": "{count, plural, one {# contact} other {# contacts}}"
     },
     "form": {
       "addTitle": "Add contact",

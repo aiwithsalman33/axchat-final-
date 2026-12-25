@@ -299,9 +299,17 @@ describe("data RPCs are scoped to the caller's account", () => {
         const all = await cc.query(q, ['all']);
         expect(all.rows.every((r) => r.account_id === fx.A.accountId)).toBe(true);
         expect(all.rows.map((r) => r.id)).not.toContain(fx.B.ids.contacts);
+        // 'contacts' = WhatsApp chat history, or not a lead at all (0040):
+        // a lead is listed only when it has a conversation.
         const plain = await cc.query(q, ['contacts']);
-        expect(plain.rows.map((r) => r.id)).not.toContain(fx.A.ids.contacts);
-        expect(plain.rows.every((r) => r.is_lead === false)).toBe(true);
+        const chatted = await c.query(
+          'SELECT DISTINCT contact_id FROM conversations WHERE account_id = $1',
+          [fx.A.accountId]
+        );
+        const withChat = new Set(chatted.rows.map((r) => r.contact_id));
+        expect(plain.rows.every((r) => r.account_id === fx.A.accountId)).toBe(true);
+        expect(plain.rows.every((r) => r.is_lead === false || withChat.has(r.id))).toBe(true);
+        expect(plain.rows.map((r) => r.id).includes(fx.A.ids.contacts)).toBe(withChat.has(fx.A.ids.contacts));
 
         const counts = await cc.query(
           'SELECT all_count, contact_count, lead_count FROM contact_kind_counts(NULL, NULL)'
@@ -313,9 +321,7 @@ describe("data RPCs are scoped to the caller's account", () => {
         const row = counts.rows[0];
         expect(Number(row.all_count)).toBe(Number(own.rows[0].n));
         expect(Number(row.lead_count)).toBe(leads.rowCount);
-        expect(Number(row.contact_count) + Number(row.lead_count)).toBe(
-          Number(row.all_count)
-        );
+        expect(Number(row.contact_count)).toBe(plain.rowCount);
       });
     } finally {
       await c.query(

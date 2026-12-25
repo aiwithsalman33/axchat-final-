@@ -832,7 +832,10 @@
       "assignTo": "배정",
       "toastAssigned": "연락처 {count}개를 배정했습니다",
       "toastAssignFailed": "연락처를 배정하지 못했습니다.",
-      "noFormLeadContactsYet": "아직 웹사이트 폼에서 온 연락처가 없습니다. 누군가 전화번호와 함께 폼을 제출하면 여기에 표시됩니다."
+      "noFormLeadContactsYet": "아직 웹사이트 폼에서 온 연락처가 없습니다. 누군가 전화번호와 함께 폼을 제출하면 여기에 표시됩니다.",
+      "chatHistoryNote": "WhatsApp에서 대화한 사람과 직접 추가하거나 가져온 연락처입니다. Meta 및 웹사이트 리드는 리드 패널에 있습니다.",
+      "openLeads": "리드 열기 →",
+      "contactsCount": "{count, plural, other {연락처 #개}}"
     },
     "form": {
       "addTitle": "연락처 추가",

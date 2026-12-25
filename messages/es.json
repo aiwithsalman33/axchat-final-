@@ -832,7 +832,10 @@
       "assignTo": "Asignar a",
       "toastAssigned": "{count, plural, one {# contacto asignado} other {# contactos asignados}}",
       "toastAssignFailed": "No se pudieron asignar los contactos.",
-      "noFormLeadContactsYet": "Aún no hay contactos de formularios web. Aparecen aquí cuando alguien completa uno de tus formularios con un número de teléfono."
+      "noFormLeadContactsYet": "Aún no hay contactos de formularios web. Aparecen aquí cuando alguien completa uno de tus formularios con un número de teléfono.",
+      "chatHistoryNote": "Personas con las que has chateado en WhatsApp y contactos que agregaste o importaste. Los leads de Meta y del sitio web están en el panel de Leads.",
+      "openLeads": "Abrir Leads →",
+      "contactsCount": "{count, plural, one {# contacto} other {# contactos}}"
     },
     "form": {
       "addTitle": "Agregar contacto",
