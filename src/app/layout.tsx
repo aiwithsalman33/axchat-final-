@@ -1,6 +1,6 @@
 import type { Metadata, Viewport } from "next";
 import { getLocale, getTranslations } from 'next-intl/server';
-import { Bricolage_Grotesque, Onest } from "next/font/google";
+import { Bricolage_Grotesque, DM_Sans, JetBrains_Mono } from "next/font/google";
 import Script from "next/script";
 import { MK_THEME_KEY } from "@/lib/marketing-theme";
 import { RAIL_KEY } from "@/lib/rail-state";
@@ -25,11 +25,10 @@ import {
   APP_SURFACE_PREFIXES,
 } from "@/lib/themes";
 
-// Onest is the body face: a modern grotesque with open, friendly
-// shapes. Bricolage Grotesque is the display face for headings, with
-// more character than the usual geometric sans. Both are variable and
+// DM Sans is the body face, Bricolage Grotesque the display face for
+// headings, JetBrains Mono for code, IDs and keys. All variable and
 // self-hosted by next/font at build time.
-const onest = Onest({
+const dmSans = DM_Sans({
   variable: "--font-body",
   subsets: ["latin", "latin-ext"],
   display: "swap",
@@ -40,6 +39,12 @@ const bricolage = Bricolage_Grotesque({
   subsets: ["latin", "latin-ext"],
   display: "swap",
   fallback: ["ui-sans-serif", "system-ui", "Segoe UI", "Roboto", "Helvetica Neue", "Arial", "sans-serif"],
+});
+const jetbrainsMono = JetBrains_Mono({
+  variable: "--font-code",
+  subsets: ["latin", "latin-ext"],
+  display: "swap",
+  fallback: ["ui-monospace", "SFMono-Regular", "Menlo", "Consolas", "Liberation Mono", "monospace"],
 });
 
 export async function generateMetadata(): Promise<Metadata> {
@@ -147,7 +152,7 @@ export default async function RootLayout({
       lang={locale}
       data-theme={DEFAULT_THEME}
       data-mode={DEFAULT_MODE}
-      className={`${onest.variable} ${bricolage.variable} h-full antialiased`}
+      className={`${dmSans.variable} ${bricolage.variable} ${jetbrainsMono.variable} h-full antialiased`}
       // The `theme-boot` script below rewrites `data-theme` and
       // `data-mode` on <html> from localStorage before React hydrates,
       // so for any non-default choice the client DOM intentionally
