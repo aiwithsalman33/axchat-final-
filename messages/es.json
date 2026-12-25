@@ -1929,7 +1929,8 @@
       "rename": "Cambiar nombre de la automatización",
       "draft": "Borrador",
       "viewLogs": "Historial de ejecuciones",
-      "numbered": "{step}. {name}"
+      "numbered": "{step}. {name}",
+      "deleteStep": "Eliminar paso"
     }
   },
   "Flows": {

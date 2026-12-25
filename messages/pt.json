@@ -1929,7 +1929,8 @@
       "rename": "Renomear automação",
       "draft": "Rascunho",
       "viewLogs": "Histórico de execuções",
-      "numbered": "{step}. {name}"
+      "numbered": "{step}. {name}",
+      "deleteStep": "Excluir etapa"
     }
   },
   "Flows": {

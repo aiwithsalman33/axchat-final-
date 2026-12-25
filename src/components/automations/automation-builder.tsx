@@ -866,6 +866,28 @@ export function AutomationBuilder({ initial }: { initial: BuilderInitial }) {
   }, [state.steps, state.trigger_type, state.trigger_config])
 
   const selected = selectedId ? nodes.get(selectedId) : undefined
+
+  // Delete a step from the canvas (its trash icon) or with Delete / Backspace.
+  const deleteStep = (cid: string) => {
+    const place = nodes.get(cid)
+    if (!place) return
+    deleteStepAt(place.path)
+    if (selectedId === cid) setSelectedId(null)
+  }
+  const deleteStepRef = useRef(deleteStep)
+  deleteStepRef.current = deleteStep
+  useEffect(() => {
+    if (!selectedId) return
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key !== "Delete" && e.key !== "Backspace") return
+      const el = e.target as HTMLElement | null
+      if (el && (el.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(el.tagName))) return
+      e.preventDefault()
+      deleteStepRef.current(selectedId)
+    }
+    window.addEventListener("keydown", onKey)
+    return () => window.removeEventListener("keydown", onKey)
+  }, [selectedId])
   const triggerIssues = issues.filter((i) => i.path.startsWith("trigger"))
   const live = state.is_active
 
@@ -967,6 +989,7 @@ export function AutomationBuilder({ initial }: { initial: BuilderInitial }) {
                       issues={issues}
                       selectedId={selectedId}
                       onSelect={setSelectedId}
+                      onDelete={deleteStep}
                       addStepAt={addStepAt}
                     />
                   </div>
@@ -1393,6 +1416,7 @@ interface StepListProps {
   issues: ValidationIssue[]
   selectedId: string | null
   onSelect: (cid: string) => void
+  onDelete: (cid: string) => void
   addStepAt: (parent: ParentScope, index: number, type: AutomationStepType) => void
 }
 
@@ -1410,7 +1434,7 @@ function StepIcon({ icon: Icon }: { icon: typeof Zap }) {
  */
 function StepList({ steps, scope, ...rest }: StepListProps) {
   const t = useTranslations("Automations.builder")
-  const { nodes, issues, selectedId, onSelect, addStepAt } = rest
+  const { nodes, issues, selectedId, onSelect, onDelete, addStepAt } = rest
   return (
     <div className="flex flex-col items-center">
       <AddButton last={steps.length === 0} onPick={(type) => addStepAt(scope, 0, type)} />
@@ -1420,20 +1444,39 @@ function StepList({ steps, scope, ...rest }: StepListProps) {
         const own = place ? issuesOf(issues, place.issuePath) : []
         return (
           <Fragment key={step.cid}>
-            <button
-              type="button"
-              aria-pressed={selectedId === step.cid}
-              title={previewFor(step, t) || undefined}
-              onClick={() => onSelect(step.cid)}
-              className={stepCardClass(selectedId === step.cid)}
-            >
-              <StepCardBody
-                icon={<StepIcon icon={meta.icon} />}
-                title={t("numbered", { step: place?.label ?? "", name: t(`steps.${meta.label}`) })}
-                code={step.step_type}
-                problem={own.length > 0 ? "error" : null}
-              />
-            </button>
+            <div className="group/step relative">
+              <button
+                type="button"
+                aria-pressed={selectedId === step.cid}
+                title={previewFor(step, t) || undefined}
+                onClick={() => onSelect(step.cid)}
+                className={stepCardClass(selectedId === step.cid)}
+              >
+                <StepCardBody
+                  icon={<StepIcon icon={meta.icon} />}
+                  title={t("numbered", { step: place?.label ?? "", name: t(`steps.${meta.label}`) })}
+                  code={step.step_type}
+                  problem={own.length > 0 ? "error" : null}
+                />
+              </button>
+              <button
+                type="button"
+                aria-label={t("deleteStep")}
+                title={t("deleteStep")}
+                onClick={(e) => {
+                  e.stopPropagation()
+                  onDelete(step.cid)
+                }}
+                className={cn(
+                  "absolute -top-2.5 -right-2.5 grid size-7 place-items-center rounded-full border border-border bg-card text-muted-foreground shadow-card transition",
+                  "hover:border-status-critical-text hover:bg-status-critical-bg hover:text-status-critical-text",
+                  "focus-visible:opacity-100 focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none",
+                  selectedId === step.cid ? "opacity-100" : "opacity-100 md:opacity-0 md:group-hover/step:opacity-100",
+                )}
+              >
+                <Trash2 className="size-3.5" />
+              </button>
+            </div>
             {step.step_type === "condition" ? (
               <ConditionBranches step={step} {...rest} />
             ) : (

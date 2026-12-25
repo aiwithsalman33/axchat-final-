@@ -1929,7 +1929,8 @@
       "rename": "Rename automation",
       "draft": "Draft",
       "viewLogs": "Run history",
-      "numbered": "{step}. {name}"
+      "numbered": "{step}. {name}",
+      "deleteStep": "Delete step"
     }
   },
   "Flows": {
