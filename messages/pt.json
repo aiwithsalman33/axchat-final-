@@ -3174,7 +3174,7 @@
     },
     "support": {
       "title": "Ajuda e suporte",
-      "description": "Conte o que você precisa. Seu pedido fica salvo para nossa equipe de suporte e é enviado a ela pelo WhatsApp.",
+      "description": "Conte o que você precisa. Envie para nossa equipe de suporte aqui ou pelo WhatsApp.",
       "formTitle": "Falar com a equipe de suporte",
       "formDesc": "Adicione seus dados e descreva o problema. Responderemos pelo WhatsApp ou por e-mail.",
       "name": "Seu nome",
@@ -3194,7 +3194,7 @@
       "message": "Descreva o problema",
       "messagePlaceholder": "O que aconteceu, o que você esperava e os passos para ver de novo.",
       "includes": "Seu espaço de trabalho ({workspace}) é incluído na mensagem para encontrarmos sua conta.",
-      "sendsTo": "Enviado para nosso WhatsApp de suporte: {number}",
+      "sendsTo": "Enviar manda para nossa equipe de suporte. Ou envie pelo WhatsApp: {number}",
       "send": "Enviar pelo WhatsApp",
       "emailAlt": "Prefere e-mail? Escreva para",
       "errors": {
@@ -3213,7 +3213,10 @@
           "in_progress": "Em andamento",
           "resolved": "Resolvido"
         }
-      }
+      },
+      "submit": "Enviar",
+      "submitted": "Solicitação #{number} enviada. Nossa equipe de suporte vai responder.",
+      "submitFailed": "Não conseguimos enviar sua solicitação. Verifique sua conexão e tente novamente."
     },
     "segments": {
       "overview": "Visão geral",

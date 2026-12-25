@@ -3174,7 +3174,7 @@
     },
     "support": {
       "title": "Help & support",
-      "description": "Tell us what you need. Your request is saved for our support team and sent to them on WhatsApp.",
+      "description": "Tell us what you need. Submit it to our support team here, or send it on WhatsApp.",
       "formTitle": "Contact the support team",
       "formDesc": "Add your details and describe the issue. We will reply on WhatsApp or by email.",
       "name": "Your name",
@@ -3194,7 +3194,7 @@
       "message": "Describe the issue",
       "messagePlaceholder": "What happened, what you expected, and the steps to see it again.",
       "includes": "Your workspace ({workspace}) is added to the message so we can find your account.",
-      "sendsTo": "Sends to our support WhatsApp: {number}",
+      "sendsTo": "Submit sends it to our support team. Or send it on WhatsApp: {number}",
       "send": "Send on WhatsApp",
       "emailAlt": "Prefer email? Write to",
       "errors": {
@@ -3213,7 +3213,10 @@
           "in_progress": "In progress",
           "resolved": "Resolved"
         }
-      }
+      },
+      "submit": "Submit",
+      "submitted": "Request #{number} submitted. Our support team will get back to you.",
+      "submitFailed": "We couldn't submit your request. Check your connection and try again."
     },
     "segments": {
       "overview": "Overview",

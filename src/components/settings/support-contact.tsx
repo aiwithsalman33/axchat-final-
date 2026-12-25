@@ -93,9 +93,16 @@ export function SupportContact() {
     };
   }, []);
 
-  const onSubmit = async (e: React.FormEvent) => {
+  /**
+   * "Submit" saves the request for the support team (it shows in
+   * /admin/support) and stops there. "Send on WhatsApp" saves it too and
+   * also opens WhatsApp with the write-up.
+   */
+  const onSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
     if (sending) return;
+    const submitter = (e.nativeEvent as SubmitEvent).submitter as HTMLButtonElement | null;
+    const viaWhatsApp = submitter?.value === 'whatsapp';
     if (!name.trim() || !email.trim()) {
       toast.error(t('errors.details'));
       return;
@@ -113,7 +120,7 @@ export function SupportContact() {
     // block pop-ups opened after an await. It gets its address once the
     // ticket is saved. No 'noopener' feature: with it window.open always
     // returns null and a blocked pop-up can't be told apart.
-    const tab = window.open('', '_blank');
+    const tab = viaWhatsApp ? window.open('', '_blank') : null;
     if (tab) tab.opener = null;
 
     setSending(true);
@@ -138,6 +145,19 @@ export function SupportContact() {
       }
     } catch {
       // Saving failed (network): WhatsApp still goes out below.
+    }
+
+    if (!viaWhatsApp) {
+      setSending(false);
+      if (ticketNumber) {
+        toast.success(t('submitted', { number: ticketNumber }));
+        setSubject('');
+        setMessage('');
+        void loadTickets();
+      } else {
+        toast.error(t('submitFailed'));
+      }
+      return;
     }
 
     const url = supportWhatsAppUrl(
@@ -264,10 +284,23 @@ export function SupportContact() {
             <MessageCircle className="size-3.5" aria-hidden />
             {t('sendsTo', { number: brand.contact.whatsappDisplay })}
           </p>
-          <Button type="submit" disabled={sending} className="bg-[#25D366] text-white hover:bg-[#1ebe5b]">
-            {sending ? <Loader2 className="size-4 animate-spin" /> : <Send className="size-4" />}
-            {sending ? t('sending') : t('send')}
-          </Button>
+          <div className="flex flex-wrap gap-2">
+            <Button type="submit" name="via" value="submit" disabled={sending}>
+              {sending ? <Loader2 className="size-4 animate-spin" /> : <Send className="size-4" />}
+              {sending ? t('sending') : t('submit')}
+            </Button>
+            <Button
+              type="submit"
+              name="via"
+              value="whatsapp"
+              variant="outline"
+              disabled={sending}
+              className="border-[#25D366] text-[#128C4B] hover:bg-[#25D366]/10 dark:text-[#25D366]"
+            >
+              <MessageCircle className="size-4" />
+              {t('send')}
+            </Button>
+          </div>
         </div>
       </form>
 
