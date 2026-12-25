@@ -93,3 +93,16 @@ export function verifyTokenMatches(stored: string, presented: string): boolean {
   const b = crypto.createHash('sha256').update(presented).digest()
   return crypto.timingSafeEqual(a, b)
 }
+
+/**
+ * What the server is checking against, safe to log: how many secrets
+ * are configured and a short one-way fingerprint of each (the first 8
+ * hex of sha256(secret)), never the secret itself. Compare with
+ * `node -e "console.log(require('crypto').createHash('sha256').update(process.argv[1]).digest('hex').slice(0,8))" <your app secret>`
+ * to see whether the running server has the secret you expect.
+ */
+export function appSecretFingerprints(raw: string | undefined = process.env.META_APP_SECRET): string[] {
+  return parseAppSecrets(raw).map((secret) =>
+    crypto.createHash('sha256').update(secret).digest('hex').slice(0, 8),
+  )
+}

@@ -150,3 +150,14 @@ describe("verifyTokenMatches", () => {
     expect(verifyTokenMatches("abc", "abc\0")).toBe(false);
   });
 });
+
+describe('appSecretFingerprints', () => {
+  it('gives the first 8 hex of sha256 per secret, never the secret', async () => {
+    const { appSecretFingerprints } = await import('./webhook-signature')
+    const { createHash } = await import('node:crypto')
+    const fp = (s: string) => createHash('sha256').update(s).digest('hex').slice(0, 8)
+    expect(appSecretFingerprints(' one , two ,')).toEqual([fp('one'), fp('two')])
+    expect(appSecretFingerprints('')).toEqual([])
+    expect(appSecretFingerprints('topsecret').join()).not.toContain('topsecret')
+  })
+})

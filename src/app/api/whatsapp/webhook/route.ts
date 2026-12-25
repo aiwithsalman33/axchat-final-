@@ -15,6 +15,7 @@ import { findExistingContact, isUniqueViolation } from '@/lib/contacts/dedupe'
 import { reopenClosedConversation } from '@/lib/conversations/reopen'
 import { claimFirstInboundMessage } from '@/lib/conversations/first-inbound'
 import {
+  appSecretFingerprints,
   verifyMetaWebhookSignature,
   verifyTokenMatches,
 } from '@/lib/whatsapp/webhook-signature'
@@ -235,7 +236,20 @@ export async function POST(request: Request) {
     // 401 (not 200) — we want Meta's delivery dashboard to show failures
     // loudly if a misconfiguration causes signatures to stop matching,
     // rather than silently eating events.
-    console.warn('[webhook] rejected request with invalid signature')
+    // Say what was checked (never the secret): the WABA that sent it, and
+    // a fingerprint of each configured app secret to compare with yours.
+    let waba = 'unknown'
+    try {
+      waba = String((JSON.parse(rawBody) as { entry?: { id?: string }[] }).entry?.[0]?.id ?? 'unknown')
+    } catch {
+      // not JSON: leave it unknown
+    }
+    const prints = appSecretFingerprints()
+    console.warn(
+      `[webhook] rejected request with invalid signature (waba=${waba}, ` +
+        `signed=${signature ? 'yes' : 'no'}, app secrets configured=${prints.length}` +
+        `${prints.length ? `, fingerprints=${prints.join(',')}` : ''})`,
+    )
     return NextResponse.json({ error: 'Invalid signature' }, { status: 401 })
   }
 
