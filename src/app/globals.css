@@ -62,7 +62,7 @@
 @theme inline {
   --color-background: var(--background);
   --color-foreground: var(--foreground);
-  --font-sans: var(--font-body), ui-sans-serif, system-ui, sans-serif;
+  --font-sans: var(--font-display), ui-sans-serif, system-ui, sans-serif;
   --font-mono: var(--font-code), ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
   --font-heading: var(--font-display), ui-sans-serif, system-ui, sans-serif;
   --color-sidebar-ring: var(--sidebar-ring);
@@ -494,7 +494,7 @@ html[data-theme="violet"],
   --color-mk-success: var(--mk-success);
   --color-mk-warn: var(--mk-warn);
   --color-mk-error: var(--mk-error);
-  --font-mk: var(--font-body), ui-sans-serif, system-ui, sans-serif;
+  --font-mk: var(--font-display), ui-sans-serif, system-ui, sans-serif;
   --shadow-mk: var(--mk-shadow);
   --shadow-mk-lg: var(--mk-shadow-lg);
 }
@@ -535,7 +535,7 @@ html[data-theme="violet"],
   color-scheme: dark;
   background: var(--mk-bg);
   color: var(--mk-body);
-  font-family: var(--font-body), ui-sans-serif, system-ui, sans-serif;
+  font-family: var(--font-display), ui-sans-serif, system-ui, sans-serif;
   line-height: 1.6;
 }
 
