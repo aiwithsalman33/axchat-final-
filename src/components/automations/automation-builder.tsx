@@ -3,6 +3,7 @@
 import {
   createContext,
   Fragment,
+  useCallback,
   useContext,
   useEffect,
   useMemo,
@@ -51,7 +52,7 @@ import {
   stepCardClass,
 } from "@/components/editor/step-card"
 import { ZoomBar } from "@/components/editor/zoom-bar"
-import { Button } from "@/components/ui/button"
+import { Button, buttonVariants } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { Textarea } from "@/components/ui/textarea"
 import {
@@ -269,6 +270,11 @@ interface AutomationResources {
   customFields: CustomField[]
   pipelines: PipelineOption[]
   stages: PipelineStageOption[]
+  /** "loading" until the first read; "syncing" while pulling templates from Meta. */
+  templatesState: "loading" | "syncing" | "ready"
+  templatesError: string | null
+  /** Pull approved templates from the connected WhatsApp number, then re-read them. */
+  syncTemplates: () => Promise<void>
 }
 
 interface PipelineOption {
@@ -290,7 +296,20 @@ const ResourcesContext = createContext<AutomationResources>({
   customFields: [],
   pipelines: [],
   stages: [],
+  templatesState: "ready",
+  templatesError: null,
+  syncTemplates: async () => {},
 })
+
+/** Approved templates only: anything else is refused by Meta at send time. */
+async function readApprovedTemplates(): Promise<MessageTemplate[]> {
+  const { data } = await createClient()
+    .from("message_templates")
+    .select("*")
+    .eq("status", "APPROVED")
+    .order("name")
+  return (data as MessageTemplate[] | null) ?? []
+}
 
 function useResources(): AutomationResources {
   return useContext(ResourcesContext)
@@ -303,6 +322,27 @@ function ResourcesProvider({ children }: { children: ReactNode }) {
   const [customFields, setCustomFields] = useState<CustomField[]>([])
   const [pipelines, setPipelines] = useState<PipelineOption[]>([])
   const [stages, setStages] = useState<PipelineStageOption[]>([])
+  const [templatesState, setTemplatesState] = useState<AutomationResources["templatesState"]>("loading")
+  const [templatesError, setTemplatesError] = useState<string | null>(null)
+
+  // The number is already connected, so its approved templates live on
+  // Meta: pull them in (the same sync as the Templates page) and re-read.
+  const syncTemplates = useCallback(async () => {
+    setTemplatesState("syncing")
+    setTemplatesError(null)
+    try {
+      const res = await fetch("/api/whatsapp/templates/sync", { method: "POST" })
+      if (!res.ok) {
+        const json = (await res.json().catch(() => ({}))) as { error?: string }
+        setTemplatesError(json.error ?? `HTTP ${res.status}`)
+      }
+      setTemplates(await readApprovedTemplates())
+    } catch (err) {
+      setTemplatesError(err instanceof Error ? err.message : String(err))
+    } finally {
+      setTemplatesState("ready")
+    }
+  }, [])
 
   useEffect(() => {
     let cancelled = false
@@ -316,11 +356,7 @@ function ResourcesProvider({ children }: { children: ReactNode }) {
       const [tagsRes, templatesRes, customFieldsRes, pipelinesRes, stagesRes] =
         await Promise.all([
           db.from("tags").select("*").order("name"),
-          db
-            .from("message_templates")
-            .select("*")
-            .eq("status", "APPROVED")
-            .order("name"),
+          readApprovedTemplates(),
           db.from("custom_fields").select("*").order("field_name"),
           db.from("pipelines").select("id, name").order("name"),
           db
@@ -330,10 +366,13 @@ function ResourcesProvider({ children }: { children: ReactNode }) {
         ])
       if (cancelled) return
       setTags((tagsRes.data as TagRecord[] | null) ?? [])
-      setTemplates((templatesRes.data as MessageTemplate[] | null) ?? [])
+      setTemplates(templatesRes)
       setCustomFields((customFieldsRes.data as CustomField[] | null) ?? [])
       setPipelines((pipelinesRes.data as PipelineOption[] | null) ?? [])
       setStages((stagesRes.data as PipelineStageOption[] | null) ?? [])
+      // None synced yet: fetch them from the connected number once.
+      if (templatesRes.length === 0) await syncTemplates()
+      else setTemplatesState("ready")
     })()
 
     // Members go through the API so we inherit its email-visibility
@@ -353,11 +392,11 @@ function ResourcesProvider({ children }: { children: ReactNode }) {
     return () => {
       cancelled = true
     }
-  }, [])
+  }, [syncTemplates])
 
   return (
     <ResourcesContext.Provider
-      value={{ tags, members, templates, customFields, pipelines, stages }}
+      value={{ tags, members, templates, customFields, pipelines, stages, templatesState, templatesError, syncTemplates }}
     >
       {children}
     </ResourcesContext.Provider>
@@ -614,32 +653,37 @@ function SendTemplateFields({
   onPatch: (patch: Record<string, unknown>) => void
   t: ReturnType<typeof useTranslations>
 }) {
-  const { templates } = useResources()
+  const { templates, templatesState, templatesError, syncTemplates } = useResources()
   const triggerType = useContext(TriggerTypeContext)
   const triggerConfig = useContext(TriggerConfigContext)
   const forms = useAutomationForms(triggerType === "form_submitted")
   const formFields = formRuleFields(forms, triggerConfig)
 
+  // The number is connected, so templates come from it: no typing names.
   if (templates.length === 0) {
+    const busy = templatesState !== "ready"
     return (
-      <>
-        <FieldBlock label={t("templates.templateNameLabel")}>
-          <Input
-            value={templateName}
-            onChange={(e) =>
-              onChange({ template_name: e.target.value, language })
-            }
-          />
-        </FieldBlock>
-        <FieldBlock label={t("templates.languageLabel")}>
-          <Input
-            value={language}
-            onChange={(e) =>
-              onChange({ template_name: templateName, language: e.target.value })
-            }
-          />
-        </FieldBlock>
-      </>
+      <FieldBlock label={t("templates.templateLabel")}>
+        <div className="flex flex-col gap-2 rounded-lg border border-dashed border-border p-3 text-sm">
+          <p className="text-muted-foreground">
+            {busy ? t("templates.syncing") : t("templates.noneApproved")}
+          </p>
+          {templateName ? (
+            <p className="text-xs text-muted-foreground">
+              {t("templates.unknown", { name: templateName, lang: language || t("templates.unknownLang") })}
+            </p>
+          ) : null}
+          {templatesError && !busy ? <p className="text-xs text-destructive">{templatesError}</p> : null}
+          <div className="flex flex-wrap gap-2">
+            <Button type="button" size="sm" variant="outline" disabled={busy} onClick={() => void syncTemplates()}>
+              {busy ? t("templates.syncing") : t("templates.sync")}
+            </Button>
+            <a href="/templates" className={buttonVariants({ size: "sm", variant: "ghost" })}>
+              {t("templates.manage")}
+            </a>
+          </div>
+        </div>
+      </FieldBlock>
     )
   }
 
@@ -656,6 +700,7 @@ function SendTemplateFields({
   return (
     <>
     <FieldBlock label={t("templates.templateLabel")}>
+      <div className="flex gap-2">
       <select
         value={current}
         onChange={(e) => {
@@ -679,6 +724,18 @@ function SendTemplateFields({
           </option>
         )}
       </select>
+      <Button
+        type="button"
+        size="sm"
+        variant="outline"
+        className="h-auto shrink-0"
+        disabled={templatesState !== "ready"}
+        onClick={() => void syncTemplates()}
+        title={t("templates.sync")}
+      >
+        {templatesState === "syncing" ? t("templates.syncing") : t("templates.refresh")}
+      </Button>
+      </div>
     </FieldBlock>
     <TemplateSendDetails
       template={selected}

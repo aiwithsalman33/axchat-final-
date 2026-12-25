@@ -1763,7 +1763,12 @@
         "languageLabel": "Idioma",
         "select": "Selecione um modelo…",
         "unknown": "{name} ({lang}) — não está na lista de aprovados",
-        "unknownLang": "desconhecido"
+        "unknownLang": "desconhecido",
+        "syncing": "Carregando modelos aprovados do seu número do WhatsApp…",
+        "noneApproved": "Nenhum modelo aprovado no seu número do WhatsApp conectado. Crie um, aguarde a aprovação da Meta e sincronize.",
+        "sync": "Sincronizar modelos",
+        "refresh": "Atualizar",
+        "manage": "Gerenciar modelos"
       },
       "branches": {},
       "addStep": "Adicionar etapa",

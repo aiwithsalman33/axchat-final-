@@ -1763,7 +1763,12 @@
         "languageLabel": "Language",
         "select": "Select a template…",
         "unknown": "{name} ({lang}) — not in approved list",
-        "unknownLang": "unknown"
+        "unknownLang": "unknown",
+        "syncing": "Loading approved templates from your WhatsApp number…",
+        "noneApproved": "No approved templates found on your connected WhatsApp number. Create one and wait for Meta to approve it, then sync.",
+        "sync": "Sync templates",
+        "refresh": "Refresh",
+        "manage": "Manage templates"
       },
       "branches": {},
       "addStep": "Add step",

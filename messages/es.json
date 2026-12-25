@@ -1763,7 +1763,12 @@
         "languageLabel": "Idioma",
         "select": "Selecciona una plantilla…",
         "unknown": "{name} ({lang}): no está en la lista de aprobadas",
-        "unknownLang": "desconocido"
+        "unknownLang": "desconocido",
+        "syncing": "Cargando plantillas aprobadas de tu número de WhatsApp…",
+        "noneApproved": "No hay plantillas aprobadas en tu número de WhatsApp conectado. Crea una, espera la aprobación de Meta y sincroniza.",
+        "sync": "Sincronizar plantillas",
+        "refresh": "Actualizar",
+        "manage": "Gestionar plantillas"
       },
       "branches": {},
       "addStep": "Agregar paso",

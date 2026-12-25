@@ -1763,7 +1763,12 @@
         "languageLabel": "언어",
         "select": "템플릿 선택…",
         "unknown": "{name} ({lang}) — 승인 목록에 없음",
-        "unknownLang": "알 수 없음"
+        "unknownLang": "알 수 없음",
+        "syncing": "연결된 WhatsApp 번호에서 승인된 템플릿을 불러오는 중…",
+        "noneApproved": "연결된 WhatsApp 번호에 승인된 템플릿이 없습니다. 템플릿을 만들고 Meta 승인 후 동기화하세요.",
+        "sync": "템플릿 동기화",
+        "refresh": "새로고침",
+        "manage": "템플릿 관리"
       },
       "branches": {},
       "addStep": "단계 추가",
