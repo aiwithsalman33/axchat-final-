@@ -2,8 +2,8 @@
 
 import { Suspense, useEffect, type ReactNode } from 'react';
 import Link from 'next/link';
-import { ArrowLeft } from 'lucide-react';
-import { SettingsRail, SettingsTabs } from '@/components/settings/settings-rail';
+import { ArrowLeft, ChevronRight } from 'lucide-react';
+import { SettingsTabs } from '@/components/settings/settings-rail';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { useTranslations } from 'next-intl';
 
@@ -24,6 +24,7 @@ import { WorkspaceLogoSettings } from '@/components/settings/workspace-logo-sett
 import { SupportContact } from '@/components/settings/support-contact';
 import {
   resolveSection,
+  SECTION_META,
   type SettingsSection,
 } from '@/components/settings/settings-sections';
 
@@ -84,9 +85,12 @@ function SettingsPageInner() {
     support: <SupportContact />,
   };
 
-  return (
-    <div className="mx-auto max-w-6xl">
-      {section === 'overview' ? (
+  // One pattern: the landing is a grid of cards (every setting once);
+  // a card opens that setting's own page, with a way back and tabs for
+  // its neighbours. No side menu, so nothing is listed twice.
+  if (section === 'overview') {
+    return (
+      <div className="mx-auto max-w-6xl">
         <Link
           href="/dashboard"
           className="mb-3 inline-flex items-center gap-1.5 text-sm font-medium text-muted-foreground transition-colors hover:text-foreground"
@@ -94,31 +98,38 @@ function SettingsPageInner() {
           <ArrowLeft className="size-4" />
           {t('backToHome')}
         </Link>
-      ) : (
+        <h1 className="text-2xl font-semibold text-foreground">{t('pageTitle')}</h1>
+        <p className="mt-1 text-sm text-muted-foreground">{t('pageDesc')}</p>
+        <div className="mt-6">{panel.overview}</div>
+      </div>
+    );
+  }
+
+  const group = SECTION_META[section].group;
+  return (
+    <div className="mx-auto max-w-5xl">
+      <nav aria-label={t('pageTitle')} className="mb-4 flex flex-wrap items-center gap-1.5 text-sm">
         <button
           type="button"
           onClick={() => go('overview')}
-          className="mb-3 inline-flex items-center gap-1.5 text-sm font-medium text-muted-foreground transition-colors hover:text-foreground"
+          className="inline-flex items-center gap-1.5 font-medium text-muted-foreground transition-colors hover:text-foreground"
         >
           <ArrowLeft className="size-4" />
           {t('allSettings')}
         </button>
-      )}
-      <h1 className="text-2xl font-semibold text-foreground">{t('pageTitle')}</h1>
-      <p className="mt-1 text-sm text-muted-foreground">{t('pageDesc')}</p>
-
-      {/* One layout everywhere: the section nav beside the content, a scroller on phones. */}
-      <div className="mt-6 flex flex-col gap-6 lg:flex-row lg:items-start lg:gap-8">
-        <aside className="lg:sticky lg:top-6 lg:w-60 lg:shrink-0">
-          <div className="max-lg:overflow-x-auto rounded-2xl border border-border bg-card p-2.5 shadow-card max-lg:[&_nav]:flex-row max-lg:[&_nav>div]:flex-row max-lg:[&_nav>div]:items-center">
-            <SettingsRail active={section} onSelect={go} />
-          </div>
-        </aside>
-        <div className="min-w-0 flex-1">
-          {section !== 'overview' ? <SettingsTabs active={section} onSelect={go} /> : null}
-          {panel[section]}
-        </div>
-      </div>
+        {group !== 'top' ? (
+          <>
+            <ChevronRight className="size-3.5 text-muted-foreground/60" aria-hidden />
+            <span className="text-muted-foreground">{t(`groups.${group}`)}</span>
+          </>
+        ) : null}
+        <ChevronRight className="size-3.5 text-muted-foreground/60" aria-hidden />
+        <span className="font-medium text-foreground" aria-current="page">
+          {t(`sections.${section}`)}
+        </span>
+      </nav>
+      <SettingsTabs active={section} onSelect={go} />
+      {panel[section]}
     </div>
   );
 }

@@ -239,9 +239,9 @@ export function SettingsOverview({
         ) : null}
       </Card>
 
-      {/* At a glance: the sections with live status. Everything else is in the side menu. */}
-      <div className="mt-4">
-        <SettingsCardGrid onSelect={onSelect} status={status} only={tiles.map((x) => x.section)} />
+      {/* Every setting once, grouped; the busy ones show their live status. */}
+      <div className="mt-6">
+        <SettingsCardGrid onSelect={onSelect} status={status} />
       </div>
     </section>
   );
