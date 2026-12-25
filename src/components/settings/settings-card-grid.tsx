@@ -81,7 +81,8 @@ export function SettingsCardGrid({
   return (
     <div className="space-y-6">
       {RAIL_GROUPS.filter(({ group }) => group !== 'top').map(({ group }) => {
-        const items = SETTINGS_SECTIONS.filter((s) => SECTION_META[s].group === group);
+        // Templates have their own page in the main menu, not a settings card.
+        const items = SETTINGS_SECTIONS.filter((s) => SECTION_META[s].group === group && s !== 'templates');
         if (items.length === 0) return null;
         return (
           <section key={group} aria-labelledby={`settings-group-${group}`}>

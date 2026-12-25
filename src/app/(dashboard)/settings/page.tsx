@@ -107,7 +107,7 @@ function SettingsPageInner() {
 
   const group = SECTION_META[section].group;
   return (
-    <div className="mx-auto max-w-5xl">
+    <div className="mx-auto w-full max-w-4xl">
       <nav aria-label={t('pageTitle')} className="mb-4 flex flex-wrap items-center gap-1.5 text-sm">
         <button
           type="button"
@@ -119,8 +119,8 @@ function SettingsPageInner() {
         </button>
         {group !== 'top' ? (
           <>
-            <ChevronRight className="size-3.5 text-muted-foreground/60" aria-hidden />
-            <span className="text-muted-foreground">{t(`groups.${group}`)}</span>
+            <ChevronRight className="size-3.5 text-muted-foreground/60 max-sm:hidden" aria-hidden />
+            <span className="text-muted-foreground max-sm:hidden">{t(`groups.${group}`)}</span>
           </>
         ) : null}
         <ChevronRight className="size-3.5 text-muted-foreground/60" aria-hidden />
@@ -129,7 +129,8 @@ function SettingsPageInner() {
         </span>
       </nav>
       <SettingsTabs active={section} onSelect={go} />
-      {panel[section]}
+      {/* Every panel fills the same centred column. */}
+      <div className="min-w-0 [&>section]:max-w-none">{panel[section]}</div>
     </div>
   );
 }
