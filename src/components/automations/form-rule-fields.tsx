@@ -74,7 +74,15 @@ export function FormTriggerConfig({
   const rawFilter = (config.answer_filter ?? null) as { field_id?: string; value?: string } | null
   const filterField = single?.fields.find((f) => f.id === rawFilter?.field_id)
   const picked = forms?.filter((f) => cfg.formIds.includes(f.id)) ?? []
-  const noConsent = cfg.requireConsent ? picked.filter((f) => !f.hasConsent) : []
+  // Website forms like a contact form have no WhatsApp opt-in box: the
+  // visitor left their number to be contacted. When none of the picked
+  // forms has one, there is no consent to ask for: send to everyone and
+  // hide the switch and its warnings.
+  const optInFree = picked.length > 0 && picked.every((f) => !f.hasConsent)
+  useEffect(() => {
+    if (optInFree && cfg.requireConsent) onChange({ ...config, require_consent: false })
+  }, [optInFree, cfg.requireConsent, config, onChange])
+  const noConsent = cfg.requireConsent && !optInFree ? picked.filter((f) => !f.hasConsent) : []
   const noLeads = picked.filter((f) => !f.createLead)
 
   return (
@@ -154,7 +162,7 @@ export function FormTriggerConfig({
         </p>
       ) : null}
 
-      <RunTimingFields config={config} onChange={onChange} consentHint={t("consentHint")} />
+      <RunTimingFields config={config} onChange={onChange} consentHint={t("consentHint")} hideConsent={optInFree} />
     </div>
   )
 }

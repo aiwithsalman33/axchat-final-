@@ -149,10 +149,13 @@ export function RunTimingFields({
   config,
   onChange,
   consentHint,
+  hideConsent = false,
 }: {
   config: Record<string, unknown>
   onChange: (c: Record<string, unknown>) => void
   consentHint?: string
+  /** No opt-in to require (form rules whose forms have no WhatsApp opt-in box). */
+  hideConsent?: boolean
 }) {
   const t = useTranslations("Automations.builder.lead")
   const cfg = parseRunTiming(config)
@@ -161,6 +164,8 @@ export function RunTimingFields({
 
   return (
     <>
+      {hideConsent ? null : (
+      <>
       <label className="flex items-start justify-between gap-3">
         <span className="text-xs text-foreground">
           {t("consent")}
@@ -178,6 +183,8 @@ export function RunTimingFields({
           {t("consentOffWarning")}
         </p>
       ) : null}
+      </>
+      )}
 
       <div>
         <label className={LABEL} htmlFor="lead-delay">
